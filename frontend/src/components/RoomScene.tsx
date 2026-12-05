@@ -1,7 +1,8 @@
 import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
-import { CanvasTexture, Object3D, SRGBColorSpace, type InstancedMesh } from "three";
+import { CanvasTexture, Object3D, Shape, SRGBColorSpace, type InstancedMesh } from "three";
 import "./homeScene.css";
+import LiveVacuum from "./LiveVacuum";
 import { Grid, Line, OrbitControls, RoundedBox } from "@react-three/drei";
 import type { RangeReading, SimulationSnapshot } from "../types";
 
@@ -33,27 +34,6 @@ function SensorRays({ snapshot }: { snapshot: SimulationSnapshot }) {
   );
 }
 
-function Robot({ snapshot }: { snapshot: SimulationSnapshot }) {
-  const pose = snapshot.robot.pose;
-  return (
-    <group position={[pose.x, 0.01, pose.y]} rotation={[0, -pose.heading, 0]}>
-      <mesh castShadow receiveShadow>
-        <cylinderGeometry args={[snapshot.robot.radius_m, snapshot.robot.radius_m, 0.16, 40]} />
-        <meshStandardMaterial color="#e9f2f6" metalness={0.28} roughness={0.34} />
-      </mesh>
-      <mesh position={[0.13, 0.09, 0]} castShadow>
-        <boxGeometry args={[0.14, 0.045, 0.10]} />
-        <meshStandardMaterial color="#27c6b7" emissive="#0b615b" emissiveIntensity={0.4} />
-      </mesh>
-      <mesh position={[0, 0.105, 0]}>
-        <cylinderGeometry args={[0.055, 0.055, 0.035, 24]} />
-        <meshStandardMaterial color="#263b4b" />
-      </mesh>
-      <pointLight position={[0.12, 0.16, 0]} color="#27c6b7" intensity={0.35} distance={1.2} />
-    </group>
-  );
-}
-
 type Obstacle = SimulationSnapshot["world"]["obstacles"][number];
 
 // The full rectangular Python collision footprint remains visible at floor level.
@@ -65,7 +45,21 @@ function Furniture({obstacle:o}:{obstacle:Obstacle}) {
   const dining=o.id==="dining-table", tv=o.id==="tv-console";
   return <group position={[o.x+w/2,0,o.y+d/2]}>
     <mesh position={[0,.005,0]}><boxGeometry args={[w,.035,d]}/><meshBasicMaterial color={cart?"#e2a36a":"#607880"}/></mesh>
-    {o.id.startsWith("wall-partition")?<mesh position={[0,.45,0]} castShadow receiveShadow><boxGeometry args={[w,.9,d]}/><meshStandardMaterial color="#c2b9a9" roughness={.96}/></mesh>:tv?<group>
+    {o.id.startsWith("bed-")?<group>
+      <RoundedBox args={[w,.23,d]} radius={.045} smoothness={3} position={[0,.135,0]} castShadow receiveShadow><meshStandardMaterial color="#655447" roughness={.75}/></RoundedBox>
+      <RoundedBox args={[w*.96,.20,d*.91]} radius={.055} smoothness={3} position={[0,.34,d*.025]} castShadow receiveShadow><meshStandardMaterial color="#ded9cc" roughness={.98}/></RoundedBox>
+      <RoundedBox args={[w,.65,.10]} radius={.035} smoothness={3} position={[0,.36,-d*.5+.05]} castShadow><meshStandardMaterial color="#94785f" roughness={.86}/></RoundedBox>
+      <RoundedBox args={[w*.87,.10,d*.24]} radius={.04} smoothness={3} position={[0,.48,-d*.27]}><meshStandardMaterial color="#eae5da" roughness={.96}/></RoundedBox>
+      <RoundedBox args={[w*.95,.075,d*.57]} radius={.035} smoothness={3} position={[0,.47,d*.17]} castShadow><meshStandardMaterial color="#728a93" roughness={.98}/></RoundedBox>
+    </group>:o.id==="kitchen-counter"?<group>
+      <RoundedBox args={[w,.82,d]} radius={.025} smoothness={3} position={[0,.42,0]} castShadow><meshStandardMaterial color="#a98e6f" roughness={.82}/></RoundedBox>
+      <RoundedBox args={[w,.055,d]} radius={.015} smoothness={2} position={[0,.86,0]} castShadow><meshStandardMaterial color="#e0ded4" roughness={.49}/></RoundedBox>
+      <mesh position={[0,.895,-d*.23]}><boxGeometry args={[w*.68,.014,d*.29]}/><meshStandardMaterial color="#8798a0" metalness={.65} roughness={.28}/></mesh>
+      <mesh position={[0,.90,d*.22]}><boxGeometry args={[w*.70,.02,d*.29]}/><meshStandardMaterial color="#25303b" roughness={.30}/></mesh>
+    </group>:o.id.startsWith("wardrobe-")?<group>
+      <RoundedBox args={[w,1.4,d]} radius={.02} smoothness={3} position={[0,.71,0]} castShadow><meshStandardMaterial color="#9d8166" roughness={.78}/></RoundedBox>
+      <mesh position={[-w*.22,.72,-d*.49]}><boxGeometry args={[.035,.19,.015]}/><meshStandardMaterial color="#d3c4a8" metalness={.5}/></mesh>
+    </group>:o.id.startsWith("wall-partition")?<mesh position={[0,.45,0]} castShadow receiveShadow><boxGeometry args={[w,.9,d]}/><meshStandardMaterial color="#c2b9a9" roughness={.96}/></mesh>:tv?<group>
       <RoundedBox args={[w,.43,d]} radius={.025} smoothness={3} position={[0,.25,0]} castShadow receiveShadow><meshStandardMaterial color="#76533a" roughness={.63}/></RoundedBox>
       {[-1,0,1].map(i=><mesh key={i} position={[i*w*.31,.26,-d*.505]}><boxGeometry args={[w*.29,.31,.012]}/><meshStandardMaterial color={i===0?"#3a302a":"#a27b50"}/></mesh>)}
       <mesh position={[0,.49,0]}><boxGeometry args={[w*.28,.04,d*.62]}/><meshStandardMaterial color="#252a31" metalness={.45}/></mesh>
@@ -148,13 +142,17 @@ function CoverageInstances({snapshot}:{snapshot:SimulationSnapshot}) {
  * The current orthogonal L-shaped plan has one rectangular exterior cutout. */
 function HomeArchitecture({world}:{world:SimulationSnapshot["world"]}){
   const outline=world.floor_outline??[[0,0],[world.width_m,0],[world.width_m,world.height_m],[0,world.height_m]];
-  const cutout=world.obstacles.find(o=>o.id==="outside-floor");
-  const slabs=cutout?[
-    {x:0,y:0,w:world.width_m,d:cutout.y},
-    {x:cutout.width,y:cutout.y,w:world.width_m-cutout.width,d:world.height_m-cutout.y}
-  ]:[{x:0,y:0,w:world.width_m,d:world.height_m}];
+  const shapeKey=JSON.stringify(outline);
+  const shape=useMemo(()=>{
+    const points=JSON.parse(shapeKey) as [number,number][];
+    const s=new Shape();
+    points.forEach(([x,y],i)=>{if(i===0)s.moveTo(x,-y);else s.lineTo(x,-y);});
+    s.closePath();return s;
+  },[shapeKey]);
   return <group>
-    {slabs.map((s,i)=><mesh key={i} position={[s.x+s.w/2,-.12,s.y+s.d/2]} receiveShadow onAfterRender={renderer=>{renderer.domElement.dataset.homeFloorRendered="true";}}><boxGeometry args={[s.w,.10,s.d]}/><meshStandardMaterial color="#a59a87" roughness={.95}/></mesh>)}
+    <mesh position={[0,-.17,0]} rotation={[-Math.PI/2,0,0]} receiveShadow onAfterRender={renderer=>{renderer.domElement.dataset.homeFloorRendered="true";}}>
+      <extrudeGeometry args={[shape,{depth:.10,bevelEnabled:false}]}/><meshStandardMaterial color="#a59a87" roughness={.95}/>
+    </mesh>
     {outline.map(([x,y],i)=>{
       const [nx,ny]=outline[(i+1)%outline.length];
       const dx=nx-x,dy=ny-y,len=Math.hypot(dx,dy);
@@ -176,7 +174,7 @@ function RoomContent({ snapshot, selectedBeam }: { snapshot: SimulationSnapshot;
       <hemisphereLight args={["#e5f1f1","#203039",1.45]} />
       <directionalLight position={[4,9,5]} color="#fff1d9" intensity={2.0} castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={7} shadow-camera-bottom={-7} shadow-normalBias={.025}/>
       <directionalLight position={[-5,3,-4]} color="#a9c5ff" intensity={.65}/>
-      {snapshot.room_layout==="iranian-home"?<><HomeArchitecture world={world}/><HomeRug/></>:<>
+      {snapshot.room_layout&&snapshot.room_layout!=="baseline"?<><HomeArchitecture world={world}/>{snapshot.room_layout==="iranian-home"&&<HomeRug/>}</>:<>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[world.width_m / 2, -0.07, world.height_m / 2]} receiveShadow>
         <planeGeometry args={[world.width_m, world.height_m]} />
         <meshStandardMaterial color="#857b69" roughness={0.92} />
@@ -209,7 +207,7 @@ function RoomContent({ snapshot, selectedBeam }: { snapshot: SimulationSnapshot;
       </mesh>
 
       </>}
-      {world.obstacles.filter(o=>o.id!=="outside-floor").map(obstacle=><Furniture key={obstacle.id} obstacle={obstacle}/>)}
+      {world.obstacles.filter(o=>!o.id.startsWith("outside-floor")).map(obstacle=><Furniture key={obstacle.id} obstacle={obstacle}/>)}
 
       <group position={[world.dock.x, -0.055, world.dock.y]}>
         <mesh receiveShadow>
@@ -258,7 +256,7 @@ function RoomContent({ snapshot, selectedBeam }: { snapshot: SimulationSnapshot;
         pose.x + Math.cos(pose.heading + reading.angle_rad) * reading.distance_m, 0.19,
         pose.y + Math.sin(pose.heading + reading.angle_rad) * reading.distance_m
       ]]} color="#fff4b0" lineWidth={4} />}
-      <Robot snapshot={snapshot} />
+      <LiveVacuum snapshot={snapshot} />
       <OrbitControls
         makeDefault
         target={[world.width_m / 2, 0, world.height_m / 2]}
@@ -278,7 +276,7 @@ function RoomFallback({snapshot,selectedBeam,manual=false}: {snapshot:Simulation
       <polygon points={(w.floor_outline??[[0,0],[w.width_m,0],[w.width_m,w.height_m],[0,w.height_m]]).map(([x,y])=>x+","+y).join(" ")} fill="#655d51" stroke="#c2b9a9" strokeWidth={.05}/>
       {snapshot.room_layout==="iranian-home"&&<rect x={2.32} y={1.47} width={2.8} height={2.1} fill="#753d38" stroke="#d4bb8e" strokeWidth={.04}/> }
       {snapshot.coverage.cleaned_cells.map(([x,y])=><rect key={x+":"+y} x={x*r} y={y*r} width={r} height={r} fill="#3ba68e" opacity={.45}/>)}
-      {w.obstacles.filter(o=>o.id!=="outside-floor").map(o=><rect key={o.id} x={o.x} y={o.y} width={o.width} height={o.height} rx={.025} fill={o.id==="moving-cart"?"#d79459":"#819697"}/>)}
+      {w.obstacles.filter(o=>!o.id.startsWith("outside-floor")).map(o=><rect key={o.id} x={o.x} y={o.y} width={o.width} height={o.height} rx={.025} fill={o.id==="moving-cart"?"#d79459":"#819697"}/>)}
       <circle cx={w.dock.x} cy={w.dock.y} r={.17} fill="#8dd9ca" />
       {snapshot.navigation.path.length>1&&<polyline points={snapshot.navigation.path.map(([x,y])=>((x+.5)*snapshot.occupancy.resolution_m)+","+((y+.5)*snapshot.occupancy.resolution_m)).join(" ")} stroke="#fff4b0" strokeWidth={.035} fill="none"/>}
       {snapshot.sensors.range.filter((_,i)=>i%Math.max(1,Math.ceil(snapshot.sensors.range.length/30))===0).map((beam,i)=><line key={i} x1={pose.x} y1={pose.y} x2={pose.x+Math.cos(pose.heading+beam.angle_rad)*beam.distance_m} y2={pose.y+Math.sin(pose.heading+beam.angle_rad)*beam.distance_m} stroke={beam.hit?"#f5a65b":"#38bdf8"} strokeWidth={.015} opacity={.55}/>)}
@@ -318,7 +316,7 @@ export default function RoomScene({ snapshot, selectedBeam }: RoomSceneProps) {
   const w=snapshot.world;
   const cameraPosition: [number,number,number] = view==="top"
     ? [w.width_m/2,Math.max(w.width_m,w.height_m)*1.6,w.height_m/2+.001]
-    : snapshot.room_layout==="iranian-home" ? [10.1,10.2,-5.6] : [9.6,10.4,11.3];
+    : snapshot.room_layout==="apartment" ? [14,15,-9] : snapshot.room_layout==="iranian-home" ? [10.1,10.2,-5.6] : [9.6,10.4,11.3];
   return <div className="room-surface" dir="ltr">
     <div className="room-view-controls" role="group" aria-label="Room view">
       {(["orbit","top","plan"] as const).map(mode=><button type="button" key={mode}

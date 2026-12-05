@@ -297,3 +297,50 @@ test("sensor atlas distinguishes commercial sensors, actual Python sensing and f
   await next(page).click();
   await expect(page.getByRole("main",{name:/Occupancy Grid Mapping/i})).toBeVisible();
 });
+
+test("live robot uses the shared detailed mesh and retains Python motion",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await jump(page,/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await lab.getByLabel("Live room").selectOption("iranian-home");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
+  await lab.getByLabel("Live algorithm").selectOption("baseline-reactive-avoidance");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  const response=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="single_step");
+  await lab.getByLabel("Step live run").click();
+  const data=await (await response).json();
+  expect(data.tick).toBe(1);
+  expect(data.robot.radius_m).toBeGreaterThan(0);
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-detailed-live-vacuum.png"),animations:"disabled"});
+});
+
+test("four-room apartment uses actual Python plan and rendered nonrectangular floor",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await jump(page,/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  const created=page.waitForResponse(r=>r.url().endsWith("/api/sessions")&&r.request().method()==="POST"&&r.request().postDataJSON().room_layout==="apartment");
+  await lab.getByLabel("Live room").selectOption("apartment");
+  const payload=await (await created).json();
+  expect(payload.snapshot.world.floor_outline).toHaveLength(8);
+  expect(payload.snapshot.world.obstacles).toHaveLength(21);
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-home-floor-rendered","true");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
+  await lab.getByLabel("Step live run").click();
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-apartment-3d.png"),animations:"disabled"});
+  await lab.getByRole("button",{name:"2D",exact:true}).click();
+  await expect(lab.getByRole("img",{name:"Actual Python room state in two dimensions"}).locator("polygon")).toHaveAttribute("points",payload.snapshot.world.floor_outline.map((p:number[])=>p.join(",")).join(" "));
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-apartment-plan.png"),animations:"disabled"});
+});

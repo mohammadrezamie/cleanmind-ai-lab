@@ -269,3 +269,25 @@ def test_route_comparison_is_bounded_and_isolated() -> None:
     source = client.get("/api/algorithms/dijkstra/source").json()
     assert source["code"].startswith("def dijkstra")
     assert "use_heuristic=False" in source["code"]
+
+
+def test_apartment_layout_is_selectable_and_stays_fixed() -> None:
+    created = client.post("/api/sessions", json={"room_layout": "apartment", "beam_count": 180})
+    assert created.status_code == 201
+    payload = created.json()
+    state = payload["snapshot"]
+    assert state["room_layout"] == "apartment"
+    assert len(state["world"]["floor_outline"]) == 8
+    assert len(state["world"]["obstacles"]) == 21
+    path = "/api/sessions/" + payload["session_id"] + "/commands"
+    for command in ("baseline", "coverage", "navigate", "dwa",
+                    "battery_mission", "integrated_mission"):
+        assert client.post(path, json={"command": "reset"}).status_code == 200
+        assert client.post(path, json={"command": command, "target": [10, 5]}).status_code == 200
+        step = client.post(path, json={"command": "single_step"}).json()
+        assert step["tick"] == 1
+        assert step["world"] == state["world"]
+    assert client.post(path, json={"command": "moving_room"}).status_code == 400
+    assert client.post("/api/sessions", json={
+        "room_layout": "apartment", "moving_cart": True,
+    }).status_code == 422
