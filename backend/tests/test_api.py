@@ -213,3 +213,24 @@ def test_perception_experiment_is_seeded_bounded_and_isolated() -> None:
     for invalid in ({"steps": 31}, {"noise_std_m": 0.2}, {"beam_count": 1}):
         assert client.post("/api/perception", json=invalid).status_code == 422
     assert client.get("/api/algorithms/range-sensor/source").json()["code"].startswith("def scan")
+
+
+def test_route_comparison_is_bounded_and_isolated() -> None:
+    from cleanmind.api import SESSIONS
+
+    before = len(SESSIONS)
+    response = client.post("/api/route-comparison", json={"scenario": "furnished"})
+    assert response.status_code == 200
+    result = response.json()
+    assert result == client.post("/api/route-comparison", json={}).json()
+    a, d = result["results"]
+    assert a["cost"] == d["cost"]
+    assert a["expanded_count"] == len(a["explored"])
+    assert d["expanded_count"] == len(d["explored"])
+    blocked = client.post("/api/route-comparison", json={"scenario": "blocked"}).json()
+    assert all(r["status"] == "no_path" for r in blocked["results"])
+    assert client.post("/api/route-comparison", json={"scenario": "invalid"}).status_code == 422
+    assert len(SESSIONS) == before
+    source = client.get("/api/algorithms/dijkstra/source").json()
+    assert source["code"].startswith("def dijkstra")
+    assert "use_heuristic=False" in source["code"]
