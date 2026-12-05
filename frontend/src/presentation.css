@@ -345,9 +345,11 @@ body:has(.guided-deck) {margin:0;overflow:hidden;background:#080e12;}
 .guided-deck .battle-stage .battle-playback {margin:6px 0;}
 .guided-deck .battle-stage .battle-protocol {margin:6px 0;}
 .guided-deck .battle-stage:not(.guided-battle-results) .battle-scene {height:300px;}
-.guided-deck .guided-battle-results .battle-chart {max-height:220px;}
+.guided-deck .guided-battle-results .battle-chart {max-height:180px;}
 .guided-deck .guided-battle-results .battle-metrics div {padding:8px;}
 .guided-deck .guided-battle-results .battle-summary {padding-top:6px;}
+.guided-deck .guided-battle-results .battle-coverage {margin:6px 0;}
+.guided-deck .guided-battle-results .battle-run {padding-top:6px;}
 
 /* Match the physical visual-left, narrative-right classroom composition. */
 .guided-deck .localization-grid > section {grid-column:1;grid-row:1;}
