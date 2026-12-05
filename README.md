@@ -48,11 +48,11 @@ These are initial architecture decisions. Any change must preserve the core cont
 
 ## Project status
 
-**Foundation / specification phase.** The repository has been initialized and the product contract is being recorded before implementation. No algorithm or simulator should be described as implemented until its code and tests exist.
+**Phase 1 in progress — Python simulation core.** The headless engine, geometry, range sensor, baseline scenario, CLI demo, and initial tests are available on the feat/python-simulation-core branch. The frontend and advanced planning algorithms are not implemented yet.
 
 ## Quick start
 
-Run instructions will be added when the first runnable vertical slice is implemented. The intended classroom workflow is a single local launch command that opens the presentation in a browser.
+The current headless Python core setup and test commands are documented in [backend/README.md](backend/README.md). A single-command browser launch will be added with the first frontend/API vertical slice.
 
 ## Language policy
 
