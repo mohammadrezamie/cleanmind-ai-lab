@@ -153,3 +153,19 @@ test("battery lesson displays real return plan and math", async ({ page }) => {
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await expect(battery).toContainText("19.0%");
 });
+
+
+test("integrated mission uses moving cart, battery and actual supervisor source", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Presentation chapters" }).getByRole("button", { name: "Integrated Autonomous Mission", exact: true }).click();
+  await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
+  await expect(page.getByLabel("Battery mission status")).toContainText("19.0%");
+  await expect(page.getByLabel("Integrated controller")).toContainText("Cart yields: 0");
+  await page.getByRole("button", { name: "Step", exact: true }).click();
+  await expect(page.getByLabel("Integrated controller")).toContainText("Controller: tracking");
+  await page.getByRole("button", { name: "Mathematics", exact: true }).click();
+  await expect(page.getByLabel("Mathematical formula")).toContainText("Safe");
+  await page.getByRole("button", { name: "Related Python code" }).click();
+  await expect(page.getByLabel("Actual Python source")).toContainText("def supervise_waypoint");
+});

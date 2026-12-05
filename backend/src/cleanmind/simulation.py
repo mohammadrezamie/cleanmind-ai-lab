@@ -571,12 +571,13 @@ class SimulationEngine:
                     self._mission_stop("local_recovery_blocked")
                     return 0.0, 0.0
                 if result.mode == "dwa_recovery":
-                    self._recovery_ticks += 1
                     self._consecutive_recovery += 1
                     if self._consecutive_recovery > 40:
                         self._supervisor_mode = "recovery_timeout"
+                        self._supervisor_decision = replace(result.decision, selected=None)
                         self._mission_stop("local_recovery_timeout")
                         return 0.0, 0.0
+                    self._recovery_ticks += 1
                 else:
                     self._consecutive_recovery = 0
                 return result.command

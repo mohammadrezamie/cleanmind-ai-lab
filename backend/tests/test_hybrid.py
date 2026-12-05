@@ -53,3 +53,24 @@ def test_integrated_static_return_and_resume() -> None:
     assert state["metrics"]["blocked_motion_events"] == 0
     assert engine.apply_command("baseline")["local_supervisor"]["enabled"] is False
     assert engine.reset()["local_supervisor"]["enabled"] is False
+
+
+def test_moving_cart_integrated_mission_replay() -> None:
+    config = create_baseline_config()
+    config = replace(config, moving_cart=True, initial_battery_percent=19,
+                     sensor=replace(config.sensor, beam_count=180))
+    def run():
+        engine = SimulationEngine(config)
+        engine.apply_command("integrated_mission")
+        engine.start()
+        states = []
+        for _ in range(120):
+            state = engine.step(0.2)
+            states.append(state)
+            if not state["running"]:
+                break
+        assert state["scenario"] == "moving-room"
+        assert state["dynamic_environment"]["cart_time_s"] > 0
+        assert state["metrics"]["blocked_motion_events"] >= 0
+        return states
+    assert run() == run()

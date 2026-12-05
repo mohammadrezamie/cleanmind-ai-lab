@@ -44,6 +44,7 @@ class CreateSessionRequest(BaseModel):
     seed: int = 7
     beam_count: int = Field(default=24, ge=24, le=180)
     initial_battery_percent: float = Field(default=100.0, ge=0.0, le=100.0)
+    moving_cart: bool = False
 
 
 class CommandRequest(BaseModel):
@@ -218,7 +219,7 @@ async def create_session(request: CreateSessionRequest) -> dict[str, object]:
     config = create_baseline_config()
     config = replace(
         config, sensor=replace(config.sensor, beam_count=request.beam_count),
-        initial_battery_percent=request.initial_battery_percent,
+        initial_battery_percent=request.initial_battery_percent, moving_cart=request.moving_cart,
     )
     engine = SimulationEngine(config=config, seed=request.seed)
     SESSIONS[session_id] = engine
