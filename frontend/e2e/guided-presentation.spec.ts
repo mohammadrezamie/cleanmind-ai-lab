@@ -48,6 +48,7 @@ test("guided Next and Previous reveal content before changing slides",async({pag
   await next(page).click();
   await expect(page.getByRole("main",{name:"Robot anatomy"})).toBeVisible();
   await expect(page.getByLabel("Slide step")).toContainText("1 /");
+  await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-robot-rendered","true");
   await page.screenshot({path:testInfo.outputPath("guided-anatomy.png"),animations:"disabled"});
   await previous(page).click();
   await expect(step).toHaveText("4 / 4");
@@ -118,6 +119,7 @@ for(const [name,count] of auditChapters){
         throw new Error(name+" step "+(n+1)+": "+JSON.stringify(detail),{cause:error});
       }
       if(n===count-1){
+        if(name==="Opening"||name==="Robot anatomy")await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-robot-rendered","true");
         await page.screenshot({path:testInfo.outputPath("guided-"+name.replace(/[^a-z0-9]+/gi,"-")+".png"),animations:"disabled"});
         await page.setViewportSize({width:1920,height:1080});
         await fit(page);
