@@ -294,3 +294,27 @@ def test_apartment_layout_is_selectable_and_stays_fixed() -> None:
     assert client.post("/api/sessions", json={
         "room_layout": "apartment", "moving_cart": True,
     }).status_code == 422
+
+
+def test_range_telemetry_reports_actual_sensor_configuration() -> None:
+    result = client.post("/api/perception", json={
+        "beam_count": 90, "noise_std_m": 0.05, "steps": 2,
+    })
+    assert result.status_code == 200
+    payload = result.json()
+    sensors = payload["snapshot"]["sensors"]
+    config = sensors["range_config"]
+    assert config == {"beam_count": 90, "max_range_m": payload["max_range_m"],
+                      "noise_std_m": 0.05}
+    assert len(sensors["range"]) == config["beam_count"]
+    assert all(0 <= reading["distance_m"] <= config["max_range_m"]
+               for reading in sensors["range"])
+    created = client.post("/api/sessions", json={"beam_count": 180, "room_layout": "apartment"})
+    assert created.status_code == 201
+    session = created.json()
+    initial = session["snapshot"]["sensors"]["range_config"]
+    stepped = client.post("/api/sessions/" + session["session_id"] + "/commands",
+                          json={"command": "single_step"})
+    assert stepped.status_code == 200
+    assert stepped.json()["sensors"]["range_config"] == initial
+    assert initial["beam_count"] == 180

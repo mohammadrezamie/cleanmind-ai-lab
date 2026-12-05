@@ -21,3 +21,7 @@
 .guided-deck .sensor-console-legend{font-size:12px;}
 .guided-deck .robot-pov-note{font-size:18px;}
 @media(max-width:850px){.presentation-root:not(.guided-deck) .sensor-console{width:min(240px,45%);padding:6px;}}
+
+.sensor-console-config,.sensor-console-selected{padding-top:5px;margin-top:5px;border-top:1px solid #6989a94c;font-size:10px;color:#c5d5e7;}
+.sensor-console-selected{color:#fff4b0;}
+.guided-deck .sensor-console-config,.guided-deck .sensor-console-selected{font-size:13px;}
