@@ -89,7 +89,7 @@ The [owner-approved experience and storyboard](docs/PRESENTATION_EXPERIENCE.md) 
 
 ### Classroom presentation sequence
 
-The development storyboard has 14 core chapters (28 minutes planned) and two optional appendix views. The chapter overview groups slides by proposed presenter assignment; /?view=lab still opens the full lab. The conclusion marks the end of the core presentation. Projector and offline rehearsal remain release gates.
+The development storyboard has 19 core chapters (30 minutes planned) and two optional appendix views. The chapter overview groups slides by presenter role; /?view=lab still opens the full lab. The final live simulation follows the conclusion, then the grouped references end the presentation. PR #33 passed all five exact-head workflows. Projector and offline rehearsal remain release gates. See [final structure](docs/FINAL_PRESENTATION_STRUCTURE.md) and [final live simulation](docs/FINAL_LIVE_SIMULATION.md).
 
 ## Prepared classroom launch (development)
 
@@ -98,3 +98,7 @@ On Windows, run `scripts/prepare-classroom.ps1` once online to install dependenc
 ## Windows x64 portable classroom (release candidate)
 
 The Windows Portable Package workflow builds an unsigned PyInstaller onedir package from the exact current revision. Extract the entire ZIP, keep `_internal` beside `CleanMind.exe`, then double-click the EXE. The default browser opens the guided deck on loopback. Python and Node are not required on the target machine. Successful Windows runs publish the tested ZIP and SHA-256 checksum as Actions artifacts. This candidate is not a stable release until verified on the latest revision and rehearsed on the target laptop. See [portable instructions](packaging/PORTABLE_README.txt).
+
+## Visual identity
+
+See [visual identity](docs/VISUAL_IDENTITY.md) for the new editorial palette, separate data semantics, framing and acceptance criteria. The room material update is not the final Iranian-inspired interior design.
