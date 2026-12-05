@@ -100,3 +100,8 @@ def test_engine_rejects_invalid_configuration() -> None:
             initial_pose=baseline_start_pose(),
             robot_radius_m=0.0,
         )
+    with pytest.raises(ValueError):
+        SimulationConfig(
+            world=create_baseline_config().world,
+            initial_pose=Pose(float("nan"), 1.0, 0.0),
+        )
