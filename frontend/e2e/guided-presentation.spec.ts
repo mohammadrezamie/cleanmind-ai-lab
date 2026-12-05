@@ -375,6 +375,7 @@ test("complete apartment uses actual Python plan and rendered nonrectangular flo
   await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
   await fit(page);
   await expect(lab.locator("canvas")).toHaveAttribute("data-room-finishes-rendered","true");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-home-rug-rendered","true");
   await page.screenshot({path:testInfo.outputPath("guided-apartment-3d.png"),animations:"disabled"});
   expect(payload.snapshot.world.obstacles.map((o:{id:string})=>o.id)).toEqual(expect.arrayContaining(["bath-shower","wc-toilet","bath-basin","wc-basin"]));
   await lab.getByRole("button",{name:"2D",exact:true}).click();
@@ -382,6 +383,7 @@ test("complete apartment uses actual Python plan and rendered nonrectangular flo
   await fit(page);
   await expect(lab.locator("[data-room-label]")).toHaveCount(7);
   await expect(lab.locator("[data-room-label=wc]")).toHaveText("سرویس بهداشتی");
+  await expect(lab.locator("[data-apartment-rug]")).toBeVisible();
   await page.screenshot({path:testInfo.outputPath("guided-apartment-plan.png"),animations:"disabled"});
 });
 
@@ -513,6 +515,7 @@ test("live console reflects Python measurements and robot POV follows the same s
       return !!v&&!!d&&v.x+v.width<=d.x+1&&v.width>0&&d.width>0;
     }).toBe(true);
     await fit(page);
+    await expect.poll(async()=>{const c=await console.boundingBox(),d=await dock.boundingBox();return !!c&&!!d&&c.y>=d.y-1&&c.y+c.height<=d.y+d.height+1;}).toBe(true);
     await page.screenshot({path:testInfo.outputPath("guided-docked-console-"+dimensions.width+".png"),animations:"disabled"});
   }
   await page.setViewportSize({width:1280,height:720});

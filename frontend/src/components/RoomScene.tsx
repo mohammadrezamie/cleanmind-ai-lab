@@ -1,6 +1,6 @@
 import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
-import { CanvasTexture, Object3D, PerspectiveCamera, Shape, SRGBColorSpace, Vector3, type InstancedMesh } from "three";
+import { CanvasTexture, Object3D, PerspectiveCamera, RepeatWrapping, Shape, SRGBColorSpace, Vector3, type InstancedMesh } from "three";
 import "./homeScene.css";
 import LiveVacuum from "./LiveVacuum";
 import SensorConsole from "./SensorConsole";
@@ -64,16 +64,29 @@ function Furniture({obstacle:o}:{obstacle:Obstacle}) {
       <RoundedBox args={[w,.23,d]} radius={.045} smoothness={3} position={[0,.135,0]} castShadow receiveShadow><meshStandardMaterial color="#655447" roughness={.75}/></RoundedBox>
       <RoundedBox args={[w*.96,.20,d*.91]} radius={.055} smoothness={3} position={[0,.34,d*.025]} castShadow receiveShadow><meshStandardMaterial color="#ded9cc" roughness={.98}/></RoundedBox>
       <RoundedBox args={[w,.65,.10]} radius={.035} smoothness={3} position={[0,.36,-d*.5+.05]} castShadow><meshStandardMaterial color="#94785f" roughness={.86}/></RoundedBox>
-      <RoundedBox args={[w*.87,.10,d*.24]} radius={.04} smoothness={3} position={[0,.48,-d*.27]}><meshStandardMaterial color="#eae5da" roughness={.96}/></RoundedBox>
-      <RoundedBox args={[w*.95,.075,d*.57]} radius={.035} smoothness={3} position={[0,.47,d*.17]} castShadow><meshStandardMaterial color="#728a93" roughness={.98}/></RoundedBox>
+      {Array.from({length:o.id==="bed-main"?2:1},(_,i,all)=><RoundedBox key={i} args={[w*.86/all.length,.115,d*.22]} radius={.045} smoothness={4} position={[(i-(all.length-1)/2)*w*.45,.49,-d*.26]} castShadow><meshStandardMaterial color="#ece5d7" roughness={.96}/></RoundedBox>)}
+      <RoundedBox args={[w*.95,.095,d*.60]} radius={.035} smoothness={3} position={[0,.48,d*.155]} castShadow><meshStandardMaterial color={o.id==="bed-main"?"#637e83":"#b58d72"} roughness={.98}/></RoundedBox>
+      <RoundedBox args={[w*.95,.035,d*.11]} radius={.012} smoothness={2} position={[0,.542,-d*.085]}><meshStandardMaterial color="#d4c6ad" roughness={.95}/></RoundedBox>
+      {[-1,0,1].map(i=><mesh key={i} position={[w*.26*i,.53,d*.19]}><boxGeometry args={[.012,.006,d*.43]}/><meshStandardMaterial color="#f0e2c9" transparent opacity={.35}/></mesh>)}
     </group>:o.id==="kitchen-counter"?<group>
       <RoundedBox args={[w,.82,d]} radius={.025} smoothness={3} position={[0,.42,0]} castShadow><meshStandardMaterial color="#a98e6f" roughness={.82}/></RoundedBox>
       <RoundedBox args={[w,.055,d]} radius={.015} smoothness={2} position={[0,.86,0]} castShadow><meshStandardMaterial color="#e0ded4" roughness={.49}/></RoundedBox>
-      <mesh position={[0,.895,-d*.23]}><boxGeometry args={[w*.68,.014,d*.29]}/><meshStandardMaterial color="#8798a0" metalness={.65} roughness={.28}/></mesh>
-      <mesh position={[0,.90,d*.22]}><boxGeometry args={[w*.70,.02,d*.29]}/><meshStandardMaterial color="#25303b" roughness={.30}/></mesh>
+      {[-1,0,1].map(i=><group key={i} position={[w*.495,.42,i*d*.32]}>
+        <mesh><boxGeometry args={[.008,.70,d*.30]}/><meshStandardMaterial color="#b49d80" roughness={.84}/></mesh>
+        <mesh position={[.012,.28,0]}><boxGeometry args={[.014,.018,d*.12]}/><meshStandardMaterial color="#625b52" metalness={.55} roughness={.3}/></mesh>
+      </group>)}
+      <RoundedBox args={[w*.68,.022,d*.29]} radius={.015} smoothness={2} position={[0,.902,-d*.23]}><meshStandardMaterial color="#a6b0b3" metalness={.65} roughness={.28}/></RoundedBox>
+      <RoundedBox args={[w*.49,.009,d*.21]} radius={.008} smoothness={2} position={[0,.917,-d*.23]}><meshStandardMaterial color="#455661" metalness={.48} roughness={.3}/></RoundedBox>
+      <mesh position={[-w*.28,.98,-d*.23]}><cylinderGeometry args={[.015,.018,.17,12]}/><meshStandardMaterial color="#a7b3bd" metalness={.8} roughness={.24}/></mesh>
+      <mesh position={[-w*.18,1.065,-d*.23]}><boxGeometry args={[w*.23,.025,.025]}/><meshStandardMaterial color="#a7b3bd" metalness={.8} roughness={.24}/></mesh>
+      <RoundedBox args={[w*.70,.02,d*.29]} radius={.008} smoothness={2} position={[0,.90,d*.22]}><meshStandardMaterial color="#25303b" roughness={.30}/></RoundedBox>
+      {[-1,1].flatMap(x=>[-1,1].map(z=><mesh key={x+":"+z} position={[x*w*.16,.914,d*.22+z*d*.075]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[w*.10,w*.115,24]}/><meshStandardMaterial color="#a3aeb1" roughness={.5}/></mesh>))}
     </group>:o.id.startsWith("wardrobe-")?<group>
       <RoundedBox args={[w,1.4,d]} radius={.02} smoothness={3} position={[0,.71,0]} castShadow><meshStandardMaterial color="#9d8166" roughness={.78}/></RoundedBox>
-      <mesh position={[-w*.22,.72,-d*.49]}><boxGeometry args={[.035,.19,.015]}/><meshStandardMaterial color="#d3c4a8" metalness={.5}/></mesh>
+      {[-1,1].map(side=><group key={side} position={[side*w*.25,.71,-d*.492]}>
+        <mesh><boxGeometry args={[w*.47,1.30,.012]}/><meshStandardMaterial color="#b59a7d" roughness={.84}/></mesh>
+        <mesh position={[-side*w*.10,0,-.013]}><boxGeometry args={[.023,.20,.014]}/><meshStandardMaterial color="#d3c4a8" metalness={.5}/></mesh>
+      </group>)}
     </group>:o.id.startsWith("wall-partition")?<mesh position={[0,.45,0]} castShadow receiveShadow><boxGeometry args={[w,.9,d]}/><meshStandardMaterial color="#c2b9a9" roughness={.96}/></mesh>:tv?<group>
       <RoundedBox args={[w,.43,d]} radius={.025} smoothness={3} position={[0,.25,0]} castShadow receiveShadow><meshStandardMaterial color="#76533a" roughness={.63}/></RoundedBox>
       {[-1,0,1].map(i=><mesh key={i} position={[i*w*.31,.26,-d*.505]}><boxGeometry args={[w*.29,.31,.012]}/><meshStandardMaterial color={i===0?"#3a302a":"#a27b50"}/></mesh>)}
@@ -88,7 +101,11 @@ function Furniture({obstacle:o}:{obstacle:Obstacle}) {
       <RoundedBox args={[w,.27,d]} radius={Math.min(.065,w/8,d/8)} smoothness={3} position={[0,.155,0]} castShadow receiveShadow><meshStandardMaterial color="#9d8c79" roughness={.94}/></RoundedBox>
       <RoundedBox args={[w,.43,d*.23]} radius={.04} smoothness={3} position={[0,.40,-d*.385]} castShadow><meshStandardMaterial color="#6c645d" roughness={.91}/></RoundedBox>
       {[-1,1].map(side=><RoundedBox key={side} args={[w*.12,.31,d*.88]} radius={.04} smoothness={3} position={[side*w*.44,.34,0]} castShadow><meshStandardMaterial color="#817368" roughness={.95}/></RoundedBox>)}
-      {Array.from({length:sofa?3:1},(_,i)=><RoundedBox key={i} args={[w*.75/(sofa?3:1),.115,d*.66]} radius={.035} smoothness={3} position={[(i-((sofa?3:1)-1)/2)*w*.76/(sofa?3:1),.345,d*.055]} castShadow><meshStandardMaterial color="#c5b5a2" roughness={.98}/></RoundedBox>)}
+      {Array.from({length:sofa?3:1},(_,i)=><group key={i} position={[(i-((sofa?3:1)-1)/2)*w*.76/(sofa?3:1),0,0]}>
+        <RoundedBox args={[w*.75/(sofa?3:1),.115,d*.66]} radius={.035} smoothness={3} position={[0,.345,d*.055]} castShadow><meshStandardMaterial color="#c5b5a2" roughness={.98}/></RoundedBox>
+        <RoundedBox args={[w*.73/(sofa?3:1),.33,d*.17]} radius={.035} smoothness={3} position={[0,.52,-d*.25]} rotation={[-.11,0,0]} castShadow><meshStandardMaterial color="#b0a18d" roughness={.99}/></RoundedBox>
+      </group>)}
+      {sofa&&[-1,1].map(side=><RoundedBox key={side} args={[w*.17,.25,d*.14]} radius={.04} smoothness={4} position={[side*w*.28,.50,-d*.06]} rotation={[-.18,0,side*.12]} castShadow><meshStandardMaterial color={side===1?"#ac775b":"#607b83"} roughness={.99}/></RoundedBox>)}
     </group>:table?<group>
       {[-1,1].flatMap(x=>[-1,1].map(z=><mesh key={x+":"+z} position={[x*w*.40,dining?.36:.26,z*d*.40]} castShadow><boxGeometry args={[w*.08,dining?.72:.52,d*.08]}/><meshStandardMaterial color="#384a4b" roughness={.7}/></mesh>))}
       <RoundedBox args={[w,.075,d]} radius={.025} smoothness={3} position={[0,dining?.75:.54,0]} castShadow receiveShadow><meshStandardMaterial color="#9d754e" roughness={.77}/></RoundedBox>
@@ -102,7 +119,7 @@ function Furniture({obstacle:o}:{obstacle:Obstacle}) {
 
 /** Original geometric carpet ornament; a visual-only flat surface below
  * the actual coverage overlay. No external texture, or rug collision model. */
-function HomeRug(){
+function HomeRug({apartment=false}:{apartment?:boolean}={}){
   const texture=useMemo(()=>{
     const canvas=document.createElement("canvas");
     canvas.width=1024;canvas.height=768;
@@ -122,8 +139,8 @@ function HomeRug(){
     const result=new CanvasTexture(canvas);result.colorSpace=SRGBColorSpace;result.anisotropy=4;return result;
   },[]);
   useEffect(()=>()=>{texture?.dispose();},[texture]);
-  return <mesh position={[3.72,-.060,2.52]} rotation={[-Math.PI/2,0,0]} receiveShadow onAfterRender={renderer=>{renderer.domElement.dataset.homeRugRendered="true";}}>
-    <planeGeometry args={[2.8,2.1]}/><meshStandardMaterial map={texture??undefined} color={texture?"#ffffff":"#753d38"} roughness={1}/>
+  return <mesh position={apartment?[2.35,-.060,1.72]:[3.72,-.060,2.52]} rotation={[-Math.PI/2,0,0]} receiveShadow onAfterRender={renderer=>{renderer.domElement.dataset.homeRugRendered="true";}}>
+    <planeGeometry args={apartment?[2.65,1.75]:[2.8,2.1]}/><meshStandardMaterial map={texture??undefined} color={texture?"#ffffff":"#753d38"} roughness={1}/>
   </mesh>;
 }
 
@@ -165,14 +182,32 @@ function ZoneSurface({zone}:{zone:NonNullable<SimulationSnapshot["world"]["zones
     const c=canvas.getContext("2d");
     if(!c)return null;
     c.fillStyle=finishColors[zone.finish];c.fillRect(0,0,256,256);
+    // Two-metre material swatch, repeated in world metres. Deterministic
+    // local pattern, no network resource or random per-frame changes.
     const spacing=zone.finish==="wood"?32:64;
-    c.strokeStyle=zone.finish==="wood"?"#8e775f":"#8ca2a3";
-    c.lineWidth=1.5;
-    for(let i=0;i<256;i+=spacing){c.beginPath();c.moveTo(0,i);c.lineTo(256,i);c.stroke();}
-    if(zone.finish!=="wood"){for(let i=0;i<256;i+=spacing){c.beginPath();c.moveTo(i,0);c.lineTo(i,256);c.stroke();}}
-    else{for(let i=0;i<8;i++){const y=i*32;const x=(i*93)%256;c.beginPath();c.moveTo(x,y);c.lineTo(x,y+32);c.stroke();}}
-    const t=new CanvasTexture(canvas);t.colorSpace=SRGBColorSpace;return t;
-  },[zone.finish]);
+    const wood=["#bca68a","#a99071","#b49b7c","#c1ac92","#b7a085"];
+    const tile=zone.finish==="tile"?["#bfdddd","#c9e2e0","#b1d0d0"]:["#c4c0b5","#d0cbbf","#b9b6ad"];
+    if(zone.finish==="wood"){
+      for(let y=0;y<256;y+=spacing){
+        c.fillStyle=wood[(y/spacing)%wood.length];c.fillRect(0,y,256,spacing);
+        for(let j=0;j<7;j++){
+          c.strokeStyle=j%2?"#ede0cc45":"#80684d35";c.lineWidth=.6;
+          c.beginPath();c.moveTo(0,y+3+j*4);c.bezierCurveTo(85,y+4+j*4,170,y+2+j*4,256,y+3+j*4);c.stroke();
+        }
+        c.strokeStyle="#806b536b";c.lineWidth=1.3;
+        c.beginPath();c.moveTo(0,y);c.lineTo(256,y);c.stroke();
+        const joint=(y*3+71)%128;
+        for(const x of [joint,joint+128]){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+spacing);c.stroke();}
+      }
+    }else{
+      for(let y=0;y<256;y+=64)for(let x=0;x<256;x+=64){
+        c.fillStyle=tile[(x/64+2*y/64)%tile.length];c.fillRect(x,y,64,64);
+        c.strokeStyle="#82908d55";c.lineWidth=1.5;c.strokeRect(x,y,64,64);
+        c.strokeStyle="#f1f0e844";c.beginPath();c.moveTo(x+2,y+61);c.lineTo(x+61,y+2);c.stroke();
+      }
+    }
+    const t=new CanvasTexture(canvas);t.colorSpace=SRGBColorSpace;t.wrapS=t.wrapT=RepeatWrapping;t.repeat.set(zone.width/2,zone.height/2);t.anisotropy=4;return t;
+  },[zone.finish,zone.width,zone.height]);
   useEffect(()=>()=>texture?.dispose(),[texture]);
   return <mesh position={[zone.x+zone.width/2,-.064,zone.y+zone.height/2]} rotation={[-Math.PI/2,0,0]} receiveShadow onAfterRender={renderer=>{renderer.domElement.dataset.roomFinishesRendered="true";}}>
     <planeGeometry args={[zone.width,zone.height]}/><meshStandardMaterial color={texture?"#ffffff":finishColors[zone.finish]} map={texture??undefined} roughness={.93}/>
@@ -252,7 +287,7 @@ function RoomContent({ snapshot, selectedBeam, robotView=false, fitView }: { sna
       <hemisphereLight args={["#e5f1f1","#203039",1.45]} />
       <directionalLight position={[4,9,5]} color="#fff1d9" intensity={2.0} castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={7} shadow-camera-bottom={-7} shadow-normalBias={.025}/>
       <directionalLight position={[-5,3,-4]} color="#a9c5ff" intensity={.65}/>
-      {snapshot.room_layout&&snapshot.room_layout!=="baseline"?<><HomeArchitecture world={world}/>{snapshot.room_layout==="iranian-home"&&<HomeRug/>}</>:<>
+      {snapshot.room_layout&&snapshot.room_layout!=="baseline"?<><HomeArchitecture world={world}/>{(snapshot.room_layout==="iranian-home"||snapshot.room_layout==="apartment")&&<HomeRug apartment={snapshot.room_layout==="apartment"}/>}</>:<>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[world.width_m / 2, -0.07, world.height_m / 2]} receiveShadow>
         <planeGeometry args={[world.width_m, world.height_m]} />
         <meshStandardMaterial color="#857b69" roughness={0.92} />
@@ -355,6 +390,7 @@ function RoomFallback({snapshot,selectedBeam,manual=false}: {snapshot:Simulation
     <svg viewBox={`0 0 ${w.width_m} ${w.height_m}`} role="img" aria-label="Actual Python room state in two dimensions">
       <polygon points={(w.floor_outline??[[0,0],[w.width_m,0],[w.width_m,w.height_m],[0,w.height_m]]).map(([x,y])=>x+","+y).join(" ")} fill="#655d51" stroke="#c2b9a9" strokeWidth={.05}/>
       {snapshot.room_layout==="iranian-home"&&<rect x={2.32} y={1.47} width={2.8} height={2.1} fill="#753d38" stroke="#d4bb8e" strokeWidth={.04}/> }
+      {snapshot.room_layout==="apartment"&&<rect x={1.025} y={.845} width={2.65} height={1.75} fill="#753d38" stroke="#d4bb8e" strokeWidth={.04} data-apartment-rug="true"/>}
       {w.zones?.map(z=><rect key={z.room_id} x={z.x} y={z.y} width={z.width} height={z.height} fill={finishColors[z.finish]}/>)}
       {snapshot.coverage.cleaned_cells.map(([x,y])=><rect key={x+":"+y} x={x*r} y={y*r} width={r} height={r} fill="#3ba68e" opacity={.45}/>)}
       {w.obstacles.filter(o=>!o.id.startsWith("outside-floor")).map(o=><rect key={o.id} x={o.x} y={o.y} width={o.width} height={o.height} rx={.025} fill={o.id==="moving-cart"?"#d79459":"#819697"}/>)}
