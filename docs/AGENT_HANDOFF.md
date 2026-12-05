@@ -1,150 +1,33 @@
 # CleanMind AI Lab — Agent Handoff
 
-> Read this file first when taking over the project. It is the canonical continuity checkpoint. Verify the current branch and PR head before editing.
+Read [PROJECT_SPEC.md](PROJECT_SPEC.md), [ARCHITECTURE.md](ARCHITECTURE.md), [ALGORITHMS.md](ALGORITHMS.md), [PRESENTATION_PLAN.md](PRESENTATION_PLAN.md), and [ROADMAP.md](ROADMAP.md) before editing. These documents define the final 25–30 minute classroom deliverable and acceptance criteria.
 
-## 1. Repository and checkpoint
+## Checkpoint — 2026-12-05
 
-- Repository: https://github.com/mohammadrezamie/cleanmind-ai-lab
-- Default branch: main
-- Visibility: Public
-- Checkpoint date: 2026-12-05
-- Current milestone: Phase 2 — first end-to-end 3D web simulator.
-- Active development branch: feat/first-3d-web-simulator.
-- Validated implementation checkpoint before this handoff refresh: 86a9e79d394a719c27266a30d8a4d32b3496e88c.
-- Phase 1 merge commit on main: dd4c44b1c06ce745b103c06a3614c348fb7af03d.
-- Phase 1 PR #2: https://github.com/mohammadrezamie/cleanmind-ai-lab/pull/2 (merged).
-- Phase 2 issue #3: https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/3.
-- Phase 3 issue #4: https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/4.
+- Phase 1 merged via PR #2.
+- Phase 2 merged via [PR #5](https://github.com/mohammadrezamie/cleanmind-ai-lab/pull/5) at 6762e67bfa2d78c698fd9e1d8fc74ef4a8ab5491. All four checks on PR head aba46421fe0e4b2f7f7ba2ff54484914ac9dbd05 succeeded: [Python](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47476473737), [frontend](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47476473709), [browser](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47476473730), [Windows launcher](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47476473700).
+- Phase 3 tracker: [issue #4](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/4).
+- Active branch: feat/occupancy-grid-astar. Inspect its actual head and open PR before editing.
+- Phase 3A implementation commits: 8baa50d8a4f66f00168fa848bdc4d95817a6bf3a (core), 2d861cd9f6319f31ba4f8a1c6e1f8d5f37ff4bb2 (API and browser).
+- Windows development launch: run scripts/start-dev.ps1 from repo root. Initial setup requires internet; offline restart still needs verification.
 
-## 2. Mission and non-negotiable requirements
+## Phase 3A work
 
-Build a polished, interactive, local-first web application for a 25–30 minute university presentation about the AI and autonomous decision-making methods used in robotic vacuum cleaners.
+Added Python occupancy-grid mapping from range observations, DDA ray traversal, bounded per-scan log-odds updates, live inferred map telemetry, separate browser map and exact source selector. The mapper assumes known pose and rectangular map extents, not ground-truth furniture geometry. It is not SLAM.
 
-The application itself is the presentation. It must combine a guided presentation, live 3D simulation, real Python algorithms, an exact source viewer, source-linked explanations, sensor visualization, maps, metrics, and a sourced comparison of real robotic-vacuum product families.
+Added standalone Python A* with cardinal and optional diagonal movement, octile/Manhattan heuristics, no diagonal corner cutting, explored/frontier traces, and randomized tests against a Dijkstra reference. A* does not yet control the robot and has no footprint inflation adapter yet.
 
-Critical user requirements:
+Tests are authored but must be verified on the exact branch head. Do not mark the phase complete until the corresponding CI and integration gates pass.
 
-1. All showcased robot-intelligence and planning algorithms must be implemented in Python. The user knows Python and needs to explain the code in class.
-2. Frontend technology is unrestricted; choose it for quality, maintainability, and presentation performance.
-3. The Python algorithms shown to the audience must be the same implementations controlling the simulator. No fake animation, hardcoded metrics, or duplicated planning logic in TypeScript.
-4. The design must have excellent typography, a serious colour system, restrained animation, and meaningful 3D visuals.
-5. Keep technical terms and algorithm names in English. UI may support Persian and English.
-6. Quality is more important than quantity. Focus on a small set of deeply explained, well-tested algorithms.
-7. No LLM, hosted AI API, cloud agent, or internet dependency during the classroom presentation.
-8. Keep this file and the roadmap current so a different agent can take over without asking the user to repeat requirements.
+## Next actions
 
-## 3. Current architecture
+1. Inspect CI and fix actual failures; independently review mapper edge cases and A* oracle tests.
+2. Connect A* to a conservative traversability mask derived from occupancy probabilities and robot footprint, expose target/route/search traces, then execute waypoints in Python. Unknown cells are not free. Distinguish path preview from control.
+3. Add systematic coverage, DWA, deterministic moving obstacles, battery-aware docking and resume; preserve the baseline for fair comparisons.
+4. Add synchronized source annotations, bilingual presentation chapters, sourced real-world research and rehearsal/fallback packaging per the roadmap.
 
-- Frontend: React, TypeScript, Vite.
-- 3D rendering: Three.js through React Three Fiber and Drei.
-- Python runtime: Python 3.11+.
-- Local API: FastAPI.
-- Live state: WebSocket snapshots from Python to the browser.
-- Simulation: deterministic fixed-step engine with seeded random behaviour.
-- Tests: pytest, Ruff, Vite production build, Playwright browser E2E, and Windows launcher smoke test.
+## Known limitations and quality gates
 
-The Python simulation engine is the source of truth. The frontend renders snapshots and sends commands; it must not make autonomous movement or planning decisions.
+Only reactive baseline movement is currently implemented. Phase 2 has a single room; the Windows launcher smoke test is not a disconnected-network rehearsal. Session lifetime and multiple WebSocket subscribers need hardening. The map uses simple point-ray measurements and known pose; the inferred grid is not a safety-certified representation. No final presentation release exists.
 
-## 4. Implemented functionality
-
-### Phase 1 — merged into main
-
-- Typed world, pose, obstacle, dock, and sensor models.
-- Collision geometry and unicycle motion integration.
-- Deterministic fixed-step simulation and seeded random generator.
-- 24-beam 360-degree ray-cast range sensor with optional seeded noise.
-- Furnished baseline room and charging dock.
-- Simple reactive forward-or-turn baseline behaviour.
-- Distance, battery/energy, coverage-footprint, and blocked-motion metrics.
-- Headless CLI demo.
-
-### Phase 2 — implemented on feat/first-3d-web-simulator
-
-- FastAPI health, scenario, session, command, algorithm-list, and Python-source endpoints.
-- WebSocket snapshot stream generated by the Python engine.
-- React + TypeScript + Vite frontend.
-- Three.js room, furniture, robot, dock, sensor rays, and cleaned-area overlay.
-- Live pose, velocity, sensor, battery, distance, and coverage telemetry.
-- Start, pause, single-step, and reset controls.
-- Source panel retrieves the actual Python controller method using Python introspection.
-- Playwright test verifies live connection, canvas, source display, robot movement, pause, and deterministic reset.
-- Windows one-command launcher: `scripts/start-dev.ps1`.
-
-## 5. Verified CI results for the Phase 2 branch
-
-All four workflows passed on commit 86a9e79d394a719c27266a30d8a4d32b3496e88c:
-
-| Workflow | Run | Result |
-| --- | --- | --- |
-| Python Simulation Tests | [#33](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47476112350) | 24 pytest tests passed; Ruff, compileall, and 200-tick smoke simulation passed |
-| Frontend Build | [#7](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47476112301) | TypeScript and Vite production build passed |
-| Browser End-to-End | [#4](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47476112374) | Playwright browser test passed |
-| Windows Launcher Smoke Test | [#1](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47476112366) | PowerShell launcher started API and frontend; HTTP checks passed |
-
-## 6. Run locally on Windows
-
-From the repository root:
-
-~~~powershell
-.\scripts\start-dev.ps1
-~~~
-
-First launch creates the Python virtual environment and installs Python/frontend dependencies; that setup requires internet access. After setup, the app runs locally and does not call a cloud AI service.
-
-- Presentation: http://127.0.0.1:5173
-- Python API docs: http://127.0.0.1:8000/docs
-
-Close the two service console windows to stop the local servers. Manual setup commands are in backend/README.md and frontend/README.md.
-
-## 7. Known limitations — do not overclaim
-
-- The only implemented behaviour is a simple reactive baseline controller.
-- No occupancy-grid mapping, A*, DWA, systematic coverage planner, Monte Carlo Localization, or battery-aware return-to-dock planner is implemented yet.
-- Current coverage is a measured cleaning-footprint metric, not a coverage path planner.
-- Only one furnished baseline room scenario exists.
-- The current source panel shows the actual Python method, but synchronized line-by-line teaching annotations are not implemented yet.
-- The current UI is a working simulator screen, not the final chapter-based presentation.
-- Real-world product research and citations are not implemented yet.
-- The Windows launcher has passed a GitHub Windows-runner smoke test; still rehearse it on the actual presentation laptop.
-
-## 8. Next milestone — Phase 3
-
-Issue #4 is the source of truth for the next milestone:
-
-https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/4
-
-Implement, in Python:
-
-1. Occupancy-grid mapping from range observations, kept separate from hidden ground-truth geometry.
-2. A* global path planning with safe diagonal movement and inspectable search state.
-3. DWA local planning with sampled velocity pairs, simulated trajectories, safety rejection, and transparent scoring.
-4. Boustrophedon/lawnmower coverage planning over reachable free cells.
-5. Battery-aware return-to-dock and mission resume.
-6. A deterministic moving-obstacle scenario.
-
-Then expose each real algorithm through the Python source API and visualize its decisions in the browser. Add tests for mapping, A*, DWA, coverage, battery thresholds, deterministic replay, and full missions.
-
-Do not start Phase 3 by adding decorative UI. First make the algorithms correct and independently testable.
-
-## 9. Development rules
-
-- Repository documentation, issues, commit messages, and code comments must be English.
-- Keep Python autonomy code independent from FastAPI.
-- Use small, coherent commits and PRs.
-- Do not claim tests passed unless the exact code was tested.
-- Do not claim an algorithm is implemented until its Python implementation and tests exist.
-- Keep ground truth, sensor observations, inferred map, planner state, and robot state separate.
-- Avoid external runtime/API dependencies during the presentation.
-- Verify dependency and asset licences before adoption.
-- Cite reliable sources for real-world product claims.
-- Preserve the MIT licence obligations.
-
-## 10. Handoff update checklist
-
-After every meaningful milestone, update this file with:
-- Current phase, branch, and latest validated commit.
-- PR and issue links.
-- Tests actually run and exact results.
-- Known bugs and incomplete work.
-- Exact next action.
-- Any decision that needs user approval.
+Keep every showcased intelligence algorithm in Python and display its actual executed source. No LLM or cloud dependency, fabricated metrics, or duplicated TypeScript decision logic. Repository documentation, issues and comments must be English; UI can be bilingual. Use coherent PRs, report exact test results, and update this checkpoint after every meaningful milestone. Preserve MIT license and cite external sources. No credentials in the repository.

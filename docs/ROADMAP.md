@@ -35,7 +35,7 @@ Build a complete, testable vertical slice before expanding. Every milestone shou
 
 ## Phase 2 — First end-to-end 3D web simulator
 
-**Status:** Implementation complete on feat/first-3d-web-simulator; PR and merge are the current delivery action.
+**Status:** Merged into main by PR #5 (6762e67bfa2d78c698fd9e1d8fc74ef4a8ab5491); exact PR-head CI passed.
 
 - [x] FastAPI health, scenario, session, command, and algorithm-source endpoints.
 - [x] Python WebSocket snapshot stream.
@@ -49,7 +49,7 @@ Build a complete, testable vertical slice before expanding. Every milestone shou
 - [x] Frontend TypeScript/Vite production build.
 - [x] One-command Windows launcher.
 - [x] Windows-runner launcher smoke test.
-- [ ] Merge the verified Phase 2 pull request into main.
+- [x] Merge the verified Phase 2 pull request into main.
 
 **Verification on commit 86a9e79:** 24 pytest tests passed; Ruff, compileall, and 200-tick simulation passed; frontend build passed; Playwright E2E passed; Windows launcher smoke test passed.
 
@@ -59,8 +59,8 @@ Build a complete, testable vertical slice before expanding. Every milestone shou
 
 Recommended order:
 
-1. [ ] Occupancy-grid mapping from sensor observations.
-2. [ ] A* global path planning.
+1. [ ] Occupancy-grid mapping from sensor observations — implementation, UI and tests staged; CI pending.
+2. [ ] A* global path planning — standalone graph implementation and oracle tests staged; map clearance integration and route execution pending.
 3. [ ] Boustrophedon/lawnmower coverage planning.
 4. [ ] DWA local obstacle avoidance.
 5. [ ] Battery-aware return-to-dock and mission resume.

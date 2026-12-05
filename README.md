@@ -17,14 +17,14 @@ This is not a static slide deck. The audience should watch real Python algorithm
 
 ## Current experience
 
-The first end-to-end web simulator is implemented on branch feat/first-3d-web-simulator:
+The first end-to-end web simulator was merged into main via PR #5:
 - Python FastAPI service and WebSocket telemetry.
 - React + TypeScript + Three.js room with robot, obstacles, dock, and range rays.
 - Live telemetry and actual Python baseline source viewer.
 - Start, pause, single-step, and reset controls.
 - Playwright browser test and Windows one-command launcher.
 
-The advanced autonomy algorithms and final chapter-based presentation are not complete yet. The current robot behaviour is a simple reactive baseline, not A*, DWA, or a coverage planner.
+Phase 3A adds live sensor-derived occupancy mapping and a standalone A* graph-search implementation. A* is not yet connected to robot motion. The final chapter-based presentation is not complete yet. The current robot behaviour is a simple reactive baseline, not A*, DWA, or a coverage planner.
 
 ## Planned experience
 
