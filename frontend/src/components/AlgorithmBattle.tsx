@@ -20,7 +20,7 @@ function CoverageChart({ result, index }: { result: BenchmarkResult; index: numb
   </svg>;
 }
 
-function RunPanel({ snapshot, index, resultsOnly = false }: { snapshot: SimulationSnapshot; index: 0 | 1; resultsOnly?: boolean }) {
+function RunPanel({ snapshot, index, resultsOnly = false, guidedReplay = false }: { snapshot: SimulationSnapshot; index: 0 | 1; resultsOnly?: boolean; guidedReplay?: boolean }) {
   const m = snapshot.metrics;
   return <section className="battle-run" aria-label={names[index]}>
     <header><h2 style={{color:colors[index]}}>{names[index]}</h2><span>{snapshot.running ? "Active" : "Stopped"}</span></header>
@@ -33,9 +33,9 @@ function RunPanel({ snapshot, index, resultsOnly = false }: { snapshot: Simulati
       <div><dt>Active time</dt><dd>{m.elapsed_time_s.toFixed(1)} s</dd></div>
       <div><dt>Battery</dt><dd>{snapshot.robot.battery_percent.toFixed(1)}%</dd></div>
       <div><dt>Motion guards</dt><dd>{m.blocked_motion_events}</dd></div>
-      <div><dt>Cart yields</dt><dd>{snapshot.dynamic_environment.cart_yields}</dd></div>
+      {!guidedReplay && <><div><dt>Cart yields</dt><dd>{snapshot.dynamic_environment.cart_yields}</dd></div>
       <div><dt>Charge cycles</dt><dd>{snapshot.battery_mission.charge_cycles}</dd></div>
-      <div><dt>Recovery ticks</dt><dd>{snapshot.local_supervisor.recovery_ticks}</dd></div>
+      <div><dt>Recovery ticks</dt><dd>{snapshot.local_supervisor.recovery_ticks}</dd></div></>}
     </dl>
     <p className="lesson-detail">{index === 0 ? "Reactive controller" : snapshot.battery_mission.phase+" · "+snapshot.local_supervisor.mode}{snapshot.battery_mission.reason && " · "+snapshot.battery_mission.reason}</p>
   </section>;
@@ -101,7 +101,7 @@ export default function AlgorithmBattle({guidedStep}:{guidedStep?:number} = {}) 
     {error && <p role="alert">{error}</p>}
     {result && frame && <>
       <p className="battle-protocol" aria-label="Benchmark protocol">Seed {result.seed} · {result.beam_count} beams · noise {result.noise_std_m} m · {result.scenario} · {result.initial_battery_percent}% initial · {result.duration_s} s budget</p>
-      <div className="battle-grid"><RunPanel snapshot={frame.snapshots[0]} index={0} resultsOnly={guidedStep===2}/><RunPanel snapshot={frame.snapshots[1]} index={1} resultsOnly={guidedStep===2}/></div>
+      <div className="battle-grid"><RunPanel snapshot={frame.snapshots[0]} index={0} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2}/><RunPanel snapshot={frame.snapshots[1]} index={1} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2}/></div>
       <div className="battle-playback">
         <button className="deck-button" onClick={()=>{if(index===result.frames.length-1)setIndex(0);setPlaying(!playing);}}>{playing?"Pause replay":"Play replay"}</button>
         <input type="range" dir="ltr" min="0" max={result.frames.length-1} step="1" value={index} aria-label="Comparison time" onChange={e=>{setPlaying(false);setIndex(Number(e.target.value));}}/>
