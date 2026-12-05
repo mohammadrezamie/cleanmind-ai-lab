@@ -66,3 +66,44 @@ test("technical terms retain English names with Persian explanations", async ({ 
   await expect(glossary).not.toBeVisible();
   await expect(page.getByRole("heading", { name: "Intelligence in motion." })).toBeVisible();
 });
+
+
+test("five algorithm chapters use the real Python source and independent experiments", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Presentation chapters" });
+  const chapters = [
+    ["Reactive Navigation", "def _baseline_command", "front_clearance = min("],
+    ["Occupancy Grid Mapping", "def update_scan", "free.update("],
+    ["Coverage Path Planning", "def choose_coverage_target", "queue = deque([start])"],
+    ["A* Search", "def astar", "def heuristic("],
+    ["Dynamic Window Approach", "def dynamic_window", "v_low, v_high ="]
+  ] as const;
+  for (const [title, signature, anchor] of chapters) {
+    await nav.getByRole("button", { name: title, exact: true }).click();
+    await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
+    await expect(page.locator(".lesson-scene canvas")).toBeVisible();
+    await expect(page.locator(".lesson-tick b")).toHaveText("0");
+    await page.getByRole("button", { name: "Python source", exact: true }).click();
+    await expect(page.getByLabel("Actual Python source")).toContainText(signature);
+    await expect(page.locator(".lesson-code [data-highlight=true]")).toContainText(anchor);
+    await page.getByRole("button", { name: "Live map", exact: true }).click();
+    await expect(page.getByRole("img", { name: "Live inferred map" })).toBeVisible();
+    await page.getByRole("button", { name: "Step", exact: true }).click();
+    await expect(page.locator(".lesson-tick b")).toHaveText("1");
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    await expect(page.locator(".lesson-tick b")).toHaveText("0");
+  }
+});
+
+test("A-star lesson shows an actual route and rejects a blocked endpoint", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Presentation chapters" }).getByRole("button", { name: "A* Search", exact: true }).click();
+  await expect(page.getByLabel("Lesson telemetry")).toContainText("Route: found");
+  await page.getByLabel("Lesson target column").fill("39");
+  await page.getByLabel("Lesson target row").fill("29");
+  await page.getByRole("button", { name: "Plan selected goal" }).click();
+  await expect(page.getByLabel("Lesson telemetry")).toContainText("invalid_endpoint");
+});
