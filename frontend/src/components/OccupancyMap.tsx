@@ -2,12 +2,15 @@ import type { SimulationSnapshot } from "../types";
 
 type Cell = [number, number];
 
-export default function OccupancyMap({ snapshot, target, onTarget, onPlan, onBaseline, onCoverage, disabled }: {
+export default function OccupancyMap({ snapshot, target, onTarget, onPlan, onBaseline, onCoverage, onDwa, disabled }: {
   snapshot: SimulationSnapshot; target: Cell; onTarget: (cell: Cell) => void;
-  onPlan: () => void; onBaseline: () => void; onCoverage: () => void; disabled: boolean;
+  onPlan: () => void; onBaseline: () => void; onCoverage: () => void; onDwa: () => void; disabled: boolean;
 }) {
   const map = snapshot.occupancy;
   const navigation = snapshot.navigation;
+  const local = snapshot.local_planner;
+  const decision = local.decision;
+  const winner = decision && decision.selected !== null ? decision.candidates[decision.selected] : null;
   const { x, y } = snapshot.robot.pose;
   const cellSize = map.resolution_m;
   const colors = { unknown: "#263440", free: "#247b74", occupied: "#f5a65b" };
@@ -56,8 +59,16 @@ export default function OccupancyMap({ snapshot, target, onTarget, onPlan, onBas
           <button className="control-button primary" disabled={disabled} onClick={onPlan}>PLAN ROUTE</button>
           <button className="control-button" disabled={disabled} onClick={onBaseline}>REACTIVE MODE</button>
           <button className="control-button" disabled={disabled} onClick={onCoverage}>SYSTEMATIC COVERAGE</button>
+          <button className="control-button" disabled={disabled} onClick={onDwa}>DWA LOCAL GOAL</button>
         </div>
         <p role="status" className="navigation-status">Route: {navigation.status.replaceAll("_", " ")} · {navigation.explored.length} expanded · {navigation.cost_m === null ? "—" : navigation.cost_m.toFixed(2) + " m"}</p>
+        {local.goal && <div className="coverage-mission" aria-label="DWA decision">
+          <h3>Dynamic Window Approach</h3>
+          <p>Local status: {local.status} · {decision?.candidates.length ?? 0} velocity candidates · {decision?.candidates.filter(c => c.score === null).length ?? 0} rejected</p>
+          {winner && <p>Selected v: {winner.linear.toFixed(3)} m/s · ω: {winner.angular.toFixed(3)} rad/s · score: {winner.score?.toFixed(3)}</p>}
+          {winner && <p>Progress: {winner.progress.toFixed(2)} · Heading: {winner.heading.toFixed(2)} · Clearance: {winner.clearance.toFixed(2)} m</p>}
+          <p>3D: green selected, blue admissible, red rejected. Each path is a Python prediction, not actual motion. Stationary scan model; no global goal guarantee.</p>
+        </div>}
         {snapshot.coverage_mission.enabled && <div className="coverage-mission" aria-label="Coverage mission">
           <p>Targets selected: {snapshot.coverage_mission.targets_selected} · Replans: {snapshot.coverage_mission.replans}</p>
           <p>At last planning decision: {snapshot.coverage_mission.remaining_at_plan} unswept / {snapshot.coverage_mission.reachable_at_plan} reachable centres. Pale green: estimated swept footprint.</p>

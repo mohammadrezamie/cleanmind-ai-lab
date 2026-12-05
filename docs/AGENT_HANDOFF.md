@@ -9,8 +9,9 @@ Read [PROJECT_SPEC.md](PROJECT_SPEC.md), [ARCHITECTURE.md](ARCHITECTURE.md), [AL
 - Phase 3 tracker: [issue #4](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/4).
 - Phase 3A merged via PR #6 at cb5dd2814729f0346cff95e757285a37f67df64d; all four CI workflows passed on the PR head.
 - Phase 3B merged via PR #7 at d557da6dac8b8297aee0dea1e04f6ece3017d9ae. All four checks on 9fdcb0b4 passed (Python 47483614102, browser 47483614103, frontend 47483614020, Windows 47483614044). A flaky pause assertion exposed transport ordering; API snapshots now carry monotonic sequence numbers, commands are serialized on the local event loop, and a single WebSocket drives each session.
-- Active branch: feat/systematic-coverage. Inspect its actual head and open PR before editing.
-- Phase 3C Python implementation: efd42adf4282a55b1fde51fe68086a7dc140d76c. Adds reachable-component flood-fill and serpentine scheduling of unswept centres, Python A* route execution, estimated swept footprint, automatic map-change replanning, UI and source endpoint. Exact-head tests pending.
+- Phase 3C merged via PR #8 at ce6cb81bb135726c9bf7c218f3dd762125ec2e65. All four exact-head workflows on dfec250b passed: Python 47483853920, frontend 47483853884, browser 47483853911, Windows 47483853812 (51 Python tests).
+- Active branch: feat/dwa-local-planner. Python core commit 61dc3671b0695564d7677fa64c75b9ecdd0ec01f. Check exact-head CI before merge.
+- Phase 3C Python implementation: efd42adf4282a55b1fde51fe68086a7dc140d76c. Adds reachable-component flood-fill and serpentine scheduling of unswept centres, Python A* route execution, estimated swept footprint, automatic map-change replanning, UI and source endpoint. Merged and verified.
 - Phase 3B implementation: 4d08858e6332cb85608f5c207ddd942d5bc1ab1d (Python control), 340a3084af6f9059cdb46d393605c0d4f1597f63 (browser, API tests). Python CI run 47483326289: 46 tests passed, Ruff, compile and smoke checks passed. Subsequent exact-head CI passed after transport ordering fix.
 - Phase 3A implementation commits: 8baa50d8a4f66f00168fa848bdc4d95817a6bf3a (core), 2d861cd9f6319f31ba4f8a1c6e1f8d5f37ff4bb2 (API and browser).
 - Windows development launch: run scripts/start-dev.ps1 from repo root. Initial setup requires internet; offline restart still needs verification.
@@ -21,13 +22,13 @@ Added Python occupancy-grid mapping from range observations, DDA ray traversal, 
 
 Added standalone Python A* with cardinal and optional diagonal movement, octile/Manhattan heuristics, no diagonal corner cutting, explored/frontier traces, and randomized tests against a Dijkstra reference. Phase 3B connects A* to motion using a conservative footprint-clearance mask derived only from inferred free cells. Python executes stop-turn-drive waypoints. The browser allows selecting a target and visualizes the path and explored/frontier cells. Planning pauses the robot; Start executes the path. Unsafe or invalid routes stop instead of falling back to reactive movement. The browser uses 180 sensor beams for a sufficiently dense map; 3D displays a sampled subset.
 
-Mapping and A* navigation are merged. Systematic coverage implementation and tests are on the active branch. Do not mark the entire autonomy phase complete until all integration gates pass.
+Mapping, A* and systematic known-space coverage are merged. Phase 3D adds a separate DWA local-goal mode. It samples acceleration-constrained velocity pairs, rolls out the shared unicycle motion model, reserves stopping clearance from scan endpoints, and scores progress, heading, clearance and speed. The UI shows candidate predictions and actual selected velocity. Do not mark the entire autonomy phase complete until all integration gates pass.
 
 ## Next actions
 
-1. Inspect exact-head CI for feat/systematic-coverage; fix actual failures, merge only when green.
+1. Inspect exact-head CI for feat/dwa-local-planner; fix actual failures, merge only when green.
 2. Validate deterministic coverage on static layouts and design a fair baseline comparison. Add frontier exploration later if needed; current mode stops when reachable known safe centres are exhausted.
-3. Add DWA, deterministic moving obstacles, battery-aware docking and resume; preserve the baseline for fair comparisons.
+3. Add deterministic moving obstacles, validate DWA against them, and integrate local avoidance with A*/coverage; then battery-aware docking and resume. Preserve the baseline for fair comparisons.
 4. Add synchronized source annotations, bilingual presentation chapters, sourced real-world research and rehearsal/fallback packaging per the roadmap.
 
 ## Language boundary — explicit owner clarification
@@ -36,6 +37,6 @@ Only the robot's code and its intelligence algorithms are required to be Python.
 
 ## Known limitations and quality gates
 
-Reactive baseline and map-constrained A* waypoint movement are implemented on the active branch. A* is cardinal-only in motion mode; diagonal graph search exists independently. Automatic map-change replanning and a known-region coverage scheduler are implemented on the active branch, pending verification. Unknown-space exploration, moving-obstacle avoidance and battery-aware docking remain unimplemented. Coverage-target counts are planning-time estimates, not measured whole-room coverage. Phase 2 has a single room; the Windows launcher smoke test is not a disconnected-network rehearsal. Session lifetime still needs hardening; multiple driving WebSockets are rejected. The map uses simple point-ray measurements and known pose; the inferred grid is not a safety-certified representation. No final presentation release exists.
+Reactive baseline and map-constrained A* waypoint movement are implemented on the active branch. A* is cardinal-only in motion mode; diagonal graph search exists independently. Automatic map-change replanning and known-region coverage are merged. DWA is a standalone local demonstration, assumes static scan endpoints over the prediction horizon, and may stall at local minima. It is not integrated into A*/coverage and is not certified collision avoidance. Unknown-space exploration, moving-obstacle avoidance and battery-aware docking remain unimplemented. Coverage-target counts are planning-time estimates, not measured whole-room coverage. Phase 2 has a single room; the Windows launcher smoke test is not a disconnected-network rehearsal. Session lifetime still needs hardening; multiple driving WebSockets are rejected. The map uses simple point-ray measurements and known pose; the inferred grid is not a safety-certified representation. No final presentation release exists.
 
 Keep every showcased intelligence algorithm in Python and display its actual executed source. No LLM or cloud dependency, fabricated metrics, or duplicated TypeScript decision logic. Repository documentation, issues and comments must be English; UI can be bilingual. Use coherent PRs, report exact test results, and update this checkpoint after every meaningful milestone. Preserve MIT license and cite external sources. No credentials in the repository.
