@@ -107,3 +107,7 @@ PR #26 merged at 27841f67 after all four exact-head workflows passed on 1851413d
 ## Current checkpoint — integrated guided Windows package
 
 PR #28 merged at f416f496 after four exact-head workflows passed on 4e48c978. All 14 guided chapters passed fit audit; production browser offline and actual mesh-render checks passed. Artifact 15925095358 contains both browser suites' real screenshots. Carry the packaging files from independently tested PR #25 (68eeee45) onto this current main without replacing its documentation or presentation. New candidate branch feat/guided-windows-classroom-package; old PR #25 remains intact. Require the exact-head Windows portable ZIP smoke, source integrity, browser rehearsal, and four existing checks. PR #27 inspection-only fit fix and PR #24 benchmark retention remain independent. No stable release or physical offline projector rehearsal yet.
+
+## Current checkpoint — excellence roadmap
+
+PR #29 merged at 46cdbe6c after all five exact-head workflows passed on 2b32e93f, including Windows portable package artifact 15925407071. The owner requests a substantially more impressive, balanced, academically rigorous presentation, not merely a working ZIP. Follow docs/PRESENTATION_EXCELLENCE_ROADMAP.md and issue #30. Next is E1 all-step evidence audit, then scoped E2–E5 polish and scientific QA. Physical target-laptop rehearsal, full packed guided browser verification, owner approval, and spoken scenario remain open. No stable release claim.
