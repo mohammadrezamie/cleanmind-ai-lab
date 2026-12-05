@@ -8,7 +8,7 @@
 - **Team size:** Three students
 - **Presentation duration:** 25–30 minutes
 - **Primary deliverable:** A polished, interactive, local web application combining a guided presentation with a live robotic-vacuum simulation.
-- **Algorithm language:** Python is mandatory for every algorithm presented as part of the robot's intelligence.
+- **Algorithm language:** Only the robot's control code and intelligence algorithms must be Python, including the actual implementations taught during the presentation. All other presentation and application layers are unrestricted in language, framework, or tooling; choose them for the best visual, educational, and operational quality. This is an explicit user requirement, clarified on 2026-12-05.
 
 Instructor and team-member names have intentionally not been invented. Add them only after the team supplies the exact details.
 

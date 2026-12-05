@@ -139,3 +139,9 @@ button { font: inherit; }
   .inspector-column { display: flex; }
   .app-footer { flex-direction: column; line-height: 1.5; }
 }
+
+.occupancy-grid { display: block; width: 100%; margin-top: 12px; border: 1px solid var(--line); border-radius: 6px; background: #263440; }
+.occupancy-counts { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 11px; color: var(--muted); }
+.occupancy-counts b { color: var(--text); font-family: var(--mono); }
+.source-select { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; font-size: 11px; color: var(--muted); }
+.source-select select { background: #0a121a; border: 1px solid var(--line); border-radius: 5px; padding: 8px; color: var(--text); font: inherit; }

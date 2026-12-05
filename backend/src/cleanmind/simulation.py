@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from cleanmind.geometry import point_in_rect, pose_collides
+from cleanmind.mapping import OccupancyGrid
 from cleanmind.models import Pose, RangeReading, World
 from cleanmind.scenarios import baseline_sensor_config, baseline_start_pose, baseline_world
 from cleanmind.sensors import RangeSensor, RangeSensorConfig
@@ -106,6 +107,10 @@ class SimulationEngine:
         self._cleaned_cells: set[tuple[int, int]] = set()
         self._mark_cleaned_area()
         self._latest_readings = self._sensor.scan(self._pose, self.config.world, self._rng)
+        self._occupancy = OccupancyGrid(
+            self.config.world.width, self.config.world.height, self.config.grid_resolution_m
+        )
+        self._occupancy.update_scan(self._pose, self._latest_readings)
         self._add_event("simulation_reset", {"seed": self.seed})
         return self.snapshot()
 
@@ -195,6 +200,7 @@ class SimulationEngine:
         self._tick += 1
         self._mark_cleaned_area()
         self._latest_readings = self._sensor.scan(self._pose, self.config.world, self._rng)
+        self._occupancy.update_scan(self._pose, self._latest_readings)
         return self.snapshot()
 
     def _baseline_command(
@@ -342,6 +348,7 @@ class SimulationEngine:
                     for reading in self._latest_readings
                 ]
             },
+            "occupancy": self._occupancy.snapshot(),
             "coverage": {
                 "resolution_m": resolution,
                 "cleaned_cells": [list(cell) for cell in sorted(self._cleaned_cells)],

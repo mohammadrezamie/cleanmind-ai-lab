@@ -11,6 +11,7 @@ from uuid import uuid4
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 
+from cleanmind.mapping import OccupancyGrid
 from cleanmind.simulation import SimulationEngine
 
 app = FastAPI(
@@ -71,6 +72,13 @@ def algorithms() -> list[dict[str, str]]:
 
     return [
         {
+            "id": "occupancy-grid",
+            "title": "Occupancy-grid mapping",
+            "category": "Mapping",
+            "status": "implemented",
+            "description": "Sensor-only log-odds mapping with known pose and room bounds.",
+        },
+        {
             "id": "baseline-reactive-avoidance",
             "title": "Reactive range-based baseline",
             "category": "Baseline behaviour",
@@ -87,22 +95,34 @@ def algorithms() -> list[dict[str, str]]:
 def algorithm_source(algorithm_id: str) -> dict[str, object]:
     """Return the exact Python method used by the active baseline controller."""
 
-    if algorithm_id != "baseline-reactive-avoidance":
+    sources = {
+        "baseline-reactive-avoidance": (
+            SimulationEngine._baseline_command,
+            "backend/src/cleanmind/simulation.py",
+            "Reads range-sensor sectors and selects a forward command or a turn.",
+        ),
+        "occupancy-grid": (
+            OccupancyGrid.update_scan,
+            "backend/src/cleanmind/mapping.py",
+            (
+                "Fuses free ray cells and occupied endpoints using bounded log odds. "
+                "Known pose and rectangular map bounds are supplied; furniture geometry is not."
+            ),
+        ),
+    }
+    entry = sources.get(algorithm_id)
+    if entry is None:
         raise HTTPException(status_code=404, detail="Algorithm source not found")
-
-    source_lines, line_start = inspect.getsourcelines(SimulationEngine._baseline_command)
-    source = textwrap.dedent("".join(source_lines))
+    method, path, explanation = entry
+    source_lines, line_start = inspect.getsourcelines(method)
     return {
         "id": algorithm_id,
         "language": "python",
-        "path": "backend/src/cleanmind/simulation.py",
+        "path": path,
         "line_start": line_start,
         "line_end": line_start + len(source_lines) - 1,
-        "code": source,
-        "explanation": (
-            "Reads the range-sensor sectors, checks forward clearance, and selects "
-            "either a forward command or a turn toward the clearer side."
-        ),
+        "code": textwrap.dedent("".join(source_lines)),
+        "explanation": explanation,
     }
 
 

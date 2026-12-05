@@ -27,8 +27,8 @@ export async function sendCommand(
   return response.json() as Promise<SimulationSnapshot>;
 }
 
-export async function fetchAlgorithmSource(): Promise<AlgorithmSource> {
-  const response = await fetch("/api/algorithms/baseline-reactive-avoidance/source");
+export async function fetchAlgorithmSource(id = "baseline-reactive-avoidance"): Promise<AlgorithmSource> {
+  const response = await fetch("/api/algorithms/" + encodeURIComponent(id) + "/source");
   if (!response.ok) throw new Error("Could not load the Python source");
   return response.json() as Promise<AlgorithmSource>;
 }

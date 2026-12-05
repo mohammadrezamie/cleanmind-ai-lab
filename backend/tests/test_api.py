@@ -75,3 +75,13 @@ def test_websocket_stream_reflects_python_engine_ticks() -> None:
 def test_unknown_session_returns_not_found() -> None:
     response = client.get("/api/sessions/does-not-exist")
     assert response.status_code == 404
+
+
+def test_mapping_source_and_live_snapshot() -> None:
+    source = client.get("/api/algorithms/occupancy-grid/source").json()
+    assert source["path"].endswith("mapping.py")
+    assert "def update_scan" in source["code"]
+    session = client.post("/api/sessions", json={"seed": 7}).json()
+    occupancy = session["snapshot"]["occupancy"]
+    assert occupancy["counts"]["unknown"] > 0
+    assert occupancy["scan_count"] == 1

@@ -40,6 +40,15 @@ export type SimulationSnapshot = {
     battery_percent: number;
   };
   sensors: { range: RangeReading[] };
+  occupancy: {
+    columns: number;
+    rows: number;
+    resolution_m: number;
+    probabilities: number[];
+    states: ("unknown" | "free" | "occupied")[];
+    counts: Record<"unknown" | "free" | "occupied", number>;
+    scan_count: number;
+  };
   coverage: {
     resolution_m: number;
     cleaned_cells: [number, number][];

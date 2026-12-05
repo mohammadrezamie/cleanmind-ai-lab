@@ -25,3 +25,16 @@ test("browser displays and controls the Python-driven 3D simulation", async ({ p
   await page.getByRole("button", { name: "Reset simulation" }).click();
   await expect.poll(async () => Number(await tickValue.textContent())).toBe(0);
 });
+
+
+test("sensor-derived map and actual mapping source are available", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("img", { name: "Sensor-derived occupancy grid" })).toBeVisible();
+  await expect(page.locator(".occupancy-card")).toContainText("1 SCANS");
+  await page.getByLabel("Algorithm source").selectOption("occupancy-grid");
+  await expect(page.locator(".code-window")).toContainText("def update_scan");
+  await page.getByRole("button", { name: "STEP" }).click();
+  await expect(page.locator(".occupancy-card")).toContainText("2 SCANS");
+  await page.getByRole("button", { name: "Reset simulation" }).click();
+  await expect(page.locator(".occupancy-card")).toContainText("1 SCANS");
+});

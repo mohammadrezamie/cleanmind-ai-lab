@@ -12,6 +12,8 @@ The architecture must keep autonomy logic real, testable, explainable, and indep
 
 ## 2. Initial technology direction
 
+**Language boundary (owner clarification, 2026-12-05):** Python is mandatory for the robot control and intelligence algorithms only. The presentation shell, 2D/3D graphics, animation, typography, educational interactions, packaging, transport, and other non-robot components may use any suitable technology. The stack below is a provisional implementation choice, not a language constraint. Replace or extend it where doing so materially improves quality, while preserving execution of the real Python robot code, offline reliability, and source traceability.
+
 **Frontend**
 - React + TypeScript.
 - Vite for development and production bundling.
