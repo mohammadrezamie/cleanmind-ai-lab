@@ -5,10 +5,11 @@ import RobotReveal, { parts, type PartId } from "./components/RobotReveal";
 import { presentationCredits } from "./presentationCredits";
 import TechnicalGlossary from "./components/TechnicalGlossary";
 import AlgorithmLesson from "./components/AlgorithmLesson";
+import AlgorithmBattle from "./components/AlgorithmBattle";
 import { lessons } from "./algorithmChapters";
 import "./presentation.css";
 
-const chapters = ["Opening", "Robot anatomy", "Intelligence loop", ...lessons.map(lesson => lesson.title), "Live laboratory"];
+const chapters = ["Opening", "Robot anatomy", "Intelligence loop", ...lessons.map(lesson => lesson.title), "Algorithm Battle", "Live laboratory"];
 const total = chapters.length;
 const ease = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 
@@ -124,7 +125,7 @@ export default function Presentation() {
       <div className="loop-diagram">{["Sense", "Map", "Plan", "Act"].map((item, index) => <div key={item}><span>0{index + 1}</span><strong>{item}</strong><p lang="fa" dir="rtl">{["دریافت فاصله از سنسورها", "تخمین وضعیت سلول‌های نقشه", "انتخاب مسیر و ناحیه نظافت", "ارسال فرمان حرکت"][index]}</p></div>)}</div>
       <p className="deck-lead" lang="fa" dir="rtl">در آزمایشگاه، الگوریتم‌های واقعی <bdi dir="ltr">Python</bdi> را جداگانه اجرا می‌کنیم. مأموریت یکپارچه خودمختار هنوز در حال توسعه است.</p>
       <button className="deck-primary" onClick={() => go(total - 1)}><FlaskConical size={20}/> Open live laboratory <ArrowRight size={19}/></button>
-    </main> : chapter < total - 1 ? <AlgorithmLesson key={lessons[chapter - 3].id} lesson={lessons[chapter - 3]} number={chapter + 1} /> : <main className="deck-lab"><p className="deck-notice">Live Python laboratory · returning to a slide ends this lab session. Persistent chapter sessions are a later milestone.</p><App /></main>}
+    </main> : chapter < total - 2 ? <AlgorithmLesson key={lessons[chapter - 3].id} lesson={lessons[chapter - 3]} number={chapter + 1} /> : chapter === total - 2 ? <AlgorithmBattle /> : <main className="deck-lab"><p className="deck-notice">Live Python laboratory · returning to a slide ends this lab session. Persistent chapter sessions are a later milestone.</p><App /></main>}
     <footer className="deck-footer">
       <button className="deck-button" disabled={chapter === 0} onClick={() => go(chapter - 1)}><ArrowLeft size={17}/> Previous</button>
       <nav aria-label="Presentation chapters">{chapters.map((name, i) => <button key={name} title={name} aria-label={name} aria-current={chapter === i ? "step" : undefined} onClick={() => go(i)}>{String(i + 1).padStart(2, "0")}</button>)}</nav>

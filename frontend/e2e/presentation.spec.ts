@@ -169,3 +169,22 @@ test("integrated mission uses moving cart, battery and actual supervisor source"
   await page.getByRole("button", { name: "Related Python code" }).click();
   await expect(page.getByLabel("Actual Python source")).toContainText("def supervise_waypoint");
 });
+
+
+test("Algorithm Battle replays measured Python comparison at a common clock", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Presentation chapters" }).getByRole("button", { name: "Algorithm Battle", exact: true }).click();
+  await page.getByLabel("Benchmark duration").selectOption("5");
+  const response = page.waitForResponse(r=>r.url().endsWith("/api/benchmark") && r.ok());
+  await page.getByRole("button", { name: "Run comparison" }).click();
+  const measured = await (await response).json();
+  await expect(page.getByLabel("Comparison clock")).toHaveText("0 / 5 s");
+  await expect(page.locator(".battle-scene canvas")).toHaveCount(2);
+  await page.getByRole("button", { name: "Final results" }).click();
+  await expect(page.getByLabel("Comparison clock")).toHaveText("5 / 5 s");
+  const final = measured.frames[5].snapshots;
+  await expect(page.getByRole("region", {name:"Reactive baseline"})).toContainText(final[0].metrics.coverage_percent.toFixed(2)+"%");
+  await expect(page.getByRole("region", {name:"Integrated mission"})).toContainText(final[1].metrics.coverage_percent.toFixed(2)+"%");
+  await expect(page.getByLabel("Coverage difference")).toHaveText((final[1].metrics.coverage_percent-final[0].metrics.coverage_percent).toFixed(2)+" pp");
+});

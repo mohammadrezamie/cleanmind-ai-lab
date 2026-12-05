@@ -1,4 +1,4 @@
-import type { AlgorithmSource, SessionCreated, SimulationCommand, SimulationSnapshot } from "./types";
+import type { BenchmarkResult, AlgorithmSource, SessionCreated, SimulationCommand, SimulationSnapshot } from "./types";
 
 export async function createSession(seed = 7, initialBattery = 100, movingCart = false): Promise<SessionCreated> {
   const response = await fetch("/api/sessions", {
@@ -47,4 +47,13 @@ export function connectSessionStream(
   };
   socket.onerror = onError;
   return socket;
+}
+
+export async function runBenchmark(options: {duration_s: number; moving_cart: boolean; initial_battery_percent: number}, signal?: AbortSignal): Promise<BenchmarkResult> {
+  const response = await fetch("/api/benchmark", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({seed: 7, ...options}), signal
+  });
+  if (!response.ok) throw new Error("Python benchmark failed");
+  return response.json() as Promise<BenchmarkResult>;
 }
