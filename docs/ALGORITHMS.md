@@ -214,4 +214,4 @@ Avoid hardcoded paths or outputs designed only to make the presentation look suc
 
 ## Expanded owner algorithm scope
 
-See [ALGORITHM_TEACHING_EXPANSION.md](ALGORITHM_TEACHING_EXPANSION.md) for deep Python lessons, concise alternative methods, cleaning/return/docking/charge choreography, research and acceptance. Proposed Dijkstra comparison and MCL exercise are not implemented yet; SLAM remains conceptual. Avoid conflating physical docking with the existing position-tolerance simulator.
+See [ALGORITHM_TEACHING_EXPANSION.md](algorithms/ALGORITHM_TEACHING_EXPANSION.md) for deep Python lessons, concise alternative methods, cleaning/return/docking/charge choreography, research and acceptance. Proposed Dijkstra comparison and MCL exercise are not implemented yet; SLAM remains conceptual. Avoid conflating physical docking with the existing position-tolerance simulator.
