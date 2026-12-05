@@ -36,7 +36,19 @@ test("prepared production deck uses only local resources and real Python",async 
   await expect(source).toHaveCSS("text-align","left");
   await expect(page.getByLabel("Python code viewer").locator(".syntax-keyword").first()).toBeVisible();
   await expect(page.locator(".lesson-tick b")).toHaveText("1");
-  await page.screenshot({path:testInfo.outputPath("studio-production-python-ide.png"),animations:"disabled"});
+  for (const [width,height] of [[1440,900],[1280,720]]) {
+    await page.setViewportSize({width,height});
+    await page.evaluate(()=>window.scrollTo(0,0));
+    const metrics=page.locator(".lesson-metrics");
+    const footer=page.locator(".deck-footer");
+    await expect.poll(async()=>{
+      const m=await metrics.boundingBox(),f=await footer.boundingBox();
+      return !!m && !!f && m.y+m.height<=f.y+1;
+    }).toBe(true);
+    await expect(source).toHaveCSS("font-size","16px");
+    await page.screenshot({path:testInfo.outputPath("studio-production-python-ide-"+height+".png"),animations:"disabled"});
+  }
+  await page.setViewportSize({width:1440,height:900});
   await page.getByRole("button",{name:"Mathematics",exact:true}).click();
   await expect(page.getByLabel("Mathematical formula")).toHaveCSS("direction","ltr");
   await expect(page.getByLabel("Measured Python values")).toBeVisible();
