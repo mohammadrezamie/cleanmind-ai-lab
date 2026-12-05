@@ -1,0 +1,33 @@
+.route-stage{display:flex;flex-direction:column;justify-content:center;gap:14px;min-width:0;}
+.route-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;}
+.route-heading h1[lang=fa]{font-family:"Vazirmatn Variable",Tahoma,sans-serif;letter-spacing:normal;line-height:1.25;margin:0;}
+.route-heading p{margin:8px 0;color:#dce4ef;font-size:clamp(17px,1.8vw,26px);}
+.route-engine{font:14px var(--mono);color:#85e0b3;direction:ltr;}
+.route-arenas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;direction:ltr;}
+.route-run{min-width:0;display:grid;gap:14px;}
+.route-run header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}
+.route-run h2{font-size:clamp(25px,3vw,42px);margin:0;}
+.route-function{font:clamp(15px,1.5vw,25px) var(--mono);color:#dce4ef;}
+.route-run svg{display:block;width:100%;max-height:420px;border:1px solid #a8c9ff35;border-radius:10px;background:#172337;}
+.route-readout{display:grid;grid-template-columns:1fr .95fr 1.15fr;direction:rtl;gap:10px;}
+.route-readout>div{border-top:1px solid #a8c9ff35;padding:9px 0;min-width:0;}
+.route-readout span{display:block;font-size:clamp(14px,1.2vw,20px);color:#b8c5d8;}
+.route-readout strong{display:block;font-size:clamp(23px,2.4vw,36px);color:#f6f3eb;margin-top:3px;}
+.route-readout .route-outcome{font-size:clamp(17px,1.7vw,25px);}
+.route-legend{display:flex;gap:22px;align-items:center;color:#b8c5d8;font-size:18px;flex-wrap:wrap;}
+.route-legend bdi{margin-inline-start:auto;font-family:var(--mono);}
+.route-result{font-size:25px;margin:0;color:#f6f3eb;}
+.route-limit{font-size:18px;margin:0;color:#ffddb1;}
+.route-controls{display:flex;align-items:center;gap:10px;}
+.route-controls select{background:#182439;color:#f6f3eb;padding:10px;border:1px solid #a8c9ff65;border-radius:6px;font:inherit;}
+.guided-deck .route-stage{gap:16px;}
+.guided-deck .route-heading h1[lang=fa]{font-size:60px;}
+.guided-deck .route-heading p{font-size:27px;}
+.guided-deck .route-run h2{font-size:42px;}
+.guided-deck .route-function{font-size:23px;}
+.guided-deck .route-readout span{font-size:22px;}
+.guided-deck .route-readout strong{font-size:38px;}
+.guided-deck .route-readout .route-outcome{font-size:25px;}
+.guided-deck .route-legend{font-size:22px;}
+.guided-deck .route-limit{font-size:20px;}
+@media(max-width:850px){.presentation-root:not(.guided-deck) .route-arenas{grid-template-columns:1fr;}}
