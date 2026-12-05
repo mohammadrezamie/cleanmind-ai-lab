@@ -40,3 +40,15 @@ def test_raycast_stops_at_room_boundary_without_obstacle_hit() -> None:
     distance, hit = raycast_distance(1.0, 2.5, 0.0, 5.0, make_world())
     assert not hit
     assert math.isclose(distance, 5.0, abs_tol=1e-9)
+
+
+def test_world_rejects_obstacles_outside_room() -> None:
+    import pytest
+
+    with pytest.raises(ValueError):
+        World(
+            width=4.0,
+            height=3.0,
+            obstacles=(RectObstacle("outside", 3.5, 1.0, 1.0, 0.5),),
+            dock=Dock(0.5, 0.5),
+        )
