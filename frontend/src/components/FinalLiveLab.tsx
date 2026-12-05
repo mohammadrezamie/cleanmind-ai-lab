@@ -23,7 +23,9 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
     alive.current=true;
     async function prepare(){
       try{
-        const created=await createSession(7,lesson.initialBattery??100,room==="moving",room==="iranian-home"||room==="apartment"?room:"baseline");
+        // The dedicated battery lesson still starts low; the final integrated demo starts with a full charge.
+        const initialBattery=lesson.id==="integrated-mission"?100:lesson.initialBattery??100;
+        const created=await createSession(7,initialBattery,room==="moving",room==="iranian-home"||room==="apartment"?room:"baseline");
         id=created.session_id;
         if(disposed){void disposeSession(id).catch(()=>undefined);return;}
         const prepared=await sendCommand(id,lesson.prepare,{target:[10,5]});
@@ -89,13 +91,13 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
 
 export default function FinalLiveLab(){
   const [selected,setSelected]=useState("integrated-mission");
-  const [room,setRoom]=useState<RoomChoice>("static");
+  const [room,setRoom]=useState<RoomChoice>("apartment");
   const [reset,setReset]=useState(0);
   const lesson=lessons.find(item=>item.id===selected)!;
   return <main className="deck-stage final-lab-stage" aria-label="Final live simulation">
     <div className="final-lab-heading"><div><p className="deck-kicker">LIVE SIMULATION / PYTHON</p><h1 lang="fa">آزمایشگاه زنده جاروبرقی هوشمند</h1></div><div className="final-lab-selectors">
       <label>الگوریتم<select aria-label="Live algorithm" value={selected} onChange={event=>setSelected(event.target.value)}>{lessons.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
-      <label>محیط<select aria-label="Live room" value={room} onChange={event=>setRoom(event.target.value as RoomChoice)}><option value="static">اتاق ثابت</option><option value="moving">مانع متحرک</option><option value="iranian-home">نشیمن ایرانی L‌شکل</option><option value="apartment">آپارتمان چنداتاقه</option></select></label>
+      <label>محیط<select aria-label="Live room" value={room} onChange={event=>setRoom(event.target.value as RoomChoice)}><option value="static">اتاق ثابت</option><option value="moving">مانع متحرک</option><option value="iranian-home">نشیمن ایرانی L‌شکل</option><option value="apartment">آپارتمان کامل</option></select></label>
       <button className="deck-button" aria-label="Reset live experiment" onClick={()=>setReset(value=>value+1)}>بازنشانی</button>
     </div></div>
     <LiveRun key={selected+":"+room+":"+reset} lesson={lesson} room={room}/>

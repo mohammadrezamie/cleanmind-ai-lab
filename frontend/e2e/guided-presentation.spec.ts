@@ -175,6 +175,9 @@ test("final simulation selects real controllers and leaves directly for referenc
   await jump(page,/Final live simulation/);
   const lab=page.getByRole("main",{name:"Final live simulation"});
   await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  // Keep the all-controller smoke on the scientific control room.
+  await lab.getByLabel("Live room").selectOption("static");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
   for(const id of ["baseline-reactive-avoidance","occupancy-grid","systematic-coverage","astar","dwa","battery-mission","integrated-mission"]){
     await lab.getByLabel("Live algorithm").selectOption(id);
     await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
@@ -360,11 +363,12 @@ test("complete apartment uses actual Python plan and rendered nonrectangular flo
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
   await page.goto("/");
+  const created=page.waitForResponse(r=>r.url().endsWith("/api/sessions")&&r.request().method()==="POST"&&r.request().postDataJSON().room_layout==="apartment");
   await jump(page,/Final live simulation/);
   const lab=page.getByRole("main",{name:"Final live simulation"});
-  const created=page.waitForResponse(r=>r.url().endsWith("/api/sessions")&&r.request().method()==="POST"&&r.request().postDataJSON().room_layout==="apartment");
-  await lab.getByLabel("Live room").selectOption("apartment");
   const payload=await (await created).json();
+  await expect(lab.getByLabel("Live room")).toHaveValue("apartment");
+  expect(payload.snapshot.robot.battery_percent).toBe(100);
   expect(payload.snapshot.world.floor_outline).toHaveLength(8);
   expect(payload.snapshot.world.obstacles).toHaveLength(29);
   expect(payload.snapshot.world.zones).toHaveLength(7);
@@ -632,7 +636,7 @@ test("replacing live experiments releases the previous Python engine",async({pag
     const old=sid;
     const next=created();
     const released=page.waitForResponse(r=>r.url().endsWith("/api/sessions/"+old)&&r.request().method()==="DELETE");
-    if(action==="room")await lab.getByLabel("Live room").selectOption("apartment");
+    if(action==="room")await lab.getByLabel("Live room").selectOption("static");
     else if(action==="reset")await lab.getByLabel("Reset live experiment").click();
     else await lab.getByLabel("Live algorithm").selectOption("occupancy-grid");
     sid=(await (await next).json()).session_id;
@@ -649,4 +653,34 @@ test("replacing live experiments releases the previous Python engine",async({pag
   await jump(page,/Opening/);
   expect((await released).status()).toBe(204);
   expect((await page.request.get("/api/sessions/"+last)).status()).toBe(404);
+});
+
+
+test("final lab defaults to a full-charge apartment and retains the low-battery experiment",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  const prepared=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="integrated_mission");
+  await jump(page,/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  const initial=await (await prepared).json();
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await expect(lab.getByLabel("Live room")).toHaveValue("apartment");
+  await expect(lab.getByLabel("Live algorithm")).toHaveValue("integrated-mission");
+  expect(initial.room_layout).toBe("apartment");
+  expect(initial.robot.battery_percent).toBe(100);
+  expect(initial.battery_mission.phase).toBe("cleaning");
+  await lab.getByLabel("Toggle live run").click();
+  await expect.poll(async()=>Number(await lab.getByLabel("Live simulation tick").textContent()),{timeout:20000}).toBeGreaterThanOrEqual(10);
+  await lab.getByLabel("Toggle live run").click();
+  await expect(lab.getByLabel("Toggle live run")).toHaveText("شروع");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-default-full-charge-apartment.png"),animations:"disabled"});
+  const low=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="battery_mission");
+  await lab.getByLabel("Live algorithm").selectOption("battery-mission");
+  const battery=await (await low).json();
+  expect(battery.robot.battery_percent).toBe(19);
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await expect(lab.getByLabel("Live room")).toHaveValue("apartment");
+  await fit(page);
 });
