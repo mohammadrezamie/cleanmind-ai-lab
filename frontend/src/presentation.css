@@ -317,3 +317,21 @@ body:has(.guided-deck) {margin:0;overflow:hidden;background:#080e12;}
 .guided-deck .conclusion-layout {grid-template-columns:1.15fr 1fr;}
 .guided-deck .conclusion-findings {font-size:26px;}
 .guided-deck .deck-overview {max-height:88vh;}
+
+
+/* Dense live missions reserve space for battery and supervisor measurements.
+   The final benchmark step replaces the rooms with a readable results chart. */
+.guided-deck .guided-mission:not(.guided-theory) .lesson-scene {height:365px;}
+.guided-deck .guided-mission .battery-readout strong {font-size:30px;}
+.guided-deck .guided-mission .lesson-metrics div {padding:8px;}
+.guided-deck .guided-code-note {border-inline-start:2px solid #8dd9ca;padding-inline-start:12px;}
+.guided-deck .guided-theory .math-explorer {gap:8px;}
+.guided-deck .guided-theory .math-example,.guided-deck .guided-theory .math-live {padding:9px 14px;}
+.guided-deck .battle-run h2 {font-size:28px;}
+.guided-deck .battle-protocol,.guided-deck .battle-playback output {font-size:18px;}
+.guided-deck .battle-coverage strong,.guided-deck .battle-delta {font-size:40px;}
+.guided-deck .guided-battle-results .battle-chart {max-height:300px;}
+.guided-deck .guided-battle-results .battle-summary h2 {font-size:28px;}
+.guided-deck .guided-battle-results .battle-metrics dt,.guided-deck .guided-battle-results .battle-metrics dd {font-size:21px;}
+.guided-deck .guided-battle-results .battle-metrics div {padding:12px;}
+.guided-deck .deck-overview {width:1050px;max-width:90vw;max-height:88dvh;}
