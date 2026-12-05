@@ -27,6 +27,8 @@ export default function Presentation() {
   const [selected, setSelected] = useState<PartId>("lidar");
   const [fullscreenError, setFullscreenError] = useState("");
   const root = useRef<HTMLDivElement>(null);
+  const chapterFooter = useRef<HTMLElement>(null);
+  const chapterNav = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -60,11 +62,20 @@ export default function Presentation() {
 
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      if (event.target instanceof HTMLElement && (event.target.isContentEditable || /INPUT|SELECT|TEXTAREA|BUTTON|A/.test(event.target.tagName))) return;
-      if (event.key === "ArrowRight" || event.key === "PageDown") { event.preventDefault(); go(chapter + 1); }
-      if (event.key === "ArrowLeft" || event.key === "PageUp") { event.preventDefault(); go(chapter - 1); }
-      if (event.key === "Home") { event.preventDefault(); go(0); }
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const target = event.target;
+      const inChapterControls = target instanceof HTMLButtonElement && chapterFooter.current?.contains(target);
+      if (!inChapterControls && target instanceof HTMLElement &&
+          (target.isContentEditable || target.closest("input, select, textarea, button, a, dialog"))) return;
+      let next: number;
+      if (event.key === "ArrowRight" || event.key === "PageDown") next = chapter + 1;
+      else if (event.key === "ArrowLeft" || event.key === "PageUp") next = chapter - 1;
+      else if (event.key === "Home") next = 0;
+      else return;
+      event.preventDefault();
+      const page = Math.max(0, Math.min(total - 1, next));
+      go(page);
+      if (inChapterControls) chapterNav.current?.querySelectorAll("button")[page]?.focus({ preventScroll: true });
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
@@ -125,9 +136,9 @@ export default function Presentation() {
       <p className="deck-lead" lang="fa" dir="rtl">در آزمایشگاه، الگوریتم‌های واقعی <bdi dir="ltr">Python</bdi> را جداگانه اجرا می‌کنیم. مأموریت یکپارچه خودمختار هنوز در حال توسعه است.</p>
       <button className="deck-primary" onClick={() => go(total - 1)}><FlaskConical size={20}/> Open live laboratory <ArrowRight size={19}/></button>
     </main> : chapter < total - 1 ? <AlgorithmLesson key={lessons[chapter - 3].id} lesson={lessons[chapter - 3]} number={chapter + 1} /> : <main className="deck-lab"><p className="deck-notice">Live Python laboratory · returning to a slide ends this lab session. Persistent chapter sessions are a later milestone.</p><App /></main>}
-    <footer className="deck-footer">
+    <footer className="deck-footer" ref={chapterFooter}>
       <button className="deck-button" disabled={chapter === 0} onClick={() => go(chapter - 1)}><ArrowLeft size={17}/> Previous</button>
-      <nav aria-label="Presentation chapters">{chapters.map((name, i) => <button key={name} title={name} aria-label={name} aria-current={chapter === i ? "step" : undefined} onClick={() => go(i)}>{String(i + 1).padStart(2, "0")}</button>)}</nav>
+      <nav aria-label="Presentation chapters" ref={chapterNav}>{chapters.map((name, i) => <button key={name} title={name} aria-label={name} aria-current={chapter === i ? "step" : undefined} onClick={() => go(i)}>{String(i + 1).padStart(2, "0")}</button>)}</nav>
       <span className="chapter-count">{chapter + 1} / {total}</span>
       <button className="deck-button" disabled={chapter === total - 1} onClick={() => go(chapter + 1)}>Next <ArrowRight size={17}/></button>
     </footer>
