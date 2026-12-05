@@ -1,4 +1,4 @@
-"""Explainable A* search on an explicitly supplied traversable grid."""
+"""Explainable A* and zero-heuristic Dijkstra search on a traversable grid."""
 
 from __future__ import annotations
 
@@ -19,17 +19,22 @@ class SearchResult:
 
 
 def astar(
-    traversable: set[Cell], start: Cell, goal: Cell, *, diagonal: bool = True
+    traversable: set[Cell], start: Cell, goal: Cell, *, diagonal: bool = True,
+    use_heuristic: bool = True,
 ) -> SearchResult:
     """Find a shortest grid path using Manhattan or octile distance.
 
     Costs are in grid-cell units. Unknown and blocked cells must not appear
     in traversable. Footprint inflation belongs to the caller.
+    Disabling the heuristic gives Dijkstra search with the same graph,
+    edge costs, queue implementation and tie-breaking rules.
     """
     if start not in traversable or goal not in traversable:
         return SearchResult((), (), (), None, "invalid_endpoint")
 
     def heuristic(cell: Cell) -> float:
+        if not use_heuristic:
+            return 0.0
         dx, dy = abs(cell[0] - goal[0]), abs(cell[1] - goal[1])
         if diagonal:
             return max(dx, dy) + (math.sqrt(2.0) - 1.0) * min(dx, dy)
@@ -78,3 +83,10 @@ def astar(
             heapq.heappush(queue, (new_cost + heuristic(neighbour), new_cost, neighbour))
 
     return SearchResult((), tuple(explored), (), None, "no_path")
+
+
+def dijkstra(
+    traversable: set[Cell], start: Cell, goal: Cell, *, diagonal: bool = True
+) -> SearchResult:
+    """Run Dijkstra as zero-heuristic A* using the identical weighted graph."""
+    return astar(traversable, start, goal, diagonal=diagonal, use_heuristic=False)

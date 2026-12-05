@@ -18,7 +18,8 @@ from cleanmind.coverage import choose_coverage_target
 from cleanmind.dwa import dynamic_window
 from cleanmind.hybrid import supervise_waypoint
 from cleanmind.mapping import OccupancyGrid
-from cleanmind.planning import astar
+from cleanmind.planning import astar, dijkstra
+from cleanmind.route_benchmark import RouteScenario, run_route_comparison
 from cleanmind.sensors import RangeSensor
 from cleanmind.simulation import SimulationEngine, create_baseline_config
 
@@ -47,6 +48,7 @@ class CreateSessionRequest(BaseModel):
     beam_count: int = Field(default=24, ge=24, le=180)
     initial_battery_percent: float = Field(default=100.0, ge=0.0, le=100.0)
     moving_cart: bool = False
+    room_layout: Literal["baseline", "iranian-home", "apartment"] = "baseline"
 
 
 class BenchmarkRequest(BaseModel):
@@ -63,6 +65,16 @@ def benchmark(request: BenchmarkRequest) -> dict:
         request.seed, request.duration_s, request.moving_cart,
         request.initial_battery_percent,
     )
+
+
+class RouteComparisonRequest(BaseModel):
+    scenario: RouteScenario = "furnished"
+
+
+@app.post("/api/route-comparison")
+def route_comparison(request: RouteComparisonRequest) -> dict:
+    """Compare searches on the same bounded graph without allocating a session."""
+    return run_route_comparison(request.scenario)
 
 
 class PerceptionRequest(BaseModel):
@@ -227,6 +239,10 @@ def algorithm_source(algorithm_id: str) -> dict[str, object]:
             "backend/src/cleanmind/coverage.py",
             "Flood-fill finds reachable cells; alternating rows select an unswept target.",
         ),
+        "dijkstra": (
+            dijkstra, "backend/src/cleanmind/planning.py",
+            "Runs the identical grid search with a zero heuristic.",
+        ),
         "astar": (
             astar,
             "backend/src/cleanmind/planning.py",
@@ -267,7 +283,9 @@ async def create_session(request: CreateSessionRequest) -> dict[str, object]:
     """Create a fresh Python simulation session."""
 
     session_id = str(uuid4())
-    config = create_baseline_config()
+    if request.room_layout != "baseline" and request.moving_cart:
+        raise HTTPException(status_code=422, detail="Moving cart is only supported in the baseline room")
+    config = create_baseline_config(request.room_layout)
     config = replace(
         config, sensor=replace(config.sensor, beam_count=request.beam_count),
         initial_battery_percent=request.initial_battery_percent, moving_cart=request.moving_cart,
@@ -289,6 +307,8 @@ async def session_command(session_id: str, request: CommandRequest) -> dict[str,
     """Apply a command directly to the Python simulation engine."""
 
     engine = get_engine(session_id)
+    if request.command == "moving_room" and engine.config.room_layout != "baseline":
+        raise HTTPException(status_code=400, detail="Moving cart is only supported in the baseline room")
     try:
         snapshot = engine.apply_command(
             request.command,

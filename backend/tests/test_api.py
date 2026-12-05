@@ -213,3 +213,84 @@ def test_perception_experiment_is_seeded_bounded_and_isolated() -> None:
     for invalid in ({"steps": 31}, {"noise_std_m": 0.2}, {"beam_count": 1}):
         assert client.post("/api/perception", json=invalid).status_code == 422
     assert client.get("/api/algorithms/range-sensor/source").json()["code"].startswith("def scan")
+
+
+def test_iranian_home_has_real_furniture_geometry_and_live_engine() -> None:
+    created = client.post("/api/sessions", json={
+        "room_layout": "iranian-home", "beam_count": 180, "seed": 7,
+    })
+    assert created.status_code == 201
+    payload = created.json()
+    state = payload["snapshot"]
+    assert state["room_layout"] == "iranian-home"
+    obstacles = {item["id"]: item for item in state["world"]["obstacles"]}
+    assert {"living-sofa", "coffee-table", "tv-console", "dining-table",
+            "dining-chair-left", "dining-chair-right", "dining-chair-upper",
+            "dining-chair-lower", "accent-chair", "outside-floor",
+            "wall-partition-west", "wall-partition-east"} == set(obstacles)
+    assert state["world"]["floor_outline"] == [
+        [0.0, 0.0], [8.0, 0.0], [8.0, 6.0], [2.4, 6.0], [2.4, 3.8], [0.0, 3.8],
+    ]
+    assert all("rug" not in name for name in obstacles)
+    path = "/api/sessions/" + payload["session_id"] + "/commands"
+    for command in ("baseline", "coverage", "navigate", "dwa",
+                    "battery_mission", "integrated_mission"):
+        assert client.post(path, json={"command": "reset"}).status_code == 200
+        configured = client.post(path, json={"command": command, "target": [10, 5]})
+        assert configured.status_code == 200
+        assert configured.json()["room_layout"] == "iranian-home"
+        stepped = client.post(path, json={"command": "single_step"})
+        assert stepped.status_code == 200
+        assert stepped.json()["tick"] == 1
+        assert stepped.json()["world"]["obstacles"] == state["world"]["obstacles"]
+    assert client.post(path, json={"command": "moving_room"}).status_code == 400
+    assert client.post("/api/sessions", json={"room_layout": "unknown"}).status_code == 422
+    assert client.post("/api/sessions", json={
+        "room_layout": "iranian-home", "moving_cart": True,
+    }).status_code == 422
+
+
+def test_route_comparison_is_bounded_and_isolated() -> None:
+    from cleanmind.api import SESSIONS
+
+    before = len(SESSIONS)
+    response = client.post("/api/route-comparison", json={"scenario": "furnished"})
+    assert response.status_code == 200
+    result = response.json()
+    assert result == client.post("/api/route-comparison", json={}).json()
+    a, d = result["results"]
+    assert a["cost"] == d["cost"]
+    assert a["expanded_count"] == len(a["explored"])
+    assert d["expanded_count"] == len(d["explored"])
+    blocked = client.post("/api/route-comparison", json={"scenario": "blocked"}).json()
+    assert all(r["status"] == "no_path" for r in blocked["results"])
+    assert client.post("/api/route-comparison", json={"scenario": "invalid"}).status_code == 422
+    assert len(SESSIONS) == before
+    source = client.get("/api/algorithms/dijkstra/source").json()
+    assert source["code"].startswith("def dijkstra")
+    assert "use_heuristic=False" in source["code"]
+
+
+def test_apartment_layout_is_selectable_and_stays_fixed() -> None:
+    created = client.post("/api/sessions", json={"room_layout": "apartment", "beam_count": 180})
+    assert created.status_code == 201
+    payload = created.json()
+    state = payload["snapshot"]
+    assert state["room_layout"] == "apartment"
+    assert len(state["world"]["floor_outline"]) == 8
+    assert len(state["world"]["obstacles"]) == 29
+    assert {"bath-shower", "bath-basin", "wc-toilet", "wc-basin"} <= {
+        item["id"] for item in state["world"]["obstacles"]
+    }
+    path = "/api/sessions/" + payload["session_id"] + "/commands"
+    for command in ("baseline", "coverage", "navigate", "dwa",
+                    "battery_mission", "integrated_mission"):
+        assert client.post(path, json={"command": "reset"}).status_code == 200
+        assert client.post(path, json={"command": command, "target": [10, 5]}).status_code == 200
+        step = client.post(path, json={"command": "single_step"}).json()
+        assert step["tick"] == 1
+        assert step["world"] == state["world"]
+    assert client.post(path, json={"command": "moving_room"}).status_code == 400
+    assert client.post("/api/sessions", json={
+        "room_layout": "apartment", "moving_cart": True,
+    }).status_code == 422

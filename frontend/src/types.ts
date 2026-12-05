@@ -23,6 +23,7 @@ export type Obstacle = {
 export type SimulationSnapshot = {
   sequence: number;
   scenario: "baseline-room" | "moving-room";
+  room_layout?: "baseline" | "iranian-home" | "apartment";
   dynamic_environment: { cart_time_s: number; cart_yields: number; robot_guard_events: number };
   tick: number;
   simulation_time_s: number;
@@ -32,6 +33,8 @@ export type SimulationSnapshot = {
   world: {
     width_m: number;
     height_m: number;
+    floor_outline?: [number, number][];
+    zones?: {room_id:string;x:number;y:number;width:number;height:number;finish:"wood"|"stone"|"tile";label_x:number;label_y:number}[];
     obstacles: Obstacle[];
     dock: { x: number; y: number; heading: number };
   };

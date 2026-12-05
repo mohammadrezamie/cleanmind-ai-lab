@@ -133,3 +133,15 @@ PR #31 adds actual agenda and future conceptual chapter, speaker-role allocation
 ## Owner clarification — references and algorithm tournament
 
 See [ALGORITHM_TOURNAMENT_AND_REFERENCES.md](ALGORITHM_TOURNAMENT_AND_REFERENCES.md) for projected bibliography, historical/current/research classification, matched competition lanes, metrics, and implementation gates. Current candidate adds 18 core chapters with 30 planned minutes; existing two-controller benchmark remains, new competitions are proposed. References before closing; do not falsely classify classical algorithms as obsolete.
+
+## Final interactive simulation clarification
+
+The approved assignment is design and simulation of a smart vacuum cleaner. [FINAL_LIVE_SIMULATION.md](FINAL_LIVE_SIMULATION.md) requires the full live simulation page after conclusion and immediately before bibliography, with manual selection/play/pause/step/reset and actual Python state. This supersedes previous references-before-closing order. Preserve the technical presenter role and planned 30-minute total. Additional Iranian-inspired environments, matched competitions and full visual quality remain open.
+
+## Visual identity checkpoint
+
+PR #33 merged with all five exact-head workflows green. New palette candidate follows docs/VISUAL_IDENTITY.md: navy, ivory, blue, warm amber, restrained chapter accents, independent data colors, larger hero and warmer furniture. Await exact-head CI and screenshots; not a full room redesign. PR #32 backend tournament passed all five on its earlier base; reconcile before merge.
+
+## Integrated classroom candidate
+
+Main 7ee5dedb includes #37 (all five checks passed) and #34. Integrated branch carries the verified #35 route tournament with both the #37 home API and the original visual/home browser tests retained, plus #36 diagnostic launch and corrected port test. All combined changes need exact-head CI, screenshot inspection and physical target-device launch. Keep #35/#36 open until integration passes; do not close unrelated branches. See docs/TECHNOLOGY_POLICY.md for the owner's latest explicit technology policy. No stable release claim.

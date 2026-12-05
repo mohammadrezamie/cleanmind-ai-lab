@@ -108,6 +108,18 @@ test("default guided classroom advances real Python demonstrations without exter
   const stage=page.locator(".guided-deck > .deck-stage");
   await expect.poll(()=>stage.evaluate(el=>Math.max(el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth))).toBeLessThanOrEqual(1);
   expect(await page.evaluate(()=>window.scrollY)).toBe(0);
+  await page.getByRole("button",{name:"Open chapter overview"}).click();
+  await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name:/Final live simulation/}).click();
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await lab.getByLabel("Live algorithm").selectOption("astar");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await lab.getByLabel("Step live run").click();
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
+  await expect.poll(()=>stage.evaluate(el=>Math.max(el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth))).toBeLessThanOrEqual(1);
+  await page.screenshot({path:testInfo.outputPath("guided-production-final-lab.png"),animations:"disabled"});
+  await next.click();
+  await expect(page.getByRole("main",{name:"References"})).toBeVisible();
   expect(external).toEqual([]);
   expect(errors).toEqual([]);
 });

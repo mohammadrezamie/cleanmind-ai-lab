@@ -1,0 +1,9 @@
+# Route planning tournament — first real Python competition
+
+Implementation candidate. Compare A* and Dijkstra on identical cardinal grid edges. Dijkstra is explicitly the zero-heuristic specialization of the shared A* engine, not a separately optimized implementation. Existing A* callers retain the default heuristic and unchanged movement defaults. Independent test oracle remains in test_planning.py.
+
+POST /api/route-comparison accepts furnished (default), open, or blocked. Each bounded 20x12 arena supplies the same start/goal, forbidden robot-center cells, movement, cost unit and deterministic tie-break. Both search results include ordered expanded cells, final route, frontier, status, cost and expanded count. This is a grid search comparison, not live physical robot motion; do not convert expansion count into wall time. Costs are cell units, not meters. Obstacle cells represent already-forbidden configuration space; no claim of physical footprint inflation here.
+
+The eventual projected arena should use two large matched grids, replay actual ordered expansions using a shared expansion index (not elapsed time), then reveal paths and final measured costs/expansions. No-path is an expected result, not a failed race. No arbitrary winner; equal shortest path costs are expected when reachable. Frontend rendering must not recompute the search. Source endpoint dijkstra returns the actual wrapper, and astar returns the shared algorithm including the heuristic choice. Include an explicit source explanation of h(n)=0 versus Manhattan distance.
+
+Tests: existing independent Dijkstra oracle across 200 seeded grids extended to zero-heuristic search, deterministic arena validation (three scenarios), API isolation/validation, exact source and relocated portable smoke. Exact-head CI pending. No UI, screenshots or new competition release yet; integrate with the owner-approved deck after PR #31 merges. Preserve PR #31 and other branches. Track issue #30.

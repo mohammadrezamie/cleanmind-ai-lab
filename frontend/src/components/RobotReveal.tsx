@@ -2,6 +2,7 @@ import { Component, useMemo, type ReactNode } from "react";
 import { Vector2 } from "three";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, RoundedBox } from "@react-three/drei";
+import { robotFinish as finish } from "./robotDesign";
 
 export const parts = [
   { id: "lidar", name: "LiDAR", fa: "سنجش فاصله و هندسه محیط", color: "#78d8c8" },
@@ -20,14 +21,14 @@ function Layer({ y, offset, progress, children }: { y: number; offset: number; p
 }
 
 function Vacuum({ progress, selected }: RevealProps) {
-  const accent = (id: PartId, normal: string) => selected === id ? "#f5d48e" : normal;
+  const accent = (id: PartId, normal: string) => selected === id ? finish.highlight : normal;
   const shellProfile = useMemo(() => [[0,-.17],[1.37,-.17],[1.44,-.15],[1.48,-.10],[1.48,.08],[1.46,.13],[1.41,.17],[0,.17]].map(([x,y])=>new Vector2(x,y)), []);
   return (
     <group rotation={[0, -0.22, 0]}>
       <Layer y={0.88} offset={2.25} progress={progress}>
         <mesh castShadow onAfterRender={renderer=>{renderer.domElement.dataset.robotRendered="true";}}>
           <cylinderGeometry args={[0.38, 0.38, 0.22, 64]} />
-          <meshStandardMaterial color={accent("lidar", "#273b42")} metalness={0.65} roughness={0.27} />
+          <meshStandardMaterial color={accent("lidar", finish.sensor)} metalness={0.65} roughness={0.27} />
         </mesh>
         <mesh position={[0, 0.115, 0]}>
           <cylinderGeometry args={[0.34, 0.34, 0.025, 64]} />
@@ -41,26 +42,32 @@ function Vacuum({ progress, selected }: RevealProps) {
       <Layer y={0.56} offset={1.30} progress={progress}>
         <mesh castShadow>
           <latheGeometry args={[shellProfile, 96]} />
-          <meshStandardMaterial color={accent("shell", "#e7ebe7")} metalness={0.12} roughness={0.31} />
+          <meshStandardMaterial color={accent("shell", finish.shell)} metalness={0.12} roughness={0.31} />
         </mesh>
         <mesh position={[0, -0.20, 0]}>
           <cylinderGeometry args={[1.49, 1.49, 0.075, 96]} />
-          <meshStandardMaterial color="#192a31" metalness={0.3} roughness={0.38} />
+          <meshStandardMaterial color={finish.bumper} metalness={0.3} roughness={0.38} />
         </mesh>
         <mesh rotation={[-Math.PI / 2,0,0]} position={[0,.172,0]}>
-          <ringGeometry args={[1.34,1.35,96]}/><meshStandardMaterial color="#9bafad" roughness={.5}/>
+          <ringGeometry args={[1.34,1.35,96]}/><meshStandardMaterial color={finish.seam} roughness={.5}/>
         </mesh>
-        {[-1,1].map(side=><RoundedBox key={side} position={[side*.48,-.09,1.365]} args={[.45,.12,.12]} radius={.045} smoothness={3}><meshStandardMaterial color="#182e36" metalness={.15} roughness={.25}/></RoundedBox>)}
+        {[-1,1].map(side=><RoundedBox key={side} position={[side*.48,-.09,1.365]} args={[.45,.12,.12]} radius={.045} smoothness={3}><meshStandardMaterial color={finish.sensor} metalness={.15} roughness={.25}/></RoundedBox>)}
+        <mesh rotation={[-Math.PI/2,0,0]} position={[0,.181,0]}>
+          <ringGeometry args={[.68,.695,96]}/><meshStandardMaterial color={finish.seam} roughness={.5}/>
+        </mesh>
+        {[-1,1].map(side=><mesh key={side} position={[side*.21,-.055,1.42]}>
+          <boxGeometry args={[.20,.065,.045]}/><meshStandardMaterial color={finish.lens} roughness={.2} metalness={.35}/>
+        </mesh>)}
         <mesh position={[0, 0.185, 0.78]}>
           <cylinderGeometry args={[0.105, 0.105, 0.023, 32]} />
-          <meshStandardMaterial color="#64c8bb" emissive="#176b62" emissiveIntensity={0.5} />
+          <meshStandardMaterial color={finish.button} emissive="#176b62" emissiveIntensity={0.5} />
         </mesh>
       </Layer>
       <Layer y={0.31} offset={0.63} progress={progress}>
         <group position={[-0.41, 0, -0.20]}>
           <mesh castShadow>
             <boxGeometry args={[1.28, 0.075, 0.88]} />
-            <meshStandardMaterial color={accent("board", "#296854")} metalness={0.25} roughness={0.49} />
+            <meshStandardMaterial color={accent("board", finish.board)} metalness={0.25} roughness={0.49} />
           </mesh>
           {Array.from({length:8},(_,i)=><mesh key={"trace"+i} position={[-.56+i*.16,.045,0]}><boxGeometry args={[.014,.005,.81]}/><meshStandardMaterial color="#b4a66b" metalness={.45} roughness={.4}/></mesh>)}
           {Array.from({ length: 6 }, (_, i) => <mesh key={i} position={[-0.43 + (i % 3) * 0.42, 0.075, -0.22 + Math.floor(i / 3) * 0.42]}>
@@ -71,18 +78,18 @@ function Vacuum({ progress, selected }: RevealProps) {
       </Layer>
       <Layer y={0.13} offset={-0.18} progress={progress}>
         <group position={[0.53 + .48*progress, 0, -0.24]}>
-          <mesh castShadow><boxGeometry args={[0.89, 0.23, 0.92]} /><meshStandardMaterial color={accent("battery", "#bd9058")} metalness={0.2} roughness={0.4} /></mesh>
+          <mesh castShadow><boxGeometry args={[0.89, 0.23, 0.92]} /><meshStandardMaterial color={accent("battery", finish.battery)} metalness={0.2} roughness={0.4} /></mesh>
           {[0, 1, 2, 3].map(i => <mesh key={i} position={[-0.29 + i * 0.19, 0.12, 0]}><boxGeometry args={[0.035, 0.02, 0.84]} /><meshStandardMaterial color="#e2bf88" /></mesh>)}
         </group>
         <group position={[-0.15, -.22*progress, 0.72+.65*progress]}>
-          <mesh castShadow><boxGeometry args={[1.15, 0.22, 0.55]} /><meshStandardMaterial color={accent("bin", "#7198ad")} metalness={0.12} roughness={0.25} transparent opacity={0.82} /></mesh>
+          <mesh castShadow><boxGeometry args={[1.15, 0.22, 0.55]} /><meshStandardMaterial color={accent("bin", finish.bin)} metalness={0.12} roughness={0.25} transparent opacity={0.82} /></mesh>
           <mesh position={[0, 0.12, 0]}><boxGeometry args={[0.9, 0.025, 0.42]} /><meshStandardMaterial color="#b4d2da" /></mesh>
         </group>
       </Layer>
       <Layer y={-0.08} offset={-0.91} progress={progress}>
         <mesh castShadow><cylinderGeometry args={[1.45, 1.42, 0.23, 96]} /><meshStandardMaterial color={accent("drive", "#34454c")} metalness={0.3} roughness={0.54} /></mesh>
         {[-1, 1].map(side => <group key={side} position={[side * 1.04, -0.16, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <mesh castShadow><cylinderGeometry args={[0.32, 0.32, 0.25, 40]} /><meshStandardMaterial color="#131d21" roughness={0.85} /></mesh>
+          <mesh castShadow><cylinderGeometry args={[0.32, 0.32, 0.25, 40]} /><meshStandardMaterial color={finish.wheel} roughness={0.85} /></mesh>
           <mesh position={[0, side * 0.13, 0]}><cylinderGeometry args={[0.19, 0.19, 0.02, 32]} /><meshStandardMaterial color="#87989d" metalness={0.6} roughness={0.35} /></mesh>
         </group>)}
         <group position={[0, -0.20, 0.39]} rotation={[0, 0, Math.PI / 2]}>
@@ -116,13 +123,13 @@ class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode
 export default function RobotReveal(props: RevealProps & { guided?: boolean }) {
   const fallback = <FlatFallback {...props} />;
   return <SceneBoundary fallback={fallback}>
-    <Canvas fallback={fallback} camera={{ position: [6.8, 4.0, 8.5], fov: props.guided ? 23 : 31, near: 0.1, far: 60 }}
+    <Canvas fallback={fallback} resize={{offsetSize:true}} camera={{ position: [6.8, 4.0, 8.5], fov: props.guided ? (props.selected || props.progress > .05 ? 27 : 20) : 31, near: 0.1, far: 60 }}
       dpr={[1, 1.5]} frameloop="demand" gl={{ antialias: true, powerPreference: "high-performance" }}>
       <hemisphereLight args={["#d7e8ef","#28393d",1.3]} />
       <directionalLight position={[4, 7, 3]} color="#fff4e0" intensity={2.3} />
-      <directionalLight position={[-5, 2, -3]} color="#75c5c6" intensity={1.7} />
+      <directionalLight position={[-5, 2, -3]} color="#91b9ff" intensity={1.5} />
       <directionalLight position={[0, 4, -6]} color="#edf8ff" intensity={1.2} />
-      <mesh position={[0,-2.16,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[1.75,1.765,96]}/><meshBasicMaterial color="#5f8484" transparent opacity={.35}/></mesh>
+      <mesh position={[0,-2.16,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[1.75,1.765,96]}/><meshBasicMaterial color="#91a9d8" transparent opacity={.38}/></mesh>
       <Vacuum {...props} />
       <OrbitControls target={[0, 0.45, 0]} enablePan={false} minDistance={6.0} maxDistance={15} />
     </Canvas>

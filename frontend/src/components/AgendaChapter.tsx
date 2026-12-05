@@ -1,9 +1,9 @@
-import { presenterRoles, speakerMinutes } from "../storyboard";
+import { presenterRoles, speakerMinutes, totalMinutes } from "../storyboard";
 
 const topics = [
   ["مقدمه و اهمیت موضوع","تاریخچه و سیر تحول","محصولات واقعی امروز"],
   ["معماری، سخت‌افزار و سنسورها","نقشه‌سازی، موقعیت‌یابی و مسیریابی","نظافت، باتری و مدیریت مأموریت","شبیه‌سازی، کد، ریاضیات و مقایسه"],
-  ["آینده ربات‌ها و مدل‌های هوش مصنوعی","فرصت‌ها، محدودیت‌ها، منابع و جمع‌بندی"],
+  ["آینده ربات‌ها و مدل‌های هوش مصنوعی","فرصت‌ها، محدودیت‌ها و جمع‌بندی","آزمایشگاه نهایی و منابع"],
 ] as const;
 
 export default function AgendaChapter(){
@@ -16,6 +16,6 @@ export default function AgendaChapter(){
         <ul>{items.map(item=><li key={item}>{item}</li>)}</ul>
       </section>)}
     </div>
-    <p className="agenda-foot">۳۰ دقیقه · سه بخش پیوسته · آزمایش‌های واقعی پایتون</p>
+    <p className="agenda-foot">{totalMinutes.toLocaleString("fa-IR")} دقیقه · سه بخش پیوسته · آزمایش‌های واقعی پایتون</p>
   </main>;
 }

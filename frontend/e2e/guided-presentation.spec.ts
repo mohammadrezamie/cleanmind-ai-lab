@@ -24,7 +24,7 @@ async function fit(page:Page){
   await expect.poll(()=>page.locator(".guided-deck > .deck-stage").evaluate(el=>Math.max(el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth))).toBeLessThanOrEqual(1);
   const stage=await page.locator(".guided-deck > .deck-stage").boundingBox();
   const footer=await page.locator(".deck-footer").boundingBox();
-  expect(stage!.y+stage!.height).toBeLessThanOrEqual(footer!.y+1);
+  expect(stage!.y+stage!.height).toBeLessThanOrEqual((footer?.y??(bounds!.y+bounds!.height))+1);
   expect(await page.evaluate(()=>window.scrollY)).toBe(0);
 }
 test("guided Next and Previous reveal content before changing slides",async({page},testInfo)=>{
@@ -94,11 +94,11 @@ test("guided A-star runs actual Python, then reveals paired math and source",asy
 // Exercise every internal step, not just the first view of each chapter.
 // Each chapter gets its own test budget and a fresh browser session.
 const auditChapters=[
-  ["Opening",1],["Presentation roadmap",1],["Real-world evolution",4],["Robot anatomy",6],["Perception",3],
+  ["Opening",1],["Presentation roadmap",1],["Real-world evolution",4],["Robot anatomy",6],["Perception",3],["Sensor evolution",4],
   ["Occupancy Grid Mapping",5],["Localization and SLAM",3],["Reactive Navigation",5],
   ["Coverage Path Planning",5],["A* Search",5],["Dynamic Window Approach",6],
   ["Battery-Aware Mission Planning",6],["Integrated Autonomous Mission",5],
-  ["Algorithm evolution",1],["Algorithm Battle",3],["Future of embodied AI",3],["References",3],["Conclusion",1]
+  ["Algorithm evolution",1],["Route planning tournament",4],["Algorithm Battle",3],["Future of embodied AI",3],["Conclusion",1],["Final live simulation",1],["References",4]
 ] as const;
 for(const [name,count] of auditChapters){
   test("guided fit across all steps: "+name,async({page},testInfo)=>{
@@ -117,6 +117,7 @@ for(const [name,count] of auditChapters){
     for(let n=0;n<count;n++){
       await expect(page.getByLabel("Slide step")).toHaveText((n+1)+" / "+count);
       if(name==="Perception")await expect(page.getByLabel("Measured range reading")).toBeVisible();
+      if(name==="Route planning tournament")await expect(page.getByRole("main",{name}).getByRole("status")).toHaveText("PYTHON RESULTS READY");
       if(name==="Algorithm Battle"&&n===2){
         await expect(page.getByRole("img",{name:"Measured coverage over comparison time"})).toBeVisible();
         await expect(page.getByLabel("Comparison clock")).toHaveText("20 / 20 s");
@@ -151,14 +152,364 @@ test("future chapter separates real products from conceptual AI and closes the c
   await next(page).click();
   await expect(page.getByRole("heading",{name:"اعتماد پیش از خودمختاری",exact:true})).toBeVisible();
   await next(page).click();
+  await expect(page.getByRole("main",{name:"Conclusion"})).toBeVisible();
+  await next(page).click();
+  await expect(page.getByRole("main",{name:"Final live simulation"})).toBeVisible();
+  await next(page).click();
   await expect(page.getByRole("main",{name:"References"})).toBeVisible();
-  for(let n=0;n<3;n++){
+  for(let n=0;n<4;n++){
     await expect(page.getByLabel("Bibliography entries").locator("li")).toHaveCount(5);
     await expect(page.getByLabel("Bibliography entries")).toHaveCSS("direction","ltr");
     await fit(page);
     await page.screenshot({path:testInfo.outputPath("guided-references-"+(n+1)+".png"),animations:"disabled"});
-    await next(page).click();
+    if(n<3)await next(page).click();
   }
-  await expect(page.getByRole("main",{name:"Conclusion"})).toBeVisible();
+  await expect(page.getByRole("main",{name:"References"})).toBeVisible();
   await expect(next(page)).toBeDisabled();
+});
+
+test("final simulation selects real controllers and leaves directly for references",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await jump(page,/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  for(const id of ["baseline-reactive-avoidance","occupancy-grid","systematic-coverage","astar","dwa","battery-mission","integrated-mission"]){
+    await lab.getByLabel("Live algorithm").selectOption(id);
+    await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+    await expect(lab.getByLabel("Live simulation tick")).toHaveText("0");
+    const step=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="single_step");
+    await lab.getByLabel("Step live run").click();
+    expect((await step).ok()).toBe(true);
+    await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
+    await fit(page);
+  }
+  await lab.getByLabel("Live room").selectOption("moving");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await lab.getByLabel("Toggle live run").click();
+  await expect.poll(async()=>Number(await lab.getByLabel("Live simulation tick").textContent())).toBeGreaterThan(0);
+  await lab.getByLabel("Toggle live run").click();
+  await expect(lab.getByLabel("Toggle live run")).toHaveText("شروع");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-final-lab.png"),animations:"disabled"});
+  await lab.getByLabel("Reset live experiment").click();
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("0");
+  await next(page).click();
+  await expect(page.getByRole("main",{name:"References"})).toBeVisible();
+});
+
+test("classroom identity retains readable contrast and semantic color separation",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  const tokens=await page.locator(".presentation-root").evaluate(el=>{
+    const css=getComputedStyle(el);
+    return Object.fromEntries(["--cm-bg","--cm-text","--cm-muted","--cm-accent","--cm-on-accent","--cm-panel","--cm-warm-text"].map(key=>[key,css.getPropertyValue(key).trim()]));
+  });
+  const luminance=(hex:string)=>{const channels=hex.slice(1).match(/.{2}/g)!.map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*channels[0]+.7152*channels[1]+.0722*channels[2];};
+  const ratio=(a:string,b:string)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+  expect(ratio(tokens["--cm-text"],tokens["--cm-bg"])).toBeGreaterThanOrEqual(7);
+  expect(ratio(tokens["--cm-muted"],tokens["--cm-panel"])).toBeGreaterThanOrEqual(4.5);
+  expect(ratio(tokens["--cm-accent"],tokens["--cm-bg"])).toBeGreaterThanOrEqual(4.5);
+  expect(ratio(tokens["--cm-on-accent"],tokens["--cm-accent"])).toBeGreaterThanOrEqual(4.5);
+  expect(ratio(tokens["--cm-warm-text"],tokens["--cm-panel"])).toBeGreaterThanOrEqual(4.5);
+  await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-robot-rendered","true");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("palette-opening.png"),animations:"disabled"});
+  await next(page).click();
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("palette-agenda.png"),animations:"disabled"});
+});
+
+
+test("Iranian living room renders actual Python furniture and a traversable carpet",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await jump(page,/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  const created=page.waitForResponse(r=>r.url().endsWith("/api/sessions")&&r.request().method()==="POST"&&r.request().postDataJSON().room_layout==="iranian-home");
+  await lab.getByLabel("Live room").selectOption("iranian-home");
+  const payload=await (await created).json();
+  expect(payload.snapshot.room_layout).toBe("iranian-home");
+  expect(payload.snapshot.world.obstacles.map((o:{id:string})=>o.id)).toContain("tv-console");
+  expect(payload.snapshot.world.obstacles).toHaveLength(12);
+  expect(payload.snapshot.world.floor_outline).toHaveLength(6);
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-home-tv-rendered","true");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-home-rug-rendered","true");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-home-floor-rendered","true");
+  await lab.getByLabel("Live algorithm").selectOption("astar");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await lab.getByLabel("Step live run").click();
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-iranian-home.png"),animations:"disabled"});
+  await next(page).click();
+  await expect(page.getByRole("main",{name:"References"})).toBeVisible();
+});
+
+test("route tournament replays actual Python expansions and handles blocked goal",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  const response=page.waitForResponse(r=>r.url().endsWith("/api/route-comparison")&&r.request().method()==="POST");
+  await jump(page,/Route planning tournament/);
+  const data=await (await response).json();
+  const arena=page.getByRole("main",{name:"Route planning tournament"});
+  await expect(arena.getByRole("status")).toHaveText("PYTHON RESULTS READY");
+  await expect(arena.getByRole("img")).toHaveCount(2);
+  await next(page).click();
+  await expect.poll(async()=>Number(await arena.getByLabel("Expanded nodes").first().textContent())).toBeGreaterThan(0);
+  await next(page).click();
+  for(let i=0;i<2;i++){
+    await expect(arena.getByLabel("Expanded nodes").nth(i)).toHaveText(String(data.results[i].expanded_count));
+    await expect(arena.getByLabel("Route cost").nth(i)).toHaveText(String(data.results[i].cost));
+  }
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-route-tournament.png"),animations:"disabled"});
+  await next(page).click();
+  await expect(arena.getByLabel("Comparison conclusion")).toContainText("هر دو روش نبود مسیر را تشخیص دادند");
+  await expect(arena.getByLabel("Computed route")).toHaveCount(0);
+  await fit(page);
+});
+
+test("sensor atlas distinguishes commercial sensors, actual Python sensing and future research",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await jump(page,/Sensor evolution/);
+  const atlas=page.getByRole("main",{name:"Sensor evolution"});
+  await expect(atlas.getByRole("heading",{name:"نسل‌های اولیه"})).toBeVisible();
+  await expect(atlas.getByLabel("Simulation boundary")).toContainText("پیاده‌سازی نشده‌اند");
+  await next(page).click();
+  await expect(atlas.getByRole("heading",{name:"LiDAR / range"})).toBeVisible();
+  await expect(atlas.getByLabel("Simulation boundary")).toContainText("فاصله‌سنج دوبعدی");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-sensor-atlas.png"),animations:"disabled"});
+  await next(page).click();
+  await expect(atlas.getByRole("heading",{name:"Piezo dust"})).toBeVisible();
+  await next(page).click();
+  await expect(atlas.getByLabel("Simulation boundary")).toContainText("موتور فعلی اجرا نمی‌شود");
+  await fit(page);
+  await next(page).click();
+  await expect(page.getByRole("main",{name:/Occupancy Grid Mapping/i})).toBeVisible();
+});
+
+test("live robot uses the shared detailed mesh and retains Python motion",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await jump(page,/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await lab.getByLabel("Live room").selectOption("iranian-home");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
+  await lab.getByLabel("Live algorithm").selectOption("baseline-reactive-avoidance");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  const response=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="single_step");
+  await lab.getByLabel("Step live run").click();
+  const data=await (await response).json();
+  expect(data.tick).toBe(1);
+  expect(data.robot.radius_m).toBeGreaterThan(0);
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-detailed-live-vacuum.png"),animations:"disabled"});
+});
+
+
+test("scaled classroom uses the full logical WebGL surface instead of double scaling",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  async function fills(selector:string){
+    const surface=page.locator(selector);
+    const canvas=surface.locator("canvas");
+    await expect(canvas).toBeVisible();
+    await expect.poll(async()=>canvas.evaluate(el=>{
+      const c=el as HTMLCanvasElement;
+      const parent=c.parentElement!;
+      // A 1920 logical-pixel slide is already transformed once by the outer
+      // deck. Canvas CSS dimensions must still fill its untransformed host.
+      return Math.max(Math.abs(c.offsetWidth-parent.clientWidth),
+                      Math.abs(c.offsetHeight-parent.clientHeight));
+    })).toBeLessThanOrEqual(2);
+    await fit(page);
+  }
+  await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-robot-rendered","true");
+  await fills(".robot-reveal");
+  await page.screenshot({path:testInfo.outputPath("framing-opening-720p.png"),animations:"disabled"});
+  await jump(page,/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  await lab.getByLabel("Live room").selectOption("iranian-home");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-home-floor-rendered","true");
+  for(const viewport of [{width:1280,height:720},{width:1440,height:900},{width:1920,height:1080}]){
+    await page.setViewportSize(viewport);
+    await fills(".final-lab-visual");
+    await page.screenshot({path:testInfo.outputPath("framing-home-"+viewport.width+".png"),animations:"disabled"});
+  }
+});
+
+test("complete apartment uses actual Python plan and rendered nonrectangular floor",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await jump(page,/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  const created=page.waitForResponse(r=>r.url().endsWith("/api/sessions")&&r.request().method()==="POST"&&r.request().postDataJSON().room_layout==="apartment");
+  await lab.getByLabel("Live room").selectOption("apartment");
+  const payload=await (await created).json();
+  expect(payload.snapshot.world.floor_outline).toHaveLength(8);
+  expect(payload.snapshot.world.obstacles).toHaveLength(29);
+  expect(payload.snapshot.world.zones).toHaveLength(7);
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-home-floor-rendered","true");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
+  await lab.getByLabel("Step live run").click();
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
+  await fit(page);
+  await expect(lab.locator("canvas")).toHaveAttribute("data-room-finishes-rendered","true");
+  await page.screenshot({path:testInfo.outputPath("guided-apartment-3d.png"),animations:"disabled"});
+  expect(payload.snapshot.world.obstacles.map((o:{id:string})=>o.id)).toEqual(expect.arrayContaining(["bath-shower","wc-toilet","bath-basin","wc-basin"]));
+  await lab.getByRole("button",{name:"2D",exact:true}).click();
+  await expect(lab.getByRole("img",{name:"Actual Python room state in two dimensions"}).locator("polygon")).toHaveAttribute("points",payload.snapshot.world.floor_outline.map((p:number[])=>p.join(",")).join(" "));
+  await fit(page);
+  await expect(lab.locator("[data-room-label]")).toHaveCount(7);
+  await expect(lab.locator("[data-room-label=wc]")).toHaveText("سرویس بهداشتی");
+  await page.screenshot({path:testInfo.outputPath("guided-apartment-plan.png"),animations:"disabled"});
+});
+
+test("simulation fullscreen preserves the live session, restores the slide and supports escape",async({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  // Exercise the fallback too: a browser may deny native fullscreen.
+  await page.evaluate(()=>{Object.defineProperty(document.documentElement,"requestFullscreen",{value:()=>Promise.reject(new Error("denied")),configurable:true});});
+  await jump(page,/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await lab.getByLabel("Step live run").click();
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
+  const button=page.getByRole("button",{name:"Toggle simulation fullscreen"});
+  await button.click();
+  await expect(page.locator(".presentation-root")).toHaveAttribute("data-simulation-focus","true");
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
+  await expect(lab.getByLabel("Live algorithm")).toBeVisible();
+  await lab.getByLabel("Step live run").click();
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("2");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".presentation-root")).toHaveAttribute("data-simulation-focus","false");
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("2");
+  await fit(page);
+  await jump(page,/Route planning tournament/);
+  await expect(page.getByRole("status")).toHaveText("PYTHON RESULTS READY");
+  await button.click();
+  await expect(page.locator(".presentation-root")).toHaveAttribute("data-simulation-focus","true");
+  await expect(page.getByRole("main",{name:"Route planning tournament"}).getByRole("img")).toHaveCount(2);
+  await button.click();
+  await fit(page);
+});
+
+
+test("immersive simulation controls remain usable and fit the guided canvas",async({page},testInfo)=>{
+  test.setTimeout(180_000);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await page.evaluate(()=>{Object.defineProperty(document.documentElement,"requestFullscreen",{value:()=>Promise.reject(new Error("denied")),configurable:true});});
+  const toggle=page.getByRole("button",{name:"Toggle simulation fullscreen"});
+  async function enter(chapter:RegExp){
+    await jump(page,chapter);
+    await toggle.click();
+    await expect(page.locator(".presentation-root")).toHaveAttribute("data-simulation-focus","true");
+  }
+  async function leave(){
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".presentation-root")).toHaveAttribute("data-simulation-focus","false");
+    await fit(page);
+  }
+  await enter(/Perception/);
+  const sensor=page.getByRole("main",{name:"Perception experiment"});
+  await expect(sensor.getByLabel("Measured range reading")).toBeVisible();
+  await sensor.getByLabel("Sensor beam count").selectOption("90");
+  await expect(sensor.getByLabel("Measured range reading")).toContainText("90 beams");
+  await expect(sensor.getByLabel("Selected sensor beam")).toBeVisible();
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-focused-perception.png"),animations:"disabled"});
+  await leave();
+
+  await enter(/A\* Search/);
+  await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
+  await expect(page.locator(".lesson-toolbar").getByRole("button",{name:"Step",exact:true})).toBeEnabled();
+  await page.locator(".lesson-toolbar").getByRole("button",{name:"Step",exact:true}).click();
+  await expect(page.locator(".lesson-tick")).toContainText("1");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-focused-astar.png"),animations:"disabled"});
+  await leave();
+
+  await enter(/Route planning tournament/);
+  const route=page.getByRole("main",{name:"Route planning tournament"});
+  await expect(route.getByRole("status")).toHaveText("PYTHON RESULTS READY");
+  await route.getByRole("button",{name:"Show route results"}).click();
+  await expect(route.getByLabel("Route result",{exact:true}).first()).toHaveText("مسیر یافت شد");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-focused-route.png"),animations:"disabled"});
+  await leave();
+
+  await enter(/Algorithm Battle/);
+  const battle=page.getByRole("main",{name:"Algorithm Battle"});
+  await expect(battle.getByRole("button",{name:"Play replay"})).toBeVisible({timeout:60_000});
+  await expect(battle.getByLabel("Comparison time")).toBeVisible();
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-focused-battle.png"),animations:"disabled"});
+  await leave();
+
+  await enter(/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  await lab.getByLabel("Live room").selectOption("apartment");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-room-finishes-rendered","true");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-focused-apartment.png"),animations:"disabled"});
+  await leave();
+});
+
+
+test("live console reflects Python measurements and robot POV follows the same session",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await jump(page,/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  await lab.getByLabel("Live room").selectOption("apartment");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  const console=lab.getByLabel("Live sensor console",{exact:true});
+  await expect(console.getByLabel("Sensor beam counts")).toHaveText("180 / 180");
+  await expect(console.getByLabel("Measured robot-relative range scan")).toBeVisible();
+  const step=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="single_step");
+  await lab.getByLabel("Step live run").click();
+  const state=await (await step).json();
+  await expect(console.getByLabel("Sensor console tick")).toHaveText(String(state.tick));
+  const valid=state.sensors.range.filter((r:{valid:boolean;distance_m:number})=>r.valid&&Number.isFinite(r.distance_m)&&r.distance_m>=0);
+  await expect(console.getByLabel("Minimum measured range")).toHaveText(Math.min(...valid.map((r:{distance_m:number})=>r.distance_m)).toFixed(2)+" m");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-apartment-telemetry.png"),animations:"disabled"});
+  await lab.getByLabel("Virtual robot view").click();
+  await expect(lab.getByLabel("Virtual camera notice")).toBeVisible();
+  const pose=state.robot.pose;
+  await expect(lab.locator("canvas")).toHaveAttribute("data-robot-view-pose",[pose.x,pose.y,pose.heading].join(","));
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText(String(state.tick));
+  await page.screenshot({path:testInfo.outputPath("guided-robot-pov.png"),animations:"disabled"});
+  await lab.getByLabel("Toggle sensor console").click();
+  await expect(console).toHaveCount(0);
+  await lab.getByRole("button",{name:"3D",exact:true}).click();
+  await expect(lab.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText(String(state.tick));
+  await fit(page);
 });

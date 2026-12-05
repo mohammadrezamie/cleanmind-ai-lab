@@ -1,0 +1,72 @@
+import { useEffect, useState } from "react";
+import "./routeTournament.css";
+
+type Cell = [number, number];
+type Scenario = "furnished" | "open" | "blocked";
+type SearchResult = {algorithm:"astar"|"dijkstra";status:"found"|"no_path"|"invalid_endpoint";path:Cell[];explored:Cell[];cost:number|null;expanded_count:number};
+type Comparison = {scenario:Scenario;columns:number;rows:number;start:Cell;goal:Cell;blocked:Cell[];movement:"cardinal";cost_unit:"grid_cells";results:[SearchResult,SearchResult]};
+const names={astar:"A*",dijkstra:"Dijkstra"} as const;
+const colors={astar:"#7dd3fc",dijkstra:"#efbd7c"} as const;
+
+function SearchGrid({data,result,index}:{data:Comparison;result:SearchResult;index:number}){
+  const n=Math.min(index,result.expanded_count);
+  const complete=index>=result.expanded_count;
+  const color=colors[result.algorithm];
+  return <section className="route-run" aria-label={names[result.algorithm]+" search"}>
+    <header><h2 dir="ltr" style={{color}}>{names[result.algorithm]}</h2><bdi className="route-function" dir="ltr">{result.algorithm==="astar"?"f(n) = g(n) + h(n)":"f(n) = g(n)"}</bdi></header>
+    <svg viewBox={`0 0 ${data.columns} ${data.rows}`} role="img" aria-label={names[result.algorithm]+" measured search grid"} style={{direction:"ltr"}}>
+      <rect width={data.columns} height={data.rows} fill="#172337"/>
+      {data.blocked.map(([x,y])=><rect key={x+":"+y} x={x} y={y} width={1} height={1} fill="#69768b"/>)}
+      {result.explored.slice(0,n).map(([x,y])=><rect key={x+":"+y} x={x+.07} y={y+.07} width={.86} height={.86} rx={.08} fill={color} opacity={.49}/>)}
+      {Array.from({length:data.columns-1},(_,i)=><path key={"x"+i} d={`M${i+1} 0V${data.rows}`} stroke="#a9bbd4" strokeOpacity=".2" strokeWidth=".035"/>)}
+      {Array.from({length:data.rows-1},(_,i)=><path key={"y"+i} d={`M0 ${i+1}H${data.columns}`} stroke="#a9bbd4" strokeOpacity=".2" strokeWidth=".035"/>)}
+      {complete&&result.path.length>0&&<polyline aria-label="Computed route" points={result.path.map(([x,y])=>`${x+.5},${y+.5}`).join(" ")} fill="none" stroke="#fff4b0" strokeWidth=".22" strokeLinecap="round" strokeLinejoin="round"/>}
+      {[data.start,data.goal].map((cell,i)=><g key={i}><circle cx={cell[0]+.5} cy={cell[1]+.5} r={.37} fill={i?"#fff4b0":"#f6f3eb"} stroke="#101827" strokeWidth=".08"/><text x={cell[0]+.5} y={cell[1]+.63} fontSize=".43" fontWeight="bold" fill="#101827" textAnchor="middle">{i?"G":"S"}</text></g>)}
+    </svg>
+    <div className="route-readout"><div><span>گره‌های بررسی‌شده</span><strong aria-label="Expanded nodes">{n}</strong></div><div><span>هزینه مسیر (سلول)</span><strong aria-label="Route cost">{complete?result.cost??"—":"…"}</strong></div><div><span>نتیجه</span><strong className="route-outcome" aria-label="Route result">{complete?(result.status==="found"?"مسیر یافت شد":"مسیر وجود ندارد"):"جست‌وجو"}</strong></div></div>
+  </section>;
+}
+export default function RouteTournament({guidedStep,immersive=false}:{guidedStep?:number;immersive?:boolean}={}){
+  const [manualScenario,setManualScenario]=useState<Scenario>("furnished");
+  const scenario=guidedStep===3?"blocked":guidedStep===undefined?manualScenario:"furnished";
+  const [data,setData]=useState<Comparison|null>(null);
+  const [error,setError]=useState("");
+  const [index,setIndex]=useState(0);
+  const [playing,setPlaying]=useState(false);
+  const current=data?.scenario===scenario?data:null;
+  const max=current?Math.max(...current.results.map(r=>r.expanded_count)):0;
+  useEffect(()=>{
+    const abort=new AbortController();
+    setData(null);setError("");setPlaying(false);setIndex(0);
+    void (async()=>{
+      try{
+        const response=await fetch("/api/route-comparison",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scenario}),signal:abort.signal});
+        if(!response.ok)throw Error("Python comparison failed");
+        const result:Comparison=await response.json();
+        if(!abort.signal.aborted)setData(result);
+      }catch(reason){if(!abort.signal.aborted)setError(reason instanceof Error?reason.message:"Python comparison failed");}
+    })();
+    return ()=>abort.abort();
+  },[scenario]);
+  useEffect(()=>{
+    if(!current||guidedStep===undefined)return;
+    setIndex(guidedStep>=2?max:0);
+    setPlaying(guidedStep===1);
+  },[guidedStep,current,max]);
+  useEffect(()=>{
+    if(!playing||!current)return;
+    if(index>=max){setPlaying(false);return;}
+    const timer=window.setTimeout(()=>setIndex(i=>Math.min(max,i+3)),75);
+    return ()=>window.clearTimeout(timer);
+  },[playing,current,max,index]);
+  const final=!!current&&index>=max;
+  return <main className="deck-stage route-stage" aria-label="Route planning tournament">
+    <div className="route-heading"><div><p className="deck-kicker">MATCHED SEARCH / PYTHON</p><h1 lang="fa">رقابت مسیریابی</h1><p>شبکه یکسان، موانع یکسان، دو روش جست‌وجو</p></div><span className="route-engine" role="status">{current?"PYTHON RESULTS READY":"COMPUTING…"}</span></div>
+    {(guidedStep===undefined||immersive)&&<div className="route-controls">{guidedStep===undefined&&<select aria-label="Route scenario" value={scenario} onChange={e=>setManualScenario(e.target.value as Scenario)}><option value="furnished">موانع</option><option value="open">محیط باز</option><option value="blocked">مسیر مسدود</option></select>}<button aria-label="Toggle route replay" className="deck-primary" disabled={!current} onClick={()=>{if(index>=max)setIndex(0);setPlaying(!playing);}}>{playing?"توقف":"بازپخش"}</button><button aria-label="Show route results" className="deck-button" disabled={!current} onClick={()=>{setPlaying(false);setIndex(max);}}>نتایج</button></div>}
+    {error&&<p role="alert">{error}</p>}
+    {current&&<><div className="route-arenas">{current.results.map(result=><SearchGrid key={result.algorithm} data={current} result={result} index={index}/>)}</div>
+    <div className="route-legend"><span>■ مانع</span><span>■ سلول بررسی‌شده</span><span>● شروع / مقصد</span><span>━ مسیر نهایی</span><bdi dir="ltr" aria-label="Shared expansion index">{index} / {max}</bdi></div>
+    <p className="route-result" aria-label="Comparison conclusion">{final?(current.results[0].cost===null&&current.results[1].cost===null?"هر دو روش نبود مسیر را تشخیص دادند.":`هزینه مسیر: ${current.results[0].cost??"—"} در برابر ${current.results[1].cost??"—"}؛ اختلاف تعداد بررسی گره‌ها: ${current.results[1].expanded_count-current.results[0].expanded_count}.`):"ترتیب واقعی بررسی گره‌ها در دو جست‌وجوی پایتون."}</p></>}
+    <p className="route-limit">بازپخش ترتیب جست‌وجو، نه زمان اجرای پردازنده یا حرکت فیزیکی ربات. حرکت چهارجهته؛ سلول‌های مانع از پیش ممنوع‌اند.</p>
+  </main>;
+}
