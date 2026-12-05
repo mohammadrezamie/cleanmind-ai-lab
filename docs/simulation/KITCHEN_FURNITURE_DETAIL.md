@@ -1,0 +1,3 @@
+# Kitchen furniture detail
+
+The apartment kitchen counter now uses a separate presentation-only component with cabinet fronts, recessed base, metal handles, sink drain and faucet, and four cooktop rings scaled by the actual obstacle width and depth. The existing collision rectangle remains visible and unchanged; there are no additional obstacles or appliance physics. The local procedural meshes require no remote assets. A dedicated browser regression checks an actual cooktop draw, unchanged initial tick and a real Python step; a screenshot is captured for visual review. Exact-head tests and after-image review are pending.
