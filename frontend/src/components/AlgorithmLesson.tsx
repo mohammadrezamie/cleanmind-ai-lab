@@ -92,7 +92,7 @@ export default function AlgorithmLesson({ lesson, number, guidedStep }: { lesson
   const decision = snapshot?.local_planner.decision;
   const winner = decision && decision.selected !== null ? decision.candidates[decision.selected] : null;
   const selectable = lesson.prepare === "navigate" || lesson.prepare === "dwa";
-  return <main className={"deck-stage algorithm-lesson"+(guided&&tab==="math"?" guided-theory":"")} aria-label={lesson.title}>
+  return <main className={"deck-stage algorithm-lesson"+(guided&&tab==="math"?" guided-theory":"")+(guided&&(lesson.id==="battery-mission"||lesson.id==="integrated-mission")?" guided-mission":"")} aria-label={lesson.title}>
     <header className="lesson-heading">
       <div><p className="deck-kicker">{String(number).padStart(2,"0")} / LIVE PYTHON EXPERIMENT</p><h1 lang="en" dir="ltr">{lesson.title}</h1></div>
       <span className="lesson-engine" role="status">{connected ? "PYTHON CONNECTED" : "CONNECTING…"}</span>
@@ -121,11 +121,11 @@ export default function AlgorithmLesson({ lesson, number, guidedStep }: { lesson
           <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={matched >= 0 ? note.detail : "این بخش از کد تغییر کرده یا هنوز دریافت نشده است؛ توضیح به خطی نامعتبر متصل نمی‌شود."}/></p>
           <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"هایلایت برای توضیح کد است؛ نشانگر اجرای زنده خط به خط نیست."}/></p>
         </>}
-        {guided && tab==="math" && matched>=0 && <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={note.detail}/></p>}
+        {guided && tab==="math" && matched>=0 && <p className="lesson-detail guided-code-note" lang="fa" dir="rtl"><PersianText text={note.detail}/></p>}
         <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={lesson.limitation}/></p>
       </section>
       <section className="lesson-world">
-        {tab === "source" || (guided && tab === "math") ? <PythonEditor source={source} activeLine={matched}/> : <div className="lesson-scene"><RoomScene snapshot={snapshot}/></div>}
+        {tab === "source" || (guided && tab === "math") ? <PythonEditor source={source} activeLine={matched} guided={guided}/> : <div className="lesson-scene"><RoomScene snapshot={snapshot}/></div>}
         <div className="lesson-toolbar">
           <button className="deck-primary" disabled={!connected || busy} onClick={() => void command(snapshot?.running ? "pause" : "start")}>{snapshot?.running ? "Pause" : "Run"}</button>
           <button className="deck-button" disabled={!connected || busy} onClick={() => void command("single_step")}>Step</button>
