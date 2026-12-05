@@ -25,7 +25,13 @@ export default function TechnicalGlossary() {
     <button className="deck-button" onClick={() => { setQuery(""); dialog.current?.showModal(); }} aria-label="Open technical glossary"><BookOpen size={17}/> Glossary</button>
     <dialog ref={dialog} className="technical-glossary" aria-labelledby="glossary-title" onClick={event => {
       if (event.target === event.currentTarget) dialog.current?.close();
-    }} onKeyDown={event => event.stopPropagation()}>
+    }} onKeyDown={event => {
+      event.stopPropagation();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        dialog.current?.close();
+      }
+    }}>
       <div className="glossary-panel">
         <header><div><p className="deck-kicker">TECHNICAL GLOSSARY</p><h2 id="glossary-title" lang="fa" dir="rtl">اصطلاحات تخصصی</h2></div><button className="deck-button" aria-label="Close glossary" onClick={() => dialog.current?.close()}><X size={20}/></button></header>
         <input aria-label="Search terms" type="search" dir="auto" placeholder="Search / جست‌وجو" value={query} onChange={event => setQuery(event.target.value)} />
