@@ -266,3 +266,18 @@ test("studio scene switches between 3D and measured 2D without resetting Python"
   await expect(page.locator(".lesson-scene canvas")).toBeVisible();
   await expect(page.locator(".lesson-tick b")).toHaveText("2");
 });
+
+
+test("projector layout exposes goal controls and isolates A-star in Persian", async ({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/");
+  await page.getByRole("navigation",{name:"Presentation chapters"}).getByRole("button",{name:"A* Search",exact:true}).click();
+  await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
+  await expect(page.locator(".lesson-takeaway bdi").first()).toHaveText("A*");
+  const target=await page.getByLabel("Lesson target column").boundingBox();
+  const footer=await page.locator(".deck-footer").boundingBox();
+  expect(target).not.toBeNull();
+  expect(footer).not.toBeNull();
+  expect(target!.y+target!.height).toBeLessThan(footer!.y);
+});
