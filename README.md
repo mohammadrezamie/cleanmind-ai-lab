@@ -48,7 +48,7 @@ These are initial architecture decisions. Any change must preserve the core cont
 
 ## Project status
 
-**Phase 1 in progress — Python simulation core.** The headless engine, geometry, range sensor, baseline scenario, CLI demo, and initial tests are available on the feat/python-simulation-core branch. The frontend and advanced planning algorithms are not implemented yet.
+**Phase 1 complete — deterministic Python simulation core.** The headless engine, geometry, range sensor, baseline scenario, CLI demo, and initial tests are implemented and verified by GitHub Actions in PR #2. The frontend and advanced planning algorithms are not implemented yet.
 
 ## Quick start
 
