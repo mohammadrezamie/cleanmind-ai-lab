@@ -297,3 +297,26 @@ test("sensor atlas distinguishes commercial sensors, actual Python sensing and f
   await next(page).click();
   await expect(page.getByRole("main",{name:/Occupancy Grid Mapping/i})).toBeVisible();
 });
+
+test("live robot uses the shared detailed mesh and retains Python motion",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await jump(page,/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await lab.getByLabel("Live room").selectOption("iranian-home");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
+  await lab.getByLabel("Live algorithm").selectOption("baseline-reactive-avoidance");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  const response=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="single_step");
+  await lab.getByLabel("Step live run").click();
+  const data=await (await response).json();
+  expect(data.tick).toBe(1);
+  expect(data.robot.radius_m).toBeGreaterThan(0);
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-detailed-live-vacuum.png"),animations:"disabled"});
+});

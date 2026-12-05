@@ -2,6 +2,7 @@ import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState, type 
 import { Canvas, useThree } from "@react-three/fiber";
 import { CanvasTexture, Object3D, SRGBColorSpace, type InstancedMesh } from "three";
 import "./homeScene.css";
+import LiveVacuum from "./LiveVacuum";
 import { Grid, Line, OrbitControls, RoundedBox } from "@react-three/drei";
 import type { RangeReading, SimulationSnapshot } from "../types";
 
@@ -30,27 +31,6 @@ function SensorRays({ snapshot }: { snapshot: SimulationSnapshot }) {
         );
       })}
     </>
-  );
-}
-
-function Robot({ snapshot }: { snapshot: SimulationSnapshot }) {
-  const pose = snapshot.robot.pose;
-  return (
-    <group position={[pose.x, 0.01, pose.y]} rotation={[0, -pose.heading, 0]}>
-      <mesh castShadow receiveShadow>
-        <cylinderGeometry args={[snapshot.robot.radius_m, snapshot.robot.radius_m, 0.16, 40]} />
-        <meshStandardMaterial color="#e9f2f6" metalness={0.28} roughness={0.34} />
-      </mesh>
-      <mesh position={[0.13, 0.09, 0]} castShadow>
-        <boxGeometry args={[0.14, 0.045, 0.10]} />
-        <meshStandardMaterial color="#27c6b7" emissive="#0b615b" emissiveIntensity={0.4} />
-      </mesh>
-      <mesh position={[0, 0.105, 0]}>
-        <cylinderGeometry args={[0.055, 0.055, 0.035, 24]} />
-        <meshStandardMaterial color="#263b4b" />
-      </mesh>
-      <pointLight position={[0.12, 0.16, 0]} color="#27c6b7" intensity={0.35} distance={1.2} />
-    </group>
   );
 }
 
@@ -258,7 +238,7 @@ function RoomContent({ snapshot, selectedBeam }: { snapshot: SimulationSnapshot;
         pose.x + Math.cos(pose.heading + reading.angle_rad) * reading.distance_m, 0.19,
         pose.y + Math.sin(pose.heading + reading.angle_rad) * reading.distance_m
       ]]} color="#fff4b0" lineWidth={4} />}
-      <Robot snapshot={snapshot} />
+      <LiveVacuum snapshot={snapshot} />
       <OrbitControls
         makeDefault
         target={[world.width_m / 2, 0, world.height_m / 2]}
