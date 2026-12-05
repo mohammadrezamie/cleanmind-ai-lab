@@ -1,3 +1,4 @@
+import PersianText from "./PersianText";
 import { useEffect, useRef, useState } from "react";
 import RoomScene from "./RoomScene";
 import MathExplorer from "./MathExplorer";
@@ -91,7 +92,7 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
       <div><p className="deck-kicker">{String(number).padStart(2,"0")} / LIVE PYTHON EXPERIMENT</p><h1>{lesson.title}</h1></div>
       <span className="lesson-engine" role="status">{connected ? "PYTHON CONNECTED" : "CONNECTING…"}</span>
     </header>
-    <p className="lesson-subtitle" lang="fa" dir="rtl">{lesson.subtitle}</p>
+    <p className="lesson-subtitle" lang="fa" dir="rtl"><PersianText text={lesson.subtitle}/></p>
     <div className="lesson-grid">
       <section className="lesson-world">
         <div className="lesson-scene"><RoomScene snapshot={snapshot}/></div>
@@ -108,7 +109,7 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
           <p>Controller: {snapshot.local_supervisor.mode} · DWA recovery ticks: {snapshot.local_supervisor.recovery_ticks}</p>
           <p>Cart yields: {snapshot.dynamic_environment.cart_yields} · Robot guard events: {snapshot.dynamic_environment.robot_guard_events}</p>
           {winner && <p>Selected DWA: {winner.linear.toFixed(3)} m/s · {winner.angular.toFixed(3)} rad/s</p>}
-          <p lang="fa" dir="rtl">مداخله محافظ فیزیکی و تصمیم مستقل کنترلر جداگانه اندازه‌گیری می‌شوند.</p>
+          <p lang="fa" dir="rtl"><PersianText text={"مداخله محافظ فیزیکی و تصمیم مستقل کنترلر جداگانه اندازه‌گیری می‌شوند."}/></p>
         </section>}
         <div className="lesson-metrics">
           <div><small>Coverage</small><strong>{snapshot ? snapshot.metrics.coverage_percent.toFixed(1)+"%" : "—"}</strong></div>
@@ -117,13 +118,13 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
         </div>
       </section>
       <section className="lesson-inspector">
-        <p className="lesson-takeaway" lang="fa" dir="rtl">{lesson.takeaway.split(/(A\*|Python|DWA|SLAM|Log Odds)/g).map((text,i)=>/^(A\*|Python|DWA|SLAM|Log Odds)$/.test(text)?<bdi key={i} dir="ltr" lang="en">{text}</bdi>:text)}</p>
+        <p className="lesson-takeaway" lang="fa" dir="rtl"><PersianText text={lesson.takeaway}/></p>
         <div className="lesson-tabs"><button className="deck-button" aria-pressed={tab === "map"} onClick={() => setTab("map")}>Live map</button><button className="deck-button" aria-pressed={tab === "source"} onClick={() => setTab("source")}>Python source</button><button className="deck-button" aria-pressed={tab === "math"} onClick={() => setTab("math")}>Mathematics</button></div>
         {tab === "map" ? <>
           {selectable && <div className="lesson-target"><label>Column<input aria-label="Lesson target column" type="number" min={0} max={(snapshot?.occupancy.columns ?? 1)-1} value={target[0]} onChange={e=>setTarget([Math.max(0,Math.min((snapshot?.occupancy.columns ?? 1)-1,Math.trunc(Number(e.target.value)||0))),target[1]])}/></label>
             <label>Row<input aria-label="Lesson target row" type="number" min={0} max={(snapshot?.occupancy.rows ?? 1)-1} value={target[1]} onChange={e=>setTarget([target[0],Math.max(0,Math.min((snapshot?.occupancy.rows ?? 1)-1,Math.trunc(Number(e.target.value)||0)))])}/></label></div>}
           {snapshot && <MapView snapshot={snapshot} target={target} onTarget={cell => { if (selectable) setTarget(cell); }}/>}
-          <p className="lesson-detail" lang="fa" dir="rtl">خاکستری: ناشناخته · سبز: آزاد · نارنجی: مانع · آبی و بنفش: وضعیت جست‌وجو · زرد: مسیر</p>
+          <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"خاکستری: ناشناخته · سبز: آزاد · نارنجی: مانع · آبی و بنفش: وضعیت جست‌وجو · زرد: مسیر"}/></p>
           {snapshot && <div className="lesson-result" aria-label="Lesson telemetry">
             {lesson.id === "integrated-mission" ? <>Mission: {snapshot.battery_mission.phase} · Route: {snapshot.navigation.status} · Local: {snapshot.local_supervisor.mode}</> :
              lesson.id === "battery-mission" ? <>Mission: {snapshot.battery_mission.phase} · Consumed: {snapshot.metrics.energy_used_percent.toFixed(3)} pp · Charged: {snapshot.battery_mission.charged_percent.toFixed(2)} pp</> :
@@ -135,17 +136,17 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
           </div>}
         </> : tab === "math" ? <MathExplorer id={lesson.id} snapshot={snapshot} onSource={note => { setNoteIndex(note); setTab("source"); }} /> : <>
           <div className="lesson-notes" aria-label="Code explanation steps">{lesson.notes.map((item, i) => <button key={item.anchor} className="deck-button" aria-pressed={noteIndex === i} onClick={() => setNoteIndex(i)}>{i+1}. {item.title}</button>)}</div>
-          <p className="lesson-detail" lang="fa" dir="rtl">{matched >= 0 ? note.detail : "این بخش از کد تغییر کرده یا هنوز دریافت نشده است؛ توضیح به خطی نامعتبر متصل نمی‌شود."}</p>
+          <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={matched >= 0 ? note.detail : "این بخش از کد تغییر کرده یا هنوز دریافت نشده است؛ توضیح به خطی نامعتبر متصل نمی‌شود."}/></p>
           <div className="lesson-code" ref={sourceBox} aria-label="Actual Python source" tabIndex={0} dir="ltr">
             {lines.map((line,i)=><div key={i} data-highlight={i===matched}><span>{(source?.line_start ?? 1)+i}</span><code>{line || " "}</code></div>)}
           </div>
           <p className="lesson-file">{source?.path ?? "Loading source…"}</p>
-          <p className="lesson-detail" lang="fa" dir="rtl">هایلایت برای توضیح کد است؛ نشانگر اجرای زنده خط به خط نیست.</p>
+          <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"هایلایت برای توضیح کد است؛ نشانگر اجرای زنده خط به خط نیست."}/></p>
         </>}
-        <p className="lesson-limit" lang="fa" dir="rtl">{lesson.limitation}</p>
+        <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={lesson.limitation}/></p>
       </section>
     </div>
     {error && <p role="alert" className="deck-notice">{error}</p>}
-    <p className="lesson-detail" lang="fa" dir="rtl">هر آزمایش با Seed ثابت و وضعیت مستقل آغاز می‌شود؛ خروج از صفحه آزمایش را متوقف می‌کند.</p>
+    <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"هر آزمایش با Seed ثابت و وضعیت مستقل آغاز می‌شود؛ خروج از صفحه آزمایش را متوقف می‌کند."}/></p>
   </main>;
 }

@@ -1,3 +1,4 @@
+import PersianText from "./PersianText";
 import { useRef, useState } from "react";
 import { BookOpen, X } from "lucide-react";
 
@@ -35,8 +36,8 @@ export default function TechnicalGlossary() {
       <div className="glossary-panel">
         <header><div><p className="deck-kicker">TECHNICAL GLOSSARY</p><h2 id="glossary-title" lang="fa" dir="rtl">اصطلاحات تخصصی</h2></div><button className="deck-button" aria-label="Close glossary" onClick={() => dialog.current?.close()}><X size={20}/></button></header>
         <input aria-label="Search terms" type="search" dir="auto" placeholder="Search / جست‌وجو" value={query} onChange={event => setQuery(event.target.value)} />
-        <dl>{matches.map(([term, explanation]) => <div key={term}><dt lang="en" dir="ltr">{term}</dt><dd lang="fa" dir="rtl">{explanation}</dd></div>)}</dl>
-        {matches.length === 0 && <p role="status" lang="fa" dir="rtl">اصطلاحی با این عبارت پیدا نشد.</p>}
+        <dl>{matches.map(([term, explanation]) => <div key={term}><dt lang="en" dir="ltr">{term}</dt><dd lang="fa" dir="rtl"><PersianText text={explanation}/></dd></div>)}</dl>
+        {matches.length === 0 && <p role="status" lang="fa" dir="rtl"><PersianText text={"اصطلاحی با این عبارت پیدا نشد."}/></p>}
       </div>
     </dialog>
   </>;

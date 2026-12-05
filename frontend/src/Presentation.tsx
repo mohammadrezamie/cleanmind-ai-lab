@@ -1,3 +1,4 @@
+import PersianText from "./components/PersianText";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Maximize, RotateCcw, Box, FlaskConical } from "lucide-react";
 import App from "./App";
@@ -99,7 +100,7 @@ export default function Presentation() {
   }
 
   const part = parts.find(p => p.id === selected)!;
-  return <div className="presentation-root" ref={root}>
+  return <div className="presentation-root" lang="en" dir="ltr" ref={root}>
     <header className="deck-header">
       <button className="deck-brand" onClick={() => go(0)} aria-label="Return to opening"><Box size={21} /> CLEANMIND <span>AI LAB</span></button>
       <span className="deck-course">ARTIFICIAL INTELLIGENCE & DIGITAL TRANSFORMATION</span>
@@ -108,16 +109,16 @@ export default function Presentation() {
     {fullscreenError && <p role="status" className="deck-notice">{fullscreenError}</p>}
     <dialog className="deck-overview" ref={overview} aria-label="Chapter overview" onKeyDown={event=>{event.stopPropagation();if(event.key==="Escape"){event.preventDefault();overview.current?.close();}}}>
       <div className="overview-heading"><div><p className="deck-kicker">PRESENTATION MAP</p><h2>{coreCount} chapters · {totalMinutes} min</h2></div><button className="deck-button" onClick={()=>overview.current?.close()}>Close</button></div>
-      {[0,1,2,null].map(speaker=><section key={speaker??"appendix"}><h3 lang={speaker===null?"en":"fa"} dir={speaker===null?"ltr":"rtl"}>{speaker===null?"Appendix":presentationCredits.presenters[speaker]}{speaker!==null&&" · "+chapters.filter(c=>c.speaker===speaker).reduce((sum,c)=>sum+c.minutes,0)+" min"}</h3>
+      {[0,1,2,null].map(speaker=><section key={speaker??"appendix"}><h3 lang={speaker===null?"en":"fa"} dir={speaker===null?"ltr":"rtl"}>{speaker===null?"Appendix":presentationCredits.presenters[speaker]}{speaker!==null&&" · "+chapters.filter(c=>c.speaker===speaker).reduce((sum,c)=>sum+c.minutes,0).toLocaleString("fa-IR")+" دقیقه"}</h3>
         <div className="overview-chapters">{chapters.map((c,i)=>c.speaker===speaker&&<button key={c.id} aria-current={i===chapter?"step":undefined} onClick={()=>{overview.current?.close();go(i);}}><span>{i<coreCount?String(i+1).padStart(2,"0"):"A"+(i-coreCount+1)}</span>{c.name}<small>{c.minutes?c.minutes+" min":"optional"}</small></button>)}</div></section>)}
     </dialog>
     {current.id === "opening" || current.id === "anatomy" ? <main key={current.id} className="deck-stage reveal-stage" aria-label={current.name}>
       <div className="reveal-copy">
         <p className="deck-kicker">{String(chapter + 1).padStart(2,"0")} / {chapter === 0 ? "THE INTELLIGENCE INSIDE" : "THE ROBOT ANATOMY"}</p>
         <h1>{chapter === 0 ? <>Intelligence<br/>in <em>motion.</em></> : <>Inside the<br/><em>machine.</em></>}</h1>
-        <p dir="rtl" lang="fa" className="deck-fa">{chapter === 0 ? "هوش پنهان در یک جاروبرقی خودمختار" : "از سنسورها تا تصمیم‌گیری و حرکت"}</p>
+        <p dir="rtl" lang="fa" className="deck-fa"><PersianText text={chapter === 0 ? "هوش پنهان در یک جاروبرقی خودمختار" : "از سنسورها تا تصمیم‌گیری و حرکت"}/></p>
         {chapter === 0 ? <>
-          <p className="deck-lead" lang="fa" dir="rtl">یک ربات، هزاران تصمیم؛ از دریافت اطلاعات سنسورها تا مسیریابی و نظافت خودکار با الگوریتم‌های واقعی <bdi dir="ltr">Python</bdi>.</p>
+          <p className="deck-lead" lang="fa" dir="rtl">یک ربات، هزاران تصمیم؛ از دریافت اطلاعات سنسورها تا مسیریابی و نظافت خودکار با الگوریتم‌های واقعی <bdi lang="en" dir="ltr">Python</bdi>.</p>
           <div className="deck-credits" dir="rtl" lang="fa" aria-label="Presentation credits">
             <div><span>ارائه‌دهندگان</span><ul>{presentationCredits.presenters.map(name => <li key={name}>{name}</li>)}</ul></div>
             <div><span>استاد درس</span><strong>{presentationCredits.instructor}</strong><small>{presentationCredits.course}</small></div>
@@ -127,9 +128,9 @@ export default function Presentation() {
           <div className="part-list" aria-label="Robot components">{parts.map(p => <button key={p.id} aria-pressed={p.id === selected} onClick={() => { setSelected(p.id); setProgress(1); }}>
             <i style={{ background: p.color }} />{p.name}
           </button>)}</div>
-          <div className="part-description"><strong>{part.name}</strong><p dir="rtl" lang="fa">{part.fa}</p></div>
+          <div className="part-description"><strong>{part.name}</strong><p dir="rtl" lang="fa"><PersianText text={part.fa}/></p></div>
         </>}
-        <p className="deck-small" lang="fa" dir="rtl">مدل سه‌بعدی آموزشی؛ بازنمایی یک محصول تجاری مشخص نیست.</p>
+        <p className="deck-small" lang="fa" dir="rtl"><PersianText text={"مدل سه‌بعدی آموزشی؛ بازنمایی یک محصول تجاری مشخص نیست."}/></p>
       </div>
       <div className="reveal-visual">
         <span className="visual-index">CM / 01 <span>·</span> INTERACTIVE 3D</span>
@@ -145,9 +146,9 @@ export default function Presentation() {
     </main> : current.id === "pipeline" ? <main className="deck-stage loop-stage">
       <p className="deck-kicker">APPENDIX / AUTONOMY PIPELINE</p>
       <h1>From <em>perception</em> to action.</h1>
-      <p className="deck-fa" dir="rtl" lang="fa">ربات با دریافت اطلاعات، ساخت نقشه و انتخاب مسیر تصمیم می‌گیرد.</p>
-      <div className="loop-diagram">{["Sense", "Map", "Plan", "Act"].map((item, index) => <div key={item}><span>0{index + 1}</span><strong>{item}</strong><p lang="fa" dir="rtl">{["دریافت فاصله از سنسورها", "تخمین وضعیت سلول‌های نقشه", "انتخاب مسیر و ناحیه نظافت", "ارسال فرمان حرکت"][index]}</p></div>)}</div>
-      <p className="deck-lead" lang="fa" dir="rtl">در آزمایشگاه، الگوریتم‌های واقعی <bdi dir="ltr">Python</bdi> را جداگانه یا در مأموریت ترکیبی اجرا می‌کنیم؛ موفقیت در همه محیط‌ها تضمین نمی‌شود.</p>
+      <p className="deck-fa" dir="rtl" lang="fa"><PersianText text={"ربات با دریافت اطلاعات، ساخت نقشه و انتخاب مسیر تصمیم می‌گیرد."}/></p>
+      <div className="loop-diagram">{["Sense", "Map", "Plan", "Act"].map((item, index) => <div key={item}><span>0{index + 1}</span><strong>{item}</strong><p lang="fa" dir="rtl"><PersianText text={["دریافت فاصله از سنسورها", "تخمین وضعیت سلول‌های نقشه", "انتخاب مسیر و ناحیه نظافت", "ارسال فرمان حرکت"][index]}/></p></div>)}</div>
+      <p className="deck-lead" lang="fa" dir="rtl">در آزمایشگاه، الگوریتم‌های واقعی <bdi lang="en" dir="ltr">Python</bdi> را جداگانه یا در مأموریت ترکیبی اجرا می‌کنیم؛ موفقیت در همه محیط‌ها تضمین نمی‌شود.</p>
       <button className="deck-primary" onClick={() => go(total - 1)}><FlaskConical size={20}/> Open live laboratory <ArrowRight size={19}/></button>
     </main> : current.id === "industry" ? <IndustryChapter /> : current.id === "perception" ? <PerceptionChapter /> : current.id === "localization" ? <LocalizationChapter /> : lesson ? <AlgorithmLesson key={lesson.id} lesson={lesson} number={chapter + 1} /> : current.id === "battle" ? <AlgorithmBattle /> : current.id === "conclusion" ? <ConclusionChapter onLab={()=>go(total-1)} /> : <main className="deck-lab"><p className="deck-notice">Live Python laboratory · returning to a slide ends this lab session. Persistent chapter sessions are a later milestone.</p><App /></main>}
     <footer className="deck-footer" ref={chapterFooter}>

@@ -1,3 +1,4 @@
+import PersianText from "./PersianText";
 import { useState } from "react";
 import RobotReveal, { type PartId } from "./RobotReveal";
 
@@ -18,14 +19,14 @@ export default function IndustryChapter(){
         <div className="industry-tabs" aria-label="Commercial robot examples">{examples.map((entry,i)=><button key={entry.name} className="deck-button" aria-pressed={i===index} onClick={()=>setIndex(i)}>{entry.name}</button>)}</div>
         <article className="industry-fact" aria-label="Documented product capability">
           <p className="deck-kicker">{item.label}</p><h2>{item.name}</h2>
-          <p lang="fa" dir="rtl">{item.fact}</p>
-          <h3>Connection to CleanMind</h3><p lang="fa" dir="rtl">{item.connection}</p>
+          <p lang="fa" dir="rtl"><PersianText text={item.fact}/></p>
+          <h3>Connection to CleanMind</h3><p lang="fa" dir="rtl"><PersianText text={item.connection}/></p>
           <a href={item.url} target="_blank" rel="noreferrer">{item.source} ↗</a>
         </article>
       </section>
       <section><div className="industry-model"><RobotReveal progress={0.75} selected={item.part}/></div>
-        <p className="lesson-detail" lang="fa" dir="rtl">مدل سه‌بعدی عمومی و مفهومی است؛ شکل واقعی محصول انتخاب‌شده یا کالبدشکافی آن نیست.</p></section>
+        <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"مدل سه‌بعدی عمومی و مفهومی است؛ شکل واقعی محصول انتخاب‌شده یا کالبدشکافی آن نیست."}/></p></section>
     </div>
-    <p className="lesson-limit" lang="fa" dir="rtl">این نمونه‌ها برای شناخت فناوری انتخاب شده‌اند، نه رتبه‌بندی بازار. ادعاهای سازنده را از الگوریتم‌های واقعی Python پروژه جدا نگه می‌داریم؛ جزئیات اختصاصی محصولات معلوم نیست. منابع برای مطالعه اختیاری‌اند و محتوا بدون اینترنت قابل مشاهده است.</p>
+    <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={"این نمونه‌ها برای شناخت فناوری انتخاب شده‌اند، نه رتبه‌بندی بازار. ادعاهای سازنده را از الگوریتم‌های واقعی Python پروژه جدا نگه می‌داریم؛ جزئیات اختصاصی محصولات معلوم نیست. منابع برای مطالعه اختیاری‌اند و محتوا بدون اینترنت قابل مشاهده است."}/></p>
   </main>;
 }

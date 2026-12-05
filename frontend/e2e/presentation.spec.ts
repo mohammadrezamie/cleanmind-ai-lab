@@ -281,3 +281,44 @@ test("projector layout exposes goal controls and isolates A-star in Persian", as
   expect(footer).not.toBeNull();
   expect(target!.y+target!.height).toBeLessThan(footer!.y);
 });
+
+
+test("Persian direction stays right-aligned and technical content stays LTR throughout the deck", async ({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/");
+  const nav=page.getByRole("navigation",{name:"Presentation chapters"});
+  await expect(page.getByLabel("Presentation credits")).toHaveCSS("direction","rtl");
+  await expect(page.getByLabel("Presentation credits")).toHaveCSS("text-align","right");
+  await expect(page.locator(".deck-stage h1")).toHaveCSS("direction","ltr");
+  await page.getByRole("button",{name:"Open technical glossary"}).click();
+  const glossary=page.getByRole("dialog");
+  await glossary.getByRole("searchbox").fill("Heuristic");
+  await expect(glossary.locator("dd")).toHaveCSS("text-align","right");
+  await expect(glossary.locator("dd bdi")).toHaveText("A*");
+  await expect(glossary.locator("dd bdi")).toHaveCSS("direction","ltr");
+  await glossary.getByRole("searchbox").fill("نقشه");
+  await expect(glossary.getByRole("searchbox")).toHaveCSS("direction","rtl");
+  await page.keyboard.press("Escape");
+  for(const name of ["Real-world evolution","Robot anatomy","Perception","Localization and SLAM","A* Search","Conclusion"]){
+    await nav.getByRole("button",{name,exact:true}).click();
+    const paragraphs=page.locator(".deck-stage [lang=fa][dir=rtl]");
+    expect(await paragraphs.count()).toBeGreaterThan(0);
+    for(const element of await paragraphs.all()){
+      await expect(element).toHaveCSS("direction","rtl");
+      await expect(element).toHaveCSS("text-align","right");
+    }
+  }
+  await nav.getByRole("button",{name:"A* Search",exact:true}).click();
+  await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
+  await page.getByRole("button",{name:"Mathematics",exact:true}).click();
+  await expect(page.getByLabel("Mathematical formula")).toHaveCSS("direction","ltr");
+  await expect(page.getByLabel("Mathematical formula")).toHaveCSS("text-align","left");
+  await expect(page.locator(".math-example bdi")).toHaveText("g=6, h=4 → f=10");
+  await expect(page.locator(".math-example bdi")).toHaveCSS("direction","ltr");
+  await expect(page.locator(".math-example")).not.toContainText("[[");
+  await page.screenshot({path:testInfo.outputPath("studio-bilingual-math.png"),animations:"disabled"});
+  await page.getByRole("button",{name:"Related Python code"}).click();
+  await expect(page.getByLabel("Actual Python source")).toHaveCSS("direction","ltr");
+  await expect(page.getByLabel("Actual Python source")).toHaveCSS("text-align","left");
+});

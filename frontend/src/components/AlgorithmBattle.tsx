@@ -1,3 +1,4 @@
+import PersianText from "./PersianText";
 import { useEffect, useRef, useState } from "react";
 import RoomScene from "./RoomScene";
 import { runBenchmark } from "../api";
@@ -76,14 +77,14 @@ export default function AlgorithmBattle() {
   return <main className="deck-stage battle-stage" aria-label="Algorithm Battle">
     <p className="deck-kicker">CONTROLLED EXPERIMENT / PYTHON</p>
     <h1>Algorithm <em>Battle.</em></h1>
-    <p className="lesson-subtitle" lang="fa" dir="rtl">دو کنترلر، شرایط اولیه یکسان؛ مقایسه براساس داده واقعی.</p>
+    <p className="lesson-subtitle" lang="fa" dir="rtl"><PersianText text={"دو کنترلر، شرایط اولیه یکسان؛ مقایسه براساس داده واقعی."}/></p>
     <div className="battle-settings">
       <label>Scenario<select aria-label="Benchmark scenario" disabled={busy} value={moving?"moving":"static"} onChange={e=>setMoving(e.target.value==="moving")}><option value="static">Static room</option><option value="moving">Moving cart</option></select></label>
       <label>Time budget<select aria-label="Benchmark duration" disabled={busy} value={duration} onChange={e=>setDuration(Number(e.target.value))}>{[5,10,20,30].map(t=><option key={t} value={t}>{t} s</option>)}</select></label>
       <label>Initial battery<select aria-label="Benchmark battery" disabled={busy} value={battery} onChange={e=>setBattery(Number(e.target.value))}><option value={100}>100%</option><option value={19}>19%</option></select></label>
       <button className="deck-primary" disabled={busy} onClick={()=>void run()}>{busy?"Running Python…":"Run comparison"}</button>
     </div>
-    <p className="lesson-detail" lang="fa" dir="rtl">نتایج ابتدا با گام زمانی ۰٫۱ ثانیه در Python محاسبه و سپس با نمونه‌های یک‌ثانیه‌ای بازپخش می‌شوند. این بازپخش است، نه اجرای زنده هم‌زمان دو موتور.</p>
+    <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"نتایج ابتدا با گام زمانی ۰٫۱ ثانیه در Python محاسبه و سپس با نمونه‌های یک‌ثانیه‌ای بازپخش می‌شوند. این بازپخش است، نه اجرای زنده هم‌زمان دو موتور."}/></p>
     {busy && <p role="status">Computing measured trajectories in Python…</p>}
     {error && <p role="alert">{error}</p>}
     {result && frame && <>
@@ -97,9 +98,9 @@ export default function AlgorithmBattle() {
       </div>
       <div className="battle-summary">
         <div><h2>Coverage over time</h2><CoverageChart result={result} index={index}/></div>
-        <div><h2>Coverage difference</h2><strong className="battle-delta" aria-label="Coverage difference">{(frame.snapshots[1].metrics.coverage_percent-frame.snapshots[0].metrics.coverage_percent).toFixed(2)} pp</strong><p lang="fa" dir="rtl" className="lesson-detail">اختلاف درصد پوشش کنترلر یکپارچه منهای کنترلر واکنشی. نتیجه ممکن است مثبت یا منفی باشد.</p></div>
+        <div><h2>Coverage difference</h2><strong className="battle-delta" aria-label="Coverage difference">{(frame.snapshots[1].metrics.coverage_percent-frame.snapshots[0].metrics.coverage_percent).toFixed(2)} pp</strong><p lang="fa" dir="rtl" className="lesson-detail"><PersianText text={"اختلاف درصد پوشش کنترلر یکپارچه منهای کنترلر واکنشی. نتیجه ممکن است مثبت یا منفی باشد."}/></p></div>
       </div>
     </>}
-    <p className="lesson-limit" lang="fa" dir="rtl">این مقایسه محدود به یک اتاق و بودجه زمانی انتخاب‌شده است؛ وضعیت توقف حفظ می‌شود، مداخله محافظ شبیه‌ساز جداگانه ثبت می‌شود و حرکت مانع ممکن است به علت واکنش به هر ربات متفاوت شود. نتایج اثبات برتری عمومی نیستند.</p>
+    <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={"این مقایسه محدود به یک اتاق و بودجه زمانی انتخاب‌شده است؛ وضعیت توقف حفظ می‌شود، مداخله محافظ شبیه‌ساز جداگانه ثبت می‌شود و حرکت مانع ممکن است به علت واکنش به هر ربات متفاوت شود. نتایج اثبات برتری عمومی نیستند."}/></p>
   </main>;
 }

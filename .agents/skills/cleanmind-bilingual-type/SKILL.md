@@ -17,3 +17,7 @@ Use alongside international-typography and font-loading-and-performance. Read ex
 ## Owner clarification
 
 Preserve technical English names and provide accurate, natural Persian explanations, not literal translated replacements. Maintain canonical glossary and credits data; use bidi isolation for embedded English tokens. Review real text and line breaks with the local Manrope and Vazirmatn fonts.
+
+## Direction acceptance gate
+
+Persian blocks are explicitly lang=fa, dir=rtl and right-aligned. English shell, source, equations, telemetry and spatial geometry remain LTR; never globally mirror the deck. Use PersianText for plain mixed Persian prose, with explicit double-bracket groups for complete mathematical expressions and punctuation. Markers must not be visible. Check the actual browser computed direction/alignment, glossary input auto direction, inline A* and complete numerical expressions at projection width.

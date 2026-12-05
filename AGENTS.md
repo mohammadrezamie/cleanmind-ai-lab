@@ -29,3 +29,7 @@ Inspect the actual head and PR state before editing; use scoped commits. Run app
 ## Presentation content policy
 
 Deliver a local interactive 3D web application, never PPTX, PDF or a static deck. The existing React/Vite architecture remains suitable; ignore upstream format defaults that conflict with this brief. Preserve standard English technical terms and provide natural Persian explanations at first appearance. Use the canonical UI credit data in frontend/src/presentationCredits.ts; do not alter or guess transliterations of the owner-supplied names. Local variable fonts are required; inspect real rendered Persian and English text and projector layouts.
+
+## Mixed-direction presentation QA
+
+Preserve local RTL Persian right alignment and independent LTR English, code, math, telemetry and geometry. Use frontend/src/components/PersianText.tsx for mixed Persian prose and explicit double-bracket groups for whole mathematical expressions. Do not reverse global layouts or rely on text-align alone. Keep direction regressions and projection screenshots in browser CI.
