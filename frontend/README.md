@@ -25,3 +25,19 @@ npm run dev
 Open http://127.0.0.1:5173.
 
 The Vite development server proxies /api and WebSocket traffic to the Python API on port 8000.
+
+## Browser end-to-end test
+
+Install Playwright's Chromium runtime once:
+
+~~~bash
+npx playwright install chromium
+~~~
+
+With the Python API dependencies installed, run:
+
+~~~bash
+npm run test:e2e
+~~~
+
+The Playwright configuration starts the local Python API and Vite server automatically. The browser test verifies the live connection, 3D canvas, actual Python source display, robot movement, pause, and deterministic reset.
