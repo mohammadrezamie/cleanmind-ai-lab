@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { lessons, type Lesson } from "../algorithmChapters";
-import { createSession, connectSessionStream, sendCommand } from "../api";
+import { createSession, connectSessionStream, disposeSession, sendCommand } from "../api";
 import type { SimulationSnapshot, SimulationCommand } from "../types";
 import RoomScene from "./RoomScene";
 import PersianText from "./PersianText";
@@ -25,19 +25,19 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
       try{
         const created=await createSession(7,lesson.initialBattery??100,room==="moving",room==="iranian-home"||room==="apartment"?room:"baseline");
         id=created.session_id;
-        if(disposed)return;
+        if(disposed){void disposeSession(id).catch(()=>undefined);return;}
         const prepared=await sendCommand(id,lesson.prepare,{target:[10,5]});
         if(disposed)return;
         accept(prepared);setSession(id);
         socket=connectSessionStream(id,next=>{if(!disposed)accept(next);},()=>{if(!disposed)setConnected(false);});
         socket.onopen=()=>{if(!disposed)setConnected(true);};
         socket.onclose=()=>{if(!disposed)setConnected(false);};
-      }catch(reason){if(!disposed)setError(reason instanceof Error?reason.message:"Python session failed");}
+      }catch(reason){if(id)void disposeSession(id).catch(()=>undefined);if(!disposed)setError(reason instanceof Error?reason.message:"Python session failed");}
     }
     void prepare();
     return ()=>{
       disposed=true;alive.current=false;socket?.close();
-      if(id)void sendCommand(id,"pause").catch(()=>undefined);
+      if(id)void disposeSession(id).catch(()=>undefined);
     };
   },[lesson,room]);
   async function control(command:SimulationCommand){
@@ -46,7 +46,7 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
     try{
       const next=await sendCommand(session,command);
       if(alive.current)accept(next);
-      else await sendCommand(session,"pause").catch(()=>undefined);
+      else await disposeSession(session).catch(()=>undefined);
     }catch(reason){if(alive.current)setError(reason instanceof Error?reason.message:"Command failed");}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   }

@@ -616,3 +616,37 @@ test("native fullscreen exit restores the slide without discarding the Python se
   await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
   await fit(page);
 });
+
+
+test("replacing live experiments releases the previous Python engine",async({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  const created=()=>page.waitForResponse(r=>r.url().endsWith("/api/sessions")&&r.request().method()==="POST"&&r.status()===201);
+  const first=created();
+  await jump(page,/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  let sid=(await (await first).json()).session_id;
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  for(const action of ["room","reset","algorithm"]){
+    const old=sid;
+    const next=created();
+    const released=page.waitForResponse(r=>r.url().endsWith("/api/sessions/"+old)&&r.request().method()==="DELETE");
+    if(action==="room")await lab.getByLabel("Live room").selectOption("apartment");
+    else if(action==="reset")await lab.getByLabel("Reset live experiment").click();
+    else await lab.getByLabel("Live algorithm").selectOption("occupancy-grid");
+    sid=(await (await next).json()).session_id;
+    expect(sid).not.toBe(old);
+    expect((await released).status()).toBe(204);
+    await expect.poll(async()=>(await page.request.get("/api/sessions/"+old)).status()).toBe(404);
+    await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+    await expect(lab.getByLabel("Live simulation tick")).toHaveText("0");
+    await lab.getByLabel("Step live run").click();
+    await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
+  }
+  const last=sid;
+  const released=page.waitForResponse(r=>r.url().endsWith("/api/sessions/"+last)&&r.request().method()==="DELETE");
+  await jump(page,/Opening/);
+  expect((await released).status()).toBe(204);
+  expect((await page.request.get("/api/sessions/"+last)).status()).toBe(404);
+});

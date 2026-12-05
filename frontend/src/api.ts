@@ -10,6 +10,14 @@ export async function createSession(seed = 7, initialBattery = 100, movingCart =
   return response.json() as Promise<SessionCreated>;
 }
 
+/** Release only the session owned by this view, including on navigation. */
+export async function disposeSession(sessionId: string): Promise<void> {
+  const response = await fetch("/api/sessions/" + encodeURIComponent(sessionId), {
+    method: "DELETE", keepalive: true
+  });
+  if (!response.ok) throw new Error("Could not release Python simulation session");
+}
+
 export async function sendCommand(
   sessionId: string,
   command: SimulationCommand,
