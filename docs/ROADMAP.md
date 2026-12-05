@@ -6,7 +6,7 @@ Build a complete, testable vertical slice before expanding. Every milestone shou
 
 ## Phase 0 — Product contract and handoff
 
-**Status:** In progress
+**Status:** Complete
 
 - [x] Initialize public repository.
 - [x] Record product specification.
@@ -21,13 +21,19 @@ Build a complete, testable vertical slice before expanding. Every milestone shou
 
 ## Phase 1 — Python simulation core
 
-- [ ] Create Python package and pinned dependencies.
-- [ ] Define world, robot, pose, obstacle, dock, sensor, and metrics models.
-- [ ] Implement deterministic simulation clock and seeded random generator.
-- [ ] Implement collision geometry and motion integration.
-- [ ] Implement sensor models and event logging.
-- [ ] Add baseline scenario and repeatable reset.
-- [ ] Add unit tests for the simulation core.
+**Status:** Core implementation and tests are on feat/python-simulation-core; independent clean-checkout verification is still required before merge.
+
+- [x] Create the Python package and development dependency configuration.
+- [x] Define world, robot pose, obstacle, dock, sensor-reading, and metrics models.
+- [x] Implement deterministic fixed-step execution and seeded random generation.
+- [x] Implement collision geometry and unicycle-model motion integration.
+- [x] Implement a 360-degree ray-cast range sensor with optional seeded noise.
+- [x] Add a furnished baseline room and repeatable reset.
+- [x] Add unit tests for geometry, sensors, configuration, commands, metrics, and deterministic replay.
+- [x] Add a headless command-line demo and setup instructions.
+- [ ] Run the test suite from a fresh checkout of the exact feature branch and review the resulting source before merge.
+
+**Local validation note:** 19 tests passed in a local source-mirrored workspace; compileall and a 200-tick CLI smoke run also passed. The test run must be repeated from a clean checkout before this phase is declared fully verified.
 
 **Exit gate:** A headless Python test can run a robot through a scenario and produce deterministic snapshots and metrics.
 
