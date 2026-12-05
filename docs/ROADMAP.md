@@ -80,7 +80,7 @@ For each algorithm:
 
 ## Phase 4 — Presentation experience
 
-- [ ] Chapter-based presentation navigation — opening and seven live algorithm slides merged; comparison slide merged in PR #19; full 14-slide experience planned in PRESENTATION_EXPERIENCE.md.
+- [ ] Chapter-based presentation navigation — 14-slide canonical order and conclusion in feat/final-storyboard-and-presenter-flow; exact-head CI pending.
 - [ ] Premium visual system and self-hosted fonts.
 - [ ] Synchronized line-by-line Python explanation.
 - [ ] Sensor callouts and compact inferred-map overlay.
@@ -88,13 +88,13 @@ For each algorithm:
 - [x] Algorithm comparison with measured metrics — paired Python benchmark and sampled 3D replay merged in PR #19; hardware visual QA remains open.
 - [ ] Persian/English UI handling without translating standard technical terms.
 - [ ] Reduced-motion and keyboard support.
-- [ ] Three-person presenter handoff cues.
+- [ ] Three-person presenter handoff cues — proposed 7/11/10-minute groups in chapter overview; rehearsal and approval pending.
 
 **Exit gate:** The complete story can be presented without leaving the application.
 
 ## Phase 5 — Research and academic polish
 
-- [ ] Research selected real-world robotic-vacuum product families — four sourced examples in feat/researched-perception-chapters; exact-head CI pending.
+- [ ] Research selected real-world robotic-vacuum product families — four sourced examples merged in PR #20.
 - [ ] Cite manufacturer documentation and reputable technical sources.
 - [ ] Separate verified product facts from inference and unknown details.
 - [ ] Add limitations and simulation-vs-reality explanation.
