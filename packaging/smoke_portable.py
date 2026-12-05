@@ -106,16 +106,19 @@ def main():
                 cwd=directory, env=env,
             )
             try:
-                import re
                 for _ in range(60):
                     if auto.poll() is not None:
                         raise RuntimeError(f"Automatic port launcher exited: {auto.returncode}")
                     content = auto_log.read_text(encoding="utf-8") if auto_log.exists() else ""
-                    match = re.search(r"Starting local presentation: (http://127\\.0\\.0\\.1:(\\d+))", content)
-                    if match:
-                        assert int(match.group(2)) != 8000
+                    urls = [line.split("Starting local presentation: ", 1)[1].strip()
+                            for line in content.splitlines()
+                            if "Starting local presentation: " in line]
+                    url = urls[-1] if urls else None
+                    if url:
+                        assert url.startswith("http://127.0.0.1:")
+                        assert int(url.rsplit(":", 1)[1]) != 8000
                         try:
-                            with urllib.request.urlopen(match.group(1) + "/api/health", timeout=2) as response:
+                            with urllib.request.urlopen(url + "/api/health", timeout=2) as response:
                                 if json.loads(response.read())["status"] == "ok":
                                     break
                         except (OSError, ValueError):
