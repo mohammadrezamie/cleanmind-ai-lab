@@ -33,7 +33,13 @@ def run(archive: Path, archive_hash: str, exe_hash: str) -> None:
     if digest(archive) != archive_hash:
         raise RuntimeError("Pinned package archive SHA-256 mismatch")
 
-    with TemporaryDirectory(prefix="CleanMind browser handoff ") as directory:
+    # The browser can survive the launcher. Keep its temporary profile
+    # separate so an Edge file lock cannot hide the actual launch result.
+    # The disposable Windows runner reaps the browser and its profile.
+    with (
+        TemporaryDirectory(prefix="CleanMind browser handoff ") as directory,
+        TemporaryDirectory(prefix="CleanMind temporary browser profile ", ignore_cleanup_errors=True) as profile,
+    ):
         root = Path(directory)
         bundle = root / "\u0622\u0632\u0645\u0627\u06cc\u0634 \u0627\u0631\u0627\u0626\u0647"
         shutil.unpack_archive(archive, bundle)
@@ -41,10 +47,10 @@ def run(archive: Path, archive_hash: str, exe_hash: str) -> None:
         if digest(exe) != exe_hash:
             raise RuntimeError("Pinned launcher SHA-256 mismatch")
         windows = Path(os.environ["SystemRoot"]) / "System32"
-        env = dict(os.environ, PATH=str(windows), LOCALAPPDATA=str(root / "local"))
+        env = dict(os.environ, PATH=str(windows), LOCALAPPDATA=profile)
         for key in ("PYTHONPATH", "PYTHONHOME", "BROWSER"):
             env.pop(key, None)
-        log = root / "local" / "CleanMind" / "Logs" / "startup.log"
+        log = Path(profile) / "CleanMind" / "Logs" / "startup.log"
         with (root / "process.log").open("w+b") as output:
             app = subprocess.Popen([str(exe)], cwd=root, env=env, stdout=output, stderr=output)
             try:
