@@ -59,3 +59,18 @@ test("A* route is planned by Python and then executed in the browser", async ({ 
   await page.getByRole("button", { name: "Reset simulation" }).click();
   await expect(page.locator(".navigation-status")).toContainText("Route: idle");
 });
+
+
+test("systematic coverage selects a target and moves using real Python", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".connection-state")).toContainText("PYTHON ENGINE CONNECTED");
+  await page.getByRole("button", { name: "SYSTEMATIC COVERAGE" }).click();
+  await expect(page.getByLabel("Coverage mission")).toContainText("Targets selected: 1");
+  await expect(page.locator(".code-window")).toContainText("def choose_coverage_target");
+  await expect(page.locator(".navigation-status")).toContainText("Route: found");
+  const tickValue = page.locator(".simulation-readout b").first();
+  await page.getByRole("button", { name: "Start simulation" }).click();
+  await expect.poll(async () => Number(await tickValue.textContent())).toBeGreaterThan(5);
+  await page.getByRole("button", { name: "Reset simulation" }).click();
+  await expect(page.getByLabel("Coverage mission")).toHaveCount(0);
+});

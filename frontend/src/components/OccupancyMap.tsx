@@ -2,9 +2,9 @@ import type { SimulationSnapshot } from "../types";
 
 type Cell = [number, number];
 
-export default function OccupancyMap({ snapshot, target, onTarget, onPlan, onBaseline, disabled }: {
+export default function OccupancyMap({ snapshot, target, onTarget, onPlan, onBaseline, onCoverage, disabled }: {
   snapshot: SimulationSnapshot; target: Cell; onTarget: (cell: Cell) => void;
-  onPlan: () => void; onBaseline: () => void; disabled: boolean;
+  onPlan: () => void; onBaseline: () => void; onCoverage: () => void; disabled: boolean;
 }) {
   const map = snapshot.occupancy;
   const navigation = snapshot.navigation;
@@ -26,6 +26,7 @@ export default function OccupancyMap({ snapshot, target, onTarget, onPlan, onBas
             onClick={() => { if (!disabled) onTarget([index % map.columns, Math.floor(index / map.columns)]); }} />
         ))}
         <g pointerEvents="none">
+          {snapshot.coverage_mission.enabled && snapshot.coverage_mission.estimated_swept_cells.map(([col, row]) => <rect key={col + ":" + row} x={col + 0.1} y={map.rows - row - 0.9} width={0.8} height={0.8} fill="#b5f5ca" opacity={0.5} />)}
           {navigation.explored.map(([col, row]) => <rect key={col + ":" + row} x={col} y={map.rows - 1 - row}
             width={1} height={1} fill="#60a5fa" opacity={0.45} />)}
           {navigation.frontier.map(([col, row]) => <rect key={col + ":" + row} x={col} y={map.rows - 1 - row}
@@ -54,9 +55,14 @@ export default function OccupancyMap({ snapshot, target, onTarget, onPlan, onBas
         <div className="navigation-actions">
           <button className="control-button primary" disabled={disabled} onClick={onPlan}>PLAN ROUTE</button>
           <button className="control-button" disabled={disabled} onClick={onBaseline}>REACTIVE MODE</button>
+          <button className="control-button" disabled={disabled} onClick={onCoverage}>SYSTEMATIC COVERAGE</button>
         </div>
         <p role="status" className="navigation-status">Route: {navigation.status.replaceAll("_", " ")} · {navigation.explored.length} expanded · {navigation.cost_m === null ? "—" : navigation.cost_m.toFixed(2) + " m"}</p>
-        <p className="algorithm-description">Unknown cells are excluded; footprint clearance is conservative. If the map changes or collision guard activates, the robot stops. Select a new route to continue.</p>
+        {snapshot.coverage_mission.enabled && <div className="coverage-mission" aria-label="Coverage mission">
+          <p>Targets selected: {snapshot.coverage_mission.targets_selected} · Replans: {snapshot.coverage_mission.replans}</p>
+          <p>At last planning decision: {snapshot.coverage_mission.remaining_at_plan} unswept / {snapshot.coverage_mission.reachable_at_plan} reachable centres. Pale green: estimated swept footprint.</p>
+        </div>}
+        <p className="algorithm-description">Unknown cells are excluded. Map changes trigger replanning; unsafe or exhausted routes stop. Systematic coverage is limited to currently reachable known space, not guaranteed whole-room cleaning.</p>
       </div>
     </section>
   );
