@@ -14,6 +14,7 @@ import {
   WifiOff
 } from "lucide-react";
 import RoomScene from "./components/RoomScene";
+import OccupancyMap from "./components/OccupancyMap";
 import { connectSessionStream, createSession, fetchAlgorithmSource, sendCommand } from "./api";
 import type { AlgorithmSource, SimulationCommand, SimulationSnapshot } from "./types";
 
@@ -44,6 +45,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [connected, setConnected] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [sourceBusy, setSourceBusy] = useState(false);
 
   useEffect(() => {
     let disposed = false;
@@ -91,6 +93,17 @@ export default function App() {
       setError(reason instanceof Error ? reason.message : "Command failed");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function selectSource(id: string) {
+    setSourceBusy(true);
+    try {
+      setSource(await fetchAlgorithmSource(id));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Source loading failed");
+    } finally {
+      setSourceBusy(false);
     }
   }
 
@@ -226,12 +239,20 @@ export default function App() {
             </div>
           </section>
 
+          {snapshot ? <OccupancyMap snapshot={snapshot} /> : null}
+
           <section className="inspector-card algorithm-card">
             <div className="card-heading">
               <span className="eyebrow">04 / PYTHON SOURCE</span>
               <span className="python-tag"><Code2 size={12} /> PYTHON</span>
             </div>
-            <h2>Reactive range-based baseline</h2>
+            <label className="source-select">Algorithm source
+              <select aria-label="Algorithm source" value={source?.id ?? "baseline-reactive-avoidance"} disabled={sourceBusy || !source} onChange={(event) => void selectSource(event.target.value)}>
+                <option value="baseline-reactive-avoidance">Reactive baseline</option>
+                <option value="occupancy-grid">Occupancy-grid mapping</option>
+              </select>
+            </label>
+            <h2>{source?.id === "occupancy-grid" ? "Occupancy-grid mapping" : "Reactive range-based baseline"}</h2>
             <p className="algorithm-description">{source?.explanation ?? "Loading the executed Python source…"}</p>
             <div className="source-meta">
               <span>{source?.path ?? "simulation.py"}</span>
@@ -253,7 +274,7 @@ export default function App() {
           </section>
 
           <div className="inspector-footer">
-            <span>PHASE 2 / FIRST WEB VERTICAL SLICE</span>
+            <span>PHASE 3 / SENSOR MAPPING</span>
             <span>BUILD 0.2.0</span>
           </div>
         </aside>
