@@ -32,7 +32,7 @@ function SensorRays({ snapshot }: { snapshot: SimulationSnapshot }) {
 function Robot({ snapshot }: { snapshot: SimulationSnapshot }) {
   const pose = snapshot.robot.pose;
   return (
-    <group position={[pose.x, 0.12, pose.y]} rotation={[0, -pose.heading, 0]}>
+    <group position={[pose.x, 0.01, pose.y]} rotation={[0, -pose.heading, 0]}>
       <mesh castShadow receiveShadow>
         <cylinderGeometry args={[snapshot.robot.radius_m, snapshot.robot.radius_m, 0.16, 40]} />
         <meshStandardMaterial color="#e9f2f6" metalness={0.28} roughness={0.34} />
@@ -72,19 +72,19 @@ function RoomContent({ snapshot }: { snapshot: SimulationSnapshot }) {
         fadeDistance={12}
         infiniteGrid={false}
       />
-      <mesh position={[world.width_m / 2, 0.24, 0]} castShadow>
+      <mesh position={[world.width_m / 2, 0.17, 0]} castShadow>
         <boxGeometry args={[world.width_m, 0.48, 0.12]} />
         <meshStandardMaterial color="#263746" />
       </mesh>
-      <mesh position={[world.width_m / 2, 0.24, world.height_m]} castShadow>
+      <mesh position={[world.width_m / 2, 0.17, world.height_m]} castShadow>
         <boxGeometry args={[world.width_m, 0.48, 0.12]} />
         <meshStandardMaterial color="#263746" />
       </mesh>
-      <mesh position={[0, 0.24, world.height_m / 2]} castShadow>
+      <mesh position={[0, 0.17, world.height_m / 2]} castShadow>
         <boxGeometry args={[0.12, 0.48, world.height_m]} />
         <meshStandardMaterial color="#263746" />
       </mesh>
-      <mesh position={[world.width_m, 0.24, world.height_m / 2]} castShadow>
+      <mesh position={[world.width_m, 0.17, world.height_m / 2]} castShadow>
         <boxGeometry args={[0.12, 0.48, world.height_m]} />
         <meshStandardMaterial color="#263746" />
       </mesh>
@@ -94,7 +94,7 @@ function RoomContent({ snapshot }: { snapshot: SimulationSnapshot }) {
           <mesh
             position={[
               obstacle.x + obstacle.width / 2,
-              0.25,
+              0.18,
               obstacle.y + obstacle.height / 2
             ]}
             castShadow
@@ -106,7 +106,7 @@ function RoomContent({ snapshot }: { snapshot: SimulationSnapshot }) {
           <mesh
             position={[
               obstacle.x + obstacle.width / 2,
-              0.505,
+              0.445,
               obstacle.y + obstacle.height / 2
             ]}
           >
@@ -116,7 +116,7 @@ function RoomContent({ snapshot }: { snapshot: SimulationSnapshot }) {
         </group>
       ))}
 
-      <group position={[world.dock.x, 0.02, world.dock.y]}>
+      <group position={[world.dock.x, -0.055, world.dock.y]}>
         <mesh receiveShadow>
           <cylinderGeometry args={[0.34, 0.34, 0.07, 36]} />
           <meshStandardMaterial color="#1e3946" metalness={0.3} roughness={0.45} />
@@ -136,7 +136,7 @@ function RoomContent({ snapshot }: { snapshot: SimulationSnapshot }) {
           key={column + "-" + row}
           position={[
             (column + 0.5) * resolution,
-            0.006,
+            -0.058,
             (row + 0.5) * resolution
           ]}
           rotation={[-Math.PI / 2, 0, 0]}
