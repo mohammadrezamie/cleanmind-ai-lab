@@ -503,6 +503,19 @@ test("live console reflects Python measurements and robot POV follows the same s
   await expect(console.getByLabel("Range scan scale")).toHaveText(state.sensors.range_config.max_range_m.toFixed(1)+" m fixed");
   await expect(console.getByLabel("Sensor configuration")).toContainText("σ "+state.sensors.range_config.noise_std_m.toFixed(3)+" m");
   await fit(page);
+  const viewport=lab.locator(".room-viewport");
+  const dock=lab.locator(".room-telemetry-dock");
+  await expect(dock).toBeVisible();
+  for(const dimensions of [{width:1280,height:720},{width:1440,height:900},{width:1920,height:1080}]){
+    await page.setViewportSize(dimensions);
+    await expect.poll(async()=>{
+      const v=await viewport.boundingBox(),d=await dock.boundingBox();
+      return !!v&&!!d&&v.x+v.width<=d.x+1&&v.width>0&&d.width>0;
+    }).toBe(true);
+    await fit(page);
+    await page.screenshot({path:testInfo.outputPath("guided-docked-console-"+dimensions.width+".png"),animations:"disabled"});
+  }
+  await page.setViewportSize({width:1280,height:720});
   await page.screenshot({path:testInfo.outputPath("guided-apartment-telemetry.png"),animations:"disabled"});
   await lab.getByLabel("Virtual robot view").click();
   await expect(lab.getByLabel("Virtual camera notice")).toBeVisible();

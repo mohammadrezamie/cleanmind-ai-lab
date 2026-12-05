@@ -72,12 +72,12 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
         </dl>
         <p className="final-lab-tick" dir="ltr">Tick <b aria-label="Live simulation tick">{snapshot?.tick??"—"}</b> · <span aria-label="Live controller">{snapshot?.active_behaviour??"—"}</span></p>
         {snapshot&&<p className="final-lab-detail" dir="ltr" aria-label="Algorithm live state">{lesson.id==="occupancy-grid"?`Scans: ${map?.scan_count} · Unknown: ${map?.counts.unknown} · Free: ${map?.counts.free}`:lesson.id==="dwa"?`Candidates: ${decision?.candidates.length??0} · ${snapshot.local_planner.status}`:lesson.id==="battery-mission"||lesson.id==="integrated-mission"?`Mission: ${phase} · Charges: ${snapshot.battery_mission.charge_cycles}`:lesson.id==="astar"?`Route: ${snapshot.navigation.status} · Expanded: ${snapshot.navigation.explored.length}`:`Guards: ${metrics?.blocked_motion_events} · v: ${snapshot.robot.linear_velocity_mps.toFixed(2)} m/s`}</p>}
+        {snapshot?.room_layout==="iranian-home"&&<p className="final-lab-room-description">نشیمن و ناهارخوری L‌شکل · فرش قابل عبور</p>}
+        {snapshot?.room_layout==="apartment"&&<p className="final-lab-room-description">دو اتاق خواب · حمام و سرویس جدا</p>}
         {error&&<p role="alert">{error}</p>}
       </section>
       <section className="final-lab-visual" aria-label="Live robot simulation">
         <RoomScene snapshot={snapshot} telemetry="default"/>
-        {snapshot?.room_layout==="iranian-home"&&<span className="home-scene-label">پلان L‌شکل · نشیمن و ناهارخوری · فرش قابل عبور</span>}
-        {snapshot?.room_layout==="apartment"&&<span className="home-scene-label">آپارتمان کامل · دو اتاق خواب · حمام و سرویس جدا</span>}
         {lesson.id==="occupancy-grid"&&map&&<svg className="final-lab-map" viewBox={`0 0 ${map.columns} ${map.rows}`} role="img" aria-label="Live inferred occupancy map">
           {map.states.map((state,i)=><rect key={i} x={i%map.columns} y={Math.floor(i/map.columns)} width={1} height={1} fill={state==="free"?"#247b74":state==="occupied"?"#f5a65b":"#263440"}/>)}
         </svg>}
