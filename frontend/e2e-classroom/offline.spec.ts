@@ -13,7 +13,7 @@ test("prepared production deck uses only local resources and real Python",async 
   page.on("pageerror",error=>failed.push(error.message));
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1440,height:900});
-  await page.goto("/");
+  await page.goto("/?view=inspect");
   await expect(page.getByRole("heading",{name:"Intelligence in motion."})).toBeVisible();
   await expect(page.locator(".robot-reveal canvas")).toBeVisible();
   const fonts=await page.evaluate(async()=>{
