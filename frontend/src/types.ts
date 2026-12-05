@@ -126,3 +126,8 @@ export type BenchmarkResult = {
   controllers: ["baseline", "integrated_mission"];
   frames: {time_s: number; snapshots: [SimulationSnapshot, SimulationSnapshot]}[];
 };
+
+export type PerceptionResult = {
+  seed: number; beam_count: number; noise_std_m: number; max_range_m: number;
+  snapshot: SimulationSnapshot;
+};

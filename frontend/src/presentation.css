@@ -155,3 +155,27 @@
 .battle-summary { align-items:center; border-top:1px solid #ffffff20; padding-top:10px; }
 .battle-chart { width:100%; max-height:190px; }
 @media(max-width:850px) { .battle-grid,.battle-summary { grid-template-columns:1fr; } .battle-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+
+.industry-stage,.perception-stage,.localization-stage {padding:clamp(20px,3vw,48px) clamp(20px,4vw,64px)}
+.industry-stage h1,.perception-stage h1,.localization-stage h1 {font-size:clamp(36px,5vw,82px);margin:10px 0 24px}
+.industry-layout,.perception-layout,.localization-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,40px);align-items:start}
+.industry-tabs {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 22px}
+.industry-tabs button {white-space:normal}
+.industry-tabs button[aria-pressed=true] {border-color:#a7e2d3;background:#a7e2d312;color:#a7e2d3}
+.industry-fact h2,.localization-grid h2 {font-size:clamp(28px,3vw,46px);margin:10px 0}
+.industry-fact h3 {font-size:17px;color:#a7e2d3}
+.industry-fact p[lang=fa] {font-size:clamp(17px,1.5vw,23px);line-height:1.9}
+.industry-fact a,.localization-stage a {color:#a7e2d3;font-size:13px;overflow-wrap:anywhere}
+.industry-model {height:clamp(300px,48vh,520px)}
+.perception-slider {display:flex;align-items:center;gap:12px;color:#b6c4c6;font-size:13px}
+.perception-slider input {flex:1;accent-color:#8dd9ca}
+.perception-readout {padding:16px 0;display:grid;gap:7px}
+.perception-readout strong {font:700 clamp(30px,4vw,58px) var(--mono);color:#fff4b0}
+.perception-readout span,.perception-readout small {font:12px/1.6 var(--mono);color:#b6c4c6}
+.localization-diagram {display:grid;gap:16px;padding:20px;align-content:center;min-height:320px}
+.localization-diagram>div {padding:16px 20px;border:1px solid #ffffff30;border-radius:10px;font-size:20px;display:flex;align-items:center;gap:15px}
+.localization-diagram strong {font:700 28px var(--mono);margin-left:auto}
+.localization-diagram small {font-size:12px}
+.localization-diagram .known {border-color:#8dd9ca;color:#a7e2d3}
+.localization-diagram .estimated {border-color:#e8bc83;color:#e8bc83}
+@media(max-width:850px){.industry-layout,.perception-layout,.localization-grid{grid-template-columns:1fr}}

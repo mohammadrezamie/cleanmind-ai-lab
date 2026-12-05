@@ -188,3 +188,27 @@ test("Algorithm Battle replays measured Python comparison at a common clock", as
   await expect(page.getByRole("region", {name:"Integrated mission"})).toContainText(final[1].metrics.coverage_percent.toFixed(2)+"%");
   await expect(page.getByLabel("Coverage difference")).toHaveText((final[1].metrics.coverage_percent-final[0].metrics.coverage_percent).toFixed(2)+" pp");
 });
+
+
+test("industry, perception and localization chapters distinguish evidence from concepts", async ({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/");
+  const nav=page.getByRole("navigation",{name:"Presentation chapters"});
+  await nav.getByRole("button",{name:"Real-world evolution",exact:true}).click();
+  await page.getByRole("button",{name:"Dyson 360 Vis Nav",exact:true}).click();
+  await expect(page.getByLabel("Documented product capability")).toContainText("SLAM");
+  await expect(page.getByRole("link",{name:/Dyson · official/})).toHaveAttribute("href",/dyson\.com/);
+  const response=page.waitForResponse(r=>r.url().endsWith("/api/perception")&&r.ok());
+  await nav.getByRole("button",{name:"Perception",exact:true}).click();
+  const measured=await (await response).json();
+  await expect(page.getByLabel("Measured range reading")).toContainText(measured.snapshot.sensors.range[0].distance_m.toFixed(3)+" m");
+  const noisyResponse=page.waitForResponse(r=>r.url().endsWith("/api/perception")&&r.ok());
+  await page.getByLabel("Sensor noise").selectOption("0.05");
+  const noisy=await (await noisyResponse).json();
+  await expect(page.getByLabel("Measured range reading")).toContainText(noisy.snapshot.sensors.range[0].distance_m.toFixed(3)+" m");
+  await page.getByRole("button",{name:"Show Python source"}).click();
+  await expect(page.getByLabel("Actual range sensor source")).toContainText("def scan");
+  await nav.getByRole("button",{name:"Localization and SLAM",exact:true}).click();
+  await page.getByRole("button",{name:"SLAM",exact:true}).click();
+  await expect(page.getByText("Concept only · not implemented",{exact:true})).toBeVisible();
+});

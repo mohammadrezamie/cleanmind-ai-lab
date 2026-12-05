@@ -190,3 +190,26 @@ def test_benchmark_isolated_and_validated() -> None:
     assert len(result["frames"][1]["snapshots"]) == 2
     assert len(SESSIONS) == before
     assert client.post("/api/benchmark", json={"duration_s": 31}).status_code == 422
+
+
+def test_perception_experiment_is_seeded_bounded_and_isolated() -> None:
+    from cleanmind.api import SESSIONS
+
+    before = len(SESSIONS)
+    options = {"seed": 7, "beam_count": 24, "steps": 0}
+    clean = client.post("/api/perception", json=options).json()
+    noisy = client.post("/api/perception", json={**options, "noise_std_m": 0.05}).json()
+    assert noisy == client.post(
+        "/api/perception", json={**options, "noise_std_m": 0.05}
+    ).json()
+    assert len(clean["snapshot"]["sensors"]["range"]) == 24
+    assert clean["snapshot"]["robot"]["pose"] == noisy["snapshot"]["robot"]["pose"]
+    assert clean["snapshot"]["sensors"] != noisy["snapshot"]["sensors"]
+    advanced = client.post("/api/perception", json={**options, "steps": 3}).json()
+    assert advanced["snapshot"]["tick"] == 3
+    assert advanced["snapshot"]["occupancy"]["scan_count"] == 4
+    assert not advanced["snapshot"]["running"]
+    assert len(SESSIONS) == before
+    for invalid in ({"steps": 31}, {"noise_std_m": 0.2}, {"beam_count": 1}):
+        assert client.post("/api/perception", json=invalid).status_code == 422
+    assert client.get("/api/algorithms/range-sensor/source").json()["code"].startswith("def scan")
