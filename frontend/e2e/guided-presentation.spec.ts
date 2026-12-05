@@ -100,7 +100,16 @@ for(const [name,count] of auditChapters){
     for(let n=0;n<count;n++){
       await expect(page.getByLabel("Slide step")).toHaveText((n+1)+" / "+count);
       if(name==="Perception")await expect(page.getByLabel("Measured range reading")).toBeVisible();
-      await fit(page);
+      if(name==="Algorithm Battle"&&n===2){
+        await expect(page.getByRole("img",{name:"Measured coverage over comparison time"})).toBeVisible();
+        await expect(page.getByLabel("Comparison clock")).toHaveText("20 / 20 s");
+        await expect(page.locator(".battle-metrics dt").filter({hasText:"Recovery ticks"})).toHaveCount(2);
+      }
+      try { await fit(page); } catch(error) {
+        await page.screenshot({path:testInfo.outputPath("guided-overflow-"+(n+1)+".png"),animations:"disabled"});
+        const detail=await stage.evaluate(el=>({width:el.clientWidth,height:el.clientHeight,scrollWidth:el.scrollWidth,scrollHeight:el.scrollHeight}));
+        throw new Error(name+" step "+(n+1)+": "+JSON.stringify(detail),{cause:error});
+      }
       if(n===count-1){
         await page.screenshot({path:testInfo.outputPath("guided-"+name.replace(/[^a-z0-9]+/gi,"-")+".png"),animations:"disabled"});
         await page.setViewportSize({width:1920,height:1080});
