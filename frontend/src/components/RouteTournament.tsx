@@ -14,7 +14,7 @@ function SearchGrid({data,result,index}:{data:Comparison;result:SearchResult;ind
   const color=colors[result.algorithm];
   return <section className="route-run" aria-label={names[result.algorithm]+" search"}>
     <header><h2 dir="ltr" style={{color}}>{names[result.algorithm]}</h2><bdi className="route-function" dir="ltr">{result.algorithm==="astar"?"f(n) = g(n) + h(n)":"f(n) = g(n)"}</bdi></header>
-    <svg viewBox={`0 0 ${data.columns} ${data.rows}`} role="img" aria-label={names[result.algorithm]+" measured search grid"} dir="ltr">
+    <svg viewBox={`0 0 ${data.columns} ${data.rows}`} role="img" aria-label={names[result.algorithm]+" measured search grid"} style={{direction:"ltr"}}>
       <rect width={data.columns} height={data.rows} fill="#172337"/>
       {data.blocked.map(([x,y])=><rect key={x+":"+y} x={x} y={y} width={1} height={1} fill="#69768b"/>)}
       {result.explored.slice(0,n).map(([x,y])=><rect key={x+":"+y} x={x+.07} y={y+.07} width={.86} height={.86} rx={.08} fill={color} opacity={.49}/>)}
