@@ -457,7 +457,7 @@ test("immersive simulation controls remain usable and fit the guided canvas",asy
   const route=page.getByRole("main",{name:"Route planning tournament"});
   await expect(route.getByRole("status")).toHaveText("PYTHON RESULTS READY");
   await route.getByRole("button",{name:"Show route results"}).click();
-  await expect(route.getByLabel("Route result").first()).toHaveText("مسیر یافت شد");
+  await expect(route.getByLabel("Route result",{exact:true}).first()).toHaveText("مسیر یافت شد");
   await fit(page);
   await page.screenshot({path:testInfo.outputPath("guided-focused-route.png"),animations:"disabled"});
   await leave();
@@ -478,4 +478,38 @@ test("immersive simulation controls remain usable and fit the guided canvas",asy
   await fit(page);
   await page.screenshot({path:testInfo.outputPath("guided-focused-apartment.png"),animations:"disabled"});
   await leave();
+});
+
+
+test("live console reflects Python measurements and robot POV follows the same session",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await jump(page,/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  await lab.getByLabel("Live room").selectOption("apartment");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  const console=lab.getByLabel("Live sensor console",{exact:true});
+  await expect(console.getByLabel("Sensor beam counts")).toHaveText("180 / 180");
+  await expect(console.getByLabel("Measured robot-relative range scan")).toBeVisible();
+  const step=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="single_step");
+  await lab.getByLabel("Step live run").click();
+  const state=await (await step).json();
+  await expect(console.getByLabel("Sensor console tick")).toHaveText(String(state.tick));
+  const valid=state.sensors.range.filter((r:{valid:boolean;distance_m:number})=>r.valid&&Number.isFinite(r.distance_m)&&r.distance_m>=0);
+  await expect(console.getByLabel("Minimum measured range")).toHaveText(Math.min(...valid.map((r:{distance_m:number})=>r.distance_m)).toFixed(2)+" m");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-apartment-telemetry.png"),animations:"disabled"});
+  await lab.getByLabel("Virtual robot view").click();
+  await expect(lab.getByLabel("Virtual camera notice")).toBeVisible();
+  const pose=state.robot.pose;
+  await expect(lab.locator("canvas")).toHaveAttribute("data-robot-view-pose",[pose.x,pose.y,pose.heading].join(","));
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText(String(state.tick));
+  await page.screenshot({path:testInfo.outputPath("guided-robot-pov.png"),animations:"disabled"});
+  await lab.getByLabel("Toggle sensor console").click();
+  await expect(console).toHaveCount(0);
+  await lab.getByRole("button",{name:"3D",exact:true}).click();
+  await expect(lab.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText(String(state.tick));
+  await fit(page);
 });

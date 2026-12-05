@@ -3,12 +3,15 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { CanvasTexture, Object3D, Shape, SRGBColorSpace, type InstancedMesh } from "three";
 import "./homeScene.css";
 import LiveVacuum from "./LiveVacuum";
+import SensorConsole from "./SensorConsole";
+import "./sensorConsole.css";
 import { Grid, Line, OrbitControls, RoundedBox } from "@react-three/drei";
 import type { RangeReading, SimulationSnapshot } from "../types";
 
 type RoomSceneProps = {
   snapshot: SimulationSnapshot | null;
   selectedBeam?: number;
+  telemetry?: "default" | "optional";
 };
 
 function SensorRays({ snapshot }: { snapshot: SimulationSnapshot }) {
@@ -200,7 +203,21 @@ function HomeArchitecture({world}:{world:SimulationSnapshot["world"]}){
   </group>;
 }
 
-function RoomContent({ snapshot, selectedBeam }: { snapshot: SimulationSnapshot; selectedBeam?: number }) {
+function RobotViewCamera({snapshot}:{snapshot:SimulationSnapshot}){
+  const {camera,invalidate,gl}=useThree();
+  const {pose,radius_m:radius}=snapshot.robot;
+  useLayoutEffect(()=>{
+    const dx=Math.cos(pose.heading),dz=Math.sin(pose.heading),height=radius*.82;
+    camera.position.set(pose.x+dx*radius*.8,height,pose.y+dz*radius*.8);
+    camera.lookAt(pose.x+dx*2,height,pose.y+dz*2);
+    camera.updateMatrixWorld();
+    gl.domElement.dataset.robotViewPose=[pose.x,pose.y,pose.heading].join(",");
+    invalidate();
+  },[camera,invalidate,gl,pose.x,pose.y,pose.heading,radius]);
+  return null;
+}
+
+function RoomContent({ snapshot, selectedBeam, robotView=false }: { snapshot: SimulationSnapshot; selectedBeam?: number; robotView?:boolean }) {
   const world = snapshot.world;
   const resolution = snapshot.coverage.resolution_m;
   const reading = selectedBeam === undefined ? undefined : snapshot.sensors.range[selectedBeam];
@@ -261,7 +278,7 @@ function RoomContent({ snapshot, selectedBeam }: { snapshot: SimulationSnapshot;
         </mesh>
       </group>
 
-      <CoverageInstances snapshot={snapshot}/>
+      {!robotView&&<><CoverageInstances snapshot={snapshot}/>
 
       {snapshot.navigation.path.length > 1 && (
         <Line points={snapshot.navigation.path.map(([col, row]): [number, number, number] => [
@@ -300,7 +317,8 @@ function RoomContent({ snapshot, selectedBeam }: { snapshot: SimulationSnapshot;
         minDistance={4}
         maxDistance={24}
         maxPolarAngle={Math.PI / 2.08}
-      />
+      /></>}
+      {robotView&&<RobotViewCamera snapshot={snapshot}/>}
     </>
   );
 }
@@ -344,8 +362,9 @@ function ContextGuard({onLost}:{onLost:()=>void}) {
   return null;
 }
 
-export default function RoomScene({ snapshot, selectedBeam }: RoomSceneProps) {
-  const [view,setView]=useState<"orbit"|"top"|"plan">("orbit");
+export default function RoomScene({ snapshot, selectedBeam, telemetry }: RoomSceneProps) {
+  const [view,setView]=useState<"orbit"|"top"|"plan"|"robot">("orbit");
+  const [consoleOpen,setConsoleOpen]=useState(telemetry==="default");
   const [lost,setLost]=useState(false);
   if (!snapshot) {
     return <div className="scene-loading">Preparing the Python simulation…</div>;
@@ -358,20 +377,23 @@ export default function RoomScene({ snapshot, selectedBeam }: RoomSceneProps) {
     : snapshot.room_layout==="apartment" ? [14,15,-9] : snapshot.room_layout==="iranian-home" ? [10.1,10.2,-5.6] : [9.6,10.4,11.3];
   return <div className="room-surface" dir="ltr">
     <div className="room-view-controls" role="group" aria-label="Room view">
-      {(["orbit","top","plan"] as const).map(mode=><button type="button" key={mode}
+      {(["orbit","top","plan","robot"] as const).filter(mode=>mode!=="robot"||telemetry).map(mode=><button type="button" key={mode}
         aria-pressed={mode===view && !lost || mode==="plan" && lost}
-        onClick={()=>{setLost(false);setView(mode);}}>{mode==="orbit"?"3D":mode==="top"?"Top":"2D"}</button>)}
+        onClick={()=>{setLost(false);setView(mode);}} aria-label={mode==="robot"?"Virtual robot view":undefined}>{mode==="orbit"?"3D":mode==="top"?"Top":mode==="plan"?"2D":"Robot POV"}</button>)}
+      {telemetry&&<button aria-label="Toggle sensor console" aria-pressed={consoleOpen} onClick={()=>setConsoleOpen(value=>!value)}>LiDAR</button>}
     </div>
     {view==="plan" || lost ? <RoomFallback snapshot={snapshot} selectedBeam={selectedBeam} manual={!lost}/> :
     <RoomBoundary key={view} fallback={fallback}><Canvas fallback={fallback} resize={{offsetSize:true}}
       shadows
       frameloop="demand"
       dpr={[1, 1.5]}
-      camera={{ position: cameraPosition, fov: 42, near: 0.1, far: 80 }}
+      camera={{ position: cameraPosition, fov: view==="robot"?72:42, near: view==="robot"?.025:.1, far: 80 }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
     >
       <ContextGuard onLost={()=>setLost(true)}/>
-      <RoomContent snapshot={snapshot} selectedBeam={selectedBeam} />
+      <RoomContent snapshot={snapshot} selectedBeam={selectedBeam} robotView={view==="robot"}/>
     </Canvas></RoomBoundary>}
+    {view==="robot"&&!lost&&<div className="robot-pov-note" aria-label="Virtual camera notice">نمای مجازی ربات · بدون حسگر تصویر</div>}
+    {telemetry&&consoleOpen&&<SensorConsole snapshot={snapshot}/>}
   </div>;
 }
