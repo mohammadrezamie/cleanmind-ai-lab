@@ -61,8 +61,8 @@ Recommended order:
 
 1. [x] Occupancy-grid mapping from sensor observations — merged in PR #6.
 2. [x] A* global path planning — PR #7 merged after exact-head CI passed.
-3. [ ] Grid-based serpentine coverage of reachable known free cells — implementation, UI and tests on feat/systematic-coverage; exact-head CI pending. Not full cellular decomposition or unknown-space exploration.
-4. [ ] DWA local obstacle avoidance.
+3. [x] Grid-based serpentine coverage of reachable known free cells — PR #8 merged, all checks passed. Not full cellular decomposition or unknown-space exploration.
+4. [ ] DWA local obstacle avoidance — standalone local-goal mode, candidate traces and tests on feat/dwa-local-planner; exact-head CI and moving-obstacle validation pending.
 5. [ ] Battery-aware return-to-dock and mission resume.
 6. [ ] Deterministic moving-obstacle scenario.
 7. [ ] Source-linked teaching annotations and algorithm decision traces.

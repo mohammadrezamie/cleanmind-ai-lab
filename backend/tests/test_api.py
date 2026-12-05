@@ -121,3 +121,16 @@ def test_coverage_command_and_source() -> None:
     source = client.get("/api/algorithms/systematic-coverage/source").json()
     assert source["code"].startswith("def choose_coverage_target")
     assert client.post(path, json={"command": "reset"}).json()["coverage_mission"]["enabled"] is False
+
+
+def test_dwa_source_preview_and_execution() -> None:
+    created = client.post("/api/sessions", json={}).json()
+    path = "/api/sessions/" + created["session_id"] + "/commands"
+    plan = client.post(path, json={"command": "dwa", "target": [10, 5]}).json()
+    assert plan["active_behaviour"] == "dwa_local"
+    assert plan["local_planner"]["decision"]["selected"] is not None
+    stepped = client.post(path, json={"command": "single_step"}).json()
+    decision = stepped["local_planner"]["decision"]
+    selected = decision["candidates"][decision["selected"]]
+    assert abs(stepped["robot"]["linear_velocity_mps"] - selected["linear"]) < 1e-6
+    assert client.get("/api/algorithms/dwa/source").json()["code"].startswith("def dynamic_window")

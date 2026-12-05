@@ -74,3 +74,17 @@ test("systematic coverage selects a target and moves using real Python", async (
   await page.getByRole("button", { name: "Reset simulation" }).click();
   await expect(page.getByLabel("Coverage mission")).toHaveCount(0);
 });
+
+
+test("DWA displays real velocity candidates and executes the selected command", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".connection-state")).toContainText("PYTHON ENGINE CONNECTED");
+  await page.getByRole("button", { name: "DWA LOCAL GOAL" }).click();
+  await expect(page.getByLabel("DWA decision")).toContainText("velocity candidates");
+  await expect(page.locator(".code-window")).toContainText("def dynamic_window");
+  await page.getByRole("button", { name: "STEP" }).click();
+  await expect(page.getByLabel("DWA decision")).toContainText("Local status: tracking");
+  await expect(page.locator(".simulation-readout b").first()).toHaveText("1");
+  await page.getByRole("button", { name: "Reset simulation" }).click();
+  await expect(page.getByLabel("DWA decision")).toHaveCount(0);
+});

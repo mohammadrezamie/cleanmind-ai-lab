@@ -205,7 +205,7 @@ export default function App() {
             <div className="robot-status-title">
               <div>
                 <h2>CleanBot / Unit 01</h2>
-                <span className="muted-copy">{snapshot?.active_behaviour === "systematic_coverage" ? "Systematic coverage controller" : snapshot?.active_behaviour === "astar_navigation" ? "A* waypoint controller" : "Reactive baseline controller"}</span>
+                <span className="muted-copy">{snapshot?.active_behaviour === "dwa_local" ? "DWA local controller" : snapshot?.active_behaviour === "systematic_coverage" ? "Systematic coverage controller" : snapshot?.active_behaviour === "astar_navigation" ? "A* waypoint controller" : "Reactive baseline controller"}</span>
               </div>
               <span className="ready-chip"><CheckCircle2 size={12} /> READY</span>
             </div>
@@ -245,7 +245,8 @@ export default function App() {
             <OccupancyMap snapshot={snapshot} target={target} onTarget={setTarget}
               disabled={busy || !connected} onPlan={() => { void command("navigate", { target }); void selectSource("astar"); }}
               onBaseline={() => { void command("baseline"); void selectSource("baseline-reactive-avoidance"); }}
-              onCoverage={() => { void command("coverage"); void selectSource("systematic-coverage"); }} />
+              onCoverage={() => { void command("coverage"); void selectSource("systematic-coverage"); }}
+              onDwa={() => { void command("dwa", { target }); void selectSource("dwa"); }} />
           ) : null}
 
           <section className="inspector-card algorithm-card">
@@ -259,9 +260,10 @@ export default function App() {
                 <option value="occupancy-grid">Occupancy-grid mapping</option>
                 <option value="astar">A* path search</option>
                 <option value="systematic-coverage">Systematic coverage</option>
+                <option value="dwa">Dynamic Window Approach</option>
               </select>
             </label>
-            <h2>{source?.id === "systematic-coverage" ? "Systematic coverage" : source?.id === "astar" ? "A* path search" : source?.id === "occupancy-grid" ? "Occupancy-grid mapping" : "Reactive range-based baseline"}</h2>
+            <h2>{source?.id === "dwa" ? "Dynamic Window Approach" : source?.id === "systematic-coverage" ? "Systematic coverage" : source?.id === "astar" ? "A* path search" : source?.id === "occupancy-grid" ? "Occupancy-grid mapping" : "Reactive range-based baseline"}</h2>
             <p className="algorithm-description">{source?.explanation ?? "Loading the executed Python source…"}</p>
             <div className="source-meta">
               <span>{source?.path ?? "simulation.py"}</span>

@@ -158,6 +158,19 @@ function RoomContent({ snapshot }: { snapshot: SimulationSnapshot }) {
           <meshBasicMaterial color="#fff4b0" />
         </mesh>
       )}
+      {snapshot.local_planner.decision?.candidates.map((candidate, i) => (
+        <Line key={"dwa-" + i}
+          points={candidate.points.map(([x, y]): [number, number, number] => [x, 0.06, y])}
+          color={i === snapshot.local_planner.decision?.selected ? "#6ee7a1" : candidate.score === null ? "#f87171" : "#60a5fa"}
+          lineWidth={i === snapshot.local_planner.decision?.selected ? 3 : 1}
+          transparent opacity={i === snapshot.local_planner.decision?.selected ? 1 : 0.35} />
+      ))}
+      {snapshot.local_planner.goal && (
+        <mesh position={[snapshot.local_planner.goal[0], 0.04, snapshot.local_planner.goal[1]]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.14, 0.18, 32]} />
+          <meshBasicMaterial color="#6ee7a1" />
+        </mesh>
+      )}
       <SensorRays snapshot={snapshot} />
       <Robot snapshot={snapshot} />
       <OrbitControls

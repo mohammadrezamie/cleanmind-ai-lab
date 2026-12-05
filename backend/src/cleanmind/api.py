@@ -13,6 +13,7 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 
 from cleanmind.coverage import choose_coverage_target
+from cleanmind.dwa import dynamic_window
 from cleanmind.mapping import OccupancyGrid
 from cleanmind.planning import astar
 from cleanmind.simulation import SimulationEngine, create_baseline_config
@@ -46,7 +47,7 @@ class CommandRequest(BaseModel):
     """A supported command sent to one simulation session."""
 
     command: Literal[
-        "start", "resume", "pause", "reset", "single_step", "navigate", "baseline", "coverage"
+        "start", "resume", "pause", "reset", "single_step", "navigate", "baseline", "coverage", "dwa"
     ]
     target: tuple[int, int] | None = None
     seed: int | None = None
@@ -88,6 +89,13 @@ def algorithms() -> list[dict[str, str]]:
 
     return [
         {
+            "id": "dwa",
+            "title": "Dynamic Window Approach",
+            "category": "Local planning",
+            "status": "implemented",
+            "description": "Samples reachable velocity pairs and scores sensor-based rollouts.",
+        },
+        {
             "id": "systematic-coverage",
             "title": "Systematic coverage",
             "category": "Coverage planning",
@@ -126,6 +134,11 @@ def algorithm_source(algorithm_id: str) -> dict[str, object]:
     """Return the exact Python method used by the active baseline controller."""
 
     sources = {
+        "dwa": (
+            dynamic_window,
+            "backend/src/cleanmind/dwa.py",
+            "Samples acceleration-limited velocities, rejects unsafe rollouts, and scores them.",
+        ),
         "systematic-coverage": (
             choose_coverage_target,
             "backend/src/cleanmind/coverage.py",
