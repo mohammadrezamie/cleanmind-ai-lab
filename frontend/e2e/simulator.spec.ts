@@ -88,3 +88,18 @@ test("DWA displays real velocity candidates and executes the selected command", 
   await page.getByRole("button", { name: "Reset simulation" }).click();
   await expect(page.getByLabel("DWA decision")).toHaveCount(0);
 });
+
+
+test("moving cart scenario advances and resets through Python", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".connection-state")).toContainText("PYTHON ENGINE CONNECTED");
+  await page.getByLabel("Simulation scenario").selectOption("moving-room");
+  await expect(page.locator(".scene-toolbar")).toContainText("MOVING CART CHALLENGE");
+  await expect(page.getByLabel("Moving obstacle metrics")).toContainText("Cart time: 0.0 s");
+  await page.getByRole("button", { name: "STEP" }).click();
+  await expect(page.getByLabel("Moving obstacle metrics")).toContainText("Cart time: 0.1 s");
+  await page.getByRole("button", { name: "Reset simulation" }).click();
+  await expect(page.getByLabel("Moving obstacle metrics")).toContainText("Cart time: 0.0 s");
+  await page.getByLabel("Simulation scenario").selectOption("baseline-room");
+  await expect(page.getByLabel("Moving obstacle metrics")).toHaveCount(0);
+});

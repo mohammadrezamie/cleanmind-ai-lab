@@ -22,6 +22,8 @@ export type Obstacle = {
 
 export type SimulationSnapshot = {
   sequence: number;
+  scenario: "baseline-room" | "moving-room";
+  dynamic_environment: { cart_time_s: number; cart_yields: number; robot_guard_events: number };
   tick: number;
   simulation_time_s: number;
   running: boolean;
@@ -110,4 +112,4 @@ export type AlgorithmSource = {
   explanation: string;
 };
 
-export type SimulationCommand = "start" | "resume" | "pause" | "reset" | "single_step" | "navigate" | "baseline" | "coverage" | "dwa";
+export type SimulationCommand = "start" | "resume" | "pause" | "reset" | "single_step" | "navigate" | "baseline" | "coverage" | "dwa" | "moving_room" | "static_room";

@@ -101,7 +101,7 @@ function RoomContent({ snapshot }: { snapshot: SimulationSnapshot }) {
             receiveShadow
           >
             <boxGeometry args={[obstacle.width, 0.5, obstacle.height]} />
-            <meshStandardMaterial color="#34495a" roughness={0.78} />
+            <meshStandardMaterial color={obstacle.id === "moving-cart" ? "#b96837" : "#34495a"} roughness={0.78} />
           </mesh>
           <mesh
             position={[
@@ -111,7 +111,7 @@ function RoomContent({ snapshot }: { snapshot: SimulationSnapshot }) {
             ]}
           >
             <boxGeometry args={[obstacle.width * 0.92, 0.018, obstacle.height * 0.92]} />
-            <meshStandardMaterial color="#526a7c" roughness={0.9} />
+            <meshStandardMaterial color={obstacle.id === "moving-cart" ? "#ffc482" : "#526a7c"} roughness={0.9} />
           </mesh>
         </group>
       ))}

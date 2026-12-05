@@ -74,3 +74,7 @@ Repository documentation, issues, commit messages, and code comments are maintai
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+### Moving cart challenge (development)
+
+Select Moving cart in the scenario selector to reset the room with a moving obstacle. The cart follows a deterministic crossing path; sensors measure its current geometry. Cart yields and robot collision-guard interventions are reported separately. DWA currently predicts against stationary scan points, so this challenge is not a guarantee of autonomous avoidance or global convergence.

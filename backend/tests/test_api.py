@@ -134,3 +134,14 @@ def test_dwa_source_preview_and_execution() -> None:
     selected = decision["candidates"][decision["selected"]]
     assert abs(stepped["robot"]["linear_velocity_mps"] - selected["linear"]) < 1e-6
     assert client.get("/api/algorithms/dwa/source").json()["code"].startswith("def dynamic_window")
+
+
+def test_moving_cart_scenario_api() -> None:
+    created = client.post("/api/sessions", json={}).json()
+    path = "/api/sessions/" + created["session_id"] + "/commands"
+    state = client.post(path, json={"command": "moving_room"}).json()
+    assert state["scenario"] == "moving-room"
+    assert state["world"]["obstacles"][-1]["id"] == "moving-cart"
+    stepped = client.post(path, json={"command": "single_step"}).json()
+    assert stepped["world"]["obstacles"][-1]["y"] > state["world"]["obstacles"][-1]["y"]
+    assert client.post(path, json={"command": "static_room"}).json()["scenario"] == "baseline-room"
