@@ -107,3 +107,29 @@ test("A-star lesson shows an actual route and rejects a blocked endpoint", async
   await page.getByRole("button", { name: "Plan selected goal" }).click();
   await expect(page.getByLabel("Lesson telemetry")).toContainText("invalid_endpoint");
 });
+
+
+test("mathematics connects every algorithm to source and measured telemetry", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Presentation chapters" });
+  for (const title of ["Reactive Navigation", "Occupancy Grid Mapping", "Coverage Path Planning", "A* Search", "Dynamic Window Approach"]) {
+    await nav.getByRole("button", { name: title, exact: true }).click();
+    await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
+    await page.getByRole("button", { name: "Mathematics", exact: true }).click();
+    const math = page.getByLabel("Mathematical foundations");
+    await expect(math.getByLabel("Mathematical formula")).toBeVisible();
+    await expect(math.getByLabel("Measured Python values")).toBeVisible();
+    if (title === "A* Search") {
+      await math.getByRole("button", { name: "Manhattan heuristic" }).click();
+      await expect(math.getByLabel("Mathematical formula")).toContainText("h(n)");
+    }
+    if (title === "Dynamic Window Approach") {
+      await math.getByRole("button", { name: "Candidate scoring" }).click();
+      await expect(math.getByLabel("Mathematical formula")).toContainText("0.45H");
+    }
+    await math.getByRole("button", { name: "Related Python code" }).click();
+    await expect(page.getByLabel("Actual Python source")).toBeVisible();
+    await expect(page.locator(".lesson-code [data-highlight=true]")).toHaveCount(1);
+  }
+});

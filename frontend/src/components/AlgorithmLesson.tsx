@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import RoomScene from "./RoomScene";
+import MathExplorer from "./MathExplorer";
 import { connectSessionStream, createSession, fetchAlgorithmSource, sendCommand } from "../api";
 import type { AlgorithmSource, SimulationCommand, SimulationSnapshot } from "../types";
 import type { Lesson } from "../algorithmChapters";
@@ -32,7 +33,7 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [target, setTarget] = useState<Cell>([10, 5]);
-  const [tab, setTab] = useState<"map" | "source">("map");
+  const [tab, setTab] = useState<"map" | "source" | "math">("map");
   const [noteIndex, setNoteIndex] = useState(0);
   const lock = useRef(false);
   const sourceBox = useRef<HTMLDivElement>(null);
@@ -109,7 +110,7 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
       </section>
       <section className="lesson-inspector">
         <p className="lesson-takeaway" lang="fa" dir="rtl">{lesson.takeaway}</p>
-        <div className="lesson-tabs"><button className="deck-button" aria-pressed={tab === "map"} onClick={() => setTab("map")}>Live map</button><button className="deck-button" aria-pressed={tab === "source"} onClick={() => setTab("source")}>Python source</button></div>
+        <div className="lesson-tabs"><button className="deck-button" aria-pressed={tab === "map"} onClick={() => setTab("map")}>Live map</button><button className="deck-button" aria-pressed={tab === "source"} onClick={() => setTab("source")}>Python source</button><button className="deck-button" aria-pressed={tab === "math"} onClick={() => setTab("math")}>Mathematics</button></div>
         {tab === "map" ? <>
           {snapshot && <MapView snapshot={snapshot} target={target} onTarget={cell => { if (selectable) setTarget(cell); }}/>}
           <p className="lesson-detail" lang="fa" dir="rtl">خاکستری: ناشناخته · سبز: آزاد · نارنجی: مانع · آبی و بنفش: وضعیت جست‌وجو · زرد: مسیر</p>
@@ -122,7 +123,7 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
              lesson.id === "dwa" ? <>Status: {snapshot.local_planner.status} · Candidates: {decision?.candidates.length ?? 0} · Rejected: {decision?.candidates.filter(c => c.score === null).length ?? 0}{winner && <> · v: {winner.linear.toFixed(2)} m/s · score: {winner.score?.toFixed(2)}</>}</> :
              <>v: {snapshot.robot.linear_velocity_mps.toFixed(2)} m/s · ω: {snapshot.robot.angular_velocity_rps.toFixed(2)} rad/s</>}
           </div>}
-        </> : <>
+        </> : tab === "math" ? <MathExplorer id={lesson.id} snapshot={snapshot} onSource={note => { setNoteIndex(note); setTab("source"); }} /> : <>
           <div className="lesson-notes" aria-label="Code explanation steps">{lesson.notes.map((item, i) => <button key={item.anchor} className="deck-button" aria-pressed={noteIndex === i} onClick={() => setNoteIndex(i)}>{i+1}. {item.title}</button>)}</div>
           <p className="lesson-detail" lang="fa" dir="rtl">{matched >= 0 ? note.detail : "این بخش از کد تغییر کرده یا هنوز دریافت نشده است؛ توضیح به خطی نامعتبر متصل نمی‌شود."}</p>
           <div className="lesson-code" ref={sourceBox} aria-label="Actual Python source" tabIndex={0} dir="ltr">
