@@ -1,0 +1,23 @@
+.sensor-console{position:absolute;z-index:2;bottom:40px;right:9px;width:min(290px,38%);padding:10px;background:#101b2aef;border:1px solid #8ba9c461;border-radius:8px;color:#e3edf8;font:12px/1.35 var(--mono,monospace);pointer-events:none;box-shadow:0 5px 25px #0005;}
+.sensor-console-heading{display:flex;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px solid #6989a94c;padding-bottom:7px;}
+.sensor-console-heading strong{font-size:11px;color:#9acdf3;}
+.sensor-console-heading span{font-size:10px;color:#85e0b3;}
+.sensor-console-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:8px;}
+.sensor-console-grid svg{display:block;width:100%;height:auto;}
+.sensor-console dl{margin:0;display:grid;gap:5px;}
+.sensor-console dt{color:#a7bacd;font-size:10px;}
+.sensor-console dd{margin:0;font-weight:700;font-size:12px;color:#f6f3eb;}
+.sensor-console-legend{display:flex;gap:10px;font-size:9px;color:#79c6ec;}
+.sensor-console-legend span:first-child{color:#efbd7c;}
+.sensor-console-motion{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding-top:7px;margin-top:6px;border-top:1px solid #6989a94c;color:#a7bacd;font-size:10px;}
+.sensor-console-motion b{color:#eef2f8;font-weight:600;}
+.sensor-console-events{margin-top:7px;padding-top:5px;border-top:1px solid #6989a94c;color:#c8d8e8;overflow:hidden;font-size:10px;}
+.sensor-console-events span{color:#85e0b3;}
+.sensor-console small{display:block;margin-top:6px;text-align:right;font-size:10px;color:#c2cbd8;}
+.robot-pov-note{position:absolute;bottom:9px;left:9px;background:#101827e8;border:1px solid #a8c9ff35;border-radius:6px;padding:5px 9px;color:#f6f3eb;font-size:13px;pointer-events:none;}
+.guided-deck .sensor-console{width:min(360px,34%);font-size:14px;padding:12px;}
+.guided-deck .sensor-console-heading strong,.guided-deck .sensor-console dd{font-size:15px;}
+.guided-deck .sensor-console-heading span,.guided-deck .sensor-console dt,.guided-deck .sensor-console-motion,.guided-deck .sensor-console-events,.guided-deck .sensor-console small{font-size:13px;}
+.guided-deck .sensor-console-legend{font-size:12px;}
+.guided-deck .robot-pov-note{font-size:18px;}
+@media(max-width:850px){.presentation-root:not(.guided-deck) .sensor-console{width:min(240px,45%);padding:6px;}}

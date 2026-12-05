@@ -34,6 +34,7 @@ export type SimulationSnapshot = {
     width_m: number;
     height_m: number;
     floor_outline?: [number, number][];
+    zones?: {room_id:string;x:number;y:number;width:number;height:number;finish:"wood"|"stone"|"tile";label_x:number;label_y:number}[];
     obstacles: Obstacle[];
     dock: { x: number; y: number; heading: number };
   };

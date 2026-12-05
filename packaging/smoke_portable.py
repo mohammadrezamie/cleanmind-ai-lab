@@ -75,6 +75,22 @@ def main():
             ))
             assert home_step["tick"] == 1
             assert home_step["world"] == home["snapshot"]["world"]
+            apartment = json.loads(request("/api/sessions", {
+                "seed": 7, "beam_count": 180, "room_layout": "apartment",
+            }))
+            apartment_world = apartment["snapshot"]["world"]
+            assert len(apartment_world["floor_outline"]) == 8
+            assert len(apartment_world["obstacles"]) == 29
+            assert len(apartment_world["zones"]) == 7
+            assert {"bath-shower", "wc-toilet", "bath-basin", "wc-basin"} <= {
+                item["id"] for item in apartment_world["obstacles"]
+            }
+            apartment_step = json.loads(request(
+                "/api/sessions/" + apartment["session_id"] + "/commands",
+                {"command": "single_step"},
+            ))
+            assert apartment_step["tick"] == 1
+            assert apartment_step["world"] == apartment_world
             session = json.loads(request("/api/sessions", {"seed": 7, "beam_count": 180}))
             path = "/api/sessions/" + session["session_id"]
             planned = json.loads(request(path + "/commands", {"command": "navigate", "target": [10, 5]}))

@@ -125,7 +125,7 @@ export default function AlgorithmLesson({ lesson, number, guidedStep }: { lesson
         <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={lesson.limitation}/></p>
       </section>
       <section className="lesson-world">
-        {tab === "source" || (guided && tab === "math") ? <PythonEditor source={source} activeLine={matched} guided={guided}/> : <div className="lesson-scene"><RoomScene snapshot={snapshot}/></div>}
+        {tab === "source" || (guided && tab === "math") ? <PythonEditor source={source} activeLine={matched} guided={guided}/> : <div className="lesson-scene"><RoomScene snapshot={snapshot} telemetry="optional"/></div>}
         <div className="lesson-toolbar">
           <button className="deck-primary" disabled={!connected || busy} onClick={() => void command(snapshot?.running ? "pause" : "start")}>{snapshot?.running ? "Pause" : "Run"}</button>
           <button className="deck-button" disabled={!connected || busy} onClick={() => void command("single_step")}>Step</button>

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from typing import Literal
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,6 +69,32 @@ class Dock:
 
 
 @dataclass(frozen=True, slots=True)
+class RoomZone:
+    """Architectural floor finish and designation, not sensed robot knowledge."""
+
+    room_id: str
+    x: float
+    y: float
+    width: float
+    height: float
+    finish: Literal["wood", "stone", "tile"]
+    label_x: float
+    label_y: float
+
+    def __post_init__(self) -> None:
+        values = (self.x, self.y, self.width, self.height, self.label_x, self.label_y)
+        if not all(math.isfinite(value) for value in values):
+            raise ValueError("zone geometry must be finite")
+        if self.width <= 0 or self.height <= 0:
+            raise ValueError("zone dimensions must be positive")
+        if not (self.x < self.label_x < self.x + self.width
+                and self.y < self.label_y < self.y + self.height):
+            raise ValueError("zone label must be inside zone")
+        if self.finish not in ("wood", "stone", "tile"):
+            raise ValueError("unknown floor finish")
+
+
+@dataclass(frozen=True, slots=True)
 class World:
     """Static room geometry."""
 
@@ -75,6 +102,7 @@ class World:
     height: float
     obstacles: tuple[RectObstacle, ...]
     dock: Dock
+    zones: tuple[RoomZone, ...] = ()
 
     def __post_init__(self) -> None:
         if not math.isfinite(self.width) or not math.isfinite(self.height):
@@ -90,6 +118,25 @@ class World:
             raise ValueError("dock must be inside the room")
         # Validate the restricted exterior cutout at construction.
         _ = self.floor_outline
+        if len({zone.room_id for zone in self.zones}) != len(self.zones):
+            raise ValueError("duplicate room zone")
+        for i, zone in enumerate(self.zones):
+            if (zone.x < 0 or zone.y < 0 or zone.x + zone.width > self.width + 1e-9
+                    or zone.y + zone.height > self.height + 1e-9):
+                raise ValueError("zone outside world")
+            for obstacle in self.obstacles:
+                if (obstacle.obstacle_id.startswith("outside-floor")
+                        and zone.x < obstacle.right - 1e-9
+                        and zone.x + zone.width > obstacle.left + 1e-9
+                        and zone.y < obstacle.top - 1e-9
+                        and zone.y + zone.height > obstacle.bottom + 1e-9):
+                    raise ValueError("zone overlaps exterior void")
+            for previous in self.zones[:i]:
+                if (zone.x < previous.x + previous.width - 1e-9
+                        and zone.x + zone.width > previous.x + 1e-9
+                        and zone.y < previous.y + previous.height - 1e-9
+                        and zone.y + zone.height > previous.y + 1e-9):
+                    raise ValueError("room zones must not overlap")
 
     @property
     def floor_outline(self) -> tuple[tuple[float, float], ...]:

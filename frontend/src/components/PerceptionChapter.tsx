@@ -54,7 +54,7 @@ export default function PerceptionChapter({guidedStep}:{guidedStep?:number} = {}
         <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"این سنسور دوبعدی ایده‌آل است، نه مدل کامل LiDAR تجاری؛ [[hit=false]] لزوماً به معنی رسیدن به حداکثر برد نیست، زیرا مرز اتاق نیز می‌تواند پرتو را محدود کند.":"مدل دوبعدی ساده‌شده؛ [[hit=false]] ممکن است نشان‌دهنده مرز اتاق باشد."}/></p>
       </section>
       <section>
-        {showCode ? <PythonEditor source={source} label="Actual range sensor source" guided={guidedStep!==undefined}/> : <div className="lesson-scene"><RoomScene snapshot={snapshot??null} selectedBeam={selected}/></div>}
+        {showCode ? <PythonEditor source={source} label="Actual range sensor source" guided={guidedStep!==undefined}/> : <div className="lesson-scene"><RoomScene snapshot={snapshot??null} selectedBeam={selected} telemetry="optional"/></div>}
         <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"نمای سه‌بعدی محیط واقعی شبیه‌ساز است؛ پرتو زرد، اندازه‌گیری انتخاب‌شده است. سایر پرتوها برای خوانایی نمونه‌برداری نمایشی شده‌اند.":showCode?"سورس واقعی سنسور در Python.":"پرتو زرد: اندازه‌گیری انتخاب‌شده؛ سایر پرتوها به‌صورت نمونه نمایش داده می‌شوند."}/></p>
         <div className="lesson-toolbar"><button className="deck-button" disabled={!result||steps>=30} onClick={()=>setSteps(n=>n+1)}>Step</button><button className="deck-button" onClick={()=>{setSteps(0);setSelected(0);}}>Reset</button><span aria-label="Perception tick">Tick {snapshot?.tick??"—"}</span></div>
       </section>

@@ -44,3 +44,15 @@ def test_all_six_rooms_reachable_in_physical_clearance_graph() -> None:
         px, py = (x + 0.5) * r, (y + 0.5) * r
         assert not (px <= 1.6 and py >= 6.3)
         assert not (px >= 8.4 and py >= 5.8)
+
+
+def test_apartment_zones_are_architectural_metadata() -> None:
+    world = apartment_world()
+    zones = {z.room_id: z for z in world.zones}
+    assert set(zones) == {
+        "living", "kitchen", "main-bedroom", "guest-bedroom", "bathroom", "wc", "hallway",
+    }
+    assert zones["bathroom"].finish == zones["wc"].finish == "tile"
+    assert zones["living"].finish == "wood"
+    state = SimulationEngine(create_baseline_config("apartment"), seed=7).snapshot()
+    assert {zone["room_id"] for zone in state["world"]["zones"]} == set(zones)

@@ -24,7 +24,7 @@ async function fit(page:Page){
   await expect.poll(()=>page.locator(".guided-deck > .deck-stage").evaluate(el=>Math.max(el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth))).toBeLessThanOrEqual(1);
   const stage=await page.locator(".guided-deck > .deck-stage").boundingBox();
   const footer=await page.locator(".deck-footer").boundingBox();
-  expect(stage!.y+stage!.height).toBeLessThanOrEqual(footer!.y+1);
+  expect(stage!.y+stage!.height).toBeLessThanOrEqual((footer?.y??(bounds!.y+bounds!.height))+1);
   expect(await page.evaluate(()=>window.scrollY)).toBe(0);
 }
 test("guided Next and Previous reveal content before changing slides",async({page},testInfo)=>{
@@ -367,17 +367,21 @@ test("complete apartment uses actual Python plan and rendered nonrectangular flo
   const payload=await (await created).json();
   expect(payload.snapshot.world.floor_outline).toHaveLength(8);
   expect(payload.snapshot.world.obstacles).toHaveLength(29);
+  expect(payload.snapshot.world.zones).toHaveLength(7);
   await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
   await expect(lab.locator("canvas")).toHaveAttribute("data-home-floor-rendered","true");
   await expect(lab.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
   await lab.getByLabel("Step live run").click();
   await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
   await fit(page);
+  await expect(lab.locator("canvas")).toHaveAttribute("data-room-finishes-rendered","true");
   await page.screenshot({path:testInfo.outputPath("guided-apartment-3d.png"),animations:"disabled"});
   expect(payload.snapshot.world.obstacles.map((o:{id:string})=>o.id)).toEqual(expect.arrayContaining(["bath-shower","wc-toilet","bath-basin","wc-basin"]));
   await lab.getByRole("button",{name:"2D",exact:true}).click();
   await expect(lab.getByRole("img",{name:"Actual Python room state in two dimensions"}).locator("polygon")).toHaveAttribute("points",payload.snapshot.world.floor_outline.map((p:number[])=>p.join(",")).join(" "));
   await fit(page);
+  await expect(lab.locator("[data-room-label]")).toHaveCount(7);
+  await expect(lab.locator("[data-room-label=wc]")).toHaveText("سرویس بهداشتی");
   await page.screenshot({path:testInfo.outputPath("guided-apartment-plan.png"),animations:"disabled"});
 });
 
@@ -409,5 +413,103 @@ test("simulation fullscreen preserves the live session, restores the slide and s
   await expect(page.locator(".presentation-root")).toHaveAttribute("data-simulation-focus","true");
   await expect(page.getByRole("main",{name:"Route planning tournament"}).getByRole("img")).toHaveCount(2);
   await button.click();
+  await fit(page);
+});
+
+
+test("immersive simulation controls remain usable and fit the guided canvas",async({page},testInfo)=>{
+  test.setTimeout(180_000);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await page.evaluate(()=>{Object.defineProperty(document.documentElement,"requestFullscreen",{value:()=>Promise.reject(new Error("denied")),configurable:true});});
+  const toggle=page.getByRole("button",{name:"Toggle simulation fullscreen"});
+  async function enter(chapter:RegExp){
+    await jump(page,chapter);
+    await toggle.click();
+    await expect(page.locator(".presentation-root")).toHaveAttribute("data-simulation-focus","true");
+  }
+  async function leave(){
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".presentation-root")).toHaveAttribute("data-simulation-focus","false");
+    await fit(page);
+  }
+  await enter(/Perception/);
+  const sensor=page.getByRole("main",{name:"Perception experiment"});
+  await expect(sensor.getByLabel("Measured range reading")).toBeVisible();
+  await sensor.getByLabel("Sensor beam count").selectOption("90");
+  await expect(sensor.getByLabel("Measured range reading")).toContainText("90 beams");
+  await expect(sensor.getByLabel("Selected sensor beam")).toBeVisible();
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-focused-perception.png"),animations:"disabled"});
+  await leave();
+
+  await enter(/A\* Search/);
+  await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
+  await expect(page.locator(".lesson-toolbar").getByRole("button",{name:"Step",exact:true})).toBeEnabled();
+  await page.locator(".lesson-toolbar").getByRole("button",{name:"Step",exact:true}).click();
+  await expect(page.locator(".lesson-tick")).toContainText("1");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-focused-astar.png"),animations:"disabled"});
+  await leave();
+
+  await enter(/Route planning tournament/);
+  const route=page.getByRole("main",{name:"Route planning tournament"});
+  await expect(route.getByRole("status")).toHaveText("PYTHON RESULTS READY");
+  await route.getByRole("button",{name:"Show route results"}).click();
+  await expect(route.getByLabel("Route result",{exact:true}).first()).toHaveText("مسیر یافت شد");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-focused-route.png"),animations:"disabled"});
+  await leave();
+
+  await enter(/Algorithm Battle/);
+  const battle=page.getByRole("main",{name:"Algorithm Battle"});
+  await expect(battle.getByRole("button",{name:"Play replay"})).toBeVisible({timeout:60_000});
+  await expect(battle.getByLabel("Comparison time")).toBeVisible();
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-focused-battle.png"),animations:"disabled"});
+  await leave();
+
+  await enter(/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  await lab.getByLabel("Live room").selectOption("apartment");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-room-finishes-rendered","true");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-focused-apartment.png"),animations:"disabled"});
+  await leave();
+});
+
+
+test("live console reflects Python measurements and robot POV follows the same session",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await jump(page,/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  await lab.getByLabel("Live room").selectOption("apartment");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  const console=lab.getByLabel("Live sensor console",{exact:true});
+  await expect(console.getByLabel("Sensor beam counts")).toHaveText("180 / 180");
+  await expect(console.getByLabel("Measured robot-relative range scan")).toBeVisible();
+  const step=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="single_step");
+  await lab.getByLabel("Step live run").click();
+  const state=await (await step).json();
+  await expect(console.getByLabel("Sensor console tick")).toHaveText(String(state.tick));
+  const valid=state.sensors.range.filter((r:{valid:boolean;distance_m:number})=>r.valid&&Number.isFinite(r.distance_m)&&r.distance_m>=0);
+  await expect(console.getByLabel("Minimum measured range")).toHaveText(Math.min(...valid.map((r:{distance_m:number})=>r.distance_m)).toFixed(2)+" m");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-apartment-telemetry.png"),animations:"disabled"});
+  await lab.getByLabel("Virtual robot view").click();
+  await expect(lab.getByLabel("Virtual camera notice")).toBeVisible();
+  const pose=state.robot.pose;
+  await expect(lab.locator("canvas")).toHaveAttribute("data-robot-view-pose",[pose.x,pose.y,pose.heading].join(","));
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText(String(state.tick));
+  await page.screenshot({path:testInfo.outputPath("guided-robot-pov.png"),animations:"disabled"});
+  await lab.getByLabel("Toggle sensor console").click();
+  await expect(console).toHaveCount(0);
+  await lab.getByRole("button",{name:"3D",exact:true}).click();
+  await expect(lab.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText(String(state.tick));
   await fit(page);
 });
