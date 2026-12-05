@@ -39,6 +39,8 @@ Build a complete, testable vertical slice before expanding. Every milestone shou
 
 ## Phase 2 — First end-to-end vertical slice
 
+**Status:** Ready to start — tracked by issue #3: https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/3.
+
 - [ ] Add FastAPI health, scenario, session, and telemetry endpoints.
 - [ ] Add a minimal React/Vite shell.
 - [ ] Render the room, robot, dock, and obstacles in 3D.
