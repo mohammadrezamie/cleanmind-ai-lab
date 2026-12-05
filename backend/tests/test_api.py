@@ -108,3 +108,16 @@ def test_transport_sequence_increases_across_commands_and_reset() -> None:
     assert initial["sequence"] < stepped["sequence"] < reset["sequence"] < read["sequence"]
     assert stepped["tick"] == 1
     assert reset["tick"] == 0
+
+
+def test_coverage_command_and_source() -> None:
+    created = client.post("/api/sessions", json={"beam_count": 180}).json()
+    path = "/api/sessions/" + created["session_id"] + "/commands"
+    plan = client.post(path, json={"command": "coverage"})
+    assert plan.status_code == 200
+    assert plan.json()["active_behaviour"] == "systematic_coverage"
+    assert plan.json()["coverage_mission"]["targets_selected"] == 1
+    assert plan.json()["navigation"]["status"] == "found"
+    source = client.get("/api/algorithms/systematic-coverage/source").json()
+    assert source["code"].startswith("def choose_coverage_target")
+    assert client.post(path, json={"command": "reset"}).json()["coverage_mission"]["enabled"] is False

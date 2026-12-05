@@ -12,6 +12,7 @@ from uuid import uuid4
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 
+from cleanmind.coverage import choose_coverage_target
 from cleanmind.mapping import OccupancyGrid
 from cleanmind.planning import astar
 from cleanmind.simulation import SimulationEngine, create_baseline_config
@@ -44,7 +45,9 @@ class CreateSessionRequest(BaseModel):
 class CommandRequest(BaseModel):
     """A supported command sent to one simulation session."""
 
-    command: Literal["start", "resume", "pause", "reset", "single_step", "navigate", "baseline"]
+    command: Literal[
+        "start", "resume", "pause", "reset", "single_step", "navigate", "baseline", "coverage"
+    ]
     target: tuple[int, int] | None = None
     seed: int | None = None
     dt_s: float = Field(default=0.1, gt=0.0, le=0.25)
@@ -85,11 +88,18 @@ def algorithms() -> list[dict[str, str]]:
 
     return [
         {
+            "id": "systematic-coverage",
+            "title": "Systematic coverage",
+            "category": "Coverage planning",
+            "status": "implemented",
+            "description": "Serpentine scheduling of currently reachable inferred free cells.",
+        },
+        {
             "id": "astar",
             "title": "A* navigation",
             "category": "Global planning",
             "status": "implemented",
-            "description": "Cardinal A* route with Python waypoint tracking and map-change stop.",
+            "description": "Cardinal A* route with Python waypoint tracking and map-change replanning.",
         },
         {
             "id": "occupancy-grid",
@@ -116,6 +126,11 @@ def algorithm_source(algorithm_id: str) -> dict[str, object]:
     """Return the exact Python method used by the active baseline controller."""
 
     sources = {
+        "systematic-coverage": (
+            choose_coverage_target,
+            "backend/src/cleanmind/coverage.py",
+            "Flood-fill finds reachable cells; alternating rows select an unswept target.",
+        ),
         "astar": (
             astar,
             "backend/src/cleanmind/planning.py",

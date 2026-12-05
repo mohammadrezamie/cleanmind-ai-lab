@@ -24,7 +24,7 @@ The first end-to-end web simulator was merged into main via PR #5:
 - Start, pause, single-step, and reset controls.
 - Playwright browser test and Windows one-command launcher.
 
-Phase 3A (PR #6) adds live sensor-derived occupancy mapping and A* graph search. Phase 3B adds map-constrained Python A* route execution: choose a grid target, plan, then Start to follow the route. The route and search traces are visualized in the map, and the path in 3D. Unknown cells are excluded and unsafe routes stop; automatic replanning is not yet implemented. Reactive baseline remains selectable. DWA, coverage planning and the final chapter-based presentation are not complete yet.
+Phase 3A (PR #6) adds live sensor-derived occupancy mapping and A* graph search. Phase 3B adds map-constrained Python A* route execution: choose a grid target, plan, then Start to follow the route. The route and search traces are visualized in the map, and the path in 3D. Unknown cells are excluded and unsafe routes stop. Reactive baseline remains selectable. Phase 3C adds a systematic row-wise coverage scheduler of reachable known free space, pose-derived swept memory and automatic map-change replanning; on the development branch pending verification. Unknown-space exploration, DWA and the final chapter-based presentation are not complete yet.
 
 ## Planned experience
 

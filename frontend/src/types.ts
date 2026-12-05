@@ -41,6 +41,14 @@ export type SimulationSnapshot = {
     battery_percent: number;
   };
   sensors: { range: RangeReading[] };
+  coverage_mission: {
+    enabled: boolean;
+    targets_selected: number;
+    replans: number;
+    reachable_at_plan: number;
+    remaining_at_plan: number;
+    estimated_swept_cells: [number, number][];
+  };
   navigation: {
     goal: [number, number] | null;
     path: [number, number][];
@@ -91,4 +99,4 @@ export type AlgorithmSource = {
   explanation: string;
 };
 
-export type SimulationCommand = "start" | "resume" | "pause" | "reset" | "single_step" | "navigate" | "baseline";
+export type SimulationCommand = "start" | "resume" | "pause" | "reset" | "single_step" | "navigate" | "baseline" | "coverage";
