@@ -1,4 +1,5 @@
 import { RoundedBox } from "@react-three/drei";
+import { isSanitaryFixture, SanitaryFixture } from "./SanitaryFixture";
 import type { SimulationSnapshot } from "../../types";
 
 type Obstacle = SimulationSnapshot["world"]["obstacles"][number];
@@ -13,19 +14,7 @@ export function Furniture({obstacle:o}:{obstacle:Obstacle}) {
   const pillows=o.id==="bed-main"?2:1;
   return <group position={[o.x+w/2,0,o.y+d/2]}>
     <mesh position={[0,.005,0]}><boxGeometry args={[w,.035,d]}/><meshBasicMaterial color={cart?"#e2a36a":"#607880"}/></mesh>
-    {o.id==="bath-shower"?<group>
-      <RoundedBox args={[w,.12,d]} radius={.025} smoothness={3} position={[0,.07,0]} castShadow receiveShadow><meshStandardMaterial color="#dce8e7" roughness={.42}/></RoundedBox>
-      <mesh position={[0,.46,-d*.48]}><boxGeometry args={[w,.78,.025]}/><meshStandardMaterial color="#a6d9e8" transparent opacity={.32} roughness={.25}/></mesh>
-      <mesh position={[0,.78,-d*.43]}><boxGeometry args={[.09,.035,.15]}/><meshStandardMaterial color="#a0a9af" metalness={.8} roughness={.25}/></mesh>
-    </group>:o.id.endsWith("-basin")?<group>
-      <RoundedBox args={[w,.67,d]} radius={.035} smoothness={3} position={[0,.34,0]} castShadow><meshStandardMaterial color="#9bafa9" roughness={.7}/></RoundedBox>
-      <RoundedBox args={[w,.12,d]} radius={.04} smoothness={3} position={[0,.73,0]} castShadow><meshStandardMaterial color="#eef0e9" roughness={.32}/></RoundedBox>
-      <mesh position={[0,.80,-d*.19]}><boxGeometry args={[.035,.13,.035]}/><meshStandardMaterial color="#8798a0" metalness={.8} roughness={.24}/></mesh>
-    </group>:o.id==="wc-toilet"?<group>
-      <RoundedBox args={[w*.85,.31,d*.75]} radius={.09} smoothness={4} position={[0,.17,d*.08]} castShadow><meshStandardMaterial color="#e9ede8" roughness={.4}/></RoundedBox>
-      <RoundedBox args={[w,.35,d*.27]} radius={.04} smoothness={3} position={[0,.38,-d*.35]} castShadow><meshStandardMaterial color="#f0f3ed" roughness={.32}/></RoundedBox>
-      <mesh position={[0,.34,d*.10]} rotation={[-Math.PI/2,0,0]} scale={[w*.34,d*.27,1]}><ringGeometry args={[.62,1,40]}/><meshStandardMaterial color="#9eaaa9" roughness={.4}/></mesh>
-    </group>:o.id.startsWith("bed-")?<group>
+    {isSanitaryFixture(o.id)?<SanitaryFixture id={o.id} width={w} depth={d}/>:o.id.startsWith("bed-")?<group>
       <RoundedBox args={[w,.23,d]} radius={.045} smoothness={3} position={[0,.135,0]} castShadow receiveShadow><meshStandardMaterial color="#655447" roughness={.75}/></RoundedBox>
       <RoundedBox args={[w*.96,.20,d*.91]} radius={.055} smoothness={3} position={[0,.34,d*.025]} castShadow receiveShadow><meshStandardMaterial color="#ded9cc" roughness={.98}/></RoundedBox>
       <RoundedBox args={[w,.65,.10]} radius={.035} smoothness={3} position={[0,.36,-d*.5+.05]} castShadow><meshStandardMaterial color="#94785f" roughness={.86}/></RoundedBox>

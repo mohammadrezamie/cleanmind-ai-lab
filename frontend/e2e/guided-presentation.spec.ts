@@ -391,6 +391,9 @@ test("complete apartment uses actual Python plan and rendered nonrectangular flo
   await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
   await expect(lab.locator("canvas")).toHaveAttribute("data-home-floor-rendered","true");
   await expect(lab.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
+  for(const detail of ["shower","basin","toilet"]){
+    await expect(lab.locator("canvas")).toHaveAttribute("data-home-"+detail+"-detail-rendered","true");
+  }
   await lab.getByLabel("Step live run").click();
   await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
   await fit(page);
