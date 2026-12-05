@@ -38,3 +38,17 @@ test("sensor-derived map and actual mapping source are available", async ({ page
   await page.getByRole("button", { name: "Reset simulation" }).click();
   await expect(page.locator(".occupancy-card")).toContainText("1 SCANS");
 });
+
+
+test("A* route is planned by Python and then executed in the browser", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".connection-state")).toContainText("PYTHON ENGINE CONNECTED");
+  await page.getByRole("button", { name: "PLAN ROUTE" }).click();
+  await expect(page.locator(".navigation-status")).toContainText("Route: found");
+  await expect(page.locator(".code-window")).toContainText("def astar");
+  await page.getByRole("button", { name: "Start simulation" }).click();
+  await expect(page.locator(".navigation-status")).toContainText("Route: arrived", { timeout: 25000 });
+  await expect(page.locator(".pose-grid strong").first()).toContainText("2.10");
+  await page.getByRole("button", { name: "Reset simulation" }).click();
+  await expect(page.locator(".navigation-status")).toContainText("Route: idle");
+});

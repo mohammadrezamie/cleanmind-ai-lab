@@ -46,6 +46,7 @@ export default function App() {
   const [connected, setConnected] = useState(false);
   const [busy, setBusy] = useState(false);
   const [sourceBusy, setSourceBusy] = useState(false);
+  const [target, setTarget] = useState<[number, number]>([10, 5]);
 
   useEffect(() => {
     let disposed = false;
@@ -82,12 +83,12 @@ export default function App() {
     };
   }, []);
 
-  async function command(name: SimulationCommand) {
+  async function command(name: SimulationCommand, options: { target?: [number, number] } = {}) {
     if (!sessionId || busy) return;
     setBusy(true);
     setError(null);
     try {
-      const next = await sendCommand(sessionId, name);
+      const next = await sendCommand(sessionId, name, options);
       setSnapshot(next);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Command failed");
@@ -203,7 +204,7 @@ export default function App() {
             <div className="robot-status-title">
               <div>
                 <h2>CleanBot / Unit 01</h2>
-                <span className="muted-copy">Reactive baseline controller</span>
+                <span className="muted-copy">{snapshot?.active_behaviour === "astar_navigation" ? "A* waypoint controller" : "Reactive baseline controller"}</span>
               </div>
               <span className="ready-chip"><CheckCircle2 size={12} /> READY</span>
             </div>
@@ -239,7 +240,11 @@ export default function App() {
             </div>
           </section>
 
-          {snapshot ? <OccupancyMap snapshot={snapshot} /> : null}
+          {snapshot ? (
+            <OccupancyMap snapshot={snapshot} target={target} onTarget={setTarget}
+              disabled={busy || !connected} onPlan={() => { void command("navigate", { target }); void selectSource("astar"); }}
+              onBaseline={() => { void command("baseline"); void selectSource("baseline-reactive-avoidance"); }} />
+          ) : null}
 
           <section className="inspector-card algorithm-card">
             <div className="card-heading">
@@ -250,9 +255,10 @@ export default function App() {
               <select aria-label="Algorithm source" value={source?.id ?? "baseline-reactive-avoidance"} disabled={sourceBusy || !source} onChange={(event) => void selectSource(event.target.value)}>
                 <option value="baseline-reactive-avoidance">Reactive baseline</option>
                 <option value="occupancy-grid">Occupancy-grid mapping</option>
+                <option value="astar">A* path search</option>
               </select>
             </label>
-            <h2>{source?.id === "occupancy-grid" ? "Occupancy-grid mapping" : "Reactive range-based baseline"}</h2>
+            <h2>{source?.id === "astar" ? "A* path search" : source?.id === "occupancy-grid" ? "Occupancy-grid mapping" : "Reactive range-based baseline"}</h2>
             <p className="algorithm-description">{source?.explanation ?? "Loading the executed Python source…"}</p>
             <div className="source-meta">
               <span>{source?.path ?? "simulation.py"}</span>
@@ -274,7 +280,7 @@ export default function App() {
           </section>
 
           <div className="inspector-footer">
-            <span>PHASE 3 / SENSOR MAPPING</span>
+            <span>PHASE 3 / MAPPING + NAVIGATION</span>
             <span>BUILD 0.2.0</span>
           </div>
         </aside>
