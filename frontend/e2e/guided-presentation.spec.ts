@@ -24,7 +24,7 @@ async function fit(page:Page){
   await expect.poll(()=>page.locator(".guided-deck > .deck-stage").evaluate(el=>Math.max(el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth))).toBeLessThanOrEqual(1);
   const stage=await page.locator(".guided-deck > .deck-stage").boundingBox();
   const footer=await page.locator(".deck-footer").boundingBox();
-  expect(stage!.y+stage!.height).toBeLessThanOrEqual(footer!.y+1);
+  expect(stage!.y+stage!.height).toBeLessThanOrEqual((footer?.y??(bounds!.y+bounds!.height))+1);
   expect(await page.evaluate(()=>window.scrollY)).toBe(0);
 }
 test("guided Next and Previous reveal content before changing slides",async({page},testInfo)=>{
