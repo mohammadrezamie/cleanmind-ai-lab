@@ -130,8 +130,6 @@ After each meaningful milestone, update this file with:
 - **Checkpoint date:** 2026-12-05.
 - **Branch:** main.
 - **Baseline commit before project specification:** 66dffebecc2fba8309e96265d7919192b6ba510a.
-- **Work completed at this checkpoint:** repository inspected; product specification, architecture direction, algorithm scope, presentation plan, roadmap, and this handoff document prepared for the initial documentation commit.
+- **Work completed at this checkpoint:** repository inspected; product specification, architecture direction, algorithm scope, presentation plan, roadmap, and handoff document committed in 55dc8a6a7cd8c63088f8579152d26e5da47be4c2. GitHub implementation issue #undefined created: undefined.
 - **Tests:** none; there is no executable application yet.
-- **Next action:** create the Python simulation package and tests, then implement the first deterministic headless room/robot/sensor scenario.
-
-Update this checkpoint with the resulting commit SHA after the documentation commit succeeds.
+- **Next action:** implement the deterministic Python simulation core described in issue #undefined, then add unit tests for geometry, sensors, reset, and deterministic replay.
