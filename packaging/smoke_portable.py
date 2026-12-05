@@ -51,9 +51,13 @@ def main():
             assert b"/assets/" in request("/")
             for name in ("baseline-reactive-avoidance", "occupancy-grid", "astar",
                          "systematic-coverage", "dwa", "battery-mission",
-                         "integrated-mission", "range-sensor"):
+                         "integrated-mission", "range-sensor", "dijkstra"):
                 actual = json.loads(request(f"/api/algorithms/{name}/source"))
                 assert actual == algorithm_source(name), name
+            comparison = json.loads(request("/api/route-comparison", {"scenario": "open"}))
+            assert all(r["cost"] == 24 for r in comparison["results"])
+            blocked = json.loads(request("/api/route-comparison", {"scenario": "blocked"}))
+            assert all(r["status"] == "no_path" for r in blocked["results"])
             session = json.loads(request("/api/sessions", {"seed": 7, "beam_count": 180}))
             path = "/api/sessions/" + session["session_id"]
             planned = json.loads(request(path + "/commands", {"command": "navigate", "target": [10, 5]}))
