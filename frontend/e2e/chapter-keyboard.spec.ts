@@ -6,10 +6,14 @@ test("chapter controls keep presenter keys working without taking keys from the 
   const nav = page.getByRole("navigation", { name: "Presentation chapters" });
   const opening = nav.getByRole("button", { name: "Opening", exact: true });
   const anatomy = nav.getByRole("button", { name: "Robot anatomy", exact: true });
+  const agenda = nav.getByRole("button", { name: "Presentation roadmap", exact: true });
   const industry = nav.getByRole("button", { name: "Real-world evolution", exact: true });
   const perception = nav.getByRole("button", { name: "Perception", exact: true });
   await opening.focus();
   await page.keyboard.press("ArrowLeft");
+  await expect(agenda).toBeFocused();
+  await expect(agenda).toHaveAttribute("aria-current", "step");
+  await page.keyboard.press("PageDown");
   await expect(industry).toBeFocused();
   await expect(industry).toHaveAttribute("aria-current", "step");
   await page.keyboard.press("PageDown");
