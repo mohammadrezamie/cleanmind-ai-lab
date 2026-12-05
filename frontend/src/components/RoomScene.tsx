@@ -254,7 +254,7 @@ export default function RoomScene({ snapshot, selectedBeam }: RoomSceneProps) {
   const cameraPosition: [number,number,number] = view==="top"
     ? [w.width_m/2,Math.max(w.width_m,w.height_m)*1.6,w.height_m/2+.001]
     : [9.6,10.4,11.3];
-  return <div className="room-surface">
+  return <div className="room-surface" dir="ltr">
     <div className="room-view-controls" role="group" aria-label="Room view">
       {(["orbit","top","plan"] as const).map(mode=><button type="button" key={mode}
         aria-pressed={mode===view && !lost || mode==="plan" && lost}

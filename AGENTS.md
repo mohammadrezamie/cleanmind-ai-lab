@@ -29,3 +29,13 @@ Inspect the actual head and PR state before editing; use scoped commits. Run app
 ## Presentation content policy
 
 Deliver a local interactive 3D web application, never PPTX, PDF or a static deck. The existing React/Vite architecture remains suitable; ignore upstream format defaults that conflict with this brief. Preserve standard English technical terms and provide natural Persian explanations at first appearance. Use the canonical UI credit data in frontend/src/presentationCredits.ts; do not alter or guess transliterations of the owner-supplied names. Local variable fonts are required; inspect real rendered Persian and English text and projector layouts.
+
+## Mixed-direction presentation QA
+
+The presentation is Persian-first: the global shell, slide sequence, cards, dialogs and navigation flow are RTL. Previous is right, Next is left; ArrowLeft/PageDown advances and ArrowRight/PageUp goes back. English technical titles, code, math, telemetry, numeric controls and geometry remain independently LTR. Use frontend/src/components/PersianText.tsx for mixed Persian prose and explicit double-bracket groups for whole mathematical expressions. Use logical CSS layout properties and never mirror scientific coordinates or rely on text-align alone. Keep direction regressions and projection screenshots in browser CI.
+
+## Owner-approved composition and source viewer
+
+Use Persian-first RTL composition, not indiscriminate mirroring. On desktop/projector slides the explanatory text and primary information belong on the right, with the dominant 3D model, simulation or code visualization on the left. Opening follows the same rule; on narrow screens read explanation before visual. Scientific coordinates remain unchanged. All displayed Python uses the shared read-only PythonEditor (local Prism Python grammar, local JetBrains Mono font, actual path/line numbers, adjustable text size, wrapping, copy exact source, teaching highlight). No fake IDE execution state, fabricated source, or editable code implying a live debugger. Source view is dominant in its left pane; switch to map for the 3D scene, preserving the same simulation session. Test real geometry and source integrity; inspect screenshots before declaring visual quality.
+
+Physical acceptance: on desktop the visual/code pane must have a smaller screen x coordinate than the right narrative pane. Inside the code viewer, the line-number gutter must be physically left of the code, and both the scroll pane and code text must compute direction:ltr and text-align:left. A mirrored chat mockup is not acceptance evidence; use actual browser screenshots.
