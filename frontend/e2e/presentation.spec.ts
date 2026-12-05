@@ -224,14 +224,14 @@ test("canonical storyboard, overview and conclusion separate optional appendix",
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.goto("/?view=inspect");
   const nav=page.getByRole("navigation",{name:"Presentation chapters"});
-  const names=["Opening","Presentation roadmap","Real-world evolution","Robot anatomy","Perception","Occupancy Grid Mapping","Localization and SLAM","Reactive Navigation","Coverage Path Planning","A* Search","Dynamic Window Approach","Battery-Aware Mission Planning","Integrated Autonomous Mission","Algorithm evolution","Route planning tournament","Algorithm Battle","Future of embodied AI","Conclusion","Final live simulation","References","Intelligence loop","Live laboratory"];
+  const names=["Opening","Presentation roadmap","Real-world evolution","Robot anatomy","Perception","Sensor evolution","Occupancy Grid Mapping","Localization and SLAM","Reactive Navigation","Coverage Path Planning","A* Search","Dynamic Window Approach","Battery-Aware Mission Planning","Integrated Autonomous Mission","Algorithm evolution","Route planning tournament","Algorithm Battle","Future of embodied AI","Conclusion","Final live simulation","References","Intelligence loop","Live laboratory"];
   await expect(nav.getByRole("button")).toHaveCount(names.length);
   for (let i=0;i<names.length;i++) await expect(nav.getByRole("button").nth(i)).toHaveAttribute("aria-label",names[i]);
   await page.getByRole("button",{name:"Open chapter overview"}).click();
   const dialog=page.getByRole("dialog",{name:"Chapter overview"});
-  await expect(dialog.getByRole("heading",{name:"۲۰ فصل · ۳۰ دقیقه"})).toBeVisible();
+  await expect(dialog.getByRole("heading",{name:"۲۱ فصل · ۳۱ دقیقه"})).toBeVisible();
   await expect(dialog.getByRole("heading",{name:"مقدمه و تاریخچه · ۶ دقیقه"})).toBeVisible();
-  await expect(dialog.getByRole("heading",{name:"بخش تخصصی و آزمایش‌ها · ۱۸ دقیقه"})).toBeVisible();
+  await expect(dialog.getByRole("heading",{name:"بخش تخصصی و آزمایش‌ها · ۱۹ دقیقه"})).toBeVisible();
   await expect(dialog.getByRole("heading",{name:"آینده و جمع‌بندی · ۶ دقیقه"})).toBeVisible();
   await dialog.getByRole("button",{name:/Conclusion/}).click();
   await expect(page.getByRole("heading",{name:"More than motion."})).toBeVisible();

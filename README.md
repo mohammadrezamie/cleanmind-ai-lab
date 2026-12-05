@@ -89,7 +89,7 @@ The [owner-approved experience and storyboard](docs/PRESENTATION_EXPERIENCE.md) 
 
 ### Classroom presentation sequence
 
-The development storyboard has 20 core chapters (30 minutes planned) and two optional appendix views. The chapter overview groups slides by presenter role; /?view=lab still opens the full lab. The final live simulation follows the conclusion, then the grouped references end the presentation. PR #33 passed all five exact-head workflows. Projector and offline rehearsal remain release gates. See [final structure](docs/FINAL_PRESENTATION_STRUCTURE.md) and [final live simulation](docs/FINAL_LIVE_SIMULATION.md).
+The development storyboard has 21 core chapters (31 minutes provisionally planned) and two optional appendix views. The chapter overview groups slides by presenter role; /?view=lab still opens the full lab. The final live simulation follows the conclusion, then the grouped references end the presentation. PR #33 passed all five exact-head workflows. Projector and offline rehearsal remain release gates. See [final structure](docs/FINAL_PRESENTATION_STRUCTURE.md) and [final live simulation](docs/FINAL_LIVE_SIMULATION.md).
 
 ## Prepared classroom launch (development)
 
@@ -106,3 +106,5 @@ See [visual identity](docs/VISUAL_IDENTITY.md) for the new editorial palette, se
 ## Integrated classroom candidate
 
 The Iranian-inspired L-shaped environment is selectable in the final lab. The route tournament compares actual A* and Dijkstra expansion traces and measured costs on matched grids. The combined Windows bundle must pass the original package checks plus irregular-home, route-search and port-fallback checks. This candidate is not a stable release; the owner's physical Windows double-click and offline rehearsal remain required. See [home geometry](docs/IRANIAN_HOME_SCENARIO.md), [route tournament](docs/ROUTE_TOURNAMENT_ARENA.md) and [technology policy](docs/TECHNOLOGY_POLICY.md).
+
+The sensor evolution atlas adds four guided steps after the real range-sensor experiment, with documented historical/current examples, conceptual research directions, and explicit simulation boundaries. See [sensor atlas](docs/SENSOR_ATLAS.md). The revised 31-minute estimate is provisional until physical rehearsal.

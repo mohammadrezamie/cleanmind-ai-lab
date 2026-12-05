@@ -6,6 +6,7 @@ export const storyboard = [
   {id:"industry",name:"Real-world evolution",minutes:3.5,speaker:0},
   {id:"anatomy",name:"Robot anatomy",minutes:1.5,speaker:1},
   {id:"perception",name:"Perception",minutes:1.5,speaker:1},
+  {id:"sensor-atlas",name:"Sensor evolution",minutes:1,speaker:1},
   {id:"occupancy-grid",name:"Occupancy Grid Mapping",minutes:1.5,speaker:1},
   {id:"localization",name:"Localization and SLAM",minutes:1,speaker:1},
   {id:"baseline-reactive-avoidance",name:"Reactive Navigation",minutes:0.5,speaker:1},
