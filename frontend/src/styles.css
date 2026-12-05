@@ -155,3 +155,14 @@ button { font: inherit; }
 .navigation-actions { flex-wrap: wrap; }
 .navigation-controls .navigation-status { color: #fff4b0; font-weight: 600; }
 .occupancy-grid rect { cursor: crosshair; }
+
+.room-fallback {height:100%; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; background:#10191e; padding:8px;}
+.room-fallback svg {width:100%; min-height:0; flex:1; max-height:100%;}
+.room-fallback small {color:#b6c4c6;font-size:12px;}
+
+.room-surface {height:100%;width:100%;position:relative;min-height:0;}
+.room-view-controls {position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:3px;padding:3px;border:1px solid #728c9460;border-radius:7px;background:#0d1b20dd;}
+.scene-frame .room-view-controls {top:42px}
+.room-view-controls button {background:transparent;color:#c5d6d5;border:1px solid transparent;border-radius:4px;padding:5px 8px;cursor:pointer;font:600 11px var(--mono);}
+.room-view-controls button[aria-pressed=true] {background:#a7e2d3;color:#102722}
+.room-view-controls button:focus-visible {outline:2px solid #f6d48f;outline-offset:2px}

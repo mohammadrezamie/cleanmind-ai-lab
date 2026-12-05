@@ -1,6 +1,7 @@
-import { Component, type ReactNode } from "react";
+import { Component, useMemo, type ReactNode } from "react";
+import { Vector2 } from "three";
 import { Canvas } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
+import { OrbitControls, RoundedBox } from "@react-three/drei";
 
 export const parts = [
   { id: "lidar", name: "LiDAR", fa: "سنجش فاصله و هندسه محیط", color: "#78d8c8" },
@@ -20,6 +21,7 @@ function Layer({ y, offset, progress, children }: { y: number; offset: number; p
 
 function Vacuum({ progress, selected }: RevealProps) {
   const accent = (id: PartId, normal: string) => selected === id ? "#f5d48e" : normal;
+  const shellProfile = useMemo(() => [[0,-.17],[1.37,-.17],[1.44,-.15],[1.48,-.10],[1.48,.08],[1.46,.13],[1.41,.17],[0,.17]].map(([x,y])=>new Vector2(x,y)), []);
   return (
     <group rotation={[0, -0.22, 0]}>
       <Layer y={0.88} offset={2.25} progress={progress}>
@@ -38,13 +40,17 @@ function Vacuum({ progress, selected }: RevealProps) {
       </Layer>
       <Layer y={0.56} offset={1.30} progress={progress}>
         <mesh castShadow>
-          <cylinderGeometry args={[1.42, 1.48, 0.34, 96]} />
-          <meshStandardMaterial color={accent("shell", "#e7ebe7")} metalness={0.28} roughness={0.29} />
+          <latheGeometry args={[shellProfile, 96]} />
+          <meshStandardMaterial color={accent("shell", "#e7ebe7")} metalness={0.12} roughness={0.31} />
         </mesh>
         <mesh position={[0, -0.20, 0]}>
           <cylinderGeometry args={[1.49, 1.49, 0.075, 96]} />
           <meshStandardMaterial color="#192a31" metalness={0.3} roughness={0.38} />
         </mesh>
+        <mesh rotation={[-Math.PI / 2,0,0]} position={[0,.172,0]}>
+          <ringGeometry args={[1.34,1.35,96]}/><meshStandardMaterial color="#9bafad" roughness={.5}/>
+        </mesh>
+        {[-1,1].map(side=><RoundedBox key={side} position={[side*.48,-.09,1.365]} args={[.45,.12,.12]} radius={.045} smoothness={3}><meshStandardMaterial color="#182e36" metalness={.15} roughness={.25}/></RoundedBox>)}
         <mesh position={[0, 0.185, 0.78]}>
           <cylinderGeometry args={[0.105, 0.105, 0.023, 32]} />
           <meshStandardMaterial color="#64c8bb" emissive="#176b62" emissiveIntensity={0.5} />
@@ -56,6 +62,7 @@ function Vacuum({ progress, selected }: RevealProps) {
             <boxGeometry args={[1.28, 0.075, 0.88]} />
             <meshStandardMaterial color={accent("board", "#296854")} metalness={0.25} roughness={0.49} />
           </mesh>
+          {Array.from({length:8},(_,i)=><mesh key={"trace"+i} position={[-.56+i*.16,.045,0]}><boxGeometry args={[.014,.005,.81]}/><meshStandardMaterial color="#b4a66b" metalness={.45} roughness={.4}/></mesh>)}
           {Array.from({ length: 6 }, (_, i) => <mesh key={i} position={[-0.43 + (i % 3) * 0.42, 0.075, -0.22 + Math.floor(i / 3) * 0.42]}>
             <boxGeometry args={[0.26, 0.09, 0.24]} />
             <meshStandardMaterial color={i === 1 ? "#b1bfbe" : "#182728"} metalness={0.38} roughness={0.4} />
@@ -63,11 +70,11 @@ function Vacuum({ progress, selected }: RevealProps) {
         </group>
       </Layer>
       <Layer y={0.13} offset={-0.18} progress={progress}>
-        <group position={[0.53, 0, -0.24]}>
+        <group position={[0.53 + .48*progress, 0, -0.24]}>
           <mesh castShadow><boxGeometry args={[0.89, 0.23, 0.92]} /><meshStandardMaterial color={accent("battery", "#bd9058")} metalness={0.2} roughness={0.4} /></mesh>
           {[0, 1, 2, 3].map(i => <mesh key={i} position={[-0.29 + i * 0.19, 0.12, 0]}><boxGeometry args={[0.035, 0.02, 0.84]} /><meshStandardMaterial color="#e2bf88" /></mesh>)}
         </group>
-        <group position={[-0.15, 0, 0.72]}>
+        <group position={[-0.15, -.22*progress, 0.72+.65*progress]}>
           <mesh castShadow><boxGeometry args={[1.15, 0.22, 0.55]} /><meshStandardMaterial color={accent("bin", "#7198ad")} metalness={0.12} roughness={0.25} transparent opacity={0.82} /></mesh>
           <mesh position={[0, 0.12, 0]}><boxGeometry args={[0.9, 0.025, 0.42]} /><meshStandardMaterial color="#b4d2da" /></mesh>
         </group>
@@ -111,9 +118,11 @@ export default function RobotReveal(props: RevealProps) {
   return <SceneBoundary fallback={fallback}>
     <Canvas fallback={fallback} camera={{ position: [6.8, 4.0, 8.5], fov: 36, near: 0.1, far: 60 }}
       dpr={[1, 1.5]} frameloop="demand" gl={{ antialias: true, powerPreference: "high-performance" }}>
-      <ambientLight intensity={0.85} />
-      <directionalLight position={[4, 7, 3]} color="#fff4e0" intensity={3.0} />
-      <directionalLight position={[-5, 2, -3]} color="#75c5c6" intensity={2.2} />
+      <hemisphereLight args={["#d7e8ef","#28393d",1.3]} />
+      <directionalLight position={[4, 7, 3]} color="#fff4e0" intensity={2.3} />
+      <directionalLight position={[-5, 2, -3]} color="#75c5c6" intensity={1.7} />
+      <directionalLight position={[0, 4, -6]} color="#edf8ff" intensity={1.2} />
+      <mesh position={[0,-2.16,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[1.75,1.765,96]}/><meshBasicMaterial color="#5f8484" transparent opacity={.35}/></mesh>
       <Vacuum {...props} />
       <OrbitControls target={[0, 0.45, 0]} enablePan={false} minDistance={6.0} maxDistance={15} />
     </Canvas>

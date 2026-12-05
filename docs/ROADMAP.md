@@ -80,10 +80,10 @@ For each algorithm:
 
 ## Phase 4 — Presentation experience
 
-- [ ] Chapter-based presentation navigation — 14-slide canonical order and conclusion in feat/final-storyboard-and-presenter-flow; exact-head CI pending.
+- [x] Chapter-based presentation navigation — 14 core chapters and two appendix views merged in PR #21.
 - [ ] Premium visual system and self-hosted fonts.
 - [ ] Synchronized line-by-line Python explanation.
-- [ ] Sensor callouts and compact inferred-map overlay.
+- [ ] Sensor callouts and compact inferred-map overlay — perception and map lessons implemented; studio visuals and camera controls in development.
 - [ ] Curated scenario controls and comparison mode.
 - [x] Algorithm comparison with measured metrics — paired Python benchmark and sampled 3D replay merged in PR #19; hardware visual QA remains open.
 - [ ] Persian/English UI handling without translating standard technical terms.
