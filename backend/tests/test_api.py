@@ -159,3 +159,19 @@ def test_battery_mission_api_validates_initial_energy() -> None:
         "def battery_decision"
     )
     assert client.post("/api/sessions", json={"initial_battery_percent": 101}).status_code == 422
+
+
+def test_integrated_mission_source_and_scenario() -> None:
+    created = client.post("/api/sessions", json={
+        "beam_count": 180, "initial_battery_percent": 19, "moving_cart": True,
+    }).json()
+    path = "/api/sessions/" + created["session_id"] + "/commands"
+    state = client.post(path, json={"command": "integrated_mission"}).json()
+    assert state["scenario"] == "moving-room"
+    assert state["local_supervisor"]["enabled"]
+    assert state["battery_mission"]["phase"] == "returning"
+    stepped = client.post(path, json={"command": "single_step"}).json()
+    assert stepped["local_supervisor"]["mode"] == "tracking"
+    assert client.get("/api/algorithms/integrated-mission/source").json()["code"].startswith(
+        "def supervise_waypoint"
+    )

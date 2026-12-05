@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from cleanmind.battery import battery_decision
 from cleanmind.coverage import choose_coverage_target
 from cleanmind.dwa import dynamic_window
+from cleanmind.hybrid import supervise_waypoint
 from cleanmind.mapping import OccupancyGrid
 from cleanmind.planning import astar
 from cleanmind.simulation import SimulationEngine, create_baseline_config
@@ -43,6 +44,7 @@ class CreateSessionRequest(BaseModel):
     seed: int = 7
     beam_count: int = Field(default=24, ge=24, le=180)
     initial_battery_percent: float = Field(default=100.0, ge=0.0, le=100.0)
+    moving_cart: bool = False
 
 
 class CommandRequest(BaseModel):
@@ -50,7 +52,7 @@ class CommandRequest(BaseModel):
 
     command: Literal[
         "start", "resume", "pause", "reset", "single_step", "navigate", "baseline",
-        "coverage", "dwa", "moving_room", "static_room", "battery_mission"
+        "coverage", "dwa", "moving_room", "static_room", "battery_mission", "integrated_mission"
     ]
     target: tuple[int, int] | None = None
     seed: int | None = None
@@ -96,6 +98,13 @@ def algorithms() -> list[dict[str, str]]:
     """List implemented behaviours without overstating their maturity."""
 
     return [
+        {
+            "id": "integrated-mission",
+            "title": "Integrated mission supervisor",
+            "category": "Global/local coordination",
+            "status": "implemented",
+            "description": "Known-space waypoint tracking with bounded DWA recovery and battery control.",
+        },
         {
             "id": "battery-mission",
             "title": "Battery-aware mission",
@@ -149,6 +158,10 @@ def algorithm_source(algorithm_id: str) -> dict[str, object]:
     """Return the exact Python method used by the active baseline controller."""
 
     sources = {
+        "integrated-mission": (
+            supervise_waypoint, "backend/src/cleanmind/hybrid.py",
+            "Supervises global waypoints using scan clearance and bounded DWA recovery.",
+        ),
         "battery-mission": (
             battery_decision, "backend/src/cleanmind/battery.py",
             "Decides whether to clean, return to the known dock, or stop on low reserve.",
@@ -206,7 +219,7 @@ async def create_session(request: CreateSessionRequest) -> dict[str, object]:
     config = create_baseline_config()
     config = replace(
         config, sensor=replace(config.sensor, beam_count=request.beam_count),
-        initial_battery_percent=request.initial_battery_percent,
+        initial_battery_percent=request.initial_battery_percent, moving_cart=request.moving_cart,
     )
     engine = SimulationEngine(config=config, seed=request.seed)
     SESSIONS[session_id] = engine

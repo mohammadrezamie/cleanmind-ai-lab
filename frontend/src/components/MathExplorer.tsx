@@ -34,6 +34,11 @@ const formulas: Record<string, Formula[]> = {
     {title:"Return reserve",equation:"E_return ≈ E_move + E_turn + 2\nD = (N+1)r;  Θ = (N+1)π",explanation:"N تعداد گام‌های مسیر، r اندازه سلول و Θ بودجه تقریبی چرخش است. تابع estimate_return_energy از زمان حرکت و چرخش در بیشینه سرعت و حاشیه ۲ واحد درصد استفاده می‌کند. مسیر جدید ممکن است هزینه بیشتری داشته باشد.",example:"N=5، r=0.2 → D=1.2 m، Θ=6π rad",note:3},
     {title:"Decision threshold",equation:"B > 20: Clean\n0 < B ≤ 20 and B ≥ E_return: Return\notherwise: Stop if empty or route unavailable/unaffordable",explanation:"در آستانه ۲۰ درصد بازگشت بررسی می‌شود؛ وجود مسیر امن و کفایت انرژی ضروری است. این آستانه یک سیاست آموزشی است، نه بهینه‌سازی مصرف جهانی.",example:"B=19 و E_return=3 → Return",note:1},
     {title:"Charging model",equation:"B′ = min(80, B + 10Δt)",explanation:"در ایستگاه، باتری با نرخ ۱۰ واحد درصد بر ثانیه شبیه‌سازی تا ۸۰ درصد افزایش می‌یابد. این شارژ سریع صرفاً برای نمایش کلاسی است. سپس برنامه نظافت با همان حافظه ادامه پیدا می‌کند.",example:"B=20، Δt=6 s → B′=80%",note:1}
+  ],
+  "integrated-mission": [
+    {title:"Known-space constraint",equation:"∀ qᵢ ∈ predicted trajectory: cell(qᵢ) ∈ Safe",explanation:"همه نقاط نمونه‌برداری‌شده باید در مجموعه سلول‌های آزاد دارای حاشیه بدنه باشند؛ این بررسی گسسته تضمین ایمنی پیوسته نیست.",example:"اگر یکی از ۹ نقطه پیش‌بینی در سلول ناشناخته باشد، مسیر رد می‌شود.",note:0},
+    {title:"Nominal admissibility",equation:"C = minᵢⱼ ||qᵢ − oⱼ||₂ − R\nC ≥ v²/(2×0.5) + 0.1v + 0.03",explanation:"کمترین فاصله نقاط پیش‌بینی تا نقاط سنسور پس از کسر شعاع R با ذخیره توقف مقایسه می‌شود. در حرکت مستقیم افق پیش‌بینی حداکثر ۰٫۸ ثانیه و محدود به فاصله تا مقصد میانی است.",example:"v=0.2 m/s → ذخیره ۰٫۰۹ متر؛ C=0.07 m → رد فرمان اولیه.",note:1},
+    {title:"Constrained local recovery",equation:"u* = argmax J(u), u ∈ admissible DWA candidates\nu = (v, ω); empty set → (0,0)",explanation:"از میان کاندیدهای معتبر DWA، فقط مسیرهای واقع در فضای امن و حرکت‌های محدود به فاصله مقصد میانی پذیرفته می‌شوند. بیشترین امتیاز J انتخاب می‌شود؛ بازیابی محدود به ۴۰ تیک متوالی است.",example:"امتیازهای معتبر ۰٫۲ و ۰٫۵ → انتخاب ۰٫۵؛ بدون گزینه معتبر → توقف.",note:2}
   ]
 };
 
@@ -52,6 +57,7 @@ export default function MathExplorer({ id, snapshot, onSource }: { id: string; s
     {snapshot && <div className="math-live" aria-label="Measured Python values">
       <small>LIVE PYTHON TELEMETRY</small>
       <p>{id==="dwa" ? winner ? "P="+winner.progress.toFixed(3)+" · H="+winner.heading.toFixed(3)+" · C="+winner.clearance.toFixed(3)+" m · S="+winner.speed.toFixed(3)+" · J="+winner.score?.toFixed(3) : "No admissible selected candidate" :
+          id==="integrated-mission" ? "Local: "+snapshot.local_supervisor.mode+" · recovery ticks: "+snapshot.local_supervisor.recovery_ticks+" · route: "+snapshot.navigation.status+" · B="+snapshot.robot.battery_percent.toFixed(2)+"%" :
           id==="battery-mission" ? "B="+snapshot.robot.battery_percent.toFixed(2)+"% · phase: "+snapshot.battery_mission.phase+" · reserve: "+(snapshot.battery_mission.return_estimate?.toFixed(2)??"—")+" pp · charged: "+snapshot.battery_mission.charged_percent.toFixed(2)+" pp" :
           id==="astar" ? "Route: "+snapshot.navigation.status+" · Cost: "+(snapshot.navigation.cost_m?.toFixed(2)??"—")+" m" :
           id==="occupancy-grid" ? "Scans: "+snapshot.occupancy.scan_count+" · Free: "+snapshot.occupancy.counts.free+" · Occupied: "+snapshot.occupancy.counts.occupied :

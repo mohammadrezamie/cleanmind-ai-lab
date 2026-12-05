@@ -3,6 +3,7 @@ import type { SimulationCommand } from "./types";
 export type Lesson = {
   id: string; title: string; subtitle: string; takeaway: string; limitation: string;
   initialBattery?: number;
+  movingCart?: boolean;
   prepare: SimulationCommand; notes: readonly { anchor: string; title: string; detail: string }[];
 };
 
@@ -80,6 +81,19 @@ export const lessons: readonly Lesson[] = [
       { anchor: "if battery > LOW_BATTERY:", title: "Threshold", detail: "بالاتر از آستانه ۲۰ درصد، نظافت ادامه دارد." },
       { anchor: "if return_estimate is None:", title: "Known route", detail: "اگر مسیر امن شناخته‌شده‌ای تا ایستگاه وجود نداشته باشد، ربات متوقف می‌شود." },
       { anchor: "if battery < return_estimate:", title: "Reserve", detail: "اگر انرژی باقی‌مانده از تخمین هزینه بازگشت کمتر باشد، بازگشت آغاز نمی‌شود." }
+    ]
+  },
+  {
+    id: "integrated-mission", title: "Integrated Autonomous Mission",
+    subtitle: "از نقشه‌سازی تا نظافت، حرکت محلی و بازگشت به شارژر",
+    takeaway: "هدف نظافت و مسیر سراسری با الگوریتم‌های Python انتخاب می‌شوند؛ حرکت معمولی ابتدا بررسی می‌شود و در صورت رد شدن، DWA گزینه جایگزین را جست‌وجو می‌کند.",
+    limitation: "مدل سنسور، نقشه و شارژ آموزشی است. توقف یا مداخله محافظ شبیه‌ساز به معنی اجتناب مستقل از مانع نیست؛ موفقیت کامل در محیط متحرک تضمین نمی‌شود.",
+    prepare: "integrated_mission", initialBattery: 19, movingCart: true,
+    notes: [
+      { anchor: "def in_known_space(", title: "Known-space constraint", detail: "نقاط پیش‌بینی‌شده باید داخل سلول‌های دارای حاشیه امن باشند." },
+      { anchor: "if clearance >= reserve", title: "Nominal tracking", detail: "فرمان مسیر سراسری در صورت داشتن فاصله کافی و باقی ماندن در فضای شناخته‌شده پذیرفته می‌شود." },
+      { anchor: "decision = dynamic_window(", title: "Local recovery", detail: "در صورت رد فرمان اولیه، DWA سرعت‌های قابل‌دستیابی را بررسی می‌کند." },
+      { anchor: "if selected is None:", title: "Fail closed", detail: "اگر هیچ گزینه قابل قبولی وجود نداشته باشد، فرمان حرکت صفر صادر می‌شود." }
     ]
   }
 ];

@@ -1,10 +1,10 @@
 import type { AlgorithmSource, SessionCreated, SimulationCommand, SimulationSnapshot } from "./types";
 
-export async function createSession(seed = 7, initialBattery = 100): Promise<SessionCreated> {
+export async function createSession(seed = 7, initialBattery = 100, movingCart = false): Promise<SessionCreated> {
   const response = await fetch("/api/sessions", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ seed, beam_count: 180, initial_battery_percent: initialBattery })
+    body: JSON.stringify({ seed, beam_count: 180, initial_battery_percent: initialBattery, moving_cart: movingCart })
   });
   if (!response.ok) throw new Error("Could not create a Python simulation session");
   return response.json() as Promise<SessionCreated>;

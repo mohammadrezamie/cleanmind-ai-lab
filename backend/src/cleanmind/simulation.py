@@ -24,6 +24,7 @@ from cleanmind.coverage import choose_coverage_target, swept_at_pose
 from cleanmind.dwa import dynamic_window, scan_points
 from cleanmind.dynamic_world import moving_obstacle, swept_obstacle
 from cleanmind.geometry import circle_intersects_rect, point_in_rect, pose_collides
+from cleanmind.hybrid import supervise_waypoint
 from cleanmind.mapping import OccupancyGrid
 from cleanmind.models import Pose, RangeReading, World
 from cleanmind.motion import integrate
@@ -120,6 +121,12 @@ class SimulationEngine:
         self._blocked_motion_events = 0
         self._tick = 0
         self._running = False
+        self._integrated = False
+        self._supervisor_mode = "idle"
+        self._supervisor_decision = None
+        self._supervisor_goal: tuple[float, float] | None = None
+        self._recovery_ticks = 0
+        self._consecutive_recovery = 0
         self._mission_phase = "idle"
         self._mission_reason = ""
         self._return_estimate: float | None = None
@@ -183,8 +190,9 @@ class SimulationEngine:
             self.plan_navigation(payload.get("target"))
         elif command == "dwa":
             self.plan_local(payload.get("target"))
-        elif command == "battery_mission":
+        elif command in ("battery_mission", "integrated_mission"):
             self.apply_command("baseline")
+            self._integrated = command == "integrated_mission"
             self._mission_phase = "cleaning"
             self._mission_reason = ""
             self._return_estimate = None
@@ -195,6 +203,7 @@ class SimulationEngine:
                 self._plan_coverage(traversable_cells(self._occupancy, self.config.robot_radius_m))
                 self._check_mission_stop()
         elif command == "coverage":
+            self._integrated = False
             self._mission_phase = "idle"
             self.pause()
             self._clear_local()
@@ -203,6 +212,12 @@ class SimulationEngine:
             self._coverage_replans = 0
             self._plan_coverage(traversable_cells(self._occupancy, self.config.robot_radius_m))
         elif command == "baseline":
+            self._integrated = False
+            self._supervisor_mode = "idle"
+            self._supervisor_decision = None
+            self._supervisor_goal = None
+            self._recovery_ticks = 0
+            self._consecutive_recovery = 0
             self._mission_phase = "idle"
             self.pause()
             self._clear_local()
@@ -231,6 +246,9 @@ class SimulationEngine:
         if not self._running:
             return self.snapshot()
         self._events = []
+        self._supervisor_mode = "idle"
+        self._supervisor_decision = None
+        self._supervisor_goal = None
         self._latest_readings = self._sensor.scan(self._pose, self._current_world(), self._rng)
         if self._mission_phase != "idle":
             linear, angular = self._mission_command(dt_s)
@@ -351,6 +369,7 @@ class SimulationEngine:
         if not self._occupancy.inside(goal):
             raise ValueError("navigation target is outside the map")
         self.pause()
+        self._integrated = False
         self._mission_phase = "idle"
         self._clear_local()
         self._coverage_mode = False
@@ -532,10 +551,36 @@ class SimulationEngine:
             x, y = self._route[self._route_index]
             waypoint = ((x + 0.5) * r, (y + 0.5) * r)
             if math.hypot(waypoint[0] - self._pose.x, waypoint[1] - self._pose.y) > 1e-6:
-                return waypoint_command(
+                nominal = waypoint_command(
                     self._pose, waypoint, dt,
                     self.config.max_linear_speed_mps, self.config.max_angular_speed_rps,
                 )
+                if not self._integrated:
+                    return nominal
+                result = supervise_waypoint(
+                    self._pose, waypoint, nominal,
+                    (self._linear_velocity, self._angular_velocity),
+                    scan_points(self._pose, self._latest_readings, self.config.sensor.max_range_m),
+                    safe, r, dt, self.config.robot_radius_m,
+                    (self.config.max_linear_speed_mps, self.config.max_angular_speed_rps),
+                )
+                self._supervisor_mode = result.mode
+                self._supervisor_goal = waypoint
+                self._supervisor_decision = result.decision
+                if result.mode == "blocked":
+                    self._mission_stop("local_recovery_blocked")
+                    return 0.0, 0.0
+                if result.mode == "dwa_recovery":
+                    self._consecutive_recovery += 1
+                    if self._consecutive_recovery > 40:
+                        self._supervisor_mode = "recovery_timeout"
+                        self._supervisor_decision = replace(result.decision, selected=None)
+                        self._mission_stop("local_recovery_timeout")
+                        return 0.0, 0.0
+                    self._recovery_ticks += 1
+                else:
+                    self._consecutive_recovery = 0
+                return result.command
             self._route_index += 1
         if self._coverage_mode:
             self._plan_coverage(safe)
@@ -643,11 +688,17 @@ class SimulationEngine:
             "running": self._running,
             "seed": self.seed,
             "active_behaviour": (
+                "integrated_mission" if self._integrated else
                 "battery_mission" if self._mission_phase != "idle" else
                 "dwa_local" if self._local_goal is not None else
                 "systematic_coverage" if self._coverage_mode else
                 "astar_navigation" if self._goal is not None else "baseline_reactive_avoidance"
             ),
+            "local_supervisor": {
+                "enabled": self._integrated,
+                "mode": self._supervisor_mode if self._integrated else "idle",
+                "recovery_ticks": self._recovery_ticks if self._integrated else 0,
+            },
             "battery_mission": {
                 "phase": self._mission_phase,
                 "reason": self._mission_reason,
@@ -659,9 +710,13 @@ class SimulationEngine:
                 "charge_cycles": self._charge_cycles,
             },
             "local_planner": {
-                "goal": self._local_goal,
-                "status": self._local_status,
-                "decision": asdict(self._local_decision) if self._local_decision else None,
+                "goal": self._supervisor_goal if self._integrated else self._local_goal,
+                "status": self._supervisor_mode if self._integrated else self._local_status,
+                "decision": (
+                    asdict(self._supervisor_decision) if self._supervisor_decision else None
+                ) if self._integrated else (
+                    asdict(self._local_decision) if self._local_decision else None
+                ),
             },
             "coverage_mission": {
                 "enabled": self._coverage_mode,

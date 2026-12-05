@@ -62,8 +62,8 @@ Recommended order:
 1. [x] Occupancy-grid mapping from sensor observations — merged in PR #6.
 2. [x] A* global path planning — PR #7 merged after exact-head CI passed.
 3. [x] Grid-based serpentine coverage of reachable known free cells — PR #8 merged, all checks passed. Not full cellular decomposition or unknown-space exploration.
-4. [ ] DWA local obstacle avoidance — standalone mode merged in PR #9; integrated global/local control pending.
-5. [ ] Battery-aware return-to-dock and mission resume — implemented in feat/battery-aware-mission, including reserve check, charge/resume and a live slide; exact-head CI pending.
+4. [ ] DWA local obstacle avoidance — standalone mode merged in PR #9; bounded scan-based recovery supervisor on feat/integrated-mission-supervisor. Full moving-obstacle mission acceptance remains open.
+5. [x] Battery-aware return-to-dock and mission resume — PR #16 merged after all four exact-head workflows passed; simplified battery and docking model.
 6. [x] Deterministic moving-obstacle scenario — merged in PR #10; autonomous avoidance remains a separate verification gate.
 7. [ ] Source-linked teaching annotations and algorithm decision traces.
 
@@ -80,7 +80,7 @@ For each algorithm:
 
 ## Phase 4 — Presentation experience
 
-- [ ] Chapter-based presentation navigation — opening and five live algorithm slides merged; battery slide in development; full 14-slide experience planned in PRESENTATION_EXPERIENCE.md.
+- [ ] Chapter-based presentation navigation — opening and six live algorithm slides merged; integrated mission slide in development; full 14-slide experience planned in PRESENTATION_EXPERIENCE.md.
 - [ ] Premium visual system and self-hosted fonts.
 - [ ] Synchronized line-by-line Python explanation.
 - [ ] Sensor callouts and compact inferred-map overlay.
