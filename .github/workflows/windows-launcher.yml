@@ -1,0 +1,57 @@
+name: Windows Launcher Smoke Test
+
+on:
+  push:
+    branches:
+      - main
+      - "feat/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  windows-launcher:
+    name: PowerShell one-command launcher
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.12"
+
+      - name: Launch local app with the Windows script
+        shell: pwsh
+        run: .\scripts\start-dev.ps1 -SkipBrowser
+
+      - name: Verify local API and web app
+        shell: pwsh
+        run: |
+          $health = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/health" -TimeoutSec 10
+          if ($health.status -ne "ok") { throw "Python API health check failed." }
+          $page = Invoke-WebRequest -Uri "http://127.0.0.1:5173" -TimeoutSec 10
+          if ($page.StatusCode -ne 200) { throw "Vite frontend did not return HTTP 200." }
+          Write-Host "Windows launcher smoke test passed."
+
+      - name: Stop local services
+        if: always()
+        shell: pwsh
+        run: |
+          foreach ($port in @(8000, 5173)) {
+            $processIds = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue |
+              Select-Object -ExpandProperty OwningProcess -Unique
+            foreach ($processId in $processIds) {
+              Stop-Process -Id $processId -Force -ErrorAction SilentlyContinue
+            }
+          }

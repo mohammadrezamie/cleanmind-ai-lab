@@ -1,141 +1,150 @@
 # CleanMind AI Lab — Agent Handoff
 
-> This file is the continuity checkpoint for any developer or AI agent taking over the repository. Read it first, then read the linked specification documents. Do not ask the user to repeat requirements already recorded here.
+> Read this file first when taking over the project. It is the canonical continuity checkpoint. Verify the current branch and PR head before editing.
 
-## 1. Repository
+## 1. Repository and checkpoint
 
-- **Repository:** https://github.com/mohammadrezamie/cleanmind-ai-lab
-- **Default branch:** main
-- **Visibility:** Public
-- **Project:** CleanMind AI Lab
-- **Current phase:** Phase 2 — first end-to-end 3D web simulator vertical slice.
-- **Current implementation state:** The headless Python core is implemented on branch feat/python-simulation-core: typed world/robot models, geometry and collision checks, a 24-beam ray-cast range sensor, deterministic fixed-step simulation, a baseline reactive behaviour, coverage/energy/distance metrics, a CLI demo, and initial pytest coverage. No FastAPI service, frontend, 3D renderer, A*, DWA, coverage planner, or localization filter is implemented yet.
+- Repository: https://github.com/mohammadrezamie/cleanmind-ai-lab
+- Default branch: main
+- Visibility: Public
+- Checkpoint date: 2026-12-05
+- Current milestone: Phase 2 — first end-to-end 3D web simulator.
+- Active development branch: feat/first-3d-web-simulator.
+- Validated implementation checkpoint before this handoff refresh: 86a9e79d394a719c27266a30d8a4d32b3496e88c.
+- Phase 1 merge commit on main: dd4c44b1c06ce745b103c06a3614c348fb7af03d.
+- Phase 1 PR #2: https://github.com/mohammadrezamie/cleanmind-ai-lab/pull/2 (merged).
+- Phase 2 issue #3: https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/3.
+- Phase 3 issue #4: https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/4.
 
-## 2. Mission
+## 2. Mission and non-negotiable requirements
 
 Build a polished, interactive, local-first web application for a 25–30 minute university presentation about the AI and autonomous decision-making methods used in robotic vacuum cleaners.
 
-The application itself is the presentation. It must combine:
-- A guided, chapter-based presentation.
-- A live 3D robotic-vacuum simulation.
-- Real Python algorithms that control the simulated robot.
-- A source viewer showing the exact Python code being executed.
-- Synchronized line-by-line explanations.
-- Sensor visualization, mapping, metrics, and scenario controls.
-- A sourced comparison of selected real-world robotic vacuum product families.
+The application itself is the presentation. It must combine a guided presentation, live 3D simulation, real Python algorithms, an exact source viewer, source-linked explanations, sensor visualization, maps, metrics, and a sourced comparison of real robotic-vacuum product families.
 
-The team has three students. Do not invent team-member or instructor names; use clearly marked placeholders until the user supplies exact details.
+Critical user requirements:
 
-## 3. Critical user requirements
-
-1. **All showcased robot-intelligence algorithms must be Python.** The user knows Python and needs to explain the code in class.
+1. All showcased robot-intelligence and planning algorithms must be implemented in Python. The user knows Python and needs to explain the code in class.
 2. Frontend technology is unrestricted; choose it for quality, maintainability, and presentation performance.
-3. The simulator must actually execute the Python algorithms. Do not create a frontend-only fake animation or hardcoded metrics.
-4. The presentation should be visually exceptional: strong typography, polished colour system, restrained animations, and meaningful 3D elements.
-5. English technical terms and algorithm names should remain in English. The UI may support Persian and English.
-6. Quality is more important than feature quantity. The presentation lasts only 25–30 minutes.
-7. The user wants a project repository so a different development agent can take over immediately. Keep this handoff file current after meaningful milestones.
-8. The classroom demo must work locally and should not rely on LLM APIs, hosted AI APIs, or an internet connection during presentation.
+3. The Python algorithms shown to the audience must be the same implementations controlling the simulator. No fake animation, hardcoded metrics, or duplicated planning logic in TypeScript.
+4. The design must have excellent typography, a serious colour system, restrained animation, and meaningful 3D visuals.
+5. Keep technical terms and algorithm names in English. UI may support Persian and English.
+6. Quality is more important than quantity. Focus on a small set of deeply explained, well-tested algorithms.
+7. No LLM, hosted AI API, cloud agent, or internet dependency during the classroom presentation.
+8. Keep this file and the roadmap current so a different agent can take over without asking the user to repeat requirements.
 
-## 4. Architecture decisions
+## 3. Current architecture
 
-Initial recommended direction:
-- React + TypeScript + Vite.
-- Three.js through React Three Fiber for the 3D environment.
-- Python 3.11+ simulation and algorithms.
-- FastAPI as a local adapter/API.
-- WebSocket telemetry from Python to the browser.
-- NumPy for numerical algorithms where appropriate.
-- pytest for backend tests.
-- CodeMirror 6 or an equivalent code viewer for exact Python source and line highlighting.
+- Frontend: React, TypeScript, Vite.
+- 3D rendering: Three.js through React Three Fiber and Drei.
+- Python runtime: Python 3.11+.
+- Local API: FastAPI.
+- Live state: WebSocket snapshots from Python to the browser.
+- Simulation: deterministic fixed-step engine with seeded random behaviour.
+- Tests: pytest, Ruff, Vite production build, Playwright browser E2E, and Windows launcher smoke test.
 
-The Python simulation core must be importable and testable without the API server. The frontend renders state received from Python; it must not implement a second copy of the robot's planning algorithms.
+The Python simulation engine is the source of truth. The frontend renders snapshots and sends commands; it must not make autonomous movement or planning decisions.
 
-See ARCHITECTURE.md for boundaries, API direction, telemetry, and proposed folders.
+## 4. Implemented functionality
 
-## 5. Algorithm priorities
+### Phase 1 — merged into main
 
-Primary:
-- Occupancy-grid mapping from simulated range readings.
-- Systematic/boustrophedon-style coverage planning.
-- A* global path planning.
-- Dynamic Window Approach (DWA), or a justified local planner, for dynamic obstacle avoidance.
+- Typed world, pose, obstacle, dock, and sensor models.
+- Collision geometry and unicycle motion integration.
+- Deterministic fixed-step simulation and seeded random generator.
+- 24-beam 360-degree ray-cast range sensor with optional seeded noise.
+- Furnished baseline room and charging dock.
+- Simple reactive forward-or-turn baseline behaviour.
+- Distance, battery/energy, coverage-footprint, and blocked-motion metrics.
+- Headless CLI demo.
 
-Supporting:
-- Mission state machine for cleaning, avoiding, docking, charging, and resuming.
-- Battery/energy model.
+### Phase 2 — implemented on feat/first-3d-web-simulator
 
-Advanced, only after primary quality is secure:
-- Monte Carlo Localization (particle filter).
+- FastAPI health, scenario, session, command, algorithm-list, and Python-source endpoints.
+- WebSocket snapshot stream generated by the Python engine.
+- React + TypeScript + Vite frontend.
+- Three.js room, furniture, robot, dock, sensor rays, and cleaned-area overlay.
+- Live pose, velocity, sensor, battery, distance, and coverage telemetry.
+- Start, pause, single-step, and reset controls.
+- Source panel retrieves the actual Python controller method using Python introspection.
+- Playwright test verifies live connection, canvas, source display, robot movement, pause, and deterministic reset.
+- Windows one-command launcher: `scripts/start-dev.ps1`.
 
-Do not add algorithms just to increase the count. Every showcased method needs tests, a live scenario, exact source display, and an explanation linked to source lines.
+## 5. Verified CI results for the Phase 2 branch
 
-See ALGORITHMS.md.
+All four workflows passed on commit 86a9e79d394a719c27266a30d8a4d32b3496e88c:
 
-## 6. Presentation direction
+| Workflow | Run | Result |
+| --- | --- | --- |
+| Python Simulation Tests | [#33](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47476112350) | 24 pytest tests passed; Ruff, compileall, and 200-tick smoke simulation passed |
+| Frontend Build | [#7](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47476112301) | TypeScript and Vite production build passed |
+| Browser End-to-End | [#4](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47476112374) | Playwright browser test passed |
+| Windows Launcher Smoke Test | [#1](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47476112366) | PowerShell launcher started API and frontend; HTTP checks passed |
 
-The target story is:
-1. Introduce the real problem.
-2. Show the robot and sensors.
-3. Show how mapping/localization works.
-4. Compare random movement with systematic coverage.
-5. Show A* global route planning.
-6. Introduce a moving obstacle and show local avoidance.
-7. Trigger low battery and show docking/charging/resume.
-8. Run one audience-controlled challenge and compare real metrics.
-9. Discuss limitations and the gap between simulation and physical robots.
+## 6. Run locally on Windows
 
-See PRESENTATION_PLAN.md.
+From the repository root:
 
-## 7. Immediate next actions
+~~~powershell
+.\scripts\start-dev.ps1
+~~~
 
-The next agent should:
+First launch creates the Python virtual environment and installs Python/frontend dependencies; that setup requires internet access. After setup, the app runs locally and does not call a cloud AI service.
 
-1. Read README.md, docs/PROJECT_SPEC.md, docs/ARCHITECTURE.md, docs/ALGORITHMS.md, docs/PRESENTATION_PLAN.md, and docs/ROADMAP.md.
-2. Inspect the repository and current branch before editing.
-3. Create the initial project skeleton with pinned Python and frontend dependencies.
-4. Implement the headless deterministic Python simulation core first.
-5. Add unit tests before connecting the frontend.
-6. Deliver one end-to-end vertical slice: a room, a robot, one sensor model, one Python-driven behaviour, and a browser visualization.
-7. Keep this file and the roadmap updated with commit/PR references, test results, and the exact next action.
+- Presentation: http://127.0.0.1:5173
+- Python API docs: http://127.0.0.1:8000/docs
 
-Do not start by building a large decorative UI disconnected from the Python engine.
+Close the two service console windows to stop the local servers. Manual setup commands are in backend/README.md and frontend/README.md.
 
-## 8. Development and review rules
+## 7. Known limitations — do not overclaim
 
-- Keep repository documentation, issues, commit messages, and code comments in English.
-- Use small, coherent commits or PRs with clear descriptions.
-- Do not claim tests passed unless they were actually run.
+- The only implemented behaviour is a simple reactive baseline controller.
+- No occupancy-grid mapping, A*, DWA, systematic coverage planner, Monte Carlo Localization, or battery-aware return-to-dock planner is implemented yet.
+- Current coverage is a measured cleaning-footprint metric, not a coverage path planner.
+- Only one furnished baseline room scenario exists.
+- The current source panel shows the actual Python method, but synchronized line-by-line teaching annotations are not implemented yet.
+- The current UI is a working simulator screen, not the final chapter-based presentation.
+- Real-world product research and citations are not implemented yet.
+- The Windows launcher has passed a GitHub Windows-runner smoke test; still rehearse it on the actual presentation laptop.
+
+## 8. Next milestone — Phase 3
+
+Issue #4 is the source of truth for the next milestone:
+
+https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/4
+
+Implement, in Python:
+
+1. Occupancy-grid mapping from range observations, kept separate from hidden ground-truth geometry.
+2. A* global path planning with safe diagonal movement and inspectable search state.
+3. DWA local planning with sampled velocity pairs, simulated trajectories, safety rejection, and transparent scoring.
+4. Boustrophedon/lawnmower coverage planning over reachable free cells.
+5. Battery-aware return-to-dock and mission resume.
+6. A deterministic moving-obstacle scenario.
+
+Then expose each real algorithm through the Python source API and visualize its decisions in the browser. Add tests for mapping, A*, DWA, coverage, battery thresholds, deterministic replay, and full missions.
+
+Do not start Phase 3 by adding decorative UI. First make the algorithms correct and independently testable.
+
+## 9. Development rules
+
+- Repository documentation, issues, commit messages, and code comments must be English.
+- Keep Python autonomy code independent from FastAPI.
+- Use small, coherent commits and PRs.
+- Do not claim tests passed unless the exact code was tested.
 - Do not claim an algorithm is implemented until its Python implementation and tests exist.
-- Do not add credentials, private data, or unnecessary personal information.
-- Do not add GitHub Actions workflows without a clear need; local test commands must always be documented.
-- Verify dependencies and license compatibility before adopting third-party code or assets.
-- Cite public sources for real-world product claims.
-- Preserve the public repository's MIT license obligations.
+- Keep ground truth, sensor observations, inferred map, planner state, and robot state separate.
+- Avoid external runtime/API dependencies during the presentation.
+- Verify dependency and asset licences before adoption.
+- Cite reliable sources for real-world product claims.
+- Preserve the MIT licence obligations.
 
-## 9. Handoff update template
+## 10. Handoff update checklist
 
-After each meaningful milestone, update this file with:
-
-- Date/time (UTC).
-- Current branch and commit/PR.
-- What changed.
-- Tests actually run and their results.
-- Known bugs or incomplete work.
+After every meaningful milestone, update this file with:
+- Current phase, branch, and latest validated commit.
+- PR and issue links.
+- Tests actually run and exact results.
+- Known bugs and incomplete work.
 - Exact next action.
 - Any decision that needs user approval.
-
-## 10. Latest checkpoint
-
-- **Checkpoint date:** 2026-12-05.
-- **Branch:** main.
-- **Baseline commit before project specification:** 66dffebecc2fba8309e96265d7919192b6ba510a.
-- **Current feature branch:** feat/python-simulation-core.
-- **Default branch:** main.
-- **Phase 1 merge commit:** dd4c44b1c06ce745b103c06a3614c348fb7af03d.
-- **Phase 1 PR:** #2 — merged — https://github.com/mohammadrezamie/cleanmind-ai-lab/pull/2.
-- **Phase 1 implementation issue:** #1 — completed by PR #2.
-- **Phase 2 implementation issue:** #3 — https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/3.
-- **Exact-checkout CI:** GitHub Actions run #19 passed on the final Phase 1 PR head: 17 pytest tests, Ruff, compileall, and the 200-tick deterministic CLI smoke test.
-- **Known limitations:** the current controller is intentionally a simple reactive baseline, not an advanced AI planner. The coverage metric measures cells touched by the cleaning footprint; it is not a coverage path-planning algorithm. The current simulator has no occupancy mapping, A*, DWA, MCL, FastAPI, or frontend.
-- **Next action:** create branch feat/first-3d-web-simulator from current main and implement issue #3: FastAPI/WebSocket adapter plus the first React/Three.js vertical slice.

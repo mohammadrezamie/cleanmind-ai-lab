@@ -1,0 +1,161 @@
+"""Local HTTP and WebSocket adapter for the Python simulation engine."""
+
+from __future__ import annotations
+
+import asyncio
+import inspect
+import textwrap
+from typing import Literal
+from uuid import uuid4
+
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from pydantic import BaseModel, Field
+
+from cleanmind.simulation import SimulationEngine
+
+app = FastAPI(
+    title="CleanMind AI Lab API",
+    description="Local API for the Python-driven robotic vacuum simulation.",
+    version="0.2.0",
+)
+
+SESSIONS: dict[str, SimulationEngine] = {}
+
+
+class CreateSessionRequest(BaseModel):
+    """Create a deterministic simulation session."""
+
+    seed: int = 7
+
+
+class CommandRequest(BaseModel):
+    """A supported command sent to one simulation session."""
+
+    command: Literal["start", "resume", "pause", "reset", "single_step"]
+    seed: int | None = None
+    dt_s: float = Field(default=0.1, gt=0.0, le=0.25)
+
+
+def get_engine(session_id: str) -> SimulationEngine:
+    """Return a session engine or raise a consistent API 404."""
+
+    engine = SESSIONS.get(session_id)
+    if engine is None:
+        raise HTTPException(status_code=404, detail="Simulation session not found")
+    return engine
+
+
+@app.get("/api/health")
+def health() -> dict[str, str]:
+    """Report local API readiness."""
+
+    return {"status": "ok", "service": "cleanmind-ai-lab", "version": "0.2.0"}
+
+
+@app.get("/api/scenarios")
+def scenarios() -> list[dict[str, str]]:
+    """List scenarios currently available in the simulation."""
+
+    return [
+        {
+            "id": "baseline-room",
+            "title": "Baseline furnished room",
+            "description": "A compact room with a sofa, table, chair, and charging dock.",
+        }
+    ]
+
+
+@app.get("/api/algorithms")
+def algorithms() -> list[dict[str, str]]:
+    """List implemented behaviours without overstating their maturity."""
+
+    return [
+        {
+            "id": "baseline-reactive-avoidance",
+            "title": "Reactive range-based baseline",
+            "category": "Baseline behaviour",
+            "status": "implemented",
+            "description": (
+                "A small forward-or-turn behaviour used to validate sensor-driven "
+                "simulation. It is not the final coverage planner."
+            ),
+        }
+    ]
+
+
+@app.get("/api/algorithms/{algorithm_id}/source")
+def algorithm_source(algorithm_id: str) -> dict[str, object]:
+    """Return the exact Python method used by the active baseline controller."""
+
+    if algorithm_id != "baseline-reactive-avoidance":
+        raise HTTPException(status_code=404, detail="Algorithm source not found")
+
+    source_lines, line_start = inspect.getsourcelines(SimulationEngine._baseline_command)
+    source = textwrap.dedent("".join(source_lines))
+    return {
+        "id": algorithm_id,
+        "language": "python",
+        "path": "backend/src/cleanmind/simulation.py",
+        "line_start": line_start,
+        "line_end": line_start + len(source_lines) - 1,
+        "code": source,
+        "explanation": (
+            "Reads the range-sensor sectors, checks forward clearance, and selects "
+            "either a forward command or a turn toward the clearer side."
+        ),
+    }
+
+
+@app.post("/api/sessions", status_code=201)
+def create_session(request: CreateSessionRequest) -> dict[str, object]:
+    """Create a fresh Python simulation session."""
+
+    session_id = str(uuid4())
+    engine = SimulationEngine(seed=request.seed)
+    SESSIONS[session_id] = engine
+    return {"session_id": session_id, "snapshot": engine.snapshot()}
+
+
+@app.get("/api/sessions/{session_id}")
+def session_snapshot(session_id: str) -> dict[str, object]:
+    """Return the latest state of a simulation session."""
+
+    return get_engine(session_id).snapshot()
+
+
+@app.post("/api/sessions/{session_id}/commands")
+def session_command(session_id: str, request: CommandRequest) -> dict[str, object]:
+    """Apply a command directly to the Python simulation engine."""
+
+    engine = get_engine(session_id)
+    try:
+        snapshot = engine.apply_command(
+            request.command,
+            seed=request.seed,
+            dt_s=request.dt_s,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return snapshot
+
+
+@app.websocket("/api/sessions/{session_id}/stream")
+async def session_stream(websocket: WebSocket, session_id: str) -> None:
+    """Stream snapshots produced by the Python engine to the browser."""
+
+    engine = SESSIONS.get(session_id)
+    if engine is None:
+        await websocket.close(code=4404)
+        return
+
+    await websocket.accept()
+    try:
+        while True:
+            if engine.snapshot()["running"]:
+                snapshot = engine.step(0.1)
+            else:
+                snapshot = engine.snapshot()
+            await websocket.send_json(snapshot)
+            await asyncio.sleep(0.1)
+    except WebSocketDisconnect:
+        return

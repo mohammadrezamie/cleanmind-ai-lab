@@ -6,7 +6,7 @@ Build a complete, testable vertical slice before expanding. Every milestone shou
 
 ## Phase 0 — Product contract and handoff
 
-**Status:** Complete
+**Status:** Complete.
 
 - [x] Initialize public repository.
 - [x] Record product specification.
@@ -14,78 +14,87 @@ Build a complete, testable vertical slice before expanding. Every milestone shou
 - [x] Define algorithm teaching scope.
 - [x] Define 25–30 minute presentation narrative.
 - [x] Define agent handoff contract.
-- [x] Create tracked implementation issue: #1 — https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/1.
+- [x] Create tracked implementation issue #1.
 - [ ] Confirm team names and instructor details before adding them to the UI.
-
-**Exit gate:** A new agent can start without asking the user to repeat the product vision.
 
 ## Phase 1 — Python simulation core
 
-**Status:** Complete — implementation and clean-checkout CI verification passed in PR #2.
+**Status:** Complete and merged into main by PR #2.
 
-- [x] Create the Python package and development dependency configuration.
-- [x] Define world, robot pose, obstacle, dock, sensor-reading, and metrics models.
-- [x] Implement deterministic fixed-step execution and seeded random generation.
-- [x] Implement collision geometry and unicycle-model motion integration.
-- [x] Implement a 360-degree ray-cast range sensor with optional seeded noise.
-- [x] Add a furnished baseline room and repeatable reset.
-- [x] Add unit tests for geometry, sensors, configuration, commands, metrics, and deterministic replay.
-- [x] Add a headless command-line demo and setup instructions.
-- [x] Run the test suite from a fresh GitHub Actions checkout of the exact feature branch and review the resulting source before merge.
+- [x] Python package and development dependencies.
+- [x] Typed world, robot pose, obstacle, dock, and sensor models.
+- [x] Deterministic fixed-step execution and seeded random generation.
+- [x] Collision geometry and unicycle motion integration.
+- [x] 360-degree ray-cast range sensor with optional seeded noise.
+- [x] Furnished baseline room and repeatable reset.
+- [x] Simple reactive baseline behaviour.
+- [x] Distance, battery/energy, coverage-footprint, and blocked-motion metrics.
+- [x] Unit tests, headless CLI demo, and setup instructions.
 
-**Verification:** GitHub Actions run #14 passed on the feature branch: 17 pytest tests passed, Ruff reported all checks passed, Python compileall passed, and the 200-tick deterministic smoke simulation completed successfully.
+**Verification:** Phase 1 CI passed with 17 tests, Ruff, compileall, and a 200-tick smoke run.
 
-**Exit gate:** A headless Python test can run a robot through a scenario and produce deterministic snapshots and metrics.
+## Phase 2 — First end-to-end 3D web simulator
 
-## Phase 2 — First end-to-end vertical slice
+**Status:** Implementation complete on feat/first-3d-web-simulator; PR and merge are the current delivery action.
 
-**Status:** Ready to start — tracked by issue #3: https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/3.
+- [x] FastAPI health, scenario, session, command, and algorithm-source endpoints.
+- [x] Python WebSocket snapshot stream.
+- [x] React + TypeScript + Vite application.
+- [x] Three.js room, robot, dock, obstacles, sensor rays, and coverage overlay.
+- [x] Live telemetry for pose, velocity, sensors, battery, distance, and coverage.
+- [x] Start, pause, single-step, and reset controls.
+- [x] Actual Python controller source served into the code panel.
+- [x] Python API tests.
+- [x] Playwright end-to-end test for browser connection, robot movement, pause, and reset.
+- [x] Frontend TypeScript/Vite production build.
+- [x] One-command Windows launcher.
+- [x] Windows-runner launcher smoke test.
+- [ ] Merge the verified Phase 2 pull request into main.
 
-- [ ] Add FastAPI health, scenario, session, and telemetry endpoints.
-- [ ] Add a minimal React/Vite shell.
-- [ ] Render the room, robot, dock, and obstacles in 3D.
-- [ ] Stream Python snapshots to the browser.
-- [ ] Implement start, pause, step, and reset.
-- [ ] Prove that Python state changes drive visible robot motion.
+**Verification on commit 86a9e79:** 24 pytest tests passed; Ruff, compileall, and 200-tick simulation passed; frontend build passed; Playwright E2E passed; Windows launcher smoke test passed.
 
-**Exit gate:** A user can launch locally, start one scenario, see the Python-driven robot move, pause, and reset.
+## Phase 3 — Core autonomy algorithms
 
-## Phase 3 — Core algorithms
+**Tracked by issue #4:** https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/4
 
-Recommended implementation order:
+Recommended order:
 
-1. [ ] Occupancy-grid mapping.
+1. [ ] Occupancy-grid mapping from sensor observations.
 2. [ ] A* global path planning.
-3. [ ] Systematic coverage planning.
+3. [ ] Boustrophedon/lawnmower coverage planning.
 4. [ ] DWA local obstacle avoidance.
-5. [ ] Battery-aware return-to-dock and resume.
-6. [ ] MCL particle-filter localization, if schedule and quality permit.
+5. [ ] Battery-aware return-to-dock and mission resume.
+6. [ ] Deterministic moving-obstacle scenario.
+7. [ ] Source-linked teaching annotations and algorithm decision traces.
 
 For each algorithm:
+- [ ] Python implementation with explicit inputs/outputs.
 - [ ] Unit tests and edge cases.
+- [ ] Deterministic replay tests.
 - [ ] Runtime event/decision trace.
 - [ ] Actual source-code endpoint.
 - [ ] Source-linked teaching annotations.
 - [ ] A scenario that visibly demonstrates its effect.
 
-**Exit gate:** The primary algorithms run in Python and are independently tested.
+**Exit gate:** A complete Python-driven mission maps/uses the environment, plans coverage, avoids an obstacle, returns to dock, and reports measured metrics.
 
 ## Phase 4 — Presentation experience
 
-- [ ] Build chapter-based presentation navigation.
-- [ ] Build premium visual system and self-hosted fonts.
-- [ ] Build sensor callouts and compact map overlay.
-- [ ] Build synchronized Python code viewer and explanations.
-- [ ] Add curated scenario controls and comparison mode.
-- [ ] Add live metrics and decision trace.
-- [ ] Add Persian/English UI handling without translating standard technical terms.
-- [ ] Add reduced-motion and keyboard support.
+- [ ] Chapter-based presentation navigation.
+- [ ] Premium visual system and self-hosted fonts.
+- [ ] Synchronized line-by-line Python explanation.
+- [ ] Sensor callouts and compact inferred-map overlay.
+- [ ] Curated scenario controls and comparison mode.
+- [ ] Algorithm comparison with measured metrics.
+- [ ] Persian/English UI handling without translating standard technical terms.
+- [ ] Reduced-motion and keyboard support.
+- [ ] Three-person presenter handoff cues.
 
 **Exit gate:** The complete story can be presented without leaving the application.
 
 ## Phase 5 — Research and academic polish
 
-- [ ] Research selected real-world robotic vacuum product families.
+- [ ] Research selected real-world robotic-vacuum product families.
 - [ ] Cite manufacturer documentation and reputable technical sources.
 - [ ] Separate verified product facts from inference and unknown details.
 - [ ] Add limitations and simulation-vs-reality explanation.
@@ -96,9 +105,10 @@ For each algorithm:
 
 ## Phase 6 — Classroom hardening and release
 
-- [ ] One-command Windows launcher.
-- [ ] Offline launch verification.
-- [ ] Dependency and asset pinning.
+- [x] One-command Windows launcher.
+- [x] Windows CI smoke verification of launcher and local services.
+- [ ] Offline launch verification after dependency setup.
+- [ ] Dependency and asset lockfiles.
 - [ ] Full end-to-end test suite.
 - [ ] Browser compatibility check on the presentation laptop.
 - [ ] Full 25–30 minute rehearsal.
@@ -106,7 +116,7 @@ For each algorithm:
 - [ ] Screenshots/GIFs for README.
 - [ ] First classroom release.
 
-**Exit gate:** Another person can clone/setup/launch the project by following the README, and the full demonstration works reliably.
+**Exit gate:** Another person can clone/setup/launch the project by following the README, and the full presentation works reliably.
 
 ## Quality gates
 
