@@ -9,8 +9,15 @@ async function jump(page:Page,name:RegExp){
 async function fit(page:Page){
   const root=page.locator(".guided-deck");
   await expect(root).toBeVisible();
-  const bounds=await root.boundingBox();
   const viewport=page.viewportSize()!;
+  const scale=Math.min(viewport.width/1920,viewport.height/1080);
+  // A viewport resize event and React's scale update are asynchronous.
+  // Wait for the exact expected canvas size, not merely a visible element.
+  await expect.poll(async()=>{
+    const bounds=await root.boundingBox();
+    return bounds?Math.max(Math.abs(bounds.width-1920*scale),Math.abs(bounds.height-1080*scale)):Infinity;
+  }).toBeLessThanOrEqual(1);
+  const bounds=await root.boundingBox();
   expect(bounds!.width/bounds!.height).toBeCloseTo(16/9,3);
   expect(bounds!.width).toBeLessThanOrEqual(viewport.width+1);
   expect(bounds!.height).toBeLessThanOrEqual(viewport.height+1);
