@@ -153,6 +153,16 @@ test("future chapter separates real products from conceptual AI and closes the c
   await expect(page.getByRole("heading",{name:"اعتماد پیش از خودمختاری",exact:true})).toBeVisible();
   await next(page).click();
   await expect(page.getByRole("main",{name:"Conclusion"})).toBeVisible();
+  const conclusion=page.getByRole("main",{name:"Conclusion"});
+  await expect(conclusion.getByRole("heading",{name:/فراتر از حرکت/})).toBeVisible();
+  await expect(conclusion.getByLabel("Scientific limitations")).toContainText("SLAM");
+  await expect(conclusion.getByRole("button",{name:"ورود به شبیه‌سازی نهایی"})).toHaveCount(0);
+  await expect(conclusion.locator("canvas")).toHaveAttribute("data-robot-rendered","true");
+  const narrative=await conclusion.getByLabel("Scientific findings").boundingBox();
+  const visual=await conclusion.getByLabel("Robot model and live simulation transition").boundingBox();
+  expect(visual!.x+visual!.width).toBeLessThan(narrative!.x);
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-conclusion-editorial.png"),animations:"disabled"});
   await next(page).click();
   await expect(page.getByRole("main",{name:"Final live simulation"})).toBeVisible();
   await next(page).click();
