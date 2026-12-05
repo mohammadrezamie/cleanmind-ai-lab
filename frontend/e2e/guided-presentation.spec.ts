@@ -98,7 +98,7 @@ const auditChapters=[
   ["Occupancy Grid Mapping",5],["Localization and SLAM",3],["Reactive Navigation",5],
   ["Coverage Path Planning",5],["A* Search",5],["Dynamic Window Approach",6],
   ["Battery-Aware Mission Planning",6],["Integrated Autonomous Mission",5],
-  ["Algorithm evolution",1],["Algorithm Battle",3],["Future of embodied AI",3],["References",3],["Conclusion",1]
+  ["Algorithm evolution",1],["Algorithm Battle",3],["Future of embodied AI",3],["Conclusion",1],["Final live simulation",1],["References",3]
 ] as const;
 for(const [name,count] of auditChapters){
   test("guided fit across all steps: "+name,async({page},testInfo)=>{
@@ -151,14 +151,50 @@ test("future chapter separates real products from conceptual AI and closes the c
   await next(page).click();
   await expect(page.getByRole("heading",{name:"اعتماد پیش از خودمختاری",exact:true})).toBeVisible();
   await next(page).click();
+  await expect(page.getByRole("main",{name:"Conclusion"})).toBeVisible();
+  await next(page).click();
+  await expect(page.getByRole("main",{name:"Final live simulation"})).toBeVisible();
+  await next(page).click();
   await expect(page.getByRole("main",{name:"References"})).toBeVisible();
   for(let n=0;n<3;n++){
     await expect(page.getByLabel("Bibliography entries").locator("li")).toHaveCount(5);
     await expect(page.getByLabel("Bibliography entries")).toHaveCSS("direction","ltr");
     await fit(page);
     await page.screenshot({path:testInfo.outputPath("guided-references-"+(n+1)+".png"),animations:"disabled"});
-    await next(page).click();
+    if(n<2)await next(page).click();
   }
-  await expect(page.getByRole("main",{name:"Conclusion"})).toBeVisible();
+  await expect(page.getByRole("main",{name:"References"})).toBeVisible();
   await expect(next(page)).toBeDisabled();
+});
+
+test("final simulation selects real controllers and leaves directly for references",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await jump(page,/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  for(const id of ["baseline-reactive-avoidance","occupancy-grid","systematic-coverage","astar","dwa","battery-mission","integrated-mission"]){
+    await lab.getByLabel("Live algorithm").selectOption(id);
+    await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+    await expect(lab.getByLabel("Live simulation tick")).toHaveText("0");
+    const step=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="single_step");
+    await lab.getByLabel("Step live run").click();
+    expect((await step).ok()).toBe(true);
+    await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
+    await fit(page);
+  }
+  await lab.getByLabel("Live room").selectOption("moving");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await lab.getByLabel("Toggle live run").click();
+  await expect.poll(async()=>Number(await lab.getByLabel("Live simulation tick").textContent())).toBeGreaterThan(0);
+  await lab.getByLabel("Toggle live run").click();
+  await expect(lab.getByLabel("Toggle live run")).toHaveText("شروع");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-final-lab.png"),animations:"disabled"});
+  await lab.getByLabel("Reset live experiment").click();
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("0");
+  await next(page).click();
+  await expect(page.getByRole("main",{name:"References"})).toBeVisible();
 });
