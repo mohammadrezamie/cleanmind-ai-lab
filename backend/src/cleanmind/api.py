@@ -6,6 +6,7 @@ import asyncio
 import inspect
 import textwrap
 from dataclasses import replace
+from time import monotonic
 from typing import Literal
 from uuid import uuid4
 
@@ -32,12 +33,35 @@ app = FastAPI(
 SESSIONS: dict[str, SimulationEngine] = {}
 SEQUENCES: dict[str, int] = {}
 ACTIVE_STREAMS: set[str] = set()
+SESSION_LAST_TOUCH: dict[str, float] = {}
+MAX_SESSIONS = 128
+SESSION_REUSE_GRACE_S = 600.0
+
+
+def dormant_session_for_capacity(now: float) -> str | None:
+    """Only retire an old, disconnected simulation when a new one needs room."""
+    if len(SESSIONS) < MAX_SESSIONS:
+        return None
+    cutoff = now - SESSION_REUSE_GRACE_S
+    dormant = [
+        (last_touch, session_id)
+        for session_id in SESSIONS
+        if session_id not in ACTIVE_STREAMS
+        and (last_touch := SESSION_LAST_TOUCH.get(session_id, now)) <= cutoff
+    ]
+    if not dormant:
+        raise HTTPException(
+            status_code=503,
+            detail="All local simulation slots are active or recent. Keep the current session and try again later.",
+        )
+    return min(dormant)[1]
 
 
 def ordered_snapshot(session_id: str, snapshot: dict) -> dict:
     """Stamp each transport snapshot in generation order, including across reset."""
     sequence = SEQUENCES.get(session_id, 0) + 1
     SEQUENCES[session_id] = sequence
+    SESSION_LAST_TOUCH[session_id] = monotonic()
     return {**snapshot, "sequence": sequence}
 
 
@@ -285,14 +309,20 @@ async def create_session(request: CreateSessionRequest) -> dict[str, object]:
     session_id = str(uuid4())
     if request.room_layout != "baseline" and request.moving_cart:
         raise HTTPException(status_code=422, detail="Moving cart is only supported in the baseline room")
+    retire = dormant_session_for_capacity(monotonic())
     config = create_baseline_config(request.room_layout)
     config = replace(
         config, sensor=replace(config.sensor, beam_count=request.beam_count),
         initial_battery_percent=request.initial_battery_percent, moving_cart=request.moving_cart,
     )
     engine = SimulationEngine(config=config, seed=request.seed)
+    snapshot = engine.snapshot()
+    if retire is not None:
+        del SESSIONS[retire]
+        SEQUENCES.pop(retire, None)
+        SESSION_LAST_TOUCH.pop(retire, None)
     SESSIONS[session_id] = engine
-    return {"session_id": session_id, "snapshot": ordered_snapshot(session_id, engine.snapshot())}
+    return {"session_id": session_id, "snapshot": ordered_snapshot(session_id, snapshot)}
 
 
 @app.get("/api/sessions/{session_id}")
