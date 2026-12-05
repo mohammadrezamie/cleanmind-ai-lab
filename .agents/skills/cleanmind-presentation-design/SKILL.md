@@ -1,0 +1,18 @@
+---
+name: cleanmind-presentation-design
+description: Design and review the classroom presentation, chapter navigation, visual identity, interactive explanations, and responsive presentation UI.
+---
+
+# Presentation direction
+
+Read the project specification, presentation plan and current handoff. Design for a 25–30 minute, three-person live classroom demonstration, not a generic telemetry dashboard.
+
+- Give each chapter one learning outcome, a dominant visual and a short explanation. Progress from the actual robot problem through sensing, mapping, global planning, coverage, local avoidance, and energy management.
+- Use intentional editorial typography, meaningful imagery, restrained accent colors and scene-specific composition. Avoid repeated interchangeable cards, tiny uppercase labels, decorative gradients and needless animation.
+- Introduce theory before live execution; provide keyboard chapter navigation, presenter controls, a predictable reset, and a clear way to return to the demonstration.
+- Reveal complexity progressively. Keep raw Python, parameters and detailed metrics available in an inspector, but prioritize readable explanations on a projector. Keep actual Python source and measured telemetry traceable to execution.
+- Evaluate the complete experience on 16:9 projected layouts, common laptop resolutions and narrow screens. Check focus, legibility, color contrast, feedback, overflow, reduced motion and error recovery.
+- Do not let a visual effect obscure a robot, obstacle, route, sensor measurement, or an algorithm's decision. Never animate fictitious robot intelligence in the frontend.
+- Use the bundled typography and 3D skills when relevant. Compare the rendered result against the brief, not merely a successful build. Capture before/after screenshots and a live interaction trace.
+
+Technology is unrestricted outside robot control and intelligence algorithms, which must be Python.
