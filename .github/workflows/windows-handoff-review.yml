@@ -1,0 +1,32 @@
+name: Windows Default Browser Handoff Review
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/windows-handoff-review.yml"
+      - "packaging/smoke_browser_handoff.py"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  verify-default-handoff:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v4
+        with:
+          name: CleanMind-Windows-x64
+          path: pinned-package
+          run-id: 47526462936
+          github-token: ${{ github.token }}
+      - name: Observe an unflagged launch from the exact distributed archive
+        shell: pwsh
+        run: |
+          python packaging/smoke_browser_handoff.py pinned-package/CleanMind-Windows-x64.zip eea3bdcc46579258c735e9adee77f3779f627e851d27bbfe9c24291997dbe1cb bd7b60cb15c53fc1ab0463630a894a165b016bbff57504d8eee0868151c127b3
