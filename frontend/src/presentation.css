@@ -335,3 +335,16 @@ body:has(.guided-deck) {margin:0;overflow:hidden;background:#080e12;}
 .guided-deck .guided-battle-results .battle-metrics dt,.guided-deck .guided-battle-results .battle-metrics dd {font-size:21px;}
 .guided-deck .guided-battle-results .battle-metrics div {padding:12px;}
 .guided-deck .deck-overview {width:1050px;max-width:90vw;max-height:88dvh;}
+
+/* Measured overflow regressions: keep a full source pane and all final metrics
+   within the fixed slide, rather than clipping or shrinking the entire deck. */
+.guided-deck .perception-stage .lesson-scene {height:430px;}
+.guided-deck .guided-perception-source .python-editor .ide-scroll {height:465px;}
+.guided-deck .perception-stage .perception-readout {padding:8px 0;gap:4px;}
+.guided-deck .perception-stage .math-formula {padding:14px 18px;}
+.guided-deck .battle-stage .battle-playback {margin:6px 0;}
+.guided-deck .battle-stage .battle-protocol {margin:6px 0;}
+.guided-deck .battle-stage:not(.guided-battle-results) .battle-scene {height:300px;}
+.guided-deck .guided-battle-results .battle-chart {max-height:220px;}
+.guided-deck .guided-battle-results .battle-metrics div {padding:8px;}
+.guided-deck .guided-battle-results .battle-summary {padding-top:6px;}
