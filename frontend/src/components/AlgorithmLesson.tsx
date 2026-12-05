@@ -37,6 +37,7 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
   const [target, setTarget] = useState<Cell>([10, 5]);
   const [tab, setTab] = useState<"map" | "source" | "math">("map");
   const [noteIndex, setNoteIndex] = useState(0);
+  const [formulaIndex, setFormulaIndex] = useState(0);
   const lock = useRef(false);
   const accept = (next: SimulationSnapshot) => setSnapshot(prev => !prev || next.sequence > prev.sequence ? next : prev);
   useEffect(() => {
@@ -106,7 +107,7 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
              lesson.id === "dwa" ? <>Status: {snapshot.local_planner.status} · Candidates: {decision?.candidates.length ?? 0} · Rejected: {decision?.candidates.filter(c => c.score === null).length ?? 0}{winner && <> · v: {winner.linear.toFixed(2)} m/s · score: {winner.score?.toFixed(2)}</>}</> :
              <>v: {snapshot.robot.linear_velocity_mps.toFixed(2)} m/s · ω: {snapshot.robot.angular_velocity_rps.toFixed(2)} rad/s</>}
           </div>}
-        </> : tab === "math" ? <MathExplorer id={lesson.id} snapshot={snapshot} onSource={note => { setNoteIndex(note); setTab("source"); }} /> : <>
+        </> : tab === "math" ? <MathExplorer id={lesson.id} snapshot={snapshot} index={formulaIndex} onSelect={setFormulaIndex} onSource={note => { setNoteIndex(note); setTab("source"); }} /> : <>
           <div className="lesson-notes" aria-label="Code explanation steps">{lesson.notes.map((item, i) => <button key={item.anchor} className="deck-button" aria-pressed={noteIndex === i} onClick={() => setNoteIndex(i)}>{i+1}. {item.title}</button>)}</div>
           <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={matched >= 0 ? note.detail : "این بخش از کد تغییر کرده یا هنوز دریافت نشده است؛ توضیح به خطی نامعتبر متصل نمی‌شود."}/></p>
           <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"هایلایت برای توضیح کد است؛ نشانگر اجرای زنده خط به خط نیست."}/></p>
