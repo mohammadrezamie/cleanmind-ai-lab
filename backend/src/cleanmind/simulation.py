@@ -9,13 +9,15 @@ from __future__ import annotations
 
 import math
 import random
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from cleanmind.coverage import choose_coverage_target, swept_at_pose
+from cleanmind.dwa import dynamic_window, scan_points
 from cleanmind.geometry import point_in_rect, pose_collides
 from cleanmind.mapping import OccupancyGrid
 from cleanmind.models import Pose, RangeReading, World
+from cleanmind.motion import integrate
 from cleanmind.navigation import traversable_cells, waypoint_command
 from cleanmind.planning import astar
 from cleanmind.scenarios import baseline_sensor_config, baseline_start_pose, baseline_world
@@ -105,6 +107,9 @@ class SimulationEngine:
         self._blocked_motion_events = 0
         self._tick = 0
         self._running = False
+        self._local_goal: tuple[float, float] | None = None
+        self._local_decision = None
+        self._local_status = "idle"
         self._coverage_mode = False
         self._coverage_choices = 0
         self._coverage_replans = 0
@@ -154,14 +159,18 @@ class SimulationEngine:
             return self.reset(seed=payload.get("seed", self.seed))
         elif command == "navigate":
             self.plan_navigation(payload.get("target"))
+        elif command == "dwa":
+            self.plan_local(payload.get("target"))
         elif command == "coverage":
             self.pause()
+            self._clear_local()
             self._coverage_mode = True
             self._coverage_choices = 0
             self._coverage_replans = 0
             self._plan_coverage(traversable_cells(self._occupancy, self.config.robot_radius_m))
         elif command == "baseline":
             self.pause()
+            self._clear_local()
             self._coverage_mode = False
             self._goal = None
             self._route = ()
@@ -186,7 +195,10 @@ class SimulationEngine:
             return self.snapshot()
         self._events = []
         self._latest_readings = self._sensor.scan(self._pose, self.config.world, self._rng)
-        if self._goal is None and not self._coverage_mode:
+        if self._local_goal is not None:
+            linear, angular = self._local_command(dt_s)
+            obstacle_ahead = False
+        elif self._goal is None and not self._coverage_mode:
             linear, angular, obstacle_ahead = self._baseline_command(self._latest_readings)
         else:
             linear, angular = self._navigation_command(dt_s)
@@ -209,7 +221,10 @@ class SimulationEngine:
                 max(0.35, abs(angular)),
             )
             self._add_event("motion_blocked", {"reason": "collision_boundary_or_obstacle"})
-            if self._goal is not None or self._coverage_mode:
+            if self._local_goal is not None:
+                self._local_status = "collision_guard"
+                self.pause()
+            elif self._goal is not None or self._coverage_mode:
                 self._stop_navigation("collision_guard")
         else:
             self._pose = candidate
@@ -253,8 +268,59 @@ class SimulationEngine:
         if not self._occupancy.inside(goal):
             raise ValueError("navigation target is outside the map")
         self.pause()
+        self._clear_local()
         self._coverage_mode = False
         self._set_route(goal, traversable_cells(self._occupancy, self.config.robot_radius_m))
+
+    def _clear_local(self) -> None:
+        self._local_goal = None
+        self._local_decision = None
+        self._local_status = "idle"
+
+    def plan_local(self, target: tuple[int, int] | None) -> None:
+        """Select a local goal and preview the first velocity window."""
+        if (
+            not isinstance(target, (tuple, list)) or len(target) != 2
+            or any(type(value) is not int for value in target)
+        ):
+            raise ValueError("navigation target must contain two integer cell indices")
+        if not self._occupancy.inside((target[0], target[1])):
+            raise ValueError("navigation target is outside the map")
+        self.apply_command("baseline")
+        r = self._occupancy.resolution_m
+        self._local_goal = ((target[0] + 0.5) * r, (target[1] + 0.5) * r)
+        self._local_status = "ready"
+        self._local_decision = self._evaluate_local(0.1)
+
+    def _evaluate_local(self, dt: float):
+        return dynamic_window(
+            self._pose, self._local_goal, (self._linear_velocity, self._angular_velocity),
+            scan_points(self._pose, self._latest_readings, self.config.sensor.max_range_m),
+            dt, self.config.robot_radius_m,
+            (self.config.max_linear_speed_mps, self.config.max_angular_speed_rps),
+        )
+
+    def _local_command(self, dt: float) -> tuple[float, float]:
+        if self._local_status in ("arrived", "blocked", "collision_guard", "battery_empty"):
+            self.pause()
+            return 0.0, 0.0
+        if self._battery_percent <= 0:
+            self._local_status = "battery_empty"
+            self.pause()
+            return 0.0, 0.0
+        if math.hypot(self._local_goal[0] - self._pose.x,
+                      self._local_goal[1] - self._pose.y) <= 0.12:
+            self._local_status = "arrived"
+            self.pause()
+            return 0.0, 0.0
+        self._local_decision = self._evaluate_local(dt)
+        if self._local_decision.selected is None:
+            self._local_status = "blocked"
+            self.pause()
+            return 0.0, 0.0
+        self._local_status = "tracking"
+        candidate = self._local_decision.candidates[self._local_decision.selected]
+        return candidate.linear, candidate.angular
 
     def _set_route(self, goal: tuple[int, int], safe: set[tuple[int, int]]) -> None:
         self._goal = goal
@@ -370,19 +436,7 @@ class SimulationEngine:
     def _normalise_angle(angle: float) -> float:
         return (angle + math.pi) % (2.0 * math.pi) - math.pi
 
-    @staticmethod
-    def _integrate(pose: Pose, linear: float, angular: float, dt_s: float) -> Pose:
-        """Integrate a unicycle-model command over one fixed timestep."""
-
-        new_heading = pose.heading + angular * dt_s
-        if abs(angular) < 1e-9:
-            new_x = pose.x + linear * math.cos(pose.heading) * dt_s
-            new_y = pose.y + linear * math.sin(pose.heading) * dt_s
-        else:
-            radius = linear / angular
-            new_x = pose.x + radius * (math.sin(new_heading) - math.sin(pose.heading))
-            new_y = pose.y - radius * (math.cos(new_heading) - math.cos(pose.heading))
-        return Pose(new_x, new_y, new_heading % (2.0 * math.pi))
+    _integrate = staticmethod(integrate)
 
     def _build_cleanable_cells(self) -> set[tuple[int, int]]:
         resolution = self.config.grid_resolution_m
@@ -432,9 +486,15 @@ class SimulationEngine:
             "running": self._running,
             "seed": self.seed,
             "active_behaviour": (
+                "dwa_local" if self._local_goal is not None else
                 "systematic_coverage" if self._coverage_mode else
                 "astar_navigation" if self._goal is not None else "baseline_reactive_avoidance"
             ),
+            "local_planner": {
+                "goal": self._local_goal,
+                "status": self._local_status,
+                "decision": asdict(self._local_decision) if self._local_decision else None,
+            },
             "coverage_mission": {
                 "enabled": self._coverage_mode,
                 "targets_selected": self._coverage_choices,
