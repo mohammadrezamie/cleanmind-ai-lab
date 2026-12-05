@@ -9,7 +9,7 @@ test("chapter controls keep presenter keys working without taking keys from the 
   const industry = nav.getByRole("button", { name: "Real-world evolution", exact: true });
   const perception = nav.getByRole("button", { name: "Perception", exact: true });
   await opening.focus();
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowLeft");
   await expect(industry).toBeFocused();
   await expect(industry).toHaveAttribute("aria-current", "step");
   await page.keyboard.press("PageDown");
@@ -25,7 +25,7 @@ test("chapter controls keep presenter keys working without taking keys from the 
   await expect(slider).toHaveValue("0.99");
   await expect(anatomy).toHaveAttribute("aria-current", "step");
 
-  await page.getByRole("button", { name: "Next", exact: true }).focus();
+  await page.getByRole("button", { name: "بعدی", exact: true }).focus();
   await page.keyboard.press("Home");
   await expect(opening).toBeFocused();
   await expect(opening).toHaveAttribute("aria-current", "step");

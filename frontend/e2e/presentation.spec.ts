@@ -19,18 +19,18 @@ test("reduced motion, component selection and slide navigation", async ({ page }
   await page.goto("/");
   await expect(page.getByLabel("Assembly state")).toHaveText("Assembled");
   await expect(page.getByRole("button", { name: "Replay reveal" })).toBeDisabled();
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowLeft");
   await expect(page.getByRole("heading", { name: "From cleaning to intelligence." })).toBeVisible();
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowLeft");
   await expect(page.getByRole("heading", { name: "Inside the machine." })).toBeVisible();
   await page.getByRole("button", { name: "Battery", exact: true }).click();
   await expect(page.getByRole("button", { name: "Battery", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByLabel("Part separation")).toHaveValue("1");
-  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByRole("button", { name: "بعدی", exact: true }).click();
   await expect(page.getByRole("heading", { name: "How does a robot see?" })).toBeVisible();
   await page.getByRole("navigation", {name:"Presentation chapters"}).getByRole("button",{name:"Intelligence loop",exact:true}).click();
   await expect(page.getByRole("heading", { name: "From perception to action." })).toBeVisible();
-  await page.getByRole("button", { name: "Open live laboratory" }).click();
+  await page.getByRole("button", { name: "آزمایشگاه کامل" }).click();
   await expect(page.locator(".connection-state")).toContainText("PYTHON ENGINE CONNECTED");
 });
 
@@ -64,7 +64,7 @@ test("technical terms retain English names with Persian explanations", async ({ 
   const glossary = page.getByRole("dialog");
   await expect(glossary).toBeVisible();
   await glossary.getByRole("searchbox").fill("SLAM");
-  await expect(glossary.getByText("SLAM", { exact: true })).toBeVisible();
+  await expect(glossary.locator("dt").filter({hasText:/^SLAM$/})).toBeVisible();
   await expect(glossary.locator("dd[lang=fa][dir=rtl]")).toHaveCount(1);
   await page.keyboard.press("Escape");
   await expect(glossary).not.toBeVisible();
@@ -227,12 +227,12 @@ test("canonical storyboard, overview and conclusion separate optional appendix",
   for (let i=0;i<names.length;i++) await expect(nav.getByRole("button").nth(i)).toHaveAttribute("aria-label",names[i]);
   await page.getByRole("button",{name:"Open chapter overview"}).click();
   const dialog=page.getByRole("dialog",{name:"Chapter overview"});
-  await expect(dialog.getByRole("heading",{name:"14 chapters · 28 min"})).toBeVisible();
+  await expect(dialog.getByRole("heading",{name:"۱۴ فصل · ۲۸ دقیقه"})).toBeVisible();
   await dialog.getByRole("button",{name:/Conclusion/}).click();
   await expect(page.getByRole("heading",{name:"More than motion."})).toBeVisible();
-  await expect(page.getByRole("button",{name:"Next",exact:true})).toBeDisabled();
+  await expect(page.getByRole("button",{name:"بعدی",exact:true})).toBeDisabled();
   await nav.getByRole("button",{name:"Conclusion",exact:true}).focus();
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowLeft");
   await expect(nav.getByRole("button",{name:"Conclusion",exact:true})).toHaveAttribute("aria-current","step");
   await page.getByRole("button",{name:"Questions · Open live lab"}).click();
   await expect(page.locator(".connection-state")).toContainText("PYTHON ENGINE CONNECTED");
@@ -321,4 +321,38 @@ test("Persian direction stays right-aligned and technical content stays LTR thro
   await page.getByRole("button",{name:"Related Python code"}).click();
   await expect(page.getByLabel("Actual Python source")).toHaveCSS("direction","ltr");
   await expect(page.getByLabel("Actual Python source")).toHaveCSS("text-align","left");
+});
+
+
+test("Persian-first deck places slide order and navigation from right to left",async ({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/");
+  const root=page.locator(".presentation-root");
+  await expect(root).toHaveAttribute("lang","fa");
+  await expect(root).toHaveCSS("direction","rtl");
+  const nav=page.getByRole("navigation",{name:"Presentation chapters"});
+  const opening=nav.getByRole("button",{name:"Opening",exact:true});
+  const industry=nav.getByRole("button",{name:"Real-world evolution",exact:true});
+  const first=await opening.boundingBox(),second=await industry.boundingBox();
+  expect(first!.x).toBeGreaterThan(second!.x);
+  const previous=await page.getByRole("button",{name:"قبلی",exact:true}).boundingBox();
+  const next=await page.getByRole("button",{name:"بعدی",exact:true}).boundingBox();
+  expect(previous!.x).toBeGreaterThan(next!.x);
+  const copy=await page.locator(".reveal-copy").boundingBox(),model=await page.locator(".reveal-visual").boundingBox();
+  expect(copy!.x).toBeGreaterThan(model!.x);
+  await page.screenshot({path:testInfo.outputPath("studio-rtl-opening.png"),animations:"disabled"});
+  await opening.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(industry).toHaveAttribute("aria-current","step");
+  await page.keyboard.press("ArrowRight");
+  await expect(opening).toHaveAttribute("aria-current","step");
+  await nav.getByRole("button",{name:"A* Search",exact:true}).click();
+  await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
+  const world=await page.locator(".lesson-world").boundingBox(),inspector=await page.locator(".lesson-inspector").boundingBox();
+  expect(world!.x).toBeGreaterThan(inspector!.x);
+  await expect(page.getByRole("img",{name:"Live inferred map"})).toHaveCSS("direction","ltr");
+  await page.getByRole("button",{name:"Mathematics",exact:true}).click();
+  await expect(page.getByLabel("Mathematical formula")).toHaveCSS("direction","ltr");
+  await page.screenshot({path:testInfo.outputPath("studio-rtl-lesson.png"),animations:"disabled"});
 });

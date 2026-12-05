@@ -87,3 +87,7 @@ Production browser check added in e2e-classroom/offline.spec.ts: serves the comp
 ## Direction correction checkpoint
 
 Owner requested careful right/left alignment across the presentation. Branch fix/bilingual-direction-system from 9faa3eed: explicit LTR shell, consistent RTL Persian blocks, shared PersianText isolates Latin identifiers and manually grouped worked equations, English controls/source/formulas/telemetry stay LTR; glossary retains automatic input direction. Added multi-chapter direction and alignment browser regression with math screenshot. Parallel #24 and #25 branches untouched. Check exact-head browser and visual screenshots before merge; no algorithm changes or physical projector acceptance.
+
+## Persian-first shell correction
+
+Owner clarified that the whole presentation, including slide arrangement, must be RTL. On PR #26, replace the prior LTR-shell decision with Persian-first document and deck direction, RTL chapter index and layout, Persian navigation labels/numbers, right Previous/left Next and matching ArrowLeft/ArrowRight navigation. Keep numeric sliders, English titles, code, formulas, and spatial geometry LTR. Fix previous browser failure (ambiguous SLAM text locator; scope to glossary term). Add browser bounding-box assertions for actual mirrored layout and screenshot capture. Existing PageDown/PageUp/Home semantics and input focus protection remain. Recheck exact head and visual QA; parallel packaging/benchmark branches untouched.

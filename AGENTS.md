@@ -32,4 +32,4 @@ Deliver a local interactive 3D web application, never PPTX, PDF or a static deck
 
 ## Mixed-direction presentation QA
 
-Preserve local RTL Persian right alignment and independent LTR English, code, math, telemetry and geometry. Use frontend/src/components/PersianText.tsx for mixed Persian prose and explicit double-bracket groups for whole mathematical expressions. Do not reverse global layouts or rely on text-align alone. Keep direction regressions and projection screenshots in browser CI.
+The presentation is Persian-first: the global shell, slide sequence, cards, dialogs and navigation flow are RTL. Previous is right, Next is left; ArrowLeft/PageDown advances and ArrowRight/PageUp goes back. English technical titles, code, math, telemetry, numeric controls and geometry remain independently LTR. Use frontend/src/components/PersianText.tsx for mixed Persian prose and explicit double-bracket groups for whole mathematical expressions. Use logical CSS layout properties and never mirror scientific coordinates or rely on text-align alone. Keep direction regressions and projection screenshots in browser CI.

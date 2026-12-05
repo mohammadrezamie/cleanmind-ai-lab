@@ -244,3 +244,6 @@
 .presentation-root .glossary-panel input[dir="auto"] {text-align:start;}
 .presentation-root .app-shell :is(.source-meta,.code-window,.source-select select,.occupancy-map,.navigation-status,.coverage-mission) {direction:ltr;text-align:left;}
 .presentation-root .room-fallback svg,.presentation-root svg.lesson-map,.presentation-root svg.battle-chart {direction:ltr;}
+
+.presentation-root .lesson-tick {margin-left:0;margin-right:auto;}
+.presentation-root :is(.lesson-result,.lesson-file,.battle-protocol,.lesson-battery p:not([lang="fa"]),.battery-readout,.lesson-engine,.perception-readout,.simulation-readout,.metric-card strong,.source-meta) {direction:ltr;unicode-bidi:isolate;}

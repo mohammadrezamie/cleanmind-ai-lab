@@ -85,3 +85,7 @@ The 14 core chapters now follow the table above. The pipeline and full laborator
 ## Studio visual pass (development)
 
 Refine the procedural concept model with rounded shell geometry, component detailing and independent battery/bin separation. Furnished room visuals preserve Python obstacle footprints and actual sensor/coverage geometry. All cleaned cells render via instancing; 3D/top/2D camera controls preserve simulation state. WebGL fallback shows actual state rather than a static placeholder. Capture 1440x900 screenshots of exploded model and room in browser CI; inspect them rather than claim visual quality from green builds. GPU performance and projector acceptance are still open.
+
+## Persian-first presentation layout (owner clarification)
+
+The full deck uses RTL document/layout flow, including opening, slide order, cards and navigation. Previous sits on the right, Next on the left. ArrowLeft advances and ArrowRight goes back; PageDown/PageUp retain logical forward/back semantics. Numeric inputs/sliders, equations, source, scientific charts and map coordinates remain LTR. Standard English technical names are retained with Persian explanations. Visual acceptance requires actual screenshots and projected readability.
