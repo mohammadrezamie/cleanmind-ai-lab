@@ -1,6 +1,6 @@
 import { Component, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
-import { Object3D, PerspectiveCamera, Vector3, type InstancedMesh } from "three";
+import { Object3D, Vector3, type InstancedMesh } from "three";
 import "./homeScene.css";
 import LiveVacuum from "./LiveVacuum";
 import SensorConsole from "./SensorConsole";
@@ -9,6 +9,7 @@ import { Grid, Line, OrbitControls } from "@react-three/drei";
 import type { RangeReading, SimulationSnapshot } from "../types";
 import { Furniture } from "./scene/Furniture";
 import { HomeRug } from "./scene/HomeRug";
+import { FitRoomCamera } from "./scene/FitRoomCamera";
 import { HomeLighting } from "./scene/HomeLighting";
 import { HomeArchitecture, finishColors, zoneNames } from "./scene/HomeArchitecture";
 
@@ -80,30 +81,6 @@ function RobotViewCamera({snapshot}:{snapshot:SimulationSnapshot}){
     gl.domElement.dataset.robotViewCamera=[...camera.position.toArray(),...direction.toArray()].map(n=>n.toFixed(6)).join(",");
     invalidate();
   },[camera,invalidate,gl,pose.x,pose.y,pose.heading,radius]);
-  return null;
-}
-
-/** Fit the complete room envelope in the actual logical viewport. Refit on
- * viewport or layout changes, not on each robot tick. Orbit remains interactive. */
-function FitRoomCamera({world,top,layout}:{world:SimulationSnapshot["world"];top:boolean;layout:SimulationSnapshot["room_layout"]}){
-  const {camera,size,invalidate}=useThree();
-  const width=world.width_m,height=world.height_m;
-  useLayoutEffect(()=>{
-    if(!(camera instanceof PerspectiveCamera)||size.width<=0||size.height<=0)return;
-    const center=new Vector3(width/2,0,height/2);
-    const normal=(top?new Vector3(0,1,.001):layout==="baseline"||!layout?new Vector3(.56,.96,.75):new Vector3(.52,.9,-.73)).normalize();
-    const right=new Vector3(0,1,0).cross(normal).normalize();
-    const up=new Vector3().crossVectors(normal,right).normalize();
-    const tanV=Math.tan(camera.fov*Math.PI/360);
-    const tanH=tanV*size.width/size.height;
-    let distance=4;
-    for(const x of [-.14,width+.14])for(const y of [-.18,1.55])for(const z of [-.14,height+.14]){
-      const corner=new Vector3(x,y,z).sub(center);
-      distance=Math.max(distance,corner.dot(normal)+1.12*Math.max(Math.abs(corner.dot(right))/tanH,Math.abs(corner.dot(up))/tanV));
-    }
-    camera.position.copy(center).addScaledVector(normal,distance);
-    camera.lookAt(center);camera.updateMatrixWorld();invalidate();
-  },[camera,invalidate,size.width,size.height,width,height,top,layout]);
   return null;
 }
 
