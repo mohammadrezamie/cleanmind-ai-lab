@@ -51,3 +51,7 @@ Read [docs/PRESENTATION_EXCELLENCE_ROADMAP.md](docs/PRESENTATION_EXCELLENCE_ROAD
 ## Latest owner clarification — lightweight expanded deck
 
 [MINIMAL_CINEMATIC_STORYBOARD.md](docs/MINIMAL_CINEMATIC_STORYBOARD.md) is the proposed replacement page-level blueprint: 42 focused core pages / 30 minutes plus optional Q&A/lab, split explanation, execution, code and measured comparisons. Preserve the verified 14-chapter runtime until incremental replacement passes. The 16-page proposal is superseded as a design target. Eight narrative sections and 7/11/12-minute planned speaker groups; no claim of implementation or rehearsed timing. Start with a shared-session A* concept/arena/code slice, then expand. Real robot behavior and evidence override decorative effects.
+
+## Canonical owner-approved structure
+
+[FINAL_PRESENTATION_STRUCTURE.md](docs/FINAL_PRESENTATION_STRUCTURE.md) supersedes previous narrative order and speaker allocations. 30 thematic blocks, including optional Q&A; flexible lightweight physical pages, 6/18/6 minutes proposed. The owner presents all technical sections. The earlier 42-page matrix remains a design inventory, not a rigid requirement. Agenda immediately after opening. Use role labels until names are explicitly assigned. No spoken script until software acceptance.

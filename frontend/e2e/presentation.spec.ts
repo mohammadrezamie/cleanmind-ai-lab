@@ -20,6 +20,8 @@ test("reduced motion, component selection and slide navigation", async ({ page }
   await expect(page.getByLabel("Assembly state")).toHaveText("Assembled");
   await expect(page.getByRole("button", { name: "Replay reveal" })).toBeDisabled();
   await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("heading", { name: "فهرست مطالب" })).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
   await expect(page.getByRole("heading", { name: "From cleaning to intelligence." })).toBeVisible();
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByRole("heading", { name: "Inside the machine." })).toBeVisible();
@@ -222,12 +224,15 @@ test("canonical storyboard, overview and conclusion separate optional appendix",
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.goto("/?view=inspect");
   const nav=page.getByRole("navigation",{name:"Presentation chapters"});
-  const names=["Opening","Real-world evolution","Robot anatomy","Perception","Occupancy Grid Mapping","Localization and SLAM","Reactive Navigation","Coverage Path Planning","A* Search","Dynamic Window Approach","Battery-Aware Mission Planning","Integrated Autonomous Mission","Algorithm Battle","Conclusion","Intelligence loop","Live laboratory"];
+  const names=["Opening","Presentation roadmap","Real-world evolution","Robot anatomy","Perception","Occupancy Grid Mapping","Localization and SLAM","Reactive Navigation","Coverage Path Planning","A* Search","Dynamic Window Approach","Battery-Aware Mission Planning","Integrated Autonomous Mission","Algorithm Battle","Future of embodied AI","Conclusion","Intelligence loop","Live laboratory"];
   await expect(nav.getByRole("button")).toHaveCount(names.length);
   for (let i=0;i<names.length;i++) await expect(nav.getByRole("button").nth(i)).toHaveAttribute("aria-label",names[i]);
   await page.getByRole("button",{name:"Open chapter overview"}).click();
   const dialog=page.getByRole("dialog",{name:"Chapter overview"});
-  await expect(dialog.getByRole("heading",{name:"۱۴ فصل · ۲۸ دقیقه"})).toBeVisible();
+  await expect(dialog.getByRole("heading",{name:"۱۶ فصل · ۳۰ دقیقه"})).toBeVisible();
+  await expect(dialog.getByRole("heading",{name:"مقدمه و تاریخچه · ۶ دقیقه"})).toBeVisible();
+  await expect(dialog.getByRole("heading",{name:"بخش تخصصی و آزمایش‌ها · ۱۸ دقیقه"})).toBeVisible();
+  await expect(dialog.getByRole("heading",{name:"آینده و جمع‌بندی · ۶ دقیقه"})).toBeVisible();
   await dialog.getByRole("button",{name:/Conclusion/}).click();
   await expect(page.getByRole("heading",{name:"More than motion."})).toBeVisible();
   await expect(page.getByRole("button",{name:"بعدی",exact:true})).toBeDisabled();
@@ -344,7 +349,7 @@ test("Persian-first deck places slide order and navigation from right to left",a
   await page.screenshot({path:testInfo.outputPath("studio-rtl-opening.png"),animations:"disabled"});
   await opening.focus();
   await page.keyboard.press("ArrowLeft");
-  await expect(industry).toHaveAttribute("aria-current","step");
+  await expect(nav.getByRole("button",{name:"Presentation roadmap",exact:true})).toHaveAttribute("aria-current","step");
   await page.keyboard.press("ArrowRight");
   await expect(opening).toHaveAttribute("aria-current","step");
   await nav.getByRole("button",{name:"A* Search",exact:true}).click();

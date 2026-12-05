@@ -123,3 +123,9 @@ Owner requested famous methods with Python/math/demos and less-central approache
 ## Latest owner clarification — lightweight expanded deck
 
 [MINIMAL_CINEMATIC_STORYBOARD.md](MINIMAL_CINEMATIC_STORYBOARD.md) is the proposed replacement page-level blueprint: 42 focused core pages / 30 minutes plus optional Q&A/lab, split explanation, execution, code and measured comparisons. Preserve the verified 14-chapter runtime until incremental replacement passes. The 16-page proposal is superseded as a design target. Eight narrative sections and 7/11/12-minute planned speaker groups; no claim of implementation or rehearsed timing. Start with a shared-session A* concept/arena/code slice, then expand. Real robot behavior and evidence override decorative effects.
+
+## Canonical owner-approved structure
+
+[FINAL_PRESENTATION_STRUCTURE.md](FINAL_PRESENTATION_STRUCTURE.md) supersedes previous narrative order and speaker allocations. 30 thematic blocks, including optional Q&A; flexible lightweight physical pages, 6/18/6 minutes proposed. The owner presents all technical sections. The earlier 42-page matrix remains a design inventory, not a rigid requirement. Agenda immediately after opening. Use role labels until names are explicitly assigned. No spoken script until software acceptance.
+
+PR #31 adds actual agenda and future conceptual chapter, speaker-role allocation and browser tests. Current candidate runtime has 16 core chapters and planned 30 minutes. Await exact-head CI and actual screenshots before merge. Remaining 30-topic expansion, real media and physical rehearsal are not implemented.

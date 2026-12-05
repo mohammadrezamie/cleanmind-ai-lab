@@ -355,3 +355,25 @@ body:has(.guided-deck) {margin:0;overflow:hidden;background:#080e12;}
 .guided-deck .localization-grid > section {grid-column:1;grid-row:1;}
 .guided-deck .localization-grid > .localization-diagram {grid-column:2;grid-row:1;}
 .guided-deck .localization-grid .lesson-takeaway {font-size:28px;}
+
+/* Agenda and future: three calm, readable narrative columns, not controls. */
+.agenda-stage,.future-stage {display:flex;flex-direction:column;justify-content:center;gap:26px;}
+.agenda-stage h1[lang=fa],.future-stage h1[lang=fa] {font-family:"Vazirmatn Variable",Tahoma,sans-serif;letter-spacing:normal;line-height:1.25;margin:0;}
+.agenda-heading>p:last-child,.future-lead {font-size:clamp(20px,2.1vw,36px);color:#d5e0e0;margin:6px 0;}
+.agenda-sections,.future-flow {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;}
+.agenda-section,.future-node {min-width:0;border-top:2px solid #8dd9ca;padding:24px 12px 12px;background:transparent;}
+.agenda-meta {display:flex;align-items:center;justify-content:space-between;gap:12px;color:#b9c9cc;font-size:20px;}
+.agenda-meta bdi,.future-node>bdi {font:600 52px var(--mono);color:#a7e2d3;}
+.agenda-section h2,.future-node h2 {font-size:clamp(22px,2.4vw,36px);margin:24px 0;line-height:1.4;color:#eef5f3;}
+.agenda-section ul {list-style:none;padding:0;margin:0;display:grid;gap:18px;}
+.agenda-section li,.future-node p {font-size:clamp(18px,1.8vw,28px);line-height:1.65;color:#d6e0e1;margin:0;}
+.agenda-foot,.future-limit {color:#b9c9cc;font-size:21px;margin:6px 0;}
+.future-sources,.future-tabs {display:flex;gap:16px;flex-wrap:wrap;}
+.future-sources a {color:#a7e2d3;font-size:18px;}
+.guided-deck .agenda-stage,.guided-deck .future-stage {gap:34px;}
+.guided-deck .agenda-stage h1,.guided-deck .future-stage h1 {font-size:74px;letter-spacing:normal;line-height:1.25;}
+.guided-deck .agenda-heading>p:last-child,.guided-deck .future-lead {font-size:36px;}
+.guided-deck .agenda-section h2,.guided-deck .future-node h2 {font-size:38px;}
+.guided-deck .agenda-section li,.guided-deck .future-node p {font-size:30px;}
+.guided-deck .agenda-meta,.guided-deck .agenda-foot,.guided-deck .future-limit {font-size:23px;}
+@media(max-width:850px){.presentation-root:not(.guided-deck) :is(.agenda-sections,.future-flow){grid-template-columns:1fr;gap:18px;}}

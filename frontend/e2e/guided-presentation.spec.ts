@@ -34,6 +34,15 @@ test("guided Next and Previous reveal content before changing slides",async({pag
   await fit(page);
   await expect(page.getByRole("button",{name:"Explode",exact:true})).toBeHidden();
   await next(page).click();
+  await expect(page.getByRole("main",{name:"Presentation roadmap"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"فهرست مطالب",exact:true})).toBeVisible();
+  await expect(page.getByLabel("Three presenter sections").locator("section")).toHaveCount(3);
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-agenda.png"),animations:"disabled"});
+  await previous(page).click();
+  await expect(page.getByRole("main",{name:"Opening"})).toBeVisible();
+  await next(page).click();
+  await next(page).click();
   const step=page.getByLabel("Slide step");
   await expect(step).toHaveText("1 / 4");
   await expect(page.getByRole("heading",{name:"iRobot Roomba"})).toBeVisible();
@@ -85,11 +94,11 @@ test("guided A-star runs actual Python, then reveals paired math and source",asy
 // Exercise every internal step, not just the first view of each chapter.
 // Each chapter gets its own test budget and a fresh browser session.
 const auditChapters=[
-  ["Opening",1],["Real-world evolution",4],["Robot anatomy",6],["Perception",3],
+  ["Opening",1],["Presentation roadmap",1],["Real-world evolution",4],["Robot anatomy",6],["Perception",3],
   ["Occupancy Grid Mapping",5],["Localization and SLAM",3],["Reactive Navigation",5],
   ["Coverage Path Planning",5],["A* Search",5],["Dynamic Window Approach",6],
   ["Battery-Aware Mission Planning",6],["Integrated Autonomous Mission",5],
-  ["Algorithm Battle",3],["Conclusion",1]
+  ["Algorithm Battle",3],["Future of embodied AI",3],["Conclusion",1]
 ] as const;
 for(const [name,count] of auditChapters){
   test("guided fit across all steps: "+name,async({page},testInfo)=>{
@@ -127,3 +136,21 @@ for(const [name,count] of auditChapters){
     }
   });
 }
+
+test("future chapter separates real products from conceptual AI and closes the core deck",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await jump(page,/Future of embodied AI/);
+  await expect(page.getByRole("heading",{name:"ربات‌های امروز",exact:true})).toBeVisible();
+  await next(page).click();
+  await expect(page.getByRole("heading",{name:"ربات‌های فردا",exact:true})).toBeVisible();
+  await expect(page.locator(".future-limit")).toContainText("هیچ مدل زبانی در موتور فعلی اجرا نمی‌شود");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-future-architecture.png"),animations:"disabled"});
+  await next(page).click();
+  await expect(page.getByRole("heading",{name:"اعتماد پیش از خودمختاری",exact:true})).toBeVisible();
+  await next(page).click();
+  await expect(page.getByRole("main",{name:"Conclusion"})).toBeVisible();
+  await expect(next(page)).toBeDisabled();
+});

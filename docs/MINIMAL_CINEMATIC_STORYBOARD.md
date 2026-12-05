@@ -111,3 +111,7 @@ Page 43: Q&A / full live laboratory. Existing inspect view, detailed code, full 
 ## Sources and scope governance
 
 Use existing official research and license register in HISTORY_MEDIA_AND_FUTURE_AI.md, PRODUCT_RESEARCH.md, ALGORITHM_TEACHING_EXPANSION.md and PRESENTATION_EXCELLENCE_ROADMAP.md; verify new claims against primary sources and actual code before implementation. This blueprint controls page allocation and visual composition, not a claim that existing products use the named proprietary algorithms or that CleanMind already implements every technique. Proposed new experiments and media remain outstanding. Issue #30 is the acceptance tracker. Preserve other active PRs and existing tested baseline. No release without physical rehearsal and owner approval.
+
+## Canonical owner-approved structure
+
+[FINAL_PRESENTATION_STRUCTURE.md](FINAL_PRESENTATION_STRUCTURE.md) supersedes previous narrative order and speaker allocations. 30 thematic blocks, including optional Q&A; flexible lightweight physical pages, 6/18/6 minutes proposed. The owner presents all technical sections. The earlier 42-page matrix remains a design inventory, not a rigid requirement. Agenda immediately after opening. Use role labels until names are explicitly assigned. No spoken script until software acceptance.
