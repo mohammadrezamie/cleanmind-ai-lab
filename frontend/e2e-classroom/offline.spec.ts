@@ -40,9 +40,15 @@ test("prepared production deck uses only local resources and real Python",async 
   await page.getByRole("button",{name:"Mathematics",exact:true}).click();
   await expect(page.getByLabel("Mathematical formula")).toHaveCSS("direction","ltr");
   await expect(page.getByLabel("Measured Python values")).toBeVisible();
+  await page.getByRole("button",{name:"Manhattan heuristic",exact:true}).click();
+  await expect(page.getByLabel("Mathematical formula")).toContainText("h(n)");
   await expect(page.locator(".lesson-tick b")).toHaveText("1");
   await page.getByRole("button",{name:"Related Python code"}).click();
   await expect(source.locator("[data-highlight=true]")).toHaveCount(1);
+  await page.getByRole("button",{name:"Mathematics",exact:true}).click();
+  await expect(page.getByRole("button",{name:"Manhattan heuristic",exact:true})).toHaveAttribute("aria-pressed","true");
+  await expect(page.getByLabel("Mathematical formula")).toContainText("h(n)");
+  await expect(page.locator(".lesson-tick b")).toHaveText("1");
   await page.getByRole("button",{name:"Live map",exact:true}).click();
   await expect(page.locator(".lesson-tick b")).toHaveText("1");
   await page.getByRole("button",{name:"Step",exact:true}).click();
