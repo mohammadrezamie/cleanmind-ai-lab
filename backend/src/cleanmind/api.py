@@ -9,7 +9,7 @@ from dataclasses import replace
 from typing import Literal
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 
 from cleanmind.battery import battery_decision
@@ -295,6 +295,17 @@ async def create_session(request: CreateSessionRequest) -> dict[str, object]:
     return {"session_id": session_id, "snapshot": ordered_snapshot(session_id, engine.snapshot())}
 
 
+@app.delete("/api/sessions/{session_id}", status_code=204)
+async def dispose_session(session_id: str) -> Response:
+    """Idempotently release a client-owned simulation and its sequence state."""
+    engine = SESSIONS.pop(session_id, None)
+    if engine is not None:
+        engine.pause()
+    SEQUENCES.pop(session_id, None)
+    # The streaming coroutine releases its own active marker in finally.
+    return Response(status_code=204)
+
+
 @app.get("/api/sessions/{session_id}")
 async def session_snapshot(session_id: str) -> dict[str, object]:
     """Return the latest state of a simulation session."""
@@ -336,14 +347,16 @@ async def session_stream(websocket: WebSocket, session_id: str) -> None:
     ACTIVE_STREAMS.add(session_id)
     try:
         await websocket.accept()
-        while True:
+        while SESSIONS.get(session_id) is engine:
             if engine.snapshot()["running"]:
                 snapshot = engine.step(0.1)
             else:
                 snapshot = engine.snapshot()
             await websocket.send_json(ordered_snapshot(session_id, snapshot))
             await asyncio.sleep(0.1)
+        await websocket.close(code=1000)
     except WebSocketDisconnect:
         return
     finally:
+        engine.pause()
         ACTIVE_STREAMS.discard(session_id)

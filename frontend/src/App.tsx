@@ -16,7 +16,7 @@ import {
 import RoomScene from "./components/RoomScene";
 import OccupancyMap from "./components/OccupancyMap";
 import PythonEditor from "./components/PythonEditor";
-import { connectSessionStream, createSession, fetchAlgorithmSource, sendCommand } from "./api";
+import { connectSessionStream, createSession, disposeSession, fetchAlgorithmSource, sendCommand } from "./api";
 import type { AlgorithmSource, SimulationCommand, SimulationSnapshot } from "./types";
 
 function Metric({
@@ -52,26 +52,28 @@ export default function App() {
   useEffect(() => {
     let disposed = false;
     let socket: WebSocket | null = null;
+    let id: string | null = null;
 
     async function initialize() {
       try {
-        const [session, algorithmSource] = await Promise.all([
-          createSession(7),
-          fetchAlgorithmSource()
-        ]);
+        const session = await createSession(7);
+        id = session.session_id;
+        if (disposed) { void disposeSession(id).catch(() => undefined); return; }
+        const algorithmSource = await fetchAlgorithmSource();
         if (disposed) return;
         setSessionId(session.session_id);
         setSnapshot(session.snapshot);
         setSource(algorithmSource);
         socket = connectSessionStream(
           session.session_id,
-          (nextSnapshot) => setSnapshot((previous) =>
-            !previous || nextSnapshot.sequence > previous.sequence ? nextSnapshot : previous),
-          () => setConnected(false)
+          (nextSnapshot) => { if (!disposed) setSnapshot((previous) =>
+            !previous || nextSnapshot.sequence > previous.sequence ? nextSnapshot : previous); },
+          () => { if (!disposed) setConnected(false); }
         );
-        socket.onopen = () => setConnected(true);
-        socket.onclose = () => setConnected(false);
+        socket.onopen = () => { if (!disposed) setConnected(true); };
+        socket.onclose = () => { if (!disposed) setConnected(false); };
       } catch (reason) {
+        if (id) void disposeSession(id).catch(() => undefined);
         if (!disposed) {
           setError(reason instanceof Error ? reason.message : "Could not initialize the lab");
         }
@@ -82,6 +84,7 @@ export default function App() {
     return () => {
       disposed = true;
       socket?.close();
+      if (id) void disposeSession(id).catch(() => undefined);
     };
   }, []);
 

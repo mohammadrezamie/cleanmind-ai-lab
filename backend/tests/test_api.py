@@ -318,3 +318,31 @@ def test_range_telemetry_reports_actual_sensor_configuration() -> None:
     assert stepped.status_code == 200
     assert stepped.json()["sensors"]["range_config"] == initial
     assert initial["beam_count"] == 180
+
+
+def test_dispose_session_is_idempotent_and_releases_sequence_state() -> None:
+    from cleanmind.api import SEQUENCES, SESSIONS
+
+    created = client.post("/api/sessions", json={"room_layout": "apartment"}).json()
+    sid = created["session_id"]
+    path = "/api/sessions/" + sid
+    engine = SESSIONS[sid]
+    assert client.post(path + "/commands", json={"command": "start"}).status_code == 200
+    assert client.delete(path).status_code == 204
+    assert sid not in SESSIONS
+    assert sid not in SEQUENCES
+    assert not engine.snapshot()["running"]
+    assert client.get(path).status_code == 404
+    assert client.post(path + "/commands", json={"command": "single_step"}).status_code == 404
+    assert client.delete(path).status_code == 204
+
+
+def test_repeated_create_dispose_does_not_accumulate_engines() -> None:
+    from cleanmind.api import SEQUENCES, SESSIONS
+
+    engines, sequences = set(SESSIONS), set(SEQUENCES)
+    for index in range(24):
+        created = client.post("/api/sessions", json={"seed": index}).json()
+        assert client.delete("/api/sessions/" + created["session_id"]).status_code == 204
+    assert set(SESSIONS) == engines
+    assert set(SEQUENCES) == sequences

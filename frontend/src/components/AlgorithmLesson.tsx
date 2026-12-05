@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import RoomScene from "./RoomScene";
 import PythonEditor from "./PythonEditor";
 import MathExplorer, { formulaNote } from "./MathExplorer";
-import { connectSessionStream, createSession, fetchAlgorithmSource, sendCommand } from "../api";
+import { connectSessionStream, createSession, disposeSession, fetchAlgorithmSource, sendCommand } from "../api";
 import type { AlgorithmSource, SimulationCommand, SimulationSnapshot } from "../types";
 import type { Lesson } from "../algorithmChapters";
 
@@ -51,7 +51,7 @@ export default function AlgorithmLesson({ lesson, number, guidedStep }: { lesson
       try {
         const created = await createSession(7, lesson.initialBattery ?? 100, lesson.movingCart ?? false);
         id = created.session_id;
-        if (disposed) return;
+        if (disposed) { void disposeSession(id).catch(() => undefined); return; }
         const [code, state] = await Promise.all([
           fetchAlgorithmSource(lesson.id),
           sendCommand(id, lesson.prepare, { target: [10, 5] })
@@ -61,13 +61,13 @@ export default function AlgorithmLesson({ lesson, number, guidedStep }: { lesson
         socket = connectSessionStream(id, next => { if (!disposed) accept(next); }, () => { if (!disposed) setConnected(false); });
         socket.onopen = () => { if (!disposed) setConnected(true); };
         socket.onclose = () => { if (!disposed) setConnected(false); };
-      } catch (reason) { if (!disposed) setError(reason instanceof Error ? reason.message : "Could not load Python"); }
+      } catch (reason) { if (id) void disposeSession(id).catch(() => undefined); if (!disposed) setError(reason instanceof Error ? reason.message : "Could not load Python"); }
     }
     void init();
     return () => {
       disposed = true;
       socket?.close();
-      if (id) void sendCommand(id, "pause").catch(() => undefined);
+      if (id) void disposeSession(id).catch(() => undefined);
     };
   }, [lesson]);
   async function command(name: SimulationCommand) {
