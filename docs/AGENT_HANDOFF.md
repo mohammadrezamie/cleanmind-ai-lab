@@ -141,3 +141,7 @@ The approved assignment is design and simulation of a smart vacuum cleaner. [FIN
 ## Visual identity checkpoint
 
 PR #33 merged with all five exact-head workflows green. New palette candidate follows docs/VISUAL_IDENTITY.md: navy, ivory, blue, warm amber, restrained chapter accents, independent data colors, larger hero and warmer furniture. Await exact-head CI and screenshots; not a full room redesign. PR #32 backend tournament passed all five on its earlier base; reconcile before merge.
+
+## Integrated classroom candidate
+
+Main 7ee5dedb includes #37 (all five checks passed) and #34. Integrated branch carries the verified #35 route tournament with both the #37 home API and the original visual/home browser tests retained, plus #36 diagnostic launch and corrected port test. All combined changes need exact-head CI, screenshot inspection and physical target-device launch. Keep #35/#36 open until integration passes; do not close unrelated branches. See docs/TECHNOLOGY_POLICY.md for the owner's latest explicit technology policy. No stable release claim.

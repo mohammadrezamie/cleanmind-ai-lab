@@ -89,7 +89,7 @@ The [owner-approved experience and storyboard](docs/PRESENTATION_EXPERIENCE.md) 
 
 ### Classroom presentation sequence
 
-The development storyboard has 19 core chapters (30 minutes planned) and two optional appendix views. The chapter overview groups slides by presenter role; /?view=lab still opens the full lab. The final live simulation follows the conclusion, then the grouped references end the presentation. PR #33 passed all five exact-head workflows. Projector and offline rehearsal remain release gates. See [final structure](docs/FINAL_PRESENTATION_STRUCTURE.md) and [final live simulation](docs/FINAL_LIVE_SIMULATION.md).
+The development storyboard has 20 core chapters (30 minutes planned) and two optional appendix views. The chapter overview groups slides by presenter role; /?view=lab still opens the full lab. The final live simulation follows the conclusion, then the grouped references end the presentation. PR #33 passed all five exact-head workflows. Projector and offline rehearsal remain release gates. See [final structure](docs/FINAL_PRESENTATION_STRUCTURE.md) and [final live simulation](docs/FINAL_LIVE_SIMULATION.md).
 
 ## Prepared classroom launch (development)
 
@@ -97,8 +97,12 @@ On Windows, run `scripts/prepare-classroom.ps1` once online to install dependenc
 
 ## Windows x64 portable classroom (release candidate)
 
-The Windows Portable Package workflow builds an unsigned PyInstaller onedir package from the exact current revision. Extract the entire ZIP, keep `_internal` beside `CleanMind.exe`, then double-click the EXE. The default browser opens the guided deck on loopback. Python and Node are not required on the target machine. Successful Windows runs publish the tested ZIP and SHA-256 checksum as Actions artifacts. This candidate is not a stable release until verified on the latest revision and rehearsed on the target laptop. See [portable instructions](packaging/PORTABLE_README.txt).
+The Windows Portable Package workflow builds an unsigned PyInstaller onedir package from the exact current revision. Extract the entire ZIP, keep `_internal` beside `CleanMind.exe`, then double-click the EXE. The default browser opens the guided deck on loopback. If port 8000 is occupied, the launcher selects an available loopback port. If startup fails, use DIAGNOSE.cmd and the log at %LOCALAPPDATA%/CleanMind/Logs/startup.log. See [launch reliability](docs/PORTABLE_LAUNCH_RELIABILITY.md). Python and Node are not required on the target machine. Successful Windows runs publish the tested ZIP and SHA-256 checksum as Actions artifacts. This candidate is not a stable release until verified on the latest revision and rehearsed on the target laptop. See [portable instructions](packaging/PORTABLE_README.txt).
 
 ## Visual identity
 
 See [visual identity](docs/VISUAL_IDENTITY.md) for the new editorial palette, separate data semantics, framing and acceptance criteria. The room material update is not the final Iranian-inspired interior design.
+
+## Integrated classroom candidate
+
+The Iranian-inspired L-shaped environment is selectable in the final lab. The route tournament compares actual A* and Dijkstra expansion traces and measured costs on matched grids. The combined Windows bundle must pass the original package checks plus irregular-home, route-search and port-fallback checks. This candidate is not a stable release; the owner's physical Windows double-click and offline rehearsal remain required. See [home geometry](docs/IRANIAN_HOME_SCENARIO.md), [route tournament](docs/ROUTE_TOURNAMENT_ARENA.md) and [technology policy](docs/TECHNOLOGY_POLICY.md).

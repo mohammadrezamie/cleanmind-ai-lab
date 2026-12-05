@@ -28,6 +28,7 @@ try {
     $bundle = Join-Path $root "portable-dist/CleanMind"
     Copy-Item LICENSE (Join-Path $bundle "LICENSE.txt")
     Copy-Item packaging/PORTABLE_README.txt (Join-Path $bundle "START HERE.txt")
+    Copy-Item packaging/DIAGNOSE.cmd (Join-Path $bundle "DIAGNOSE.cmd")
     python packaging/collect_notices.py $bundle
     if ($LASTEXITCODE -ne 0) { throw "Notice collection failed." }
 } finally { Pop-Location }
