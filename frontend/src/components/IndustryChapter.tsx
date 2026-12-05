@@ -8,8 +8,9 @@ const examples: {name:string; label:string; fact:string; connection:string; sour
   {name:"Dyson 360 Vis Nav",label:"Visual SLAM / Dust sensing",fact:"طبق توضیح سازنده، سیستم دید ۳۶۰ درجه و SLAM برای نقشه‌سازی و سنسور Piezo برای تشخیص گردوغبار به کار می‌روند.",connection:"موقعیت‌یابی بصری و تشخیص آلودگی فراتر از مدل ساده سنسور فاصله CleanMind هستند.",source:"Dyson · official technology introduction",url:"https://www.dyson.com/discover/innovation/new-machines/dyson-launches-most-powerful-robot-vacuum",part:"board"},
   {name:"ECOVACS DEEBOT X2 OMNI",label:"Multiple sensing modalities",fact:"سازنده Dual-Laser LiDAR و AIVI 3D 2.0 را برای مسیریابی و اجتناب از موانع معرفی می‌کند.",connection:"ترکیب اطلاعات سنسورها و تصمیم‌گیری در محیط پیچیده؛ پیاده‌سازی داخلی این محصول را بازسازی نکرده‌ایم.",source:"ECOVACS · official X2 OMNI technology page",url:"https://www.ecovacs.com/us/campaign/deebot-x2",part:"lidar"}
 ];
-export default function IndustryChapter(){
-  const [index,setIndex]=useState(0);
+export default function IndustryChapter({guidedStep}:{guidedStep?:number} = {}){
+  const [manualIndex,setIndex]=useState(0);
+  const index=guidedStep??manualIndex;
   const item=examples[index];
   return <main className="deck-stage industry-stage" aria-label="Real-world evolution">
     <p className="deck-kicker">INDUSTRY / SOURCED EXAMPLES</p>
@@ -24,7 +25,7 @@ export default function IndustryChapter(){
           <a href={item.url} target="_blank" rel="noreferrer">{item.source} ↗</a>
         </article>
       </section>
-      <section><div className="industry-model"><RobotReveal progress={0.75} selected={item.part}/></div>
+      <section><div className="industry-model"><RobotReveal guided={guidedStep!==undefined} progress={0.75} selected={item.part}/></div>
         <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"مدل سه‌بعدی عمومی و مفهومی است؛ شکل واقعی محصول انتخاب‌شده یا کالبدشکافی آن نیست."}/></p></section>
     </div>
     <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={"این نمونه‌ها برای شناخت فناوری انتخاب شده‌اند، نه رتبه‌بندی بازار. ادعاهای سازنده را از الگوریتم‌های واقعی Python پروژه جدا نگه می‌داریم؛ جزئیات اختصاصی محصولات معلوم نیست. منابع برای مطالعه اختیاری‌اند و محتوا بدون اینترنت قابل مشاهده است."}/></p>

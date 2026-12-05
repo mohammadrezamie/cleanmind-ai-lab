@@ -251,3 +251,107 @@
 /* RTL reading order: explanation/controls right, dominant visual or source left. */
 .presentation-root .lesson-inspector,.presentation-root .perception-inspector {text-align:right;}
 .presentation-root .python-editor {direction:ltr;text-align:left;}
+
+
+/* Guided classroom surface: fixed 1920 x 1080 logical canvas, uniformly scaled
+   to fit the physical screen. Only the optional inspection/lab view scrolls. */
+body:has(.guided-deck) {margin:0;overflow:hidden;background:#080e12;}
+.presentation-root.guided-deck {position:fixed;left:50%;top:50%;width:1920px;height:1080px;min-height:0;max-height:none;overflow:hidden;transform-origin:center;box-sizing:border-box;}
+.guided-deck > .deck-header,.guided-deck > .deck-footer {flex:0 0 64px;box-sizing:border-box;padding:10px 52px;position:static;flex-wrap:nowrap;}
+.guided-deck > .deck-stage {flex:1 1 0;min-height:0;min-width:0;padding:24px 64px;box-sizing:border-box;}
+.guided-deck > .deck-stage h1 {font-size:64px;line-height:1.04;margin:8px 0 18px;letter-spacing:-.045em;}
+.guided-deck .deck-kicker,.guided-deck .visual-index {display:none;}
+.guided-deck .deck-fa {font-size:32px;margin-bottom:16px;}
+.guided-deck .deck-lead {font-size:24px;line-height:1.65;margin-bottom:24px;}
+.guided-deck .deck-credits {grid-template-columns:1fr 1fr;font-size:23px;margin-bottom:0;}
+.guided-deck .deck-small {font-size:17px;margin-top:12px;}
+.guided-deck .deck-header-actions {flex-wrap:nowrap;}
+.guided-deck .deck-header-actions > button:not([aria-label="Toggle fullscreen"]):not([aria-label="Open chapter overview"]) {display:none;}
+.guided-deck .deck-header .deck-course {display:block;font-size:19px;}
+.guided-deck .deck-footer nav {display:none;}
+.guided-deck .deck-footer .chapter-count {display:block;font-size:20px;}
+.guided-step-count {font:18px var(--mono);direction:ltr;color:#a7e2d3;}
+.guided-deck .deck-header .deck-button,.guided-deck .deck-footer .deck-button {font-size:20px;padding:8px 20px;}
+.guided-deck .reveal-stage {grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:38px;align-items:center;}
+.guided-deck .reveal-stage h1 {font-size:94px;}
+.guided-deck .robot-reveal {height:660px;}
+.guided-deck .part-description {font-size:30px;}
+.guided-deck .part-description p {font-size:28px;line-height:1.7;}
+.guided-deck :is(.reveal-controls,.part-list,.reveal-copy>.deck-primary,.industry-tabs,.lesson-tabs,.lesson-notes,.lesson-target,.room-view-controls,.ide-actions,.battle-settings,.perception-slider,.math-select) {display:none;}
+.guided-deck .lesson-toolbar>button,.guided-deck .perception-inspector>button {display:none;}
+.guided-deck .lesson-toolbar {margin:8px 0;min-height:22px;}
+.guided-deck .lesson-tick {font-size:18px;}
+.guided-deck .lesson-subtitle {font-size:28px;line-height:1.45;margin:0 0 20px;}
+.guided-deck .lesson-grid {grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:34px;}
+.guided-deck .lesson-scene {height:480px;}
+.guided-deck .lesson-map {max-height:350px;}
+.guided-deck .lesson-takeaway {font-size:27px;line-height:1.55;}
+.guided-deck .lesson-detail,.guided-deck .lesson-limit {font-size:20px;line-height:1.6;margin:8px 0;}
+.guided-deck .lesson-result {font-size:19px;line-height:1.4;}
+.guided-deck .lesson-metrics strong {font-size:30px;}
+.guided-deck .lesson-metrics small {font-size:17px;}
+.guided-deck .lesson-battery {padding:8px;margin:6px 0;}
+.guided-deck .lesson-battery p {font-size:15px;margin:4px 0;}
+.guided-deck .guided-theory .lesson-subtitle,.guided-deck .guided-theory .lesson-takeaway,.guided-deck .guided-theory .lesson-battery,.guided-deck .guided-theory .lesson-metrics {display:none;}
+.guided-deck .guided-formula-title {font-size:30px;text-align:right;margin:4px 0;}
+.guided-deck .math-formula {font-size:31px;line-height:1.5;padding:20px;}
+.guided-deck .math-example p,.guided-deck .math-live p {font-size:23px;}
+.guided-deck .math-example small,.guided-deck .math-live small {font-size:15px;}
+.guided-deck .python-editor .ide-scroll {height:550px;max-height:none;font-size:23px!important;line-height:1.55;}
+.guided-deck .python-editor .ide-topbar {min-height:42px;}
+.guided-deck .python-editor :is(.ide-file-tab,.ide-breadcrumb,.ide-status) {font-size:16px;}
+.guided-deck .industry-layout,.guided-deck .perception-layout,.guided-deck .localization-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;}
+.guided-deck .industry-model {height:480px;}
+.guided-deck .industry-fact h2,.guided-deck .localization-grid h2 {font-size:40px;}
+.guided-deck .industry-fact p[lang=fa] {font-size:28px;line-height:1.7;}
+.guided-deck .perception-readout strong {font-size:48px;}
+.guided-deck .perception-readout span,.guided-deck .perception-readout small {font-size:19px;}
+.guided-deck .battle-grid,.guided-deck .battle-summary {grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
+.guided-deck .battle-scene {height:320px;}
+.guided-deck .battle-metrics {grid-template-columns:repeat(4,minmax(0,1fr));margin:6px 0;}
+.guided-deck .battle-metrics dt,.guided-deck .battle-metrics dd {font-size:16px;}
+.guided-deck .battle-playback :is(button,input) {display:none;}
+.guided-deck .battle-chart {max-height:116px;}
+.guided-deck .battle-summary h2 {font-size:20px;margin:3px 0;}
+.guided-deck .battle-summary p {font-size:17px;}
+.guided-deck .conclusion-layout {grid-template-columns:1.15fr 1fr;}
+.guided-deck .conclusion-findings {font-size:26px;}
+.guided-deck .deck-overview {max-height:88vh;}
+
+
+/* Dense live missions reserve space for battery and supervisor measurements.
+   The final benchmark step replaces the rooms with a readable results chart. */
+.guided-deck .guided-mission:not(.guided-theory) .lesson-scene {height:365px;}
+.guided-deck .guided-mission .battery-readout strong {font-size:30px;}
+.guided-deck .guided-mission .lesson-metrics div {padding:8px;}
+.guided-deck .guided-code-note {border-inline-start:2px solid #8dd9ca;padding-inline-start:12px;}
+.guided-deck .guided-theory .math-explorer {gap:8px;}
+.guided-deck .guided-theory .math-example,.guided-deck .guided-theory .math-live {padding:9px 14px;}
+.guided-deck .battle-run h2 {font-size:28px;}
+.guided-deck .battle-protocol,.guided-deck .battle-playback output {font-size:18px;}
+.guided-deck .battle-coverage strong,.guided-deck .battle-delta {font-size:40px;}
+.guided-deck .guided-battle-results .battle-chart {max-height:300px;}
+.guided-deck .guided-battle-results .battle-summary h2 {font-size:28px;}
+.guided-deck .guided-battle-results .battle-metrics dt,.guided-deck .guided-battle-results .battle-metrics dd {font-size:21px;}
+.guided-deck .guided-battle-results .battle-metrics div {padding:12px;}
+.guided-deck .deck-overview {width:1050px;max-width:90vw;max-height:88dvh;}
+
+/* Measured overflow regressions: keep a full source pane and all final metrics
+   within the fixed slide, rather than clipping or shrinking the entire deck. */
+.guided-deck .perception-stage .lesson-scene {height:430px;}
+.guided-deck .guided-perception-source .python-editor .ide-scroll {height:465px;}
+.guided-deck .perception-stage .perception-readout {padding:8px 0;gap:4px;}
+.guided-deck .perception-stage .math-formula {padding:14px 18px;}
+.guided-deck .battle-stage .battle-playback {margin:6px 0;}
+.guided-deck .battle-stage .battle-protocol {margin:6px 0;}
+.guided-deck .battle-stage:not(.guided-battle-results) .battle-scene {height:300px;}
+.guided-deck .guided-battle-results .battle-chart {max-height:180px;}
+.guided-deck .guided-battle-results .battle-metrics div {padding:8px;}
+.guided-deck .guided-battle-results .battle-summary {padding-top:6px;}
+.guided-deck .guided-battle-results .battle-coverage {margin:6px 0;}
+.guided-deck .guided-battle-results .battle-run {padding-top:6px;}
+
+/* Match the physical visual-left, narrative-right classroom composition. */
+.guided-deck .localization-grid > section {grid-column:1;grid-row:1;}
+.guided-deck .localization-grid > .localization-diagram {grid-column:2;grid-row:1;}
+.guided-deck .localization-grid .lesson-takeaway {font-size:28px;}

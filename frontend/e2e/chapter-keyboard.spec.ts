@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("chapter controls keep presenter keys working without taking keys from the slide", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/?view=inspect");
   const nav = page.getByRole("navigation", { name: "Presentation chapters" });
   const opening = nav.getByRole("button", { name: "Opening", exact: true });
   const anatomy = nav.getByRole("button", { name: "Robot anatomy", exact: true });

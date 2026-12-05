@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("opening automatically separates and reassembles the robot", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?view=inspect");
   await expect(page.getByRole("heading", { name: "Intelligence in motion." })).toBeVisible();
   await expect(page.locator(".robot-reveal canvas")).toBeVisible();
   const separation = page.getByLabel("Part separation");
@@ -16,7 +16,7 @@ test("opening automatically separates and reassembles the robot", async ({ page 
 
 test("reduced motion, component selection and slide navigation", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/?view=inspect");
   await expect(page.getByLabel("Assembly state")).toHaveText("Assembled");
   await expect(page.getByRole("button", { name: "Replay reveal" })).toBeDisabled();
   await page.keyboard.press("ArrowLeft");
@@ -41,7 +41,7 @@ test("opening shows exact Persian credits and locally loaded fonts", async ({ pa
     if (/^https?:/.test(request.url()) && !request.url().startsWith("http://127.0.0.1:")) external.push(request.url());
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/?view=inspect");
   const credits = page.getByLabel("Presentation credits");
   for (const name of ["سید محمدرضا میرعمادی", "سید مهراد میرعمادی", "ابوالفضل نظر", "دکتر فاطمه سعادت"]) {
     await expect(credits.getByText(name, { exact: true })).toBeVisible();
@@ -59,7 +59,7 @@ test("opening shows exact Persian credits and locally loaded fonts", async ({ pa
 
 test("technical terms retain English names with Persian explanations", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/?view=inspect");
   await page.getByRole("button", { name: "Open technical glossary" }).click();
   const glossary = page.getByRole("dialog");
   await expect(glossary).toBeVisible();
@@ -74,7 +74,7 @@ test("technical terms retain English names with Persian explanations", async ({ 
 
 test("five algorithm chapters use the real Python source and independent experiments", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/?view=inspect");
   const nav = page.getByRole("navigation", { name: "Presentation chapters" });
   const chapters = [
     ["Reactive Navigation", "def _baseline_command", "front_clearance = min("],
@@ -103,7 +103,7 @@ test("five algorithm chapters use the real Python source and independent experim
 
 test("A-star lesson shows an actual route and rejects a blocked endpoint", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/?view=inspect");
   await page.getByRole("navigation", { name: "Presentation chapters" }).getByRole("button", { name: "A* Search", exact: true }).click();
   await expect(page.getByLabel("Lesson telemetry")).toContainText("Route: found");
   await page.getByLabel("Lesson target column").fill("39");
@@ -115,7 +115,7 @@ test("A-star lesson shows an actual route and rejects a blocked endpoint", async
 
 test("mathematics connects every algorithm to source and measured telemetry", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/?view=inspect");
   const nav = page.getByRole("navigation", { name: "Presentation chapters" });
   for (const title of ["Reactive Navigation", "Occupancy Grid Mapping", "Coverage Path Planning", "A* Search", "Dynamic Window Approach"]) {
     await nav.getByRole("button", { name: title, exact: true }).click();
@@ -141,7 +141,7 @@ test("mathematics connects every algorithm to source and measured telemetry", as
 
 test("battery lesson displays real return plan and math", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/?view=inspect");
   await page.getByRole("navigation", { name: "Presentation chapters" }).getByRole("button", { name: "Battery-Aware Mission Planning", exact: true }).click();
   await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
   const battery = page.getByLabel("Battery mission status");
@@ -161,7 +161,7 @@ test("battery lesson displays real return plan and math", async ({ page }) => {
 
 test("integrated mission uses moving cart, battery and actual supervisor source", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/?view=inspect");
   await page.getByRole("navigation", { name: "Presentation chapters" }).getByRole("button", { name: "Integrated Autonomous Mission", exact: true }).click();
   await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
   await expect(page.getByLabel("Battery mission status")).toContainText("19.0%");
@@ -177,7 +177,7 @@ test("integrated mission uses moving cart, battery and actual supervisor source"
 
 test("Algorithm Battle replays measured Python comparison at a common clock", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/?view=inspect");
   await page.getByRole("navigation", { name: "Presentation chapters" }).getByRole("button", { name: "Algorithm Battle", exact: true }).click();
   await page.getByLabel("Benchmark duration").selectOption("5");
   const response = page.waitForResponse(r=>r.url().endsWith("/api/benchmark") && r.ok());
@@ -196,7 +196,7 @@ test("Algorithm Battle replays measured Python comparison at a common clock", as
 
 test("industry, perception and localization chapters distinguish evidence from concepts", async ({page})=>{
   await page.emulateMedia({reducedMotion:"reduce"});
-  await page.goto("/");
+  await page.goto("/?view=inspect");
   const nav=page.getByRole("navigation",{name:"Presentation chapters"});
   await nav.getByRole("button",{name:"Real-world evolution",exact:true}).click();
   await page.getByRole("button",{name:"Dyson 360 Vis Nav",exact:true}).click();
@@ -220,7 +220,7 @@ test("industry, perception and localization chapters distinguish evidence from c
 
 test("canonical storyboard, overview and conclusion separate optional appendix", async ({page})=>{
   await page.emulateMedia({reducedMotion:"reduce"});
-  await page.goto("/");
+  await page.goto("/?view=inspect");
   const nav=page.getByRole("navigation",{name:"Presentation chapters"});
   const names=["Opening","Real-world evolution","Robot anatomy","Perception","Occupancy Grid Mapping","Localization and SLAM","Reactive Navigation","Coverage Path Planning","A* Search","Dynamic Window Approach","Battery-Aware Mission Planning","Integrated Autonomous Mission","Algorithm Battle","Conclusion","Intelligence loop","Live laboratory"];
   await expect(nav.getByRole("button")).toHaveCount(names.length);
@@ -242,7 +242,7 @@ test("canonical storyboard, overview and conclusion separate optional appendix",
 test("studio scene switches between 3D and measured 2D without resetting Python", async ({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1440,height:900});
-  await page.goto("/");
+  await page.goto("/?view=inspect");
   await expect(page.locator(".robot-reveal canvas")).toBeVisible();
   await page.getByRole("button",{name:"Explode",exact:true}).click();
   await expect(page.getByLabel("Assembly state")).toHaveText("Exploded");
@@ -271,7 +271,7 @@ test("studio scene switches between 3D and measured 2D without resetting Python"
 test("projector layout exposes goal controls and isolates A-star in Persian", async ({page})=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1440,height:900});
-  await page.goto("/");
+  await page.goto("/?view=inspect");
   await page.getByRole("navigation",{name:"Presentation chapters"}).getByRole("button",{name:"A* Search",exact:true}).click();
   await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
   await expect(page.locator(".lesson-takeaway bdi").first()).toHaveText("A*");
@@ -286,7 +286,7 @@ test("projector layout exposes goal controls and isolates A-star in Persian", as
 test("Persian direction stays right-aligned and technical content stays LTR throughout the deck", async ({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1440,height:900});
-  await page.goto("/");
+  await page.goto("/?view=inspect");
   const nav=page.getByRole("navigation",{name:"Presentation chapters"});
   await expect(page.getByLabel("Presentation credits")).toHaveCSS("direction","rtl");
   await expect(page.getByLabel("Presentation credits")).toHaveCSS("text-align","right");
@@ -327,7 +327,7 @@ test("Persian direction stays right-aligned and technical content stays LTR thro
 test("Persian-first deck places slide order and navigation from right to left",async ({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1440,height:900});
-  await page.goto("/");
+  await page.goto("/?view=inspect");
   const root=page.locator(".presentation-root");
   await expect(root).toHaveAttribute("lang","fa");
   await expect(root).toHaveCSS("direction","rtl");
@@ -361,7 +361,7 @@ test("Persian-first deck places slide order and navigation from right to left",a
 test("IDE source view preserves exact Python, real line numbers and presenter controls",async ({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1440,height:900});
-  await page.goto("/");
+  await page.goto("/?view=inspect");
   const nav=page.getByRole("navigation",{name:"Presentation chapters"});
   const response=page.waitForResponse(r=>r.url().endsWith("/api/algorithms/astar/source")&&r.ok());
   await nav.getByRole("button",{name:"A* Search",exact:true}).click();

@@ -1,0 +1,129 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const next = (page:Page)=>page.getByRole("button",{name:"بعدی",exact:true});
+const previous = (page:Page)=>page.getByRole("button",{name:"قبلی",exact:true});
+async function jump(page:Page,name:RegExp){
+  await page.getByRole("button",{name:"Open chapter overview"}).click();
+  await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name}).click();
+}
+async function fit(page:Page){
+  const root=page.locator(".guided-deck");
+  await expect(root).toBeVisible();
+  const viewport=page.viewportSize()!;
+  const scale=Math.min(viewport.width/1920,viewport.height/1080);
+  // A viewport resize event and React's scale update are asynchronous.
+  // Wait for the exact expected canvas size, not merely a visible element.
+  await expect.poll(async()=>{
+    const bounds=await root.boundingBox();
+    return bounds?Math.max(Math.abs(bounds.width-1920*scale),Math.abs(bounds.height-1080*scale)):Infinity;
+  }).toBeLessThanOrEqual(1);
+  const bounds=await root.boundingBox();
+  expect(bounds!.width/bounds!.height).toBeCloseTo(16/9,3);
+  expect(bounds!.width).toBeLessThanOrEqual(viewport.width+1);
+  expect(bounds!.height).toBeLessThanOrEqual(viewport.height+1);
+  await expect.poll(()=>page.locator(".guided-deck > .deck-stage").evaluate(el=>Math.max(el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth))).toBeLessThanOrEqual(1);
+  const stage=await page.locator(".guided-deck > .deck-stage").boundingBox();
+  const footer=await page.locator(".deck-footer").boundingBox();
+  expect(stage!.y+stage!.height).toBeLessThanOrEqual(footer!.y+1);
+  expect(await page.evaluate(()=>window.scrollY)).toBe(0);
+}
+test("guided Next and Previous reveal content before changing slides",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await fit(page);
+  await expect(page.getByRole("button",{name:"Explode",exact:true})).toBeHidden();
+  await next(page).click();
+  const step=page.getByLabel("Slide step");
+  await expect(step).toHaveText("1 / 4");
+  await expect(page.getByRole("heading",{name:"iRobot Roomba"})).toBeVisible();
+  await next(page).click();
+  await expect(step).toHaveText("2 / 4");
+  await expect(page.getByRole("heading",{name:"Roborock Q5 Pro"})).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(step).toHaveText("1 / 4");
+  for(let n=0;n<3;n++)await next(page).click();
+  await expect(step).toHaveText("4 / 4");
+  await fit(page);
+  await next(page).click();
+  await expect(page.getByRole("main",{name:"Robot anatomy"})).toBeVisible();
+  await expect(page.getByLabel("Slide step")).toContainText("1 /");
+  await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-robot-rendered","true");
+  await page.screenshot({path:testInfo.outputPath("guided-anatomy.png"),animations:"disabled"});
+  await previous(page).click();
+  await expect(step).toHaveText("4 / 4");
+});
+test("guided A-star runs actual Python, then reveals paired math and source",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/");
+  await jump(page,/A\* Search/);
+  await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
+  await expect(page.getByLabel("Slide step")).toHaveText("1 / 5");
+  await expect(page.getByRole("button",{name:"Run",exact:true})).toBeHidden();
+  await next(page).click();
+  await expect(page.getByLabel("Slide step")).toHaveText("2 / 5");
+  await expect.poll(async()=>Number(await page.locator(".lesson-tick b").textContent())).toBeGreaterThan(0);
+  await next(page).click();
+  await expect(page.getByLabel("Mathematical formula")).toContainText("f(n)");
+  const code=page.getByLabel("Actual Python source");
+  await expect(code).toContainText("def astar");
+  await expect(code).toHaveCSS("direction","ltr");
+  await expect(code).toHaveCSS("text-align","left");
+  await expect(code.locator("[data-highlight=true]")).toHaveCount(1);
+  await fit(page);
+  await next(page).click();
+  await expect(page.getByLabel("Mathematical formula")).toContainText("h(n)");
+  await page.setViewportSize({width:1280,height:720});
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-astar-math-source.png"),animations:"disabled"});
+  await previous(page).click();
+  await expect(page.getByLabel("Mathematical formula")).toContainText("f(n)");
+});
+
+
+// Exercise every internal step, not just the first view of each chapter.
+// Each chapter gets its own test budget and a fresh browser session.
+const auditChapters=[
+  ["Opening",1],["Real-world evolution",4],["Robot anatomy",6],["Perception",3],
+  ["Occupancy Grid Mapping",5],["Localization and SLAM",3],["Reactive Navigation",5],
+  ["Coverage Path Planning",5],["A* Search",5],["Dynamic Window Approach",6],
+  ["Battery-Aware Mission Planning",6],["Integrated Autonomous Mission",5],
+  ["Algorithm Battle",3],["Conclusion",1]
+] as const;
+for(const [name,count] of auditChapters){
+  test("guided fit across all steps: "+name,async({page},testInfo)=>{
+    test.setTimeout(120_000);
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.setViewportSize({width:1280,height:720});
+    await page.goto("/");
+    if(name!=="Opening"){
+      await page.getByRole("button",{name:"Open chapter overview"}).click();
+      await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name:new RegExp(name.replace("*","\\*"))}).click();
+    }
+    const stage=page.locator(".guided-deck > .deck-stage");
+    if(await stage.locator(".lesson-engine").count())await expect(stage.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
+    if(name==="Algorithm Battle")await expect(page.getByLabel("Benchmark protocol")).toBeVisible({timeout:60_000});
+    if(name==="Perception")await expect(page.getByLabel("Measured range reading")).toBeVisible();
+    for(let n=0;n<count;n++){
+      await expect(page.getByLabel("Slide step")).toHaveText((n+1)+" / "+count);
+      if(name==="Perception")await expect(page.getByLabel("Measured range reading")).toBeVisible();
+      if(name==="Algorithm Battle"&&n===2){
+        await expect(page.getByRole("img",{name:"Measured coverage over comparison time"})).toBeVisible();
+        await expect(page.getByLabel("Comparison clock")).toHaveText("20 / 20 s");
+        await expect(page.locator(".battle-metrics dt").filter({hasText:"Recovery ticks"})).toHaveCount(2);
+      }
+      try { await fit(page); } catch(error) {
+        await page.screenshot({path:testInfo.outputPath("guided-overflow-"+(n+1)+".png"),animations:"disabled"});
+        const detail=await stage.evaluate(el=>({width:el.clientWidth,height:el.clientHeight,scrollWidth:el.scrollWidth,scrollHeight:el.scrollHeight}));
+        throw new Error(name+" step "+(n+1)+": "+JSON.stringify(detail),{cause:error});
+      }
+      if(n===count-1){
+        if(name==="Opening"||name==="Robot anatomy")await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-robot-rendered","true");
+        await page.screenshot({path:testInfo.outputPath("guided-"+name.replace(/[^a-z0-9]+/gi,"-")+".png"),animations:"disabled"});
+        await page.setViewportSize({width:1920,height:1080});
+        await fit(page);
+      }else await next(page).click();
+    }
+  });
+}

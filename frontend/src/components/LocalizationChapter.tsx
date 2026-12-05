@@ -5,8 +5,8 @@ const topics=[
   {name:"Localization",formula:"p(xₜ | z₁:ₜ, u₁:ₜ, m)",description:"با داشتن نقشه، داده سنسورها و فرمان‌های حرکت، موقعیت و جهت ربات تخمین زده می‌شود.",status:"Concept only · no pose estimator implemented"},
   {name:"SLAM",formula:"p(x₁:ₜ, m | z₁:ₜ, u₁:ₜ)",description:"نقشه و مسیر موقعیت‌های ربات با هم تخمین زده می‌شوند؛ خطای موقعیت و خطای نقشه به یکدیگر وابسته‌اند.",status:"Concept only · not implemented"}
 ];
-export default function LocalizationChapter(){
- const [index,setIndex]=useState(0);const topic=topics[index];
+export default function LocalizationChapter({guidedStep}:{guidedStep?:number} = {}){
+ const [manualIndex,setIndex]=useState(0);const index=guidedStep??manualIndex;const topic=topics[index];
  return <main className="deck-stage localization-stage" aria-label="Mapping localization and SLAM">
   <p className="deck-kicker">ROBOTICS / ESTIMATION CONCEPTS</p><h1 lang="en" dir="ltr">Where <em>am I?</em></h1>
   <div className="industry-tabs">{topics.map((entry,i)=><button className="deck-button" key={entry.name} aria-pressed={index===i} onClick={()=>setIndex(i)}>{entry.name}</button>)}</div>

@@ -28,11 +28,12 @@ function highlightLines(code: string): Segment[][] {
   return lines;
 }
 
-export default function PythonEditor({source, activeLine = -1, label = "Actual Python source", compact = false}: {
+export default function PythonEditor({source, activeLine = -1, label = "Actual Python source", compact = false, guided = false}: {
   source: AlgorithmSource | null;
   activeLine?: number;
   label?: string;
   compact?: boolean;
+  guided?: boolean;
 }) {
   const code = source?.code ?? "";
   const lines = useMemo(() => highlightLines(code), [code]);
@@ -66,7 +67,7 @@ export default function PythonEditor({source, activeLine = -1, label = "Actual P
       </div>
     </header>
     <div className="ide-breadcrumb" title={source?.path}>{source?.path ?? "Waiting for Python source…"}</div>
-    <div className={"lesson-code code-window ide-scroll"+(wrap?" ide-wrap":"")} ref={box} dir="ltr" aria-label={label} tabIndex={0} style={{fontSize:size}}>
+    <div className={"lesson-code code-window ide-scroll"+(wrap||guided?" ide-wrap":"")} ref={box} dir="ltr" aria-label={label} tabIndex={guided?-1:0} style={{fontSize:size}}>
       {source ? lines.map((segments,i)=><div className="ide-line" dir="ltr" key={i} data-highlight={i===activeLine}>
         <span className="ide-line-number" aria-hidden="true">{source.line_start+i}</span>
         <code className="ide-line-text" dir="ltr">{segments.length?segments.map((segment,j)=><span key={j} className={"syntax-"+segment.kind}>{segment.text}</span>):" "}</code>

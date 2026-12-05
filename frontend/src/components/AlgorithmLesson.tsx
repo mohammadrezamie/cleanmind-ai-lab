@@ -2,7 +2,7 @@ import PersianText from "./PersianText";
 import { useEffect, useRef, useState } from "react";
 import RoomScene from "./RoomScene";
 import PythonEditor from "./PythonEditor";
-import MathExplorer from "./MathExplorer";
+import MathExplorer, { formulaNote } from "./MathExplorer";
 import { connectSessionStream, createSession, fetchAlgorithmSource, sendCommand } from "../api";
 import type { AlgorithmSource, SimulationCommand, SimulationSnapshot } from "../types";
 import type { Lesson } from "../algorithmChapters";
@@ -27,7 +27,7 @@ function MapView({ snapshot, target, onTarget }: { snapshot: SimulationSnapshot;
   </svg>;
 }
 
-export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; number: number }) {
+export default function AlgorithmLesson({ lesson, number, guidedStep }: { lesson: Lesson; number: number; guidedStep?: number }) {
   const [snapshot, setSnapshot] = useState<SimulationSnapshot | null>(null);
   const [source, setSource] = useState<AlgorithmSource | null>(null);
   const [session, setSession] = useState<string | null>(null);
@@ -35,7 +35,10 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [target, setTarget] = useState<Cell>([10, 5]);
-  const [tab, setTab] = useState<"map" | "source" | "math">("map");
+  const [manualTab, setTab] = useState<"map" | "source" | "math">("map");
+  const guided = guidedStep !== undefined;
+  const guidedFormula = Math.max(0, (guidedStep ?? 0) - 2);
+  const tab = guided ? ((guidedStep ?? 0) >= 2 ? "math" : "map") : manualTab;
   const [noteIndex, setNoteIndex] = useState(0);
   const [formulaIndex, setFormulaIndex] = useState(0);
   const lock = useRef(false);
@@ -77,13 +80,19 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Command failed"); }
     finally { lock.current = false; setBusy(false); }
   }
+  const appliedPhase = useRef<number | null>(null);
+  useEffect(() => {
+    if (!guided || !connected || busy || appliedPhase.current === guidedStep) return;
+    appliedPhase.current = guidedStep ?? 0;
+    void command(guidedStep === 1 ? "start" : "pause");
+  }, [guided, guidedStep, connected, busy]);
   const lines = source?.code.trimEnd().split("\n") ?? [];
-  const note = lesson.notes[noteIndex];
+  const note = lesson.notes[guided && tab === "math" ? formulaNote(lesson.id, guidedFormula) : noteIndex];
   const matched = lines.findIndex(line => line.includes(note.anchor));
   const decision = snapshot?.local_planner.decision;
   const winner = decision && decision.selected !== null ? decision.candidates[decision.selected] : null;
   const selectable = lesson.prepare === "navigate" || lesson.prepare === "dwa";
-  return <main className="deck-stage algorithm-lesson" aria-label={lesson.title}>
+  return <main className={"deck-stage algorithm-lesson"+(guided&&tab==="math"?" guided-theory":"")+(guided&&(lesson.id==="battery-mission"||lesson.id==="integrated-mission")?" guided-mission":"")} aria-label={lesson.title}>
     <header className="lesson-heading">
       <div><p className="deck-kicker">{String(number).padStart(2,"0")} / LIVE PYTHON EXPERIMENT</p><h1 lang="en" dir="ltr">{lesson.title}</h1></div>
       <span className="lesson-engine" role="status">{connected ? "PYTHON CONNECTED" : "CONNECTING…"}</span>
@@ -96,7 +105,7 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
         {tab === "map" ? <>
           {selectable && <div className="lesson-target"><label>Column<input aria-label="Lesson target column" type="number" min={0} max={(snapshot?.occupancy.columns ?? 1)-1} value={target[0]} onChange={e=>setTarget([Math.max(0,Math.min((snapshot?.occupancy.columns ?? 1)-1,Math.trunc(Number(e.target.value)||0))),target[1]])}/></label>
             <label>Row<input aria-label="Lesson target row" type="number" min={0} max={(snapshot?.occupancy.rows ?? 1)-1} value={target[1]} onChange={e=>setTarget([target[0],Math.max(0,Math.min((snapshot?.occupancy.rows ?? 1)-1,Math.trunc(Number(e.target.value)||0)))])}/></label></div>}
-          {snapshot && <MapView snapshot={snapshot} target={target} onTarget={cell => { if (selectable) setTarget(cell); }}/>}
+          {snapshot && <MapView snapshot={snapshot} target={target} onTarget={cell => { if (selectable && !guided) setTarget(cell); }}/>}
           <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"خاکستری: ناشناخته · سبز: آزاد · نارنجی: مانع · آبی و بنفش: وضعیت جست‌وجو · زرد: مسیر"}/></p>
           {snapshot && <div className="lesson-result" aria-label="Lesson telemetry">
             {lesson.id === "integrated-mission" ? <>Mission: {snapshot.battery_mission.phase} · Route: {snapshot.navigation.status} · Local: {snapshot.local_supervisor.mode}</> :
@@ -107,15 +116,16 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
              lesson.id === "dwa" ? <>Status: {snapshot.local_planner.status} · Candidates: {decision?.candidates.length ?? 0} · Rejected: {decision?.candidates.filter(c => c.score === null).length ?? 0}{winner && <> · v: {winner.linear.toFixed(2)} m/s · score: {winner.score?.toFixed(2)}</>}</> :
              <>v: {snapshot.robot.linear_velocity_mps.toFixed(2)} m/s · ω: {snapshot.robot.angular_velocity_rps.toFixed(2)} rad/s</>}
           </div>}
-        </> : tab === "math" ? <MathExplorer id={lesson.id} snapshot={snapshot} index={formulaIndex} onSelect={setFormulaIndex} onSource={note => { setNoteIndex(note); setTab("source"); }} /> : <>
+        </> : tab === "math" ? <MathExplorer id={lesson.id} snapshot={snapshot} index={guided ? guidedFormula : formulaIndex} guided={guided} onSelect={setFormulaIndex} onSource={note => { setNoteIndex(note); setTab("source"); }} /> : <>
           <div className="lesson-notes" aria-label="Code explanation steps">{lesson.notes.map((item, i) => <button key={item.anchor} className="deck-button" aria-pressed={noteIndex === i} onClick={() => setNoteIndex(i)}>{i+1}. {item.title}</button>)}</div>
           <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={matched >= 0 ? note.detail : "این بخش از کد تغییر کرده یا هنوز دریافت نشده است؛ توضیح به خطی نامعتبر متصل نمی‌شود."}/></p>
           <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"هایلایت برای توضیح کد است؛ نشانگر اجرای زنده خط به خط نیست."}/></p>
         </>}
+        {guided && tab==="math" && matched>=0 && <p className="lesson-detail guided-code-note" lang="fa" dir="rtl"><PersianText text={note.detail}/></p>}
         <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={lesson.limitation}/></p>
       </section>
       <section className="lesson-world">
-        {tab === "source" ? <PythonEditor source={source} activeLine={matched}/> : <div className="lesson-scene"><RoomScene snapshot={snapshot}/></div>}
+        {tab === "source" || (guided && tab === "math") ? <PythonEditor source={source} activeLine={matched} guided={guided}/> : <div className="lesson-scene"><RoomScene snapshot={snapshot}/></div>}
         <div className="lesson-toolbar">
           <button className="deck-primary" disabled={!connected || busy} onClick={() => void command(snapshot?.running ? "pause" : "start")}>{snapshot?.running ? "Pause" : "Run"}</button>
           <button className="deck-button" disabled={!connected || busy} onClick={() => void command("single_step")}>Step</button>
@@ -139,6 +149,6 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
       </section>
     </div>
     {error && <p role="alert" className="deck-notice">{error}</p>}
-    <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"هر آزمایش با Seed ثابت و وضعیت مستقل آغاز می‌شود؛ خروج از صفحه آزمایش را متوقف می‌کند."}/></p>
+    {!guided && <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"هر آزمایش با Seed ثابت و وضعیت مستقل آغاز می‌شود؛ خروج از صفحه آزمایش را متوقف می‌کند."}/></p>}
   </main>;
 }
