@@ -51,3 +51,18 @@ test("opening shows exact Persian credits and locally loaded fonts", async ({ pa
   expect(fonts.en).toBeGreaterThan(0);
   expect(external).toEqual([]);
 });
+
+
+test("technical terms retain English names with Persian explanations", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open technical glossary" }).click();
+  const glossary = page.getByRole("dialog");
+  await expect(glossary).toBeVisible();
+  await glossary.getByRole("searchbox").fill("SLAM");
+  await expect(glossary.getByText("SLAM", { exact: true })).toBeVisible();
+  await expect(glossary.locator("dd[lang=fa][dir=rtl]")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(glossary).not.toBeVisible();
+  await expect(page.getByRole("heading", { name: "Intelligence in motion." })).toBeVisible();
+});

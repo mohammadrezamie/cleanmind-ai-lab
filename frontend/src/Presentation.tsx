@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Maximize, RotateCcw, Box, FlaskConical } from "l
 import App from "./App";
 import RobotReveal, { parts, type PartId } from "./components/RobotReveal";
 import { presentationCredits } from "./presentationCredits";
+import TechnicalGlossary from "./components/TechnicalGlossary";
 import "./presentation.css";
 
 const chapters = ["Opening", "Robot anatomy", "Intelligence loop", "Live laboratory"];
@@ -80,7 +81,7 @@ export default function Presentation() {
     <header className="deck-header">
       <button className="deck-brand" onClick={() => go(0)} aria-label="Return to opening"><Box size={21} /> CLEANMIND <span>AI LAB</span></button>
       <span className="deck-course">ARTIFICIAL INTELLIGENCE & DIGITAL TRANSFORMATION</span>
-      <button className="deck-button" onClick={() => void fullscreen()} aria-label="Toggle fullscreen"><Maximize size={17} /> Fullscreen</button>
+      <div className="deck-header-actions"><TechnicalGlossary /><button className="deck-button" onClick={() => void fullscreen()} aria-label="Toggle fullscreen"><Maximize size={17} /> Fullscreen</button></div>
     </header>
     {fullscreenError && <p role="status" className="deck-notice">{fullscreenError}</p>}
     {chapter === 0 || chapter === 1 ? <main className="deck-stage reveal-stage" aria-label={chapters[chapter]}>

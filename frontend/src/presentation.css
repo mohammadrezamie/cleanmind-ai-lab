@@ -62,3 +62,16 @@
 .deck-credits strong { display: block; font-weight: 650; }
 .deck-credits small { display: block; color: #b6c4c6; font-size: .83em; }
 @media (max-width: 440px) { .deck-credits { grid-template-columns: 1fr; gap: 12px; } }
+
+.deck-header-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.technical-glossary { width: min(760px, calc(100% - 32px)); max-height: 85dvh; padding: 0; border: 1px solid #819a9d60; border-radius: 12px; background: #16252b; color: #eef0e9; overflow: auto; }
+.technical-glossary::backdrop { background: #05090dcc; }
+.glossary-panel { padding: clamp(18px, 3vw, 36px); }
+.glossary-panel header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.glossary-panel h2 { margin: 8px 0 20px; font-size: clamp(24px, 3vw, 36px); }
+.glossary-panel input { width: 100%; padding: 12px 14px; background: #0e191d; color: #eef0e9; border: 1px solid #819a9d60; border-radius: 7px; font: inherit; }
+.glossary-panel dl { margin: 14px 0 0; }
+.glossary-panel dl div { border-top: 1px solid #ffffff20; padding: 18px 0; }
+.glossary-panel dt { font-weight: 750; color: #a7e2d3; font-size: clamp(17px, 2vw, 23px); }
+.glossary-panel dd { margin: 8px 0 0; font-size: clamp(15px, 1.6vw, 19px); line-height: 1.85; }
+@media(max-width: 440px) { .deck-header { flex-wrap: wrap; } }

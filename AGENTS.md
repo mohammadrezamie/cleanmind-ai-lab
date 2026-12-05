@@ -12,10 +12,11 @@ Read the relevant SKILL.md under .agents/skills before planning or implementing 
 
 | Work | Required or useful skill |
 | --- | --- |
-| Presentation, chapters, visual design | cleanmind-presentation-design |
+| Presentation, chapters, visual design | cleanmind-presentation-design, presentation-creator (web-deck route only) |
 | Persian/English type and local fonts | cleanmind-bilingual-type, international-typography, font-loading-and-performance |
 | Interactive 3D, lighting, materials and scene lifecycle | cleanmind-immersive-3d |
-| Animation, shader effects, optimization and 3D QA | threejs-animation, threejs-shaders, threejs-performance, threejs-testing as applicable |
+| Animation, shader effects, optimization and 3D QA | threejs-animation, threejs-shaders, threejs-performance, threejs-testing, web-motion as applicable |
+| Scientific charts and experiment comparisons | data-visualization, cleanmind-scientific-content |
 | Algorithm tests, frontend, CI and release | cleanmind-quality-gate |
 | Product research, algorithm teaching and comparisons | cleanmind-scientific-content |
 
@@ -24,3 +25,7 @@ See docs/AGENT_SKILLS.md for provenance, licenses and selection decisions. Do no
 ## Completion
 
 Inspect the actual head and PR state before editing; use scoped commits. Run applicable tests and record exact-head evidence. Do not mark untested functionality, visual quality, offline operation or scientific claims as verified. Update docs/AGENT_HANDOFF.md and the active issue with changes, test results, limitations and the next step so another agent can resume.
+
+## Presentation content policy
+
+Deliver a local interactive 3D web application, never PPTX, PDF or a static deck. The existing React/Vite architecture remains suitable; ignore upstream format defaults that conflict with this brief. Preserve standard English technical terms and provide natural Persian explanations at first appearance. Use the canonical UI credit data in frontend/src/presentationCredits.ts; do not alter or guess transliterations of the owner-supplied names. Local variable fonts are required; inspect real rendered Persian and English text and projector layouts.
