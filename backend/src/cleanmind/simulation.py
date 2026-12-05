@@ -33,6 +33,16 @@ class SimulationConfig:
     sensor: RangeSensorConfig = RangeSensorConfig()
 
     def __post_init__(self) -> None:
+        numeric_values = (
+            self.robot_radius_m,
+            self.cleaning_radius_m,
+            self.grid_resolution_m,
+            self.initial_battery_percent,
+            self.max_linear_speed_mps,
+            self.max_angular_speed_rps,
+        )
+        if not all(math.isfinite(value) for value in numeric_values):
+            raise ValueError("simulation configuration values must be finite")
         if self.robot_radius_m <= 0.0:
             raise ValueError("robot_radius_m must be positive")
         if self.cleaning_radius_m <= 0.0:
@@ -43,6 +53,13 @@ class SimulationConfig:
             raise ValueError("initial_battery_percent must be between 0 and 100")
         if self.max_linear_speed_mps <= 0.0 or self.max_angular_speed_rps <= 0.0:
             raise ValueError("robot speed limits must be positive")
+        if pose_collides(
+            self.initial_pose.x,
+            self.initial_pose.y,
+            self.robot_radius_m,
+            self.world,
+        ):
+            raise ValueError("initial robot pose collides with the room or an obstacle")
 
 
 def create_baseline_config() -> SimulationConfig:
