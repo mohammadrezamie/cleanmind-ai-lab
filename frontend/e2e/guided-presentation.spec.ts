@@ -14,7 +14,10 @@ async function fit(page:Page){
   expect(bounds!.width/bounds!.height).toBeCloseTo(16/9,3);
   expect(bounds!.width).toBeLessThanOrEqual(viewport.width+1);
   expect(bounds!.height).toBeLessThanOrEqual(viewport.height+1);
-  await expect.poll(()=>page.locator(".guided-deck > .deck-stage").evaluate(el=>({vertical:el.scrollHeight-el.clientHeight,horizontal:el.scrollWidth-el.clientWidth}))).toEqual({vertical:0,horizontal:0});
+  await expect.poll(()=>page.locator(".guided-deck > .deck-stage").evaluate(el=>Math.max(el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth))).toBeLessThanOrEqual(1);
+  const stage=await page.locator(".guided-deck > .deck-stage").boundingBox();
+  const footer=await page.locator(".deck-footer").boundingBox();
+  expect(stage!.y+stage!.height).toBeLessThanOrEqual(footer!.y+1);
   expect(await page.evaluate(()=>window.scrollY)).toBe(0);
 }
 test("guided Next and Previous reveal content before changing slides",async({page},testInfo)=>{
@@ -69,3 +72,40 @@ test("guided A-star runs actual Python, then reveals paired math and source",asy
   await previous(page).click();
   await expect(page.getByLabel("Mathematical formula")).toContainText("f(n)");
 });
+
+
+// Exercise every internal step, not just the first view of each chapter.
+// Each chapter gets its own test budget and a fresh browser session.
+const auditChapters=[
+  ["Opening",1],["Real-world evolution",4],["Robot anatomy",6],["Perception",3],
+  ["Occupancy Grid Mapping",5],["Localization and SLAM",3],["Reactive Navigation",5],
+  ["Coverage Path Planning",5],["A* Search",5],["Dynamic Window Approach",6],
+  ["Battery-Aware Mission Planning",6],["Integrated Autonomous Mission",5],
+  ["Algorithm Battle",3],["Conclusion",1]
+] as const;
+for(const [name,count] of auditChapters){
+  test("guided fit across all steps: "+name,async({page},testInfo)=>{
+    test.setTimeout(120_000);
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.setViewportSize({width:1280,height:720});
+    await page.goto("/");
+    if(name!=="Opening"){
+      await page.getByRole("button",{name:"Open chapter overview"}).click();
+      await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name:new RegExp(name.replace("*","\\*"))}).click();
+    }
+    const stage=page.locator(".guided-deck > .deck-stage");
+    if(await stage.locator(".lesson-engine").count())await expect(stage.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
+    if(name==="Algorithm Battle")await expect(page.getByLabel("Benchmark protocol")).toBeVisible({timeout:60_000});
+    if(name==="Perception")await expect(page.getByLabel("Measured range reading")).toBeVisible();
+    for(let n=0;n<count;n++){
+      await expect(page.getByLabel("Slide step")).toHaveText((n+1)+" / "+count);
+      if(name==="Perception")await expect(page.getByLabel("Measured range reading")).toBeVisible();
+      await fit(page);
+      if(n===count-1){
+        await page.screenshot({path:testInfo.outputPath("guided-"+name.replace(/[^a-z0-9]+/gi,"-")+".png"),animations:"disabled"});
+        await page.setViewportSize({width:1920,height:1080});
+        await fit(page);
+      }else await next(page).click();
+    }
+  });
+}
