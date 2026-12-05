@@ -12,7 +12,11 @@ import IndustryChapter from "./components/IndustryChapter";
 import PerceptionChapter from "./components/PerceptionChapter";
 import LocalizationChapter from "./components/LocalizationChapter";
 import { lessons } from "./algorithmChapters";
-import { storyboard, coreCount, totalMinutes } from "./storyboard";
+import { storyboard, coreCount, totalMinutes, presenterRoles } from "./storyboard";
+import AgendaChapter from "./components/AgendaChapter";
+import FutureChapter from "./components/FutureChapter";
+import ReferencesChapter from "./components/ReferencesChapter";
+import AlgorithmEvolutionChapter from "./components/AlgorithmEvolutionChapter";
 import ConclusionChapter from "./components/ConclusionChapter";
 import "./presentation.css";
 
@@ -22,7 +26,7 @@ function stepsFor(index: number) {
   const id = chapters[index].id;
   if (id === "anatomy") return parts.length;
   if (id === "industry") return 4;
-  if (id === "localization" || id === "perception" || id === "battle") return 3;
+  if (id === "localization" || id === "perception" || id === "battle" || id === "future" || id === "references") return 3;
   const count = formulaCount(id);
   return count ? count + 2 : 1;
 }
@@ -155,7 +159,7 @@ export default function Presentation() {
     {fullscreenError && <p role="status" className="deck-notice">{fullscreenError}</p>}
     <dialog className="deck-overview" ref={overview} aria-label="Chapter overview" onKeyDown={event=>{event.stopPropagation();if(event.key==="Escape"){event.preventDefault();overview.current?.close();}}}>
       <div className="overview-heading"><div><p className="deck-kicker">PRESENTATION MAP</p><h2>{coreCount.toLocaleString("fa-IR")} فصل · {totalMinutes.toLocaleString("fa-IR")} دقیقه</h2></div><button className="deck-button" onClick={()=>overview.current?.close()}>بستن</button></div>
-      {[0,1,2,null].map(speaker=><section key={speaker??"appendix"}><h3 lang={speaker===null?"en":"fa"} dir={speaker===null?"ltr":"rtl"}>{speaker===null?"Appendix":presentationCredits.presenters[speaker]}{speaker!==null&&" · "+chapters.filter(c=>c.speaker===speaker).reduce((sum,c)=>sum+c.minutes,0).toLocaleString("fa-IR")+" دقیقه"}</h3>
+      {[0,1,2,null].map(speaker=><section key={speaker??"appendix"}><h3 lang={speaker===null?"en":"fa"} dir={speaker===null?"ltr":"rtl"}>{speaker===null?"Appendix":presenterRoles[speaker]}{speaker!==null&&" · "+chapters.filter(c=>c.speaker===speaker).reduce((sum,c)=>sum+c.minutes,0).toLocaleString("fa-IR")+" دقیقه"}</h3>
         <div className="overview-chapters">{chapters.map((c,i)=>c.speaker===speaker&&<button key={c.id} aria-current={i===chapter?"step":undefined} onClick={()=>{overview.current?.close();go(i);}}><span>{i<coreCount?String(i+1).padStart(2,"0"):"A"+(i-coreCount+1)}</span><bdi lang="en" dir="ltr">{c.name}</bdi><small>{c.minutes?c.minutes.toLocaleString("fa-IR")+" دقیقه":"اختیاری"}</small></button>)}</div></section>)}
     </dialog>
     {current.id === "opening" || current.id === "anatomy" ? <main key={current.id} className="deck-stage reveal-stage" aria-label={current.name}>
@@ -189,14 +193,14 @@ export default function Presentation() {
           <output aria-label="Assembly state">{playing ? "Animating" : progress === 0 ? "Assembled" : progress === 1 ? "Exploded" : "Inspecting"}</output>
         </div>
       </div>
-    </main> : current.id === "pipeline" ? <main className="deck-stage loop-stage">
+    </main> : current.id === "agenda" ? <AgendaChapter /> : current.id === "pipeline" ? <main className="deck-stage loop-stage">
       <p className="deck-kicker">APPENDIX / AUTONOMY PIPELINE</p>
       <h1 lang="en" dir="ltr">From <em>perception</em> to action.</h1>
       <p className="deck-fa" dir="rtl" lang="fa"><PersianText text={"ربات با دریافت اطلاعات، ساخت نقشه و انتخاب مسیر تصمیم می‌گیرد."}/></p>
       <div className="loop-diagram">{["Sense", "Map", "Plan", "Act"].map((item, index) => <div key={item}><span>0{index + 1}</span><strong>{item}</strong><p lang="fa" dir="rtl"><PersianText text={["دریافت فاصله از سنسورها", "تخمین وضعیت سلول‌های نقشه", "انتخاب مسیر و ناحیه نظافت", "ارسال فرمان حرکت"][index]}/></p></div>)}</div>
       <p className="deck-lead" lang="fa" dir="rtl">در آزمایشگاه، الگوریتم‌های واقعی <bdi lang="en" dir="ltr">Python</bdi> را جداگانه یا در مأموریت ترکیبی اجرا می‌کنیم؛ موفقیت در همه محیط‌ها تضمین نمی‌شود.</p>
       <button className="deck-primary" onClick={() => go(total - 1)}><FlaskConical size={20}/> آزمایشگاه کامل <ArrowLeft size={19}/></button>
-    </main> : current.id === "industry" ? <IndustryChapter guidedStep={guided?step:undefined} /> : current.id === "perception" ? <PerceptionChapter guidedStep={guided?step:undefined} /> : current.id === "localization" ? <LocalizationChapter guidedStep={guided?step:undefined} /> : lesson ? <AlgorithmLesson key={lesson.id} lesson={lesson} number={chapter + 1} guidedStep={guided?step:undefined} /> : current.id === "battle" ? <AlgorithmBattle guidedStep={guided?step:undefined} /> : current.id === "conclusion" ? <ConclusionChapter guided={guided} onLab={()=>go(total-1)} /> : <main className="deck-lab"><p className="deck-notice" lang="fa" dir="rtl"><PersianText text="آزمایشگاه Python؛ بازگشت به اسلایدها این جلسه آزمایش را پایان می‌دهد."/></p><App /></main>}
+    </main> : current.id === "industry" ? <IndustryChapter guidedStep={guided?step:undefined} /> : current.id === "perception" ? <PerceptionChapter guidedStep={guided?step:undefined} /> : current.id === "localization" ? <LocalizationChapter guidedStep={guided?step:undefined} /> : lesson ? <AlgorithmLesson key={lesson.id} lesson={lesson} number={chapter + 1} guidedStep={guided?step:undefined} /> : current.id === "evolution" ? <AlgorithmEvolutionChapter /> : current.id === "references" ? <ReferencesChapter guidedStep={guided?step:undefined} /> : current.id === "battle" ? <AlgorithmBattle guidedStep={guided?step:undefined} /> : current.id === "future" ? <FutureChapter guidedStep={guided?step:undefined} /> : current.id === "conclusion" ? <ConclusionChapter guided={guided} onLab={()=>go(total-1)} /> : <main className="deck-lab"><p className="deck-notice" lang="fa" dir="rtl"><PersianText text="آزمایشگاه Python؛ بازگشت به اسلایدها این جلسه آزمایش را پایان می‌دهد."/></p><App /></main>}
     <footer className="deck-footer" ref={chapterFooter}>
       <button className="deck-button" disabled={chapter === 0 && step === 0} onClick={retreat}><ArrowRight size={17}/> قبلی</button>
       <nav ref={chapterNav} aria-label="Presentation chapters">{chapters.map((c, i) => <button key={c.id} title={c.name} aria-label={c.name} aria-current={chapter === i ? "step" : undefined} className={i>=coreCount?"appendix-tab":""} onClick={() => go(i)}>{i<coreCount?(i+1).toLocaleString("fa-IR",{minimumIntegerDigits:2,useGrouping:false}):"A"+(i-coreCount+1)}</button>)}</nav>

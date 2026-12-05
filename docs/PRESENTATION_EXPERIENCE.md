@@ -97,3 +97,15 @@ On projection-width slides, arrange Persian narrative and information on the rig
 ## Owner clarification — guided 16:9 presentation (supersedes manual-first controls)
 
 The classroom route defaults to a fixed logical 1920×1080 canvas, scaled uniformly to fit the physical display. Next/Previous advance/reverse internal steps before changing chapters; presenter keys follow the same RTL order. Opening choreography runs automatically; industry examples, robot components, sensor noise/source, localization concepts, algorithm execution, paired formula/source explanations, and benchmark replay/results advance through internal steps. Keep the chapter overview and fullscreen as secondary controls. The explicit `/?view=inspect` route and full lab retain specialist controls for questions and debugging. Avoid page-level scrolling, redundant prose and unnecessary projected buttons; keep essential scientific caveats and real measurements. Do not write the spoken slide-by-slide script before the software is complete: the owner wants to prepare it collaboratively afterwards. Validate the actual fit of every step at projector resolutions and inspect screenshots before release.
+
+## Excellence roadmap
+
+The next implementation is governed by [PRESENTATION_EXCELLENCE_ROADMAP.md](PRESENTATION_EXCELLENCE_ROADMAP.md) and issue #30. It specifies proposed scoring weights, each chapter's visual/teaching target, motion and performance targets, reference basis and release gates. Preserve the existing guided controls and 14-chapter narrative while improving quality; do not add decorative complexity.
+
+## Proposed revised scope — history, real media and future AI
+
+See [HISTORY_MEDIA_AND_FUTURE_AI.md](HISTORY_MEDIA_AND_FUTURE_AI.md) for the proposed 16 core chapters, 30-minute timing and licensed real media candidates. Retain the current 14-slide baseline until the revised storyboard is implemented and tested. New chapter requirements: dedicated historical timeline and a future AI/embodied robotics chapter distinguishing verified commercial features, research, and conceptual architecture.
+
+## Latest owner clarification — lightweight expanded deck
+
+[MINIMAL_CINEMATIC_STORYBOARD.md](MINIMAL_CINEMATIC_STORYBOARD.md) is the proposed replacement page-level blueprint: 42 focused core pages / 30 minutes plus optional Q&A/lab, split explanation, execution, code and measured comparisons. Preserve the verified 14-chapter runtime until incremental replacement passes. The 16-page proposal is superseded as a design target. Eight narrative sections and 7/11/12-minute planned speaker groups; no claim of implementation or rehearsed timing. Start with a shared-session A* concept/arena/code slice, then expand. Real robot behavior and evidence override decorative effects.

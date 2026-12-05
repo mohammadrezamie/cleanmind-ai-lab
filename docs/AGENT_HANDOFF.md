@@ -107,3 +107,29 @@ PR #26 merged at 27841f67 after all four exact-head workflows passed on 1851413d
 ## Current checkpoint — integrated guided Windows package
 
 PR #28 merged at f416f496 after four exact-head workflows passed on 4e48c978. All 14 guided chapters passed fit audit; production browser offline and actual mesh-render checks passed. Artifact 15925095358 contains both browser suites' real screenshots. Carry the packaging files from independently tested PR #25 (68eeee45) onto this current main without replacing its documentation or presentation. New candidate branch feat/guided-windows-classroom-package; old PR #25 remains intact. Require the exact-head Windows portable ZIP smoke, source integrity, browser rehearsal, and four existing checks. PR #27 inspection-only fit fix and PR #24 benchmark retention remain independent. No stable release or physical offline projector rehearsal yet.
+
+## Current checkpoint — excellence roadmap
+
+PR #29 merged at 46cdbe6c after all five exact-head workflows passed on 2b32e93f, including Windows portable package artifact 15925407071. The owner requests a substantially more impressive, balanced, academically rigorous presentation, not merely a working ZIP. Follow docs/PRESENTATION_EXCELLENCE_ROADMAP.md and issue #30. Next is E1 all-step evidence audit, then scoped E2–E5 polish and scientific QA. Physical target-laptop rehearsal, full packed guided browser verification, owner approval, and spoken scenario remain open. No stable release claim.
+
+## Expanded owner request — history, real footage and future AI
+
+Source audit confirmed 14 current chapters, four product examples, conceptual 3D only, no commercial photos/video, no independent future-AI chapter. Proposed revised 16-chapter scope in docs/HISTORY_MEDIA_AND_FUTURE_AI.md with 30-minute timing, historical sources, media rights/attribution candidates and future architecture. Implement after roadmap approval/merge; update storyboard/tests, package media offline, verify playback and evidence. No footage download or new UI implementation claimed in this docs change.
+
+## Algorithm expansion checkpoint
+
+Owner requested famous methods with Python/math/demos and less-central approaches in brief explanations; specifically cleaning, return and charging. Research and teaching contracts in docs/ALGORITHM_TEACHING_EXPANSION.md. Artifact 15925731384 downloaded, 27 real PNGs, six inspected in contact sheet: improve hero/anatomy framing, chart hierarchy and projected legibility. No new algorithm or visual change in this docs commit. Dijkstra comparison and MCL exercise proposed; full SLAM not implemented. Next reconcile scope and execute prioritized PRs under issue #30.
+
+## Latest owner clarification — lightweight expanded deck
+
+[MINIMAL_CINEMATIC_STORYBOARD.md](MINIMAL_CINEMATIC_STORYBOARD.md) is the proposed replacement page-level blueprint: 42 focused core pages / 30 minutes plus optional Q&A/lab, split explanation, execution, code and measured comparisons. Preserve the verified 14-chapter runtime until incremental replacement passes. The 16-page proposal is superseded as a design target. Eight narrative sections and 7/11/12-minute planned speaker groups; no claim of implementation or rehearsed timing. Start with a shared-session A* concept/arena/code slice, then expand. Real robot behavior and evidence override decorative effects.
+
+## Canonical owner-approved structure
+
+[FINAL_PRESENTATION_STRUCTURE.md](FINAL_PRESENTATION_STRUCTURE.md) supersedes previous narrative order and speaker allocations. 30 thematic blocks, including optional Q&A; flexible lightweight physical pages, 6/18/6 minutes proposed. The owner presents all technical sections. The earlier 42-page matrix remains a design inventory, not a rigid requirement. Agenda immediately after opening. Use role labels until names are explicitly assigned. No spoken script until software acceptance.
+
+PR #31 adds actual agenda and future conceptual chapter, speaker-role allocation and browser tests. Current candidate runtime has 16 core chapters and planned 30 minutes. Await exact-head CI and actual screenshots before merge. Remaining 30-topic expansion, real media and physical rehearsal are not implemented.
+
+## Owner clarification — references and algorithm tournament
+
+See [ALGORITHM_TOURNAMENT_AND_REFERENCES.md](ALGORITHM_TOURNAMENT_AND_REFERENCES.md) for projected bibliography, historical/current/research classification, matched competition lanes, metrics, and implementation gates. Current candidate adds 18 core chapters with 30 planned minutes; existing two-controller benchmark remains, new competitions are proposed. References before closing; do not falsely classify classical algorithms as obsolete.

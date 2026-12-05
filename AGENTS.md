@@ -43,3 +43,15 @@ Physical acceptance: on desktop the visual/code pane must have a smaller screen 
 ## Owner clarification — guided classroom experience
 
 The default deck is a fixed 16:9 presenter-led sequence, not a dashboard. Next/Previous and RTL presenter keys move through the current slide’s internal steps before changing chapters. Automatically perform routine animations and deterministic Python demonstrations; pair each formula with its real related code. No page-level scrolling, no unnecessary controls or boilerplate on projected slides. Keep specialist controls in the full lab or explicit inspection mode (`/?view=inspect`), and preserve actual sources, measurements and essential scientific limitations. Verify every step at common projector dimensions; never accept clipped text as a fit solution. The spoken slide-by-slide script is a separate future task after the software is complete, to be prepared with the owner. Do not write it prematurely.
+
+## Presentation excellence release gate
+
+Read [docs/PRESENTATION_EXCELLENCE_ROADMAP.md](docs/PRESENTATION_EXCELLENCE_ROADMAP.md) before further presentation work. The owner requires a substantially higher quality bar than passing CI: every element must serve the teaching narrative. Use the slide-specific acceptance contracts and issue #30; record objective evidence, do not report arbitrary completion percentages or claim stable before owner review and physical rehearsal.
+
+## Latest owner clarification — lightweight expanded deck
+
+[MINIMAL_CINEMATIC_STORYBOARD.md](docs/MINIMAL_CINEMATIC_STORYBOARD.md) is the proposed replacement page-level blueprint: 42 focused core pages / 30 minutes plus optional Q&A/lab, split explanation, execution, code and measured comparisons. Preserve the verified 14-chapter runtime until incremental replacement passes. The 16-page proposal is superseded as a design target. Eight narrative sections and 7/11/12-minute planned speaker groups; no claim of implementation or rehearsed timing. Start with a shared-session A* concept/arena/code slice, then expand. Real robot behavior and evidence override decorative effects.
+
+## Canonical owner-approved structure
+
+[FINAL_PRESENTATION_STRUCTURE.md](docs/FINAL_PRESENTATION_STRUCTURE.md) supersedes previous narrative order and speaker allocations. 30 thematic blocks, including optional Q&A; flexible lightweight physical pages, 6/18/6 minutes proposed. The owner presents all technical sections. The earlier 42-page matrix remains a design inventory, not a rigid requirement. Agenda immediately after opening. Use role labels until names are explicitly assigned. No spoken script until software acceptance.
