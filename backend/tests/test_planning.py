@@ -4,7 +4,7 @@ import random
 
 import pytest
 
-from cleanmind.planning import astar
+from cleanmind.planning import astar, dijkstra
 
 
 def test_optimal_diagonal_and_cardinal_paths() -> None:
@@ -63,6 +63,13 @@ def test_astar_matches_dijkstra_on_100_seeded_grids(diagonal: bool) -> None:
         cells.update((start, goal))
         result = astar(cells, start, goal, diagonal=diagonal)
         expected = reference_cost(cells, start, goal, diagonal)
+        zero_heuristic = dijkstra(cells, start, goal, diagonal=diagonal)
+        assert zero_heuristic.status == result.status
+        if expected is None:
+            assert zero_heuristic.cost is None
+        else:
+            assert zero_heuristic.cost == pytest.approx(expected)
+        assert zero_heuristic == astar(cells, start, goal, diagonal=diagonal, use_heuristic=False)
         if expected is None:
             assert result.cost is None
             assert not result.path

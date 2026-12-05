@@ -18,7 +18,8 @@ from cleanmind.coverage import choose_coverage_target
 from cleanmind.dwa import dynamic_window
 from cleanmind.hybrid import supervise_waypoint
 from cleanmind.mapping import OccupancyGrid
-from cleanmind.planning import astar
+from cleanmind.planning import astar, dijkstra
+from cleanmind.route_benchmark import RouteScenario, run_route_comparison
 from cleanmind.sensors import RangeSensor
 from cleanmind.simulation import SimulationEngine, create_baseline_config
 
@@ -64,6 +65,16 @@ def benchmark(request: BenchmarkRequest) -> dict:
         request.seed, request.duration_s, request.moving_cart,
         request.initial_battery_percent,
     )
+
+
+class RouteComparisonRequest(BaseModel):
+    scenario: RouteScenario = "furnished"
+
+
+@app.post("/api/route-comparison")
+def route_comparison(request: RouteComparisonRequest) -> dict:
+    """Compare searches on the same bounded graph without allocating a session."""
+    return run_route_comparison(request.scenario)
 
 
 class PerceptionRequest(BaseModel):
@@ -227,6 +238,10 @@ def algorithm_source(algorithm_id: str) -> dict[str, object]:
             choose_coverage_target,
             "backend/src/cleanmind/coverage.py",
             "Flood-fill finds reachable cells; alternating rows select an unswept target.",
+        ),
+        "dijkstra": (
+            dijkstra, "backend/src/cleanmind/planning.py",
+            "Runs the identical grid search with a zero heuristic.",
         ),
         "astar": (
             astar,

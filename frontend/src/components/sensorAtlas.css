@@ -1,0 +1,25 @@
+.sensor-atlas-stage{display:flex;flex-direction:column;justify-content:center;gap:12px;}
+.sensor-atlas-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;}
+.sensor-atlas-heading h1[lang=fa]{font-family:"Vazirmatn Variable",Tahoma,sans-serif;letter-spacing:normal;line-height:1.2;margin:0;}
+.sensor-atlas-heading p{font-size:clamp(17px,1.5vw,25px);color:var(--cm-muted);margin:8px 0;}
+.sensor-atlas-heading>bdi{font:15px var(--mono);color:var(--cm-accent);}
+.sensor-atlas-layout{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:32px;}
+.sensor-atlas-list{display:grid;gap:10px;}
+.sensor-atlas-list article{display:flex;align-items:start;gap:14px;border-top:1px solid #a8c9ff35;padding:9px 0;}
+.sensor-number{flex:none;width:29px;height:29px;display:grid;place-items:center;color:#101827;font:700 16px var(--mono);border-radius:50%;}
+.sensor-atlas-list h2{margin:0;color:var(--cm-text);font-size:clamp(20px,2vw,32px);text-align:right;}
+.sensor-atlas-list p{font-size:clamp(15px,1.4vw,23px);line-height:1.4;margin:5px 0;color:var(--cm-text-soft);}
+.sensor-atlas-list strong{color:var(--cm-text);}
+.sensor-atlas-visual{min-width:0;}
+.sensor-diagram{display:block;width:100%;max-height:470px;direction:ltr;}
+.sensor-atlas-visual p,.sensor-evidence{color:var(--cm-muted);font-size:clamp(14px,1.3vw,20px);margin:0;line-height:1.45;}
+.sensor-scope{border-inline-start:3px solid var(--cm-warm);padding-inline-start:14px;color:var(--cm-warm-text);margin:0;font-size:clamp(14px,1.3vw,20px);line-height:1.45;}
+.guided-deck .sensor-atlas-stage{gap:16px;}
+.guided-deck .sensor-atlas-heading h1[lang=fa]{font-size:58px;}
+.guided-deck .sensor-atlas-heading p{font-size:27px;}
+.guided-deck .sensor-atlas-heading>bdi{font-size:20px;}
+.guided-deck .sensor-atlas-list h2{font-size:32px;}
+.guided-deck .sensor-atlas-list p{font-size:25px;}
+.guided-deck .sensor-number{width:36px;height:36px;font-size:20px;}
+.guided-deck .sensor-atlas-visual p,.guided-deck .sensor-evidence,.guided-deck .sensor-scope{font-size:21px;}
+@media(max-width:850px){.presentation-root:not(.guided-deck) .sensor-atlas-layout{grid-template-columns:1fr;}.presentation-root:not(.guided-deck) .sensor-atlas-heading{flex-wrap:wrap;}}
