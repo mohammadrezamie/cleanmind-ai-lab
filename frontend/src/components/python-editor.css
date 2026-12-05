@@ -23,3 +23,9 @@
 .python-editor .syntax-string,.python-editor .syntax-triple-quoted-string{color:#addb9d}.python-editor .syntax-number,.python-editor .syntax-boolean{color:#f3bd82}
 .python-editor .syntax-comment{color:#91a5a9;font-style:italic}.python-editor .syntax-operator{color:#90d3d9}
 .python-editor .syntax-builtin,.python-editor .syntax-decorator{color:#f1d78f}.python-editor .syntax-punctuation{color:#a7bac7}
+
+/* Physical LTR editor geometry is independent of every enclosing RTL slide. */
+.python-editor :is(.ide-topbar,.ide-breadcrumb,.ide-scroll,.ide-line,.ide-line-text,.ide-status) {direction:ltr;text-align:left;unicode-bidi:isolate;}
+.python-editor .ide-line {flex-direction:row;justify-content:flex-start;}
+.python-editor .ide-line-number {direction:ltr;text-align:right;order:0;}
+.python-editor .ide-line-text {order:1;flex:0 1 auto;}

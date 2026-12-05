@@ -66,10 +66,10 @@ export default function PythonEditor({source, activeLine = -1, label = "Actual P
       </div>
     </header>
     <div className="ide-breadcrumb" title={source?.path}>{source?.path ?? "Waiting for Python source…"}</div>
-    <div className={"lesson-code code-window ide-scroll"+(wrap?" ide-wrap":"")} ref={box} aria-label={label} tabIndex={0} style={{fontSize:size}}>
-      {source ? lines.map((segments,i)=><div className="ide-line" key={i} data-highlight={i===activeLine}>
+    <div className={"lesson-code code-window ide-scroll"+(wrap?" ide-wrap":"")} ref={box} dir="ltr" aria-label={label} tabIndex={0} style={{fontSize:size}}>
+      {source ? lines.map((segments,i)=><div className="ide-line" dir="ltr" key={i} data-highlight={i===activeLine}>
         <span className="ide-line-number" aria-hidden="true">{source.line_start+i}</span>
-        <code className="ide-line-text">{segments.length?segments.map((segment,j)=><span key={j} className={"syntax-"+segment.kind}>{segment.text}</span>):" "}</code>
+        <code className="ide-line-text" dir="ltr">{segments.length?segments.map((segment,j)=><span key={j} className={"syntax-"+segment.kind}>{segment.text}</span>):" "}</code>
       </div>) : <p className="ide-empty">Source unavailable or loading.</p>}
     </div>
     <footer className="ide-status">
