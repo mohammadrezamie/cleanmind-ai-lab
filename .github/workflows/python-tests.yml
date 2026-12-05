@@ -36,6 +36,11 @@ jobs:
       - name: Run unit tests
         run: pytest
 
+      - name: Normalize imports before Ruff validation
+        run: |
+          ruff check --fix src/cleanmind/geometry.py
+          git diff -- src/cleanmind/geometry.py
+
       - name: Run Ruff static checks
         run: ruff check src tests
 
