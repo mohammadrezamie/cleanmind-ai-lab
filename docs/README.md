@@ -39,18 +39,20 @@ Start with the product contract, canonical presentation structure and current ha
 
 ## Simulation and environments
 
+Implementation notes are grouped in [simulation/](simulation/). Older issue comments may refer to pre-move filenames; the [pre-move documentation tree](https://github.com/mohammadrezamie/cleanmind-ai-lab/tree/5f33399332f2f8da6906d72ab2f0eda10d8082a2/docs) preserves those paths.
+
 | Document | Purpose |
 | --- | --- |
-| [APARTMENT_ARCHITECTURE](APARTMENT_ARCHITECTURE.md) | Complete apartment layout |
-| [IRANIAN_HOME_SCENARIO](IRANIAN_HOME_SCENARIO.md) | L-shaped home |
-| [ARCHITECTURAL_FINISHES](ARCHITECTURAL_FINISHES.md) | Materials and finishes |
-| [INTERIOR_DETAILING](INTERIOR_DETAILING.md) | Furniture and details |
-| [LIVE_SENSOR_CONSOLE](LIVE_SENSOR_CONSOLE.md) | Telemetry and virtual POV |
-| [SIMULATION_FULLSCREEN](SIMULATION_FULLSCREEN.md) | Focused simulation controls |
-| [NATIVE_FULLSCREEN_AND_POV_QA](NATIVE_FULLSCREEN_AND_POV_QA.md) | Fullscreen and camera QA |
-| [SIMULATION_WORKSPACE](SIMULATION_WORKSPACE.md) | Simulation workspace |
-| [SESSION_LIFECYCLE](SESSION_LIFECYCLE.md) | Session cleanup and ownership |
-| [CLASSROOM_DEMO_DEFAULTS](CLASSROOM_DEMO_DEFAULTS.md) | Final lab initial state |
+| [APARTMENT_ARCHITECTURE](simulation/APARTMENT_ARCHITECTURE.md) | Complete apartment layout |
+| [IRANIAN_HOME_SCENARIO](simulation/IRANIAN_HOME_SCENARIO.md) | L-shaped home |
+| [ARCHITECTURAL_FINISHES](simulation/ARCHITECTURAL_FINISHES.md) | Materials and finishes |
+| [INTERIOR_DETAILING](simulation/INTERIOR_DETAILING.md) | Furniture and details |
+| [LIVE_SENSOR_CONSOLE](simulation/LIVE_SENSOR_CONSOLE.md) | Telemetry and virtual POV |
+| [SIMULATION_FULLSCREEN](simulation/SIMULATION_FULLSCREEN.md) | Focused simulation controls |
+| [NATIVE_FULLSCREEN_AND_POV_QA](simulation/NATIVE_FULLSCREEN_AND_POV_QA.md) | Fullscreen and camera QA |
+| [SIMULATION_WORKSPACE](simulation/SIMULATION_WORKSPACE.md) | Simulation workspace |
+| [SESSION_LIFECYCLE](simulation/SESSION_LIFECYCLE.md) | Session cleanup and ownership |
+| [CLASSROOM_DEMO_DEFAULTS](simulation/CLASSROOM_DEMO_DEFAULTS.md) | Final lab initial state |
 
 ## Research
 
