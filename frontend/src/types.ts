@@ -21,6 +21,7 @@ export type Obstacle = {
 };
 
 export type SimulationSnapshot = {
+  sequence: number;
   tick: number;
   simulation_time_s: number;
   running: boolean;

@@ -17,8 +17,15 @@ test("browser displays and controls the Python-driven 3D simulation", async ({ p
   await expect.poll(async () => Number(await tickValue.textContent())).toBeGreaterThan(0);
   await expect.poll(async () => await xValue.textContent()).not.toBe(initialX);
 
+  const pauseResponse = page.waitForResponse(response =>
+    response.url().endsWith("/commands") && response.request().postDataJSON().command === "pause"
+  );
   await page.getByRole("button", { name: "Pause simulation" }).click();
-  const pausedTick = Number(await tickValue.textContent());
+  const paused = await (await pauseResponse).json();
+  expect(paused.running).toBe(false);
+  const pausedTick = paused.tick;
+  await expect(page.locator(".scene-state")).toContainText("SIMULATION PAUSED");
+  await expect(tickValue).toHaveText(String(pausedTick));
   await page.waitForTimeout(350);
   expect(Number(await tickValue.textContent())).toBe(pausedTick);
 

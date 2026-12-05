@@ -23,6 +23,15 @@ app = FastAPI(
 )
 
 SESSIONS: dict[str, SimulationEngine] = {}
+SEQUENCES: dict[str, int] = {}
+ACTIVE_STREAMS: set[str] = set()
+
+
+def ordered_snapshot(session_id: str, snapshot: dict) -> dict:
+    """Stamp each transport snapshot in generation order, including across reset."""
+    sequence = SEQUENCES.get(session_id, 0) + 1
+    SEQUENCES[session_id] = sequence
+    return {**snapshot, "sequence": sequence}
 
 
 class CreateSessionRequest(BaseModel):
@@ -143,7 +152,7 @@ def algorithm_source(algorithm_id: str) -> dict[str, object]:
 
 
 @app.post("/api/sessions", status_code=201)
-def create_session(request: CreateSessionRequest) -> dict[str, object]:
+async def create_session(request: CreateSessionRequest) -> dict[str, object]:
     """Create a fresh Python simulation session."""
 
     session_id = str(uuid4())
@@ -151,18 +160,18 @@ def create_session(request: CreateSessionRequest) -> dict[str, object]:
     config = replace(config, sensor=replace(config.sensor, beam_count=request.beam_count))
     engine = SimulationEngine(config=config, seed=request.seed)
     SESSIONS[session_id] = engine
-    return {"session_id": session_id, "snapshot": engine.snapshot()}
+    return {"session_id": session_id, "snapshot": ordered_snapshot(session_id, engine.snapshot())}
 
 
 @app.get("/api/sessions/{session_id}")
-def session_snapshot(session_id: str) -> dict[str, object]:
+async def session_snapshot(session_id: str) -> dict[str, object]:
     """Return the latest state of a simulation session."""
 
-    return get_engine(session_id).snapshot()
+    return ordered_snapshot(session_id, get_engine(session_id).snapshot())
 
 
 @app.post("/api/sessions/{session_id}/commands")
-def session_command(session_id: str, request: CommandRequest) -> dict[str, object]:
+async def session_command(session_id: str, request: CommandRequest) -> dict[str, object]:
     """Apply a command directly to the Python simulation engine."""
 
     engine = get_engine(session_id)
@@ -175,7 +184,7 @@ def session_command(session_id: str, request: CommandRequest) -> dict[str, objec
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return snapshot
+    return ordered_snapshot(session_id, snapshot)
 
 
 @app.websocket("/api/sessions/{session_id}/stream")
@@ -187,14 +196,20 @@ async def session_stream(websocket: WebSocket, session_id: str) -> None:
         await websocket.close(code=4404)
         return
 
-    await websocket.accept()
+    if session_id in ACTIVE_STREAMS:
+        await websocket.close(code=4409)
+        return
+    ACTIVE_STREAMS.add(session_id)
     try:
+        await websocket.accept()
         while True:
             if engine.snapshot()["running"]:
                 snapshot = engine.step(0.1)
             else:
                 snapshot = engine.snapshot()
-            await websocket.send_json(snapshot)
+            await websocket.send_json(ordered_snapshot(session_id, snapshot))
             await asyncio.sleep(0.1)
     except WebSocketDisconnect:
         return
+    finally:
+        ACTIVE_STREAMS.discard(session_id)

@@ -64,7 +64,8 @@ export default function App() {
         setSource(algorithmSource);
         socket = connectSessionStream(
           session.session_id,
-          (nextSnapshot) => setSnapshot(nextSnapshot),
+          (nextSnapshot) => setSnapshot((previous) =>
+            !previous || nextSnapshot.sequence > previous.sequence ? nextSnapshot : previous),
           () => setConnected(false)
         );
         socket.onopen = () => setConnected(true);
@@ -89,7 +90,7 @@ export default function App() {
     setError(null);
     try {
       const next = await sendCommand(sessionId, name, options);
-      setSnapshot(next);
+      setSnapshot((previous) => !previous || next.sequence > previous.sequence ? next : previous);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Command failed");
     } finally {
