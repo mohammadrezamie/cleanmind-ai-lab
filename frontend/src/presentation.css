@@ -108,3 +108,13 @@
 .deck-footer nav { flex-wrap:wrap; justify-content:center; }
 @media(max-width:850px) { .lesson-grid { grid-template-columns:1fr; } .lesson-scene { height:400px; } }
 @media(max-width:440px) { .lesson-scene { height:300px; } .lesson-metrics strong { font-size:17px; } }
+
+.math-explorer { display:grid; gap:9px; }
+.math-select { display:flex; flex-wrap:wrap; gap:6px; }
+.math-select .deck-button { padding:7px 10px; white-space:normal; }
+.math-select button[aria-pressed=true] { border-color:#a7e2d3; color:#a7e2d3; background:#a7e2d312; }
+.math-formula { padding:16px 12px; border:1px solid #ffffff20; border-radius:8px; background:#0b141a; font:clamp(15px,1.5vw,24px)/1.7 "Cambria Math", "STIX Two Math", serif; white-space:pre-wrap; overflow-wrap:anywhere; color:#e7f8ef; }
+.math-example,.math-live { padding:10px 12px; border-inline-start:2px solid #a7e2d3; background:#ffffff06; }
+.math-example small,.math-live small { font:11px var(--mono); color:#a7e2d3; }
+.math-example p,.math-live p { margin:5px 0 0; font-size:clamp(14px,1.2vw,17px); line-height:1.6; overflow-wrap:anywhere; }
+.math-live p { font-family:var(--mono); }

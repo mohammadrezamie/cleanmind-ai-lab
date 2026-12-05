@@ -57,3 +57,7 @@ Typography: locally served Fontsource variable Manrope (Latin) and Vazirmatn (Pe
 ## Focused algorithm chapters (development)
 
 The first five live algorithm slides now have their own presentation layout: one 3D scene, experiment controls, real Python telemetry, a map/source switch, and Persian explanations anchored to the actual Python source. Source highlighting is a teaching selection, not a runtime debugger. Sessions begin independently with seed 7 and are paused on exit; the full lab remains a separate appendix accessible at /?view=lab. This intermediate nine-view deck is not the final storyboard order or full 14-slide presentation. Remaining content includes product research, perception and localization explanation, integrated mission, battery/docking, measured comparison and closing. Visual/projector QA and offline packaging remain required.
+
+## Mathematical foundations
+
+Each live algorithm chapter includes a Mathematics tab: equations, variables and units, natural Persian explanation, a worked example explicitly labeled illustrative, live Python telemetry and navigation to a related source block. Preserve implementation-specific constants and limitations; do not present the heuristic DWA score as a universal formula. Keep examples separate from measured results. Formula panels are optional during the 28-minute talk, useful for technical questions. Current equation rendering uses local system math fonts and Unicode, not a full typesetting engine; inspect projection legibility.
