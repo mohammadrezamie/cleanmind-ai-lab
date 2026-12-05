@@ -12,6 +12,7 @@ from uuid import uuid4
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 
+from cleanmind.battery import battery_decision
 from cleanmind.coverage import choose_coverage_target
 from cleanmind.dwa import dynamic_window
 from cleanmind.mapping import OccupancyGrid
@@ -41,6 +42,7 @@ class CreateSessionRequest(BaseModel):
 
     seed: int = 7
     beam_count: int = Field(default=24, ge=24, le=180)
+    initial_battery_percent: float = Field(default=100.0, ge=0.0, le=100.0)
 
 
 class CommandRequest(BaseModel):
@@ -48,7 +50,7 @@ class CommandRequest(BaseModel):
 
     command: Literal[
         "start", "resume", "pause", "reset", "single_step", "navigate", "baseline",
-        "coverage", "dwa", "moving_room", "static_room"
+        "coverage", "dwa", "moving_room", "static_room", "battery_mission"
     ]
     target: tuple[int, int] | None = None
     seed: int | None = None
@@ -95,6 +97,13 @@ def algorithms() -> list[dict[str, str]]:
 
     return [
         {
+            "id": "battery-mission",
+            "title": "Battery-aware mission",
+            "category": "Mission management",
+            "status": "implemented",
+            "description": "Threshold-based return, estimated reserve, simulated charge and resume.",
+        },
+        {
             "id": "dwa",
             "title": "Dynamic Window Approach",
             "category": "Local planning",
@@ -140,6 +149,10 @@ def algorithm_source(algorithm_id: str) -> dict[str, object]:
     """Return the exact Python method used by the active baseline controller."""
 
     sources = {
+        "battery-mission": (
+            battery_decision, "backend/src/cleanmind/battery.py",
+            "Decides whether to clean, return to the known dock, or stop on low reserve.",
+        ),
         "dwa": (
             dynamic_window,
             "backend/src/cleanmind/dwa.py",
@@ -191,7 +204,10 @@ async def create_session(request: CreateSessionRequest) -> dict[str, object]:
 
     session_id = str(uuid4())
     config = create_baseline_config()
-    config = replace(config, sensor=replace(config.sensor, beam_count=request.beam_count))
+    config = replace(
+        config, sensor=replace(config.sensor, beam_count=request.beam_count),
+        initial_battery_percent=request.initial_battery_percent,
+    )
     engine = SimulationEngine(config=config, seed=request.seed)
     SESSIONS[session_id] = engine
     return {"session_id": session_id, "snapshot": ordered_snapshot(session_id, engine.snapshot())}

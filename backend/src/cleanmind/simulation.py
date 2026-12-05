@@ -12,6 +12,14 @@ import random
 from dataclasses import asdict, dataclass, field, replace
 from typing import Any
 
+from cleanmind.battery import (
+    CHARGE_RATE,
+    CHARGE_TARGET,
+    LOW_BATTERY,
+    battery_decision,
+    energy_cost,
+    estimate_return_energy,
+)
 from cleanmind.coverage import choose_coverage_target, swept_at_pose
 from cleanmind.dwa import dynamic_window, scan_points
 from cleanmind.dynamic_world import moving_obstacle, swept_obstacle
@@ -112,6 +120,11 @@ class SimulationEngine:
         self._blocked_motion_events = 0
         self._tick = 0
         self._running = False
+        self._mission_phase = "idle"
+        self._mission_reason = ""
+        self._return_estimate: float | None = None
+        self._charged_percent = 0.0
+        self._charge_cycles = 0
         self._local_goal: tuple[float, float] | None = None
         self._local_decision = None
         self._local_status = "idle"
@@ -170,7 +183,17 @@ class SimulationEngine:
             self.plan_navigation(payload.get("target"))
         elif command == "dwa":
             self.plan_local(payload.get("target"))
+        elif command == "battery_mission":
+            self.apply_command("baseline")
+            self._mission_phase = "cleaning"
+            self._coverage_mode = True
+            if self._battery_percent <= LOW_BATTERY:
+                self._begin_return()
+            else:
+                self._plan_coverage(traversable_cells(self._occupancy, self.config.robot_radius_m))
+                self._check_mission_stop()
         elif command == "coverage":
+            self._mission_phase = "idle"
             self.pause()
             self._clear_local()
             self._coverage_mode = True
@@ -178,6 +201,7 @@ class SimulationEngine:
             self._coverage_replans = 0
             self._plan_coverage(traversable_cells(self._occupancy, self.config.robot_radius_m))
         elif command == "baseline":
+            self._mission_phase = "idle"
             self.pause()
             self._clear_local()
             self._coverage_mode = False
@@ -188,8 +212,10 @@ class SimulationEngine:
             self._plan_status = "idle"
         elif command == "single_step":
             self._running = True
-            self.step(payload.get("dt_s", 0.1))
-            self._running = False
+            try:
+                self.step(payload.get("dt_s", 0.1))
+            finally:
+                self._running = False
             return self.snapshot()
         else:
             raise ValueError(f"Unsupported simulation command: {command}")
@@ -204,7 +230,13 @@ class SimulationEngine:
             return self.snapshot()
         self._events = []
         self._latest_readings = self._sensor.scan(self._pose, self._current_world(), self._rng)
-        if self._local_goal is not None:
+        if self._mission_phase != "idle":
+            linear, angular = self._mission_command(dt_s)
+            obstacle_ahead = False
+        elif self._battery_percent <= 0:
+            self.pause()
+            return self.snapshot()
+        elif self._local_goal is not None:
             linear, angular = self._local_command(dt_s)
             obstacle_ahead = False
         elif self._goal is None and not self._coverage_mode:
@@ -235,7 +267,9 @@ class SimulationEngine:
                 max(0.35, abs(angular)),
             )
             self._add_event("motion_blocked", {"reason": "collision_boundary_or_obstacle"})
-            if self._local_goal is not None:
+            if self._mission_phase != "idle":
+                self._mission_stop("collision_guard")
+            elif self._local_goal is not None:
                 self._local_status = "collision_guard"
                 self.pause()
             elif self._goal is not None or self._coverage_mode:
@@ -250,22 +284,28 @@ class SimulationEngine:
             )
 
         self._elapsed_time_s += dt_s
-        energy_delta = dt_s * (
-            0.012
-            + abs(self._linear_velocity) * 0.025
-            + abs(self._angular_velocity) * 0.004
-        )
-        self._energy_used_percent = min(
-            self.config.initial_battery_percent,
-            self._energy_used_percent + energy_delta,
-        )
-        self._battery_percent = max(
-            0.0,
-            self.config.initial_battery_percent - self._energy_used_percent,
-        )
+        cleaning_tick = self._mission_phase in ("idle", "cleaning")
+        if self._mission_phase == "charging":
+            increment = min(CHARGE_TARGET - self._battery_percent, CHARGE_RATE * dt_s)
+            self._battery_percent += increment
+            self._charged_percent += increment
+            if self._battery_percent >= CHARGE_TARGET - 1e-9:
+                self._charge_cycles += 1
+                self._mission_phase = "cleaning"
+                self._coverage_mode = True
+                self._add_event("charge_complete", {"battery": self._battery_percent})
+                self._plan_coverage(traversable_cells(self._occupancy, self.config.robot_radius_m))
+                self._check_mission_stop()
+        else:
+            consumed = min(self._battery_percent, energy_cost(
+                dt_s, self._linear_velocity, self._angular_velocity
+            ))
+            self._energy_used_percent += consumed
+            self._battery_percent = max(0.0, self._battery_percent - consumed)
         self._tick += 1
-        self._mark_cleaned_area()
-        self._record_sweep()
+        if cleaning_tick:
+            self._mark_cleaned_area()
+            self._record_sweep()
         self._latest_readings = self._sensor.scan(self._pose, self._current_world(), self._rng)
         self._occupancy.update_scan(self._pose, self._latest_readings)
         return self.snapshot()
@@ -309,6 +349,7 @@ class SimulationEngine:
         if not self._occupancy.inside(goal):
             raise ValueError("navigation target is outside the map")
         self.pause()
+        self._mission_phase = "idle"
         self._clear_local()
         self._coverage_mode = False
         self._set_route(goal, traversable_cells(self._occupancy, self.config.robot_radius_m))
@@ -362,6 +403,60 @@ class SimulationEngine:
         self._local_status = "tracking"
         candidate = self._local_decision.candidates[self._local_decision.selected]
         return candidate.linear, candidate.angular
+
+    def _mission_stop(self, reason: str) -> None:
+        self._mission_phase = "complete" if reason == "known_region_exhausted" else "blocked"
+        self._mission_reason = reason
+        self._stop_navigation(reason)
+
+    def _check_mission_stop(self) -> None:
+        if self._plan_status != "found":
+            self._mission_stop(self._plan_status)
+
+    def _begin_return(self) -> None:
+        self._coverage_mode = False
+        dock = self.config.world.dock  # Known dock coordinates, not obstacle geometry.
+        goal = self._occupancy.cell_at(dock.x, dock.y)
+        self._set_route(goal, traversable_cells(self._occupancy, self.config.robot_radius_m))
+        self._return_estimate = (
+            estimate_return_energy(
+                len(self._route) - 1, self.config.grid_resolution_m,
+                self.config.max_linear_speed_mps, self.config.max_angular_speed_rps,
+            ) if self._plan_status == "found" else None
+        )
+        decision = battery_decision(self._battery_percent, self._return_estimate)
+        if decision != "returning":
+            self._mission_stop(decision)
+            return
+        self._mission_phase = "returning"
+        self._add_event("return_to_dock", {"estimated_energy": self._return_estimate})
+
+    def _mission_command(self, dt: float) -> tuple[float, float]:
+        if self._mission_phase in ("complete", "blocked"):
+            self.pause()
+            return 0.0, 0.0
+        if self._mission_phase == "charging":
+            return 0.0, 0.0
+        if self._battery_percent <= 0:
+            self._mission_stop("battery_empty")
+            return 0.0, 0.0
+        if self._mission_phase == "cleaning" and self._battery_percent <= LOW_BATTERY:
+            self._begin_return()
+            return 0.0, 0.0
+        command = self._navigation_command(dt)
+        if self._mission_phase == "returning" and self._plan_status == "arrived":
+            dock = self.config.world.dock
+            if math.hypot(self._pose.x - dock.x, self._pose.y - dock.y) <= (
+                self.config.grid_resolution_m / math.sqrt(2) + 1e-6
+            ):
+                self._mission_phase = "charging"
+                self._running = True
+                self._add_event("dock_arrived", {})
+            else:
+                self._mission_stop("dock_position_mismatch")
+        elif self._plan_status != "found":
+            self._check_mission_stop()
+        return command
 
     def _set_route(self, goal: tuple[int, int], safe: set[tuple[int, int]]) -> None:
         self._goal = goal
@@ -536,10 +631,21 @@ class SimulationEngine:
             "running": self._running,
             "seed": self.seed,
             "active_behaviour": (
+                "battery_mission" if self._mission_phase != "idle" else
                 "dwa_local" if self._local_goal is not None else
                 "systematic_coverage" if self._coverage_mode else
                 "astar_navigation" if self._goal is not None else "baseline_reactive_avoidance"
             ),
+            "battery_mission": {
+                "phase": self._mission_phase,
+                "reason": self._mission_reason,
+                "low_threshold": LOW_BATTERY,
+                "charge_target": CHARGE_TARGET,
+                "charge_rate": CHARGE_RATE,
+                "return_estimate": self._return_estimate,
+                "charged_percent": round(self._charged_percent, 4),
+                "charge_cycles": self._charge_cycles,
+            },
             "local_planner": {
                 "goal": self._local_goal,
                 "status": self._local_status,
