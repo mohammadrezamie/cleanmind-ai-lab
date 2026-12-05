@@ -1,6 +1,6 @@
 import pytest
 
-from cleanmind.models import Dock, Pose, RectObstacle, World
+from cleanmind.models import Dock, Pose, RangeReading, RectObstacle, World
 from cleanmind.scenarios import baseline_start_pose
 from cleanmind.simulation import SimulationConfig, SimulationEngine, create_baseline_config
 
@@ -72,7 +72,14 @@ def test_robot_does_not_cross_an_obstacle() -> None:
         initial_pose=Pose(1.79, 1.5, 0.0),
         robot_radius_m=0.2,
     )
-    engine = SimulationEngine(config=config, seed=3)
+    class SensorBlindEngine(SimulationEngine):
+        def _baseline_command(
+            self,
+            readings: tuple[RangeReading, ...],
+        ) -> tuple[float, float, bool]:
+            return 0.22, 0.0, False
+
+    engine = SensorBlindEngine(config=config, seed=3)
     engine.start()
     snapshot = engine.step(0.1)
     assert snapshot["robot"]["pose"]["x"] <= 1.79
