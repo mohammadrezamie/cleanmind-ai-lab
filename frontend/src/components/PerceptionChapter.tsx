@@ -34,7 +34,7 @@ export default function PerceptionChapter({guidedStep}:{guidedStep?:number} = {}
   },[]);
   const snapshot=result?.snapshot;
   const reading=snapshot?.sensors.range[selected];
-  return <main className="deck-stage perception-stage" aria-label="Perception experiment">
+  return <main className={"deck-stage perception-stage"+(guidedStep===2?" guided-perception-source":"")} aria-label="Perception experiment">
     <p className="deck-kicker">LIVE PYTHON / SENSOR MODEL</p><h1 lang="en" dir="ltr">How does a robot <em>see?</em></h1>
     <p className="lesson-subtitle" lang="fa" dir="rtl"><PersianText text={"ربات با اندازه‌گیری فاصله در جهت‌های مختلف، اطلاعات محیط را دریافت می‌کند."}/></p>
     <div className="perception-layout">
@@ -49,13 +49,13 @@ export default function PerceptionChapter({guidedStep}:{guidedStep?:number} = {}
           <small>{result.beam_count} beams · σ = {result.noise_std_m.toFixed(2)} m · range ≤ {result.max_range_m} m · seed {result.seed}</small>
         </div>:<p role="status">{error?"Unavailable":"Computing Python readings…"}</p>}
         <div className="math-formula" dir="ltr">αᵢ = 2πi/N{"\n"}dᵢ = clip(d_true + ε, 0, d_max){"\n"}ε ~ N(0, σ²)</div>
-        <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"زاویه نسبی پرتو با شماره آن و تعداد پرتوها مشخص می‌شود. در مدل Python نویز Gaussian با Seed ثابت به فاصله اضافه و نتیجه به بازه سنسور محدود می‌شود. تغییر تنظیمات، آزمایش را از موقعیت اولیه تکرار می‌کند."}/></p>
+        <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"زاویه نسبی پرتو با شماره آن و تعداد پرتوها مشخص می‌شود. در مدل Python نویز Gaussian با Seed ثابت به فاصله اضافه و نتیجه به بازه سنسور محدود می‌شود. تغییر تنظیمات، آزمایش را از موقعیت اولیه تکرار می‌کند.":"زاویه از شماره پرتو به دست می‌آید؛ نویز Gaussian با Seed ثابت به فاصله افزوده می‌شود."}/></p>
         <button className="deck-button" onClick={()=>setShowCode(v=>!v)}>{showCode?"Hide Python source":"Show Python source"}</button>
-        <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={"این سنسور دوبعدی ایده‌آل است، نه مدل کامل LiDAR تجاری؛ [[hit=false]] لزوماً به معنی رسیدن به حداکثر برد نیست، زیرا مرز اتاق نیز می‌تواند پرتو را محدود کند."}/></p>
+        <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"این سنسور دوبعدی ایده‌آل است، نه مدل کامل LiDAR تجاری؛ [[hit=false]] لزوماً به معنی رسیدن به حداکثر برد نیست، زیرا مرز اتاق نیز می‌تواند پرتو را محدود کند.":"مدل دوبعدی ساده‌شده؛ [[hit=false]] ممکن است نشان‌دهنده مرز اتاق باشد."}/></p>
       </section>
       <section>
         {showCode ? <PythonEditor source={source} label="Actual range sensor source" guided={guidedStep!==undefined}/> : <div className="lesson-scene"><RoomScene snapshot={snapshot??null} selectedBeam={selected}/></div>}
-        <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"نمای سه‌بعدی محیط واقعی شبیه‌ساز است؛ پرتو زرد، اندازه‌گیری انتخاب‌شده است. سایر پرتوها برای خوانایی نمونه‌برداری نمایشی شده‌اند."}/></p>
+        <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"نمای سه‌بعدی محیط واقعی شبیه‌ساز است؛ پرتو زرد، اندازه‌گیری انتخاب‌شده است. سایر پرتوها برای خوانایی نمونه‌برداری نمایشی شده‌اند.":showCode?"سورس واقعی سنسور در Python.":"پرتو زرد: اندازه‌گیری انتخاب‌شده؛ سایر پرتوها به‌صورت نمونه نمایش داده می‌شوند."}/></p>
         <div className="lesson-toolbar"><button className="deck-button" disabled={!result||steps>=30} onClick={()=>setSteps(n=>n+1)}>Step</button><button className="deck-button" onClick={()=>{setSteps(0);setSelected(0);}}>Reset</button><span aria-label="Perception tick">Tick {snapshot?.tick??"—"}</span></div>
       </section>
     </div>
