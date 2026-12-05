@@ -131,9 +131,10 @@ After each meaningful milestone, update this file with:
 - **Branch:** main.
 - **Baseline commit before project specification:** 66dffebecc2fba8309e96265d7919192b6ba510a.
 - **Current feature branch:** feat/python-simulation-core.
-- **Current feature branch head at checkpoint:** 533cb1b1bf5d87062de725c874a046bce584d84a (verify branch head before continuing).
+- **Current feature branch head at checkpoint:** 75aab14703559471c865edfea00894652decb2f8.
 - **Foundation documentation commit:** 55dc8a6a7cd8c63088f8579152d26e5da47be4c2.
 - **Implementation tracker:** issue #1 — https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/1.
+- **Draft implementation PR:** #2 — https://github.com/mohammadrezamie/cleanmind-ai-lab/pull/2.
 - **Tests:** 19 tests passed in a local source-mirrored workspace; Python compileall passed; a 200-tick CLI smoke run completed. A fresh checkout of the exact branch has not yet been tested and remains a pre-merge gate.
 - **Known limitations:** the current controller is intentionally a simple reactive baseline, not an advanced AI planner. The coverage metric measures cells touched by the cleaning footprint; it is not a coverage path-planning algorithm. The current simulator has no occupancy mapping, A*, DWA, MCL, FastAPI, or frontend.
 - **Next action:** independently test the exact branch checkout, fix any discrepancies, then implement the local FastAPI/WebSocket adapter and the first React/Three.js vertical slice.
