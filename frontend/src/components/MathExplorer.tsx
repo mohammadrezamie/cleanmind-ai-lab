@@ -42,14 +42,17 @@ const formulas: Record<string, Formula[]> = {
   ]
 };
 
-export default function MathExplorer({ id, snapshot, onSource, index, onSelect }: { id: string; snapshot: SimulationSnapshot | null; onSource: (note: number) => void; index: number; onSelect: (index: number) => void }) {
+export const formulaCount = (id: string) => formulas[id]?.length ?? 0;
+export const formulaNote = (id: string, index: number) => formulas[id]?.[index]?.note ?? 0;
+
+export default function MathExplorer({ id, snapshot, onSource, index, onSelect, guided = false }: { id: string; snapshot: SimulationSnapshot | null; onSource: (note: number) => void; index: number; onSelect: (index: number) => void; guided?: boolean }) {
   const items = formulas[id] ?? [];
   const item = items[index];
   if (!item) return null;
   const decision = snapshot?.local_planner.decision;
   const winner = decision && decision.selected !== null ? decision.candidates[decision.selected] : null;
   return <section className="math-explorer" aria-label="Mathematical foundations">
-    <div className="math-select">{items.map((formula,i)=><button key={formula.title} className="deck-button" aria-pressed={i===index} onClick={()=>onSelect(i)}>{formula.title}</button>)}</div>
+    {guided ? <h2 className="guided-formula-title" dir="ltr">{item.title}</h2> : <div className="math-select">{items.map((formula,i)=><button key={formula.title} className="deck-button" aria-pressed={i===index} onClick={()=>onSelect(i)}>{formula.title}</button>)}</div>}
     <div className="math-formula" dir="ltr" aria-label="Mathematical formula">{item.equation}</div>
     <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={item.explanation}/></p>
     <div className="math-example"><small>WORKED EXAMPLE · illustrative</small><p lang="fa" dir="rtl"><PersianText text={item.example}/></p></div>
@@ -63,7 +66,7 @@ export default function MathExplorer({ id, snapshot, onSource, index, onSelect }
           id==="systematic-coverage" ? snapshot.coverage.cleaned_cell_count+" / "+snapshot.coverage.cleanable_cell_count+" cells · "+snapshot.metrics.coverage_percent.toFixed(1)+"%" :
           "v="+snapshot.robot.linear_velocity_mps.toFixed(3)+" m/s · ω="+snapshot.robot.angular_velocity_rps.toFixed(3)+" rad/s"}</p>
     </div>}
-    <button className="deck-button" onClick={()=>onSource(item.note)}>Related Python code →</button>
+    {!guided && <button className="deck-button" onClick={()=>onSource(item.note)}>Related Python code →</button>}
     <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"مثال عددی برای آموزش است؛ داده زنده از موتور Python دریافت می‌شود. پیوند کد به بلوک توضیحی مرتبط اشاره دارد."}/></p>
   </section>;
 }
