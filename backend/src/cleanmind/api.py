@@ -104,8 +104,10 @@ def algorithm_source(algorithm_id: str) -> dict[str, object]:
         "occupancy-grid": (
             OccupancyGrid.update_scan,
             "backend/src/cleanmind/mapping.py",
-            "Fuses free ray cells and occupied endpoints using bounded log odds. "
-            "Known pose and rectangular map bounds are supplied; furniture geometry is not.",
+            (
+                "Fuses free ray cells and occupied endpoints using bounded log odds. "
+                "Known pose and rectangular map bounds are supplied; furniture geometry is not."
+            ),
         ),
     }
     entry = sources.get(algorithm_id)
