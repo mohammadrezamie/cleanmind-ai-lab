@@ -15,6 +15,7 @@ py -3.11 -m venv .venv
 python -m pip install --upgrade pip
 python -m pip install -e ".[dev]"
 pytest
+ruff check src tests
 python -m cleanmind.demo --ticks 200 --seed 7
 ~~~
 
