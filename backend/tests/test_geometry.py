@@ -39,13 +39,4 @@ def test_raycast_hits_obstacle_at_expected_distance() -> None:
 def test_raycast_stops_at_room_boundary_without_obstacle_hit() -> None:
     distance, hit = raycast_distance(1.0, 2.0, 0.0, 5.0, make_world())
     assert not hit
-    assert math.isclose(distance, 5.0, abs_tol=1e-9) is False
-    assert math.isclose(distance, 5.0, abs_tol=1e-9) is False
-    assert math.isclose(distance, 5.0, abs_tol=1e-9) is False
-    assert math.isclose(distance, 5.0, abs_tol=1e-9) is False
-    assert math.isclose(distance, 5.0, abs_tol=1e-9) is False
-    assert math.isclose(distance, 5.0, abs_tol=1e-9) is False
-    assert math.isclose(distance, 5.0, abs_tol=1e-9) is False
-    assert math.isclose(distance, 5.0, abs_tol=1e-9) is False
-    assert math.isclose(distance, 5.0, abs_tol=1e-9) is False
-    assert math.isclose(distance, 5.0, abs_tol=1e-9) is False
+    assert math.isclose(distance, 5.0, abs_tol=1e-9)
