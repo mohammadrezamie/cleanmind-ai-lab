@@ -1,0 +1,56 @@
+name: Windows Portable Package
+
+on:
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "packaging/**"
+      - "scripts/build-portable.ps1"
+      - ".github/workflows/windows-portable.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "packaging/**"
+      - "scripts/build-portable.ps1"
+      - ".github/workflows/windows-portable.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          architecture: x64
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.12"
+      - name: Build self-contained folder
+        shell: pwsh
+        run: .\scripts\build-portable.ps1
+      - name: Archive package
+        shell: pwsh
+        run: Compress-Archive -Path portable-dist/CleanMind -DestinationPath CleanMind-Windows-x64.zip
+      - name: Test relocated ZIP with no Python or Node on application PATH
+        run: python packaging/smoke_portable.py CleanMind-Windows-x64.zip
+      - name: Hash verified ZIP
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash CleanMind-Windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  CleanMind-Windows-x64.zip" | Set-Content -Encoding ascii CleanMind-Windows-x64.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CleanMind-Windows-x64
+          path: |
+            CleanMind-Windows-x64.zip
+            CleanMind-Windows-x64.sha256
+          retention-days: 14

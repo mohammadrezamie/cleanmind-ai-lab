@@ -94,3 +94,7 @@ The development storyboard has 14 core chapters (28 minutes planned) and two opt
 ## Prepared classroom launch (development)
 
 On Windows, run `scripts/prepare-classroom.ps1` once online to install dependencies and build the frontend. Then run `scripts/start-classroom.ps1` on the same laptop. The prepared launcher serves local static assets and the same Python API/WebSocket on a single loopback port; no npm, Vite, pip install, or CDN at launch. This is a prepared source-tree runtime, not a standalone installer. Repeat preparation after code changes. A disconnected physical-laptop rehearsal remains necessary; CI disables package indexes but does not disconnect the network.
+
+## Windows x64 portable package (development)
+
+The `Windows Portable Package` workflow builds an unsigned onedir application with PyInstaller, including the production frontend and actual Python algorithm source. It archives the folder, extracts to a different path, runs without Python/Node on the application's PATH, compares all eight source endpoints to the original functions, and checks HTTP and WebSocket stepping. Successful runs publish a ZIP and SHA-256 checksum as Actions artifacts. Not a signed installer or stable release; physical disconnected rehearsal and license review still required. See `packaging/PORTABLE_README.txt`.

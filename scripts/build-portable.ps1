@@ -1,0 +1,33 @@
+# Build on Windows x64, with Python and Node available on the build machine.
+$ErrorActionPreference = "Stop"
+$root = Split-Path -Parent $PSScriptRoot
+Push-Location $root
+try {
+    python -m pip install -e ./backend "pyinstaller==6.19.0"
+    if ($LASTEXITCODE -ne 0) { throw "Portable build dependencies failed." }
+    Push-Location frontend
+    try {
+        if (Test-Path package-lock.json) { npm ci } else { npm install }
+        if ($LASTEXITCODE -ne 0) { throw "Frontend installation failed." }
+        npm run build
+        if ($LASTEXITCODE -ne 0) { throw "Frontend build failed." }
+    } finally { Pop-Location }
+    $buildArgs = @(
+        "--noconfirm", "--clean", "--onedir", "--name", "CleanMind",
+        "--distpath", "portable-dist", "--workpath", "portable-work",
+        "--specpath", "portable-work",
+        "--paths", (Join-Path $root "backend/src"),
+        "--additional-hooks-dir", (Join-Path $root "packaging/hooks"),
+        "--collect-submodules", "uvicorn",
+        "--hidden-import", "websockets.legacy.server",
+        "--add-data", ((Join-Path $root "frontend/dist") + ":presentation"),
+        (Join-Path $root "packaging/portable_entry.py")
+    )
+    python -m PyInstaller @buildArgs
+    if ($LASTEXITCODE -ne 0) { throw "Portable build failed." }
+    $bundle = Join-Path $root "portable-dist/CleanMind"
+    Copy-Item LICENSE (Join-Path $bundle "LICENSE.txt")
+    Copy-Item packaging/PORTABLE_README.txt (Join-Path $bundle "START HERE.txt")
+    python packaging/collect_notices.py $bundle
+    if ($LASTEXITCODE -ne 0) { throw "Notice collection failed." }
+} finally { Pop-Location }
