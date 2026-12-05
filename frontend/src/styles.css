@@ -1,7 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap");
-
 :root {
-  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-family: Inter, "Segoe UI", sans-serif;
   color: #e7eef4;
   background: #080d13;
   font-synthesis: none;
@@ -15,7 +13,7 @@
   --teal: #27c6b7;
   --cyan: #38bdf8;
   --amber: #f5a65b;
-  --mono: "DM Mono", Consolas, monospace;
+  --mono: "Cascadia Code", Consolas, monospace;
 }
 
 * { box-sizing: border-box; }
