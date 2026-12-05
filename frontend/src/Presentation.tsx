@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Maximize, RotateCcw, Box, FlaskConical } from "lucide-react";
 import App from "./App";
 import RobotReveal, { parts, type PartId } from "./components/RobotReveal";
+import { presentationCredits } from "./presentationCredits";
+import TechnicalGlossary from "./components/TechnicalGlossary";
 import "./presentation.css";
 
 const chapters = ["Opening", "Robot anatomy", "Intelligence loop", "Live laboratory"];
@@ -79,7 +81,7 @@ export default function Presentation() {
     <header className="deck-header">
       <button className="deck-brand" onClick={() => go(0)} aria-label="Return to opening"><Box size={21} /> CLEANMIND <span>AI LAB</span></button>
       <span className="deck-course">ARTIFICIAL INTELLIGENCE & DIGITAL TRANSFORMATION</span>
-      <button className="deck-button" onClick={() => void fullscreen()} aria-label="Toggle fullscreen"><Maximize size={17} /> Fullscreen</button>
+      <div className="deck-header-actions"><TechnicalGlossary /><button className="deck-button" onClick={() => void fullscreen()} aria-label="Toggle fullscreen"><Maximize size={17} /> Fullscreen</button></div>
     </header>
     {fullscreenError && <p role="status" className="deck-notice">{fullscreenError}</p>}
     {chapter === 0 || chapter === 1 ? <main className="deck-stage reveal-stage" aria-label={chapters[chapter]}>
@@ -88,7 +90,11 @@ export default function Presentation() {
         <h1>{chapter === 0 ? <>Intelligence<br/>in <em>motion.</em></> : <>Inside the<br/><em>machine.</em></>}</h1>
         <p dir="rtl" lang="fa" className="deck-fa">{chapter === 0 ? "هوش پنهان در یک جاروبرقی خودمختار" : "از سنسورها تا تصمیم‌گیری و حرکت"}</p>
         {chapter === 0 ? <>
-          <p className="deck-lead">One robot. A world of decisions. Discover how sensing, planning and real Python algorithms turn motion into autonomy.</p>
+          <p className="deck-lead" lang="fa" dir="rtl">یک ربات، هزاران تصمیم؛ از دریافت اطلاعات سنسورها تا مسیریابی و نظافت خودکار با الگوریتم‌های واقعی <bdi dir="ltr">Python</bdi>.</p>
+          <div className="deck-credits" dir="rtl" lang="fa" aria-label="Presentation credits">
+            <div><span>ارائه‌دهندگان</span><ul>{presentationCredits.presenters.map(name => <li key={name}>{name}</li>)}</ul></div>
+            <div><span>استاد درس</span><strong>{presentationCredits.instructor}</strong><small>{presentationCredits.course}</small></div>
+          </div>
           <button className="deck-primary" onClick={() => go(1)}>Begin presentation <ArrowRight size={19}/></button>
         </> : <>
           <div className="part-list" aria-label="Robot components">{parts.map(p => <button key={p.id} aria-pressed={p.id === selected} onClick={() => { setSelected(p.id); setProgress(1); }}>
@@ -96,7 +102,7 @@ export default function Presentation() {
           </button>)}</div>
           <div className="part-description"><strong>{part.name}</strong><p dir="rtl" lang="fa">{part.fa}</p></div>
         </>}
-        <p className="deck-small">Conceptual educational model · not a commercial teardown</p>
+        <p className="deck-small" lang="fa" dir="rtl">مدل سه‌بعدی آموزشی؛ بازنمایی یک محصول تجاری مشخص نیست.</p>
       </div>
       <div className="reveal-visual">
         <span className="visual-index">CM / 01 <span>·</span> INTERACTIVE 3D</span>
@@ -113,8 +119,8 @@ export default function Presentation() {
       <p className="deck-kicker">03 / AUTONOMY PIPELINE</p>
       <h1>From <em>perception</em> to action.</h1>
       <p className="deck-fa" dir="rtl" lang="fa">ربات با دریافت اطلاعات، ساخت نقشه و انتخاب مسیر تصمیم می‌گیرد.</p>
-      <div className="loop-diagram">{["Sense", "Map", "Plan", "Act"].map((item, index) => <div key={item}><span>0{index + 1}</span><strong>{item}</strong><p>{["Range observations", "Occupancy beliefs", "A* & coverage", "Motion commands"][index]}</p></div>)}</div>
-      <p className="deck-lead">The live laboratory shows separate, working Python demonstrations. A fully integrated autonomous mission remains under development.</p>
+      <div className="loop-diagram">{["Sense", "Map", "Plan", "Act"].map((item, index) => <div key={item}><span>0{index + 1}</span><strong>{item}</strong><p lang="fa" dir="rtl">{["دریافت فاصله از سنسورها", "تخمین وضعیت سلول‌های نقشه", "انتخاب مسیر و ناحیه نظافت", "ارسال فرمان حرکت"][index]}</p></div>)}</div>
+      <p className="deck-lead" lang="fa" dir="rtl">در آزمایشگاه، الگوریتم‌های واقعی <bdi dir="ltr">Python</bdi> را جداگانه اجرا می‌کنیم. مأموریت یکپارچه خودمختار هنوز در حال توسعه است.</p>
       <button className="deck-primary" onClick={() => go(3)}><FlaskConical size={20}/> Open live laboratory <ArrowRight size={19}/></button>
     </main> : <main className="deck-lab"><p className="deck-notice">Live Python laboratory · returning to a slide ends this lab session. Persistent chapter sessions are a later milestone.</p><App /></main>}
     <footer className="deck-footer">

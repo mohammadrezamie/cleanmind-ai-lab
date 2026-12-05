@@ -47,3 +47,9 @@ These sources were reviewed for design patterns, not copied. Product research is
 5. Inspect rendered screenshots, rehearse on a projector and in disconnected mode, verify WebGL fallback and release only after the actual experience is ready.
 
 Initial scope: four views, a procedural conceptual model, no final typography, no persistent lab session when navigating away, no final comparison or integrated mission yet. The initial lab is available directly at /?view=lab. Treat all additional items as planned, not implemented.
+
+## Credits and language policy
+
+The owner supplied the exact Persian presenter and instructor names; the canonical source is frontend/src/presentationCredits.ts. The opening displays them verbatim. Keep standard English algorithm and sensor names, Python identifiers and equations intact, with natural Persian explanations and explicit direction metadata. An in-app technical glossary distinguishes implemented capabilities from concepts, including known-pose mapping versus SLAM. The final deliverable remains a local interactive 3D web app, not PPTX or PDF.
+
+Typography: locally served Fontsource variable Manrope (Latin) and Vazirmatn (Persian), OFL-1.1 font packages. Vite resolves them from installed dependencies; no font CDN at runtime. See https://fontsource.org/fonts/manrope/use and https://fontsource.org/fonts/vazirmatn/use. Initial installation still needs package access. Verify actual font loading, mixed scripts, layout on projectors and disconnected restart before release. Dependency lockfile and visual review remain open.

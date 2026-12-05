@@ -13,3 +13,7 @@ Use alongside international-typography and font-loading-and-performance. Read ex
 - Check Persian Yeh/Kaf, ZWNJ, punctuation, mixed Latin algorithm names, numbers, URL wrapping, copy/paste, input caret and glyph coverage. Do not transliterate or translate standard technical identifiers unnecessarily.
 - Bundle only legally redistributable WOFF2 assets; preserve licenses and avoid network-dependent font loading in the final presentation. Measure layout shifts and fallback legibility with networking disabled.
 - Review actual screenshots in both languages and themes at projection and laptop widths. Record font names, sources, licenses, and untested cases. Do not claim physical projector testing unless performed.
+
+## Owner clarification
+
+Preserve technical English names and provide accurate, natural Persian explanations, not literal translated replacements. Maintain canonical glossary and credits data; use bidi isolation for embedded English tokens. Review real text and line breaks with the local Manrope and Vazirmatn fonts.
