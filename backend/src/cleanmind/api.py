@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import inspect
 import textwrap
+from dataclasses import replace
 from typing import Literal
 from uuid import uuid4
 
@@ -12,7 +13,8 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 
 from cleanmind.mapping import OccupancyGrid
-from cleanmind.simulation import SimulationEngine
+from cleanmind.planning import astar
+from cleanmind.simulation import SimulationEngine, create_baseline_config
 
 app = FastAPI(
     title="CleanMind AI Lab API",
@@ -27,12 +29,14 @@ class CreateSessionRequest(BaseModel):
     """Create a deterministic simulation session."""
 
     seed: int = 7
+    beam_count: int = Field(default=24, ge=24, le=180)
 
 
 class CommandRequest(BaseModel):
     """A supported command sent to one simulation session."""
 
-    command: Literal["start", "resume", "pause", "reset", "single_step"]
+    command: Literal["start", "resume", "pause", "reset", "single_step", "navigate", "baseline"]
+    target: tuple[int, int] | None = None
     seed: int | None = None
     dt_s: float = Field(default=0.1, gt=0.0, le=0.25)
 
@@ -72,6 +76,13 @@ def algorithms() -> list[dict[str, str]]:
 
     return [
         {
+            "id": "astar",
+            "title": "A* navigation",
+            "category": "Global planning",
+            "status": "implemented",
+            "description": "Cardinal A* route with Python waypoint tracking and map-change stop.",
+        },
+        {
             "id": "occupancy-grid",
             "title": "Occupancy-grid mapping",
             "category": "Mapping",
@@ -96,6 +107,11 @@ def algorithm_source(algorithm_id: str) -> dict[str, object]:
     """Return the exact Python method used by the active baseline controller."""
 
     sources = {
+        "astar": (
+            astar,
+            "backend/src/cleanmind/planning.py",
+            "A* searches known free cells with footprint clearance. Unknown space is excluded.",
+        ),
         "baseline-reactive-avoidance": (
             SimulationEngine._baseline_command,
             "backend/src/cleanmind/simulation.py",
@@ -131,7 +147,9 @@ def create_session(request: CreateSessionRequest) -> dict[str, object]:
     """Create a fresh Python simulation session."""
 
     session_id = str(uuid4())
-    engine = SimulationEngine(seed=request.seed)
+    config = create_baseline_config()
+    config = replace(config, sensor=replace(config.sensor, beam_count=request.beam_count))
+    engine = SimulationEngine(config=config, seed=request.seed)
     SESSIONS[session_id] = engine
     return {"session_id": session_id, "snapshot": engine.snapshot()}
 
@@ -153,6 +171,7 @@ def session_command(session_id: str, request: CommandRequest) -> dict[str, objec
             request.command,
             seed=request.seed,
             dt_s=request.dt_s,
+            target=request.target,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
