@@ -224,23 +224,25 @@ test("canonical storyboard, overview and conclusion separate optional appendix",
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.goto("/?view=inspect");
   const nav=page.getByRole("navigation",{name:"Presentation chapters"});
-  const names=["Opening","Presentation roadmap","Real-world evolution","Robot anatomy","Perception","Occupancy Grid Mapping","Localization and SLAM","Reactive Navigation","Coverage Path Planning","A* Search","Dynamic Window Approach","Battery-Aware Mission Planning","Integrated Autonomous Mission","Algorithm evolution","Algorithm Battle","Future of embodied AI","References","Conclusion","Intelligence loop","Live laboratory"];
+  const names=["Opening","Presentation roadmap","Real-world evolution","Robot anatomy","Perception","Occupancy Grid Mapping","Localization and SLAM","Reactive Navigation","Coverage Path Planning","A* Search","Dynamic Window Approach","Battery-Aware Mission Planning","Integrated Autonomous Mission","Algorithm evolution","Algorithm Battle","Future of embodied AI","Conclusion","Final live simulation","References","Intelligence loop","Live laboratory"];
   await expect(nav.getByRole("button")).toHaveCount(names.length);
   for (let i=0;i<names.length;i++) await expect(nav.getByRole("button").nth(i)).toHaveAttribute("aria-label",names[i]);
   await page.getByRole("button",{name:"Open chapter overview"}).click();
   const dialog=page.getByRole("dialog",{name:"Chapter overview"});
-  await expect(dialog.getByRole("heading",{name:"۱۸ فصل · ۳۰ دقیقه"})).toBeVisible();
+  await expect(dialog.getByRole("heading",{name:"۱۹ فصل · ۳۰ دقیقه"})).toBeVisible();
   await expect(dialog.getByRole("heading",{name:"مقدمه و تاریخچه · ۶ دقیقه"})).toBeVisible();
   await expect(dialog.getByRole("heading",{name:"بخش تخصصی و آزمایش‌ها · ۱۸ دقیقه"})).toBeVisible();
   await expect(dialog.getByRole("heading",{name:"آینده و جمع‌بندی · ۶ دقیقه"})).toBeVisible();
   await dialog.getByRole("button",{name:/Conclusion/}).click();
   await expect(page.getByRole("heading",{name:"More than motion."})).toBeVisible();
-  await expect(page.getByRole("button",{name:"بعدی",exact:true})).toBeDisabled();
-  await nav.getByRole("button",{name:"Conclusion",exact:true}).focus();
-  await page.keyboard.press("ArrowLeft");
-  await expect(nav.getByRole("button",{name:"Conclusion",exact:true})).toHaveAttribute("aria-current","step");
   await page.getByRole("button",{name:"Questions · Open live lab"}).click();
-  await expect(page.locator(".connection-state")).toContainText("PYTHON ENGINE CONNECTED");
+  await expect(page.getByRole("main",{name:"Final live simulation"})).toBeVisible();
+  await page.getByRole("button",{name:"بعدی",exact:true}).click();
+  await expect(page.getByRole("main",{name:"References"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"بعدی",exact:true})).toBeDisabled();
+  await nav.getByRole("button",{name:"References",exact:true}).focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(nav.getByRole("button",{name:"References",exact:true})).toHaveAttribute("aria-current","step");
 });
 
 

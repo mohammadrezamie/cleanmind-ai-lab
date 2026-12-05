@@ -1,0 +1,99 @@
+import { useEffect, useRef, useState } from "react";
+import { lessons, type Lesson } from "../algorithmChapters";
+import { createSession, connectSessionStream, sendCommand } from "../api";
+import type { SimulationSnapshot, SimulationCommand } from "../types";
+import RoomScene from "./RoomScene";
+import PersianText from "./PersianText";
+
+function LiveRun({lesson,moving}:{lesson:Lesson;moving:boolean}){
+  const [snapshot,setSnapshot]=useState<SimulationSnapshot|null>(null);
+  const [session,setSession]=useState<string|null>(null);
+  const [connected,setConnected]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const lock=useRef(false);
+  const alive=useRef(false);
+  const accept=(next:SimulationSnapshot)=>setSnapshot(previous=>!previous||next.sequence>previous.sequence?next:previous);
+  useEffect(()=>{
+    let disposed=false;
+    let id:string|null=null;
+    let socket:WebSocket|null=null;
+    alive.current=true;
+    async function prepare(){
+      try{
+        const created=await createSession(7,lesson.initialBattery??100,moving);
+        id=created.session_id;
+        if(disposed)return;
+        const prepared=await sendCommand(id,lesson.prepare,{target:[10,5]});
+        if(disposed)return;
+        accept(prepared);setSession(id);
+        socket=connectSessionStream(id,next=>{if(!disposed)accept(next);},()=>{if(!disposed)setConnected(false);});
+        socket.onopen=()=>{if(!disposed)setConnected(true);};
+        socket.onclose=()=>{if(!disposed)setConnected(false);};
+      }catch(reason){if(!disposed)setError(reason instanceof Error?reason.message:"Python session failed");}
+    }
+    void prepare();
+    return ()=>{
+      disposed=true;alive.current=false;socket?.close();
+      if(id)void sendCommand(id,"pause").catch(()=>undefined);
+    };
+  },[lesson,moving]);
+  async function control(command:SimulationCommand){
+    if(!session||!connected||lock.current)return;
+    lock.current=true;setBusy(true);setError("");
+    try{
+      const next=await sendCommand(session,command);
+      if(alive.current)accept(next);
+      else await sendCommand(session,"pause").catch(()=>undefined);
+    }catch(reason){if(alive.current)setError(reason instanceof Error?reason.message:"Command failed");}
+    finally{lock.current=false;if(alive.current)setBusy(false);}
+  }
+  const metrics=snapshot?.metrics;
+  const decision=snapshot?.local_planner.decision;
+  const phase=snapshot?.battery_mission.phase;
+  const map=snapshot?.occupancy;
+  return <>
+    <div className="final-lab-layout">
+      <section className="final-lab-inspector">
+        <p className="final-lab-status" role="status">{connected?"PYTHON CONNECTED":"CONNECTING…"}</p>
+        <h2 lang="en" dir="ltr">{lesson.title}</h2>
+        <p><PersianText text={lesson.takeaway}/></p>
+        <div className="final-lab-transport">
+          <button className="deck-primary" aria-label="Toggle live run" disabled={!connected||busy} onClick={()=>void control(snapshot?.running?"pause":"start")}>{snapshot?.running?"توقف":"شروع"}</button>
+          <button className="deck-button" aria-label="Step live run" disabled={!connected||busy||snapshot?.running} onClick={()=>void control("single_step")}>یک گام</button>
+        </div>
+        <dl className="final-lab-metrics" aria-label="Live measured metrics">
+          <div><dt>پوشش</dt><dd>{metrics?metrics.coverage_percent.toFixed(1)+"%":"—"}</dd></div>
+          <div><dt>باتری</dt><dd>{metrics?metrics.battery_percent.toFixed(1)+"%":"—"}</dd></div>
+          <div><dt>مسافت</dt><dd>{metrics?metrics.distance_travelled_m.toFixed(2)+" m":"—"}</dd></div>
+          <div><dt>زمان شبیه‌سازی</dt><dd>{metrics?metrics.elapsed_time_s.toFixed(1)+" s":"—"}</dd></div>
+        </dl>
+        <p className="final-lab-tick" dir="ltr">Tick <b aria-label="Live simulation tick">{snapshot?.tick??"—"}</b> · <span aria-label="Live controller">{snapshot?.active_behaviour??"—"}</span></p>
+        {snapshot&&<p className="final-lab-detail" dir="ltr" aria-label="Algorithm live state">{lesson.id==="occupancy-grid"?`Scans: ${map?.scan_count} · Unknown: ${map?.counts.unknown} · Free: ${map?.counts.free}`:lesson.id==="dwa"?`Candidates: ${decision?.candidates.length??0} · ${snapshot.local_planner.status}`:lesson.id==="battery-mission"||lesson.id==="integrated-mission"?`Mission: ${phase} · Charges: ${snapshot.battery_mission.charge_cycles}`:lesson.id==="astar"?`Route: ${snapshot.navigation.status} · Expanded: ${snapshot.navigation.explored.length}`:`Guards: ${metrics?.blocked_motion_events} · v: ${snapshot.robot.linear_velocity_mps.toFixed(2)} m/s`}</p>}
+        {error&&<p role="alert">{error}</p>}
+      </section>
+      <section className="final-lab-visual" aria-label="Live robot simulation">
+        <RoomScene snapshot={snapshot}/>
+        {lesson.id==="occupancy-grid"&&map&&<svg className="final-lab-map" viewBox={`0 0 ${map.columns} ${map.rows}`} role="img" aria-label="Live inferred occupancy map">
+          {map.states.map((state,i)=><rect key={i} x={i%map.columns} y={Math.floor(i/map.columns)} width={1} height={1} fill={state==="free"?"#247b74":state==="occupied"?"#f5a65b":"#263440"}/>)}
+        </svg>}
+      </section>
+    </div>
+    <p className="final-lab-limit"><PersianText text={lesson.limitation}/></p>
+  </>;
+}
+
+export default function FinalLiveLab(){
+  const [selected,setSelected]=useState("integrated-mission");
+  const [moving,setMoving]=useState(false);
+  const [reset,setReset]=useState(0);
+  const lesson=lessons.find(item=>item.id===selected)!;
+  return <main className="deck-stage final-lab-stage" aria-label="Final live simulation">
+    <div className="final-lab-heading"><div><p className="deck-kicker">LIVE SIMULATION / PYTHON</p><h1 lang="fa">آزمایشگاه زنده جاروبرقی هوشمند</h1></div><div className="final-lab-selectors">
+      <label>الگوریتم<select aria-label="Live algorithm" value={selected} onChange={event=>setSelected(event.target.value)}>{lessons.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
+      <label>محیط<select aria-label="Live room" value={moving?"moving":"static"} onChange={event=>setMoving(event.target.value==="moving")}><option value="static">اتاق ثابت</option><option value="moving">مانع متحرک</option></select></label>
+      <button className="deck-button" aria-label="Reset live experiment" onClick={()=>setReset(value=>value+1)}>بازنشانی</button>
+    </div></div>
+    <LiveRun key={selected+":"+moving+":"+reset} lesson={lesson} moving={moving}/>
+  </main>;
+}
