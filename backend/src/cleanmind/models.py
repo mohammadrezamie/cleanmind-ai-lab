@@ -89,7 +89,7 @@ class World:
         if not (0.0 <= self.dock.x <= self.width and 0.0 <= self.dock.y <= self.height):
             raise ValueError("dock must be inside the room")
         # Validate the restricted exterior cutout at construction.
-        self.floor_outline
+        _ = self.floor_outline
 
     @property
     def floor_outline(self) -> tuple[tuple[float, float], ...]:
