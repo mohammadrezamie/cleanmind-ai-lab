@@ -8,7 +8,7 @@
 - **Default branch:** main
 - **Visibility:** Public
 - **Project:** CleanMind AI Lab
-- **Current phase:** Phase 1 complete; Phase 2 is next.
+- **Current phase:** Phase 2 — first end-to-end 3D web simulator vertical slice.
 - **Current implementation state:** The headless Python core is implemented on branch feat/python-simulation-core: typed world/robot models, geometry and collision checks, a 24-beam ray-cast range sensor, deterministic fixed-step simulation, a baseline reactive behaviour, coverage/energy/distance metrics, a CLI demo, and initial pytest coverage. No FastAPI service, frontend, 3D renderer, A*, DWA, coverage planner, or localization filter is implemented yet.
 
 ## 2. Mission
@@ -131,11 +131,11 @@ After each meaningful milestone, update this file with:
 - **Branch:** main.
 - **Baseline commit before project specification:** 66dffebecc2fba8309e96265d7919192b6ba510a.
 - **Current feature branch:** feat/python-simulation-core.
-- **Validated implementation branch:** feat/python-simulation-core.
-- **Latest validated code/workflow commit before this handoff update:** 26dbc3de20be766d2983e033fc7fba2945b6fc71.
-- **Foundation documentation commit:** 55dc8a6a7cd8c63088f8579152d26e5da47be4c2.
-- **Implementation tracker:** issue #1 — https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/1.
-- **Implementation PR:** #2 — https://github.com/mohammadrezamie/cleanmind-ai-lab/pull/2.
-- **Exact-checkout CI:** GitHub Actions run #14 passed: 17 pytest tests, Ruff, compileall, and the 200-tick deterministic CLI smoke test.
+- **Default branch:** main.
+- **Phase 1 merge commit:** dd4c44b1c06ce745b103c06a3614c348fb7af03d.
+- **Phase 1 PR:** #2 — merged — https://github.com/mohammadrezamie/cleanmind-ai-lab/pull/2.
+- **Phase 1 implementation issue:** #1 — completed by PR #2.
+- **Phase 2 implementation issue:** #3 — https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/3.
+- **Exact-checkout CI:** GitHub Actions run #19 passed on the final Phase 1 PR head: 17 pytest tests, Ruff, compileall, and the 200-tick deterministic CLI smoke test.
 - **Known limitations:** the current controller is intentionally a simple reactive baseline, not an advanced AI planner. The coverage metric measures cells touched by the cleaning footprint; it is not a coverage path-planning algorithm. The current simulator has no occupancy mapping, A*, DWA, MCL, FastAPI, or frontend.
-- **Next action:** merge the verified Phase 1 PR, then implement the local FastAPI/WebSocket adapter and the first React/Three.js vertical slice.
+- **Next action:** create branch feat/first-3d-web-simulator from current main and implement issue #3: FastAPI/WebSocket adapter plus the first React/Three.js vertical slice.
