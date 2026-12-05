@@ -1,5 +1,4 @@
 import PersianText from "./PersianText";
-import { useState } from "react";
 import type { SimulationSnapshot } from "../types";
 
 type Formula = { title: string; equation: string; explanation: string; example: string; note: number };
@@ -43,15 +42,14 @@ const formulas: Record<string, Formula[]> = {
   ]
 };
 
-export default function MathExplorer({ id, snapshot, onSource }: { id: string; snapshot: SimulationSnapshot | null; onSource: (note: number) => void }) {
-  const [index, setIndex] = useState(0);
+export default function MathExplorer({ id, snapshot, onSource, index, onSelect }: { id: string; snapshot: SimulationSnapshot | null; onSource: (note: number) => void; index: number; onSelect: (index: number) => void }) {
   const items = formulas[id] ?? [];
   const item = items[index];
   if (!item) return null;
   const decision = snapshot?.local_planner.decision;
   const winner = decision && decision.selected !== null ? decision.candidates[decision.selected] : null;
   return <section className="math-explorer" aria-label="Mathematical foundations">
-    <div className="math-select">{items.map((formula,i)=><button key={formula.title} className="deck-button" aria-pressed={i===index} onClick={()=>setIndex(i)}>{formula.title}</button>)}</div>
+    <div className="math-select">{items.map((formula,i)=><button key={formula.title} className="deck-button" aria-pressed={i===index} onClick={()=>onSelect(i)}>{formula.title}</button>)}</div>
     <div className="math-formula" dir="ltr" aria-label="Mathematical formula">{item.equation}</div>
     <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={item.explanation}/></p>
     <div className="math-example"><small>WORKED EXAMPLE · illustrative</small><p lang="fa" dir="rtl"><PersianText text={item.example}/></p></div>
