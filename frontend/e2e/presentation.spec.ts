@@ -20,11 +20,15 @@ test("reduced motion, component selection and slide navigation", async ({ page }
   await expect(page.getByLabel("Assembly state")).toHaveText("Assembled");
   await expect(page.getByRole("button", { name: "Replay reveal" })).toBeDisabled();
   await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("heading", { name: "From cleaning to intelligence." })).toBeVisible();
+  await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("heading", { name: "Inside the machine." })).toBeVisible();
   await page.getByRole("button", { name: "Battery", exact: true }).click();
   await expect(page.getByRole("button", { name: "Battery", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByLabel("Part separation")).toHaveValue("1");
   await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "How does a robot see?" })).toBeVisible();
+  await page.getByRole("navigation", {name:"Presentation chapters"}).getByRole("button",{name:"Intelligence loop",exact:true}).click();
   await expect(page.getByRole("heading", { name: "From perception to action." })).toBeVisible();
   await page.getByRole("button", { name: "Open live laboratory" }).click();
   await expect(page.locator(".connection-state")).toContainText("PYTHON ENGINE CONNECTED");
@@ -211,4 +215,25 @@ test("industry, perception and localization chapters distinguish evidence from c
   await nav.getByRole("button",{name:"Localization and SLAM",exact:true}).click();
   await page.getByRole("button",{name:"SLAM",exact:true}).click();
   await expect(page.getByText("Concept only · not implemented",{exact:true})).toBeVisible();
+});
+
+
+test("canonical storyboard, overview and conclusion separate optional appendix", async ({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/");
+  const nav=page.getByRole("navigation",{name:"Presentation chapters"});
+  const names=["Opening","Real-world evolution","Robot anatomy","Perception","Occupancy Grid Mapping","Localization and SLAM","Reactive Navigation","Coverage Path Planning","A* Search","Dynamic Window Approach","Battery-Aware Mission Planning","Integrated Autonomous Mission","Algorithm Battle","Conclusion","Intelligence loop","Live laboratory"];
+  await expect(nav.getByRole("button")).toHaveCount(names.length);
+  for (let i=0;i<names.length;i++) await expect(nav.getByRole("button").nth(i)).toHaveAttribute("aria-label",names[i]);
+  await page.getByRole("button",{name:"Open chapter overview"}).click();
+  const dialog=page.getByRole("dialog",{name:"Chapter overview"});
+  await expect(dialog.getByRole("heading",{name:"14 chapters · 28 min"})).toBeVisible();
+  await dialog.getByRole("button",{name:/Conclusion/}).click();
+  await expect(page.getByRole("heading",{name:"More than motion."})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Next",exact:true})).toBeDisabled();
+  await nav.getByRole("button",{name:"Conclusion",exact:true}).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(nav.getByRole("button",{name:"Conclusion",exact:true})).toHaveAttribute("aria-current","step");
+  await page.getByRole("button",{name:"Questions · Open live lab"}).click();
+  await expect(page.locator(".connection-state")).toContainText("PYTHON ENGINE CONNECTED");
 });

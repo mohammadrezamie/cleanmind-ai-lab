@@ -179,3 +179,27 @@
 .localization-diagram .known {border-color:#8dd9ca;color:#a7e2d3}
 .localization-diagram .estimated {border-color:#e8bc83;color:#e8bc83}
 @media(max-width:850px){.industry-layout,.perception-layout,.localization-grid{grid-template-columns:1fr}}
+
+/* Presentation flow: core slides and explicitly optional appendix. */
+.deck-footer { position:sticky; bottom:0; z-index:5; background:#10191ef5; backdrop-filter:blur(14px); }
+.deck-footer nav button { width:32px; height:32px; }
+.deck-footer nav button.appendix-tab { border-style:dashed; color:#d5b98f; }
+.deck-footer nav button[aria-current=step] { background:#a7e2d3; color:#142a27; }
+.deck-overview { width:min(940px,calc(100% - 28px)); max-height:85dvh; overflow:auto; background:#16252b;color:#eef0e9;border:1px solid #819a9d60;border-radius:12px;padding:24px; }
+.deck-overview::backdrop {background:#05090dcc}
+.overview-heading {display:flex;align-items:start;justify-content:space-between;gap:12px}
+.overview-heading h2 {margin:8px 0 20px;font-size:clamp(22px,3vw,34px)}
+.deck-overview h3 {color:#b6c4c6;font-size:16px;margin:16px 0 8px}
+.overview-chapters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.overview-chapters button {display:flex;align-items:center;text-align:left;gap:9px;padding:10px;border:1px solid #ffffff20;background:#ffffff06;color:#eef0e9;border-radius:6px;cursor:pointer;font:inherit;font-size:13px}
+.overview-chapters button[aria-current=step] {border-color:#a7e2d3;background:#a7e2d312}
+.overview-chapters span,.overview-chapters small {color:#a7e2d3;font:11px var(--mono)}
+.overview-chapters small {margin-left:auto;white-space:nowrap}
+.conclusion-layout {display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:center}
+.conclusion-findings {font-size:clamp(17px,1.55vw,24px);line-height:1.75;color:#dce8e5}
+.conclusion-findings p {border-inline-start:2px solid #8dd9ca;padding-inline-start:12px}
+.conclusion-credits {text-align:center;line-height:1.8}
+.conclusion-credits strong {color:#a7e2d3;font-size:20px}
+@media (prefers-reduced-motion:no-preference) { .presentation-root > .deck-stage {animation:chapter-appear .24s ease-out both} @keyframes chapter-appear {from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}} }
+@media(max-width:850px) {.conclusion-layout {grid-template-columns:1fr}.deck-footer{position:static}}
+@media(max-width:520px) {.overview-chapters{grid-template-columns:1fr}}

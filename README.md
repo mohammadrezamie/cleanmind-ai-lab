@@ -86,3 +86,7 @@ See [AGENTS.md](AGENTS.md) for task-specific skill routing and [the curated skil
 ## Presentation experience
 
 The [owner-approved experience and storyboard](docs/PRESENTATION_EXPERIENCE.md) defines a slide-first, interactive 3D classroom presentation. The opening, anatomy, pipeline, five live algorithm chapters and their mathematical explanations are merged; use /?view=lab for direct access to the existing Python laboratory. The battery mission and its dedicated slide are merged via PR #16; the bounded global/local DWA recovery supervisor and integrated mission slide merged via PR #17. A paired Python benchmark and synchronized 3D comparison replay are in development. The full 14-slide experience, integrated DWA mission, final visual polish and disconnected rehearsal are not yet complete.
+
+### Classroom presentation sequence
+
+The development storyboard has 14 core chapters (28 minutes planned) and two optional appendix views. The chapter overview groups slides by proposed presenter assignment; /?view=lab still opens the full lab. The conclusion marks the end of the core presentation. Projector and offline rehearsal remain release gates.
