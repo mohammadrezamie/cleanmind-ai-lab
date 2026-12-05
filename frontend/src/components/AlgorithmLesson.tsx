@@ -1,0 +1,140 @@
+import { useEffect, useRef, useState } from "react";
+import RoomScene from "./RoomScene";
+import { connectSessionStream, createSession, fetchAlgorithmSource, sendCommand } from "../api";
+import type { AlgorithmSource, SimulationCommand, SimulationSnapshot } from "../types";
+import type { Lesson } from "../algorithmChapters";
+
+type Cell = [number, number];
+
+function MapView({ snapshot, target, onTarget }: { snapshot: SimulationSnapshot; target: Cell; onTarget: (cell: Cell) => void }) {
+  const m = snapshot.occupancy;
+  const colors = { unknown: "#34434d", free: "#247b74", occupied: "#f5a65b" };
+  const path = snapshot.navigation.path.map(([x, y]) => (x + .5) + "," + (m.rows - y - .5)).join(" ");
+  return <svg className="lesson-map" role="img" aria-label="Live inferred map" viewBox={`0 0 ${m.columns} ${m.rows}`}>
+    {m.states.map((state, i) => <rect key={i} x={i % m.columns} y={m.rows - 1 - Math.floor(i / m.columns)} width={1} height={1}
+      fill={colors[state]} onClick={() => onTarget([i % m.columns, Math.floor(i / m.columns)])} />)}
+    <g pointerEvents="none">
+      {snapshot.coverage_mission.enabled && snapshot.coverage_mission.estimated_swept_cells.map(([x,y]) => <rect key={x+":"+y} x={x+.1} y={m.rows-y-.9} width={.8} height={.8} fill="#b5f5ca" opacity={.5}/>)}
+      {snapshot.navigation.explored.map(([x,y]) => <rect key={x+":"+y} x={x} y={m.rows-y-1} width={1} height={1} fill="#60a5fa" opacity={.6}/>)}
+      {snapshot.navigation.frontier.map(([x,y]) => <rect key={x+":"+y} x={x} y={m.rows-y-1} width={1} height={1} fill="#a78bfa" opacity={.55}/>)}
+      {path && <polyline points={path} fill="none" stroke="#fff4b0" strokeWidth={.35}/>}
+      <rect x={target[0]+.05} y={m.rows-target[1]-.95} width={.9} height={.9} fill="none" stroke="white" strokeWidth={.12}/>
+      <circle cx={snapshot.robot.pose.x/m.resolution_m} cy={m.rows-snapshot.robot.pose.y/m.resolution_m} r={.65} fill="white"/>
+    </g>
+  </svg>;
+}
+
+export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; number: number }) {
+  const [snapshot, setSnapshot] = useState<SimulationSnapshot | null>(null);
+  const [source, setSource] = useState<AlgorithmSource | null>(null);
+  const [session, setSession] = useState<string | null>(null);
+  const [connected, setConnected] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [target, setTarget] = useState<Cell>([10, 5]);
+  const [tab, setTab] = useState<"map" | "source">("map");
+  const [noteIndex, setNoteIndex] = useState(0);
+  const lock = useRef(false);
+  const sourceBox = useRef<HTMLDivElement>(null);
+  const accept = (next: SimulationSnapshot) => setSnapshot(prev => !prev || next.sequence > prev.sequence ? next : prev);
+  useEffect(() => {
+    let disposed = false;
+    let socket: WebSocket | null = null;
+    let id: string | null = null;
+    async function init() {
+      try {
+        const created = await createSession(7);
+        id = created.session_id;
+        if (disposed) return;
+        const [code, state] = await Promise.all([
+          fetchAlgorithmSource(lesson.id),
+          sendCommand(id, lesson.prepare, { target: [10, 5] })
+        ]);
+        if (disposed) return;
+        setSource(code); setSession(id); accept(state);
+        socket = connectSessionStream(id, next => { if (!disposed) accept(next); }, () => { if (!disposed) setConnected(false); });
+        socket.onopen = () => { if (!disposed) setConnected(true); };
+        socket.onclose = () => { if (!disposed) setConnected(false); };
+      } catch (reason) { if (!disposed) setError(reason instanceof Error ? reason.message : "Could not load Python"); }
+    }
+    void init();
+    return () => {
+      disposed = true;
+      socket?.close();
+      if (id) void sendCommand(id, "pause").catch(() => undefined);
+    };
+  }, [lesson]);
+  async function command(name: SimulationCommand) {
+    if (!session || lock.current || !connected) return;
+    lock.current = true; setBusy(true); setError("");
+    try {
+      const next = await sendCommand(session, name, { target });
+      accept(next);
+      if (name === "reset") accept(await sendCommand(session, lesson.prepare, { target }));
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Command failed"); }
+    finally { lock.current = false; setBusy(false); }
+  }
+  const lines = source?.code.trimEnd().split("\n") ?? [];
+  const note = lesson.notes[noteIndex];
+  const matched = lines.findIndex(line => line.includes(note.anchor));
+  useEffect(() => {
+    const box = sourceBox.current;
+    const line = box?.querySelector<HTMLElement>("[data-highlight=true]");
+    if (box && line) box.scrollTop = Math.max(0, line.offsetTop - box.offsetTop - box.clientHeight / 3);
+  }, [tab, noteIndex, source]);
+  const decision = snapshot?.local_planner.decision;
+  const winner = decision && decision.selected !== null ? decision.candidates[decision.selected] : null;
+  const selectable = lesson.prepare === "navigate" || lesson.prepare === "dwa";
+  return <main className="deck-stage algorithm-lesson" aria-label={lesson.title}>
+    <header className="lesson-heading">
+      <div><p className="deck-kicker">{String(number).padStart(2,"0")} / LIVE PYTHON EXPERIMENT</p><h1>{lesson.title}</h1></div>
+      <span className="lesson-engine" role="status">{connected ? "PYTHON CONNECTED" : "CONNECTING…"}</span>
+    </header>
+    <p className="lesson-subtitle" lang="fa" dir="rtl">{lesson.subtitle}</p>
+    <div className="lesson-grid">
+      <section className="lesson-world">
+        <div className="lesson-scene"><RoomScene snapshot={snapshot}/></div>
+        <div className="lesson-toolbar">
+          <button className="deck-primary" disabled={!connected || busy} onClick={() => void command(snapshot?.running ? "pause" : "start")}>{snapshot?.running ? "Pause" : "Run"}</button>
+          <button className="deck-button" disabled={!connected || busy} onClick={() => void command("single_step")}>Step</button>
+          <button className="deck-button" disabled={!connected || busy} onClick={() => void command("reset")}>Reset</button>
+          {selectable && <button className="deck-button" disabled={!connected || busy} onClick={() => void command(lesson.prepare)}>Plan selected goal</button>}
+          <span className="lesson-tick">Tick <b>{snapshot?.tick ?? "—"}</b></span>
+        </div>
+        <div className="lesson-metrics">
+          <div><small>Coverage</small><strong>{snapshot ? snapshot.metrics.coverage_percent.toFixed(1)+"%" : "—"}</strong></div>
+          <div><small>Distance</small><strong>{snapshot ? snapshot.metrics.distance_travelled_m.toFixed(2)+" m" : "—"}</strong></div>
+          <div><small>Guard events</small><strong>{snapshot?.metrics.blocked_motion_events ?? "—"}</strong></div>
+        </div>
+      </section>
+      <section className="lesson-inspector">
+        <p className="lesson-takeaway" lang="fa" dir="rtl">{lesson.takeaway}</p>
+        <div className="lesson-tabs"><button className="deck-button" aria-pressed={tab === "map"} onClick={() => setTab("map")}>Live map</button><button className="deck-button" aria-pressed={tab === "source"} onClick={() => setTab("source")}>Python source</button></div>
+        {tab === "map" ? <>
+          {snapshot && <MapView snapshot={snapshot} target={target} onTarget={setTarget}/>}
+          <p className="lesson-detail" lang="fa" dir="rtl">خاکستری: ناشناخته · سبز: آزاد · نارنجی: مانع · آبی و بنفش: وضعیت جست‌وجو · زرد: مسیر</p>
+          {selectable && <div className="lesson-target"><label>Column<input aria-label="Lesson target column" type="number" min={0} max={(snapshot?.occupancy.columns ?? 1)-1} value={target[0]} onChange={e=>setTarget([Math.max(0,Math.min((snapshot?.occupancy.columns ?? 1)-1,Math.trunc(Number(e.target.value)||0))),target[1]])}/></label>
+            <label>Row<input aria-label="Lesson target row" type="number" min={0} max={(snapshot?.occupancy.rows ?? 1)-1} value={target[1]} onChange={e=>setTarget([target[0],Math.max(0,Math.min((snapshot?.occupancy.rows ?? 1)-1,Math.trunc(Number(e.target.value)||0)))])}/></label></div>}
+          {snapshot && <div className="lesson-result" aria-label="Lesson telemetry">
+            {lesson.id === "occupancy-grid" ? <>Scans: {snapshot.occupancy.scan_count} · Unknown: {snapshot.occupancy.counts.unknown} · Free: {snapshot.occupancy.counts.free} · Occupied: {snapshot.occupancy.counts.occupied}</> :
+             lesson.id === "astar" ? <>Route: {snapshot.navigation.status} · Expanded: {snapshot.navigation.explored.length} · Cost: {snapshot.navigation.cost_m?.toFixed(2) ?? "—"} m</> :
+             lesson.id === "systematic-coverage" ? <>Targets: {snapshot.coverage_mission.targets_selected} · Remaining at plan: {snapshot.coverage_mission.remaining_at_plan}</> :
+             lesson.id === "dwa" ? <>Status: {snapshot.local_planner.status} · Candidates: {decision?.candidates.length ?? 0} · Rejected: {decision?.candidates.filter(c => c.score === null).length ?? 0}{winner && <> · v: {winner.linear.toFixed(2)} m/s · score: {winner.score?.toFixed(2)}</>}</> :
+             <>v: {snapshot.robot.linear_velocity_mps.toFixed(2)} m/s · ω: {snapshot.robot.angular_velocity_rps.toFixed(2)} rad/s</>}
+          </div>}
+        </> : <>
+          <div className="lesson-notes" aria-label="Code explanation steps">{lesson.notes.map((item, i) => <button key={item.anchor} className="deck-button" aria-pressed={noteIndex === i} onClick={() => setNoteIndex(i)}>{i+1}. {item.title}</button>)}</div>
+          <p className="lesson-detail" lang="fa" dir="rtl">{matched >= 0 ? note.detail : "این بخش از کد تغییر کرده یا هنوز دریافت نشده است؛ توضیح به خطی نامعتبر متصل نمی‌شود."}</p>
+          <div className="lesson-code" ref={sourceBox} aria-label="Actual Python source" tabIndex={0} dir="ltr">
+            {lines.map((line,i)=><div key={i} data-highlight={i===matched}><span>{(source?.line_start ?? 1)+i}</span><code>{line || " "}</code></div>)}
+          </div>
+          <p className="lesson-file">{source?.path ?? "Loading source…"}</p>
+          <p className="lesson-detail" lang="fa" dir="rtl">هایلایت برای توضیح کد است؛ نشانگر اجرای زنده خط به خط نیست.</p>
+        </>}
+        <p className="lesson-limit" lang="fa" dir="rtl">{lesson.limitation}</p>
+      </section>
+    </div>
+    {error && <p role="alert" className="deck-notice">{error}</p>}
+    <p className="lesson-detail" lang="fa" dir="rtl">هر آزمایش با Seed ثابت و وضعیت مستقل آغاز می‌شود؛ خروج از صفحه آزمایش را متوقف می‌کند.</p>
+  </main>;
+}
