@@ -213,3 +213,34 @@ def test_perception_experiment_is_seeded_bounded_and_isolated() -> None:
     for invalid in ({"steps": 31}, {"noise_std_m": 0.2}, {"beam_count": 1}):
         assert client.post("/api/perception", json=invalid).status_code == 422
     assert client.get("/api/algorithms/range-sensor/source").json()["code"].startswith("def scan")
+
+
+def test_iranian_home_has_real_furniture_geometry_and_live_engine() -> None:
+    created = client.post("/api/sessions", json={
+        "room_layout": "iranian-home", "beam_count": 180, "seed": 7,
+    })
+    assert created.status_code == 201
+    payload = created.json()
+    state = payload["snapshot"]
+    assert state["room_layout"] == "iranian-home"
+    obstacles = {item["id"]: item for item in state["world"]["obstacles"]}
+    assert {"living-sofa", "coffee-table", "tv-console", "dining-table",
+            "dining-chair-left", "dining-chair-right", "dining-chair-upper",
+            "dining-chair-lower", "accent-chair"} == set(obstacles)
+    assert all("rug" not in name for name in obstacles)
+    path = "/api/sessions/" + payload["session_id"] + "/commands"
+    for command in ("baseline", "coverage", "navigate", "dwa",
+                    "battery_mission", "integrated_mission"):
+        assert client.post(path, json={"command": "reset"}).status_code == 200
+        configured = client.post(path, json={"command": command, "target": [10, 5]})
+        assert configured.status_code == 200
+        assert configured.json()["room_layout"] == "iranian-home"
+        stepped = client.post(path, json={"command": "single_step"})
+        assert stepped.status_code == 200
+        assert stepped.json()["tick"] == 1
+        assert stepped.json()["world"]["obstacles"] == state["world"]["obstacles"]
+    assert client.post(path, json={"command": "moving_room"}).status_code == 400
+    assert client.post("/api/sessions", json={"room_layout": "unknown"}).status_code == 422
+    assert client.post("/api/sessions", json={
+        "room_layout": "iranian-home", "moving_cart": True,
+    }).status_code == 422

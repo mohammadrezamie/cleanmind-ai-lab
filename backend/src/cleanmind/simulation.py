@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 import random
 from dataclasses import asdict, dataclass, field, replace
-from typing import Any
+from typing import Any, Literal
 
 from cleanmind.battery import (
     CHARGE_RATE,
@@ -30,7 +30,9 @@ from cleanmind.models import Pose, RangeReading, World
 from cleanmind.motion import integrate
 from cleanmind.navigation import traversable_cells, waypoint_command
 from cleanmind.planning import astar
-from cleanmind.scenarios import baseline_sensor_config, baseline_start_pose, baseline_world
+from cleanmind.scenarios import (
+    baseline_sensor_config, baseline_start_pose, baseline_world, iranian_home_world,
+)
 from cleanmind.sensors import RangeSensor, RangeSensorConfig
 
 
@@ -48,6 +50,7 @@ class SimulationConfig:
     max_angular_speed_rps: float = 1.2
     sensor: RangeSensorConfig = field(default_factory=RangeSensorConfig)
     moving_cart: bool = False
+    room_layout: Literal["baseline", "iranian-home"] = "baseline"
 
     def __post_init__(self) -> None:
         numeric_values = (
@@ -79,11 +82,14 @@ class SimulationConfig:
             raise ValueError("initial robot pose collides with the room or an obstacle")
 
 
-def create_baseline_config() -> SimulationConfig:
+def create_baseline_config(
+    room_layout: Literal["baseline", "iranian-home"] = "baseline",
+) -> SimulationConfig:
     """Create the initial furnished-room configuration."""
 
     return SimulationConfig(
-        world=baseline_world(),
+        world=iranian_home_world() if room_layout == "iranian-home" else baseline_world(),
+        room_layout=room_layout,
         initial_pose=baseline_start_pose(),
         sensor=baseline_sensor_config(),
     )
@@ -183,7 +189,7 @@ class SimulationEngine:
         elif command == "reset":
             return self.reset(seed=payload.get("seed", self.seed))
         elif command in ("moving_room", "static_room"):
-            self.config = replace(create_baseline_config(), sensor=self.config.sensor,
+            self.config = replace(create_baseline_config(self.config.room_layout), sensor=self.config.sensor,
                                   moving_cart=command == "moving_room")
             return self.reset()
         elif command == "navigate":
@@ -678,6 +684,7 @@ class SimulationEngine:
         resolution = self.config.grid_resolution_m
         return {
             "scenario": "moving-room" if self.config.moving_cart else "baseline-room",
+            "room_layout": self.config.room_layout,
             "dynamic_environment": {
                 "cart_time_s": round(self._cart_time, 4),
                 "cart_yields": self._cart_yields,

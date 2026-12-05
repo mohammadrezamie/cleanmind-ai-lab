@@ -5,7 +5,9 @@ import type { SimulationSnapshot, SimulationCommand } from "../types";
 import RoomScene from "./RoomScene";
 import PersianText from "./PersianText";
 
-function LiveRun({lesson,moving}:{lesson:Lesson;moving:boolean}){
+type RoomChoice = "static" | "moving" | "iranian-home";
+
+function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
   const [snapshot,setSnapshot]=useState<SimulationSnapshot|null>(null);
   const [session,setSession]=useState<string|null>(null);
   const [connected,setConnected]=useState(false);
@@ -21,7 +23,7 @@ function LiveRun({lesson,moving}:{lesson:Lesson;moving:boolean}){
     alive.current=true;
     async function prepare(){
       try{
-        const created=await createSession(7,lesson.initialBattery??100,moving);
+        const created=await createSession(7,lesson.initialBattery??100,room==="moving",room==="iranian-home"?"iranian-home":"baseline");
         id=created.session_id;
         if(disposed)return;
         const prepared=await sendCommand(id,lesson.prepare,{target:[10,5]});
@@ -37,7 +39,7 @@ function LiveRun({lesson,moving}:{lesson:Lesson;moving:boolean}){
       disposed=true;alive.current=false;socket?.close();
       if(id)void sendCommand(id,"pause").catch(()=>undefined);
     };
-  },[lesson,moving]);
+  },[lesson,room]);
   async function control(command:SimulationCommand){
     if(!session||!connected||lock.current)return;
     lock.current=true;setBusy(true);setError("");
@@ -74,6 +76,7 @@ function LiveRun({lesson,moving}:{lesson:Lesson;moving:boolean}){
       </section>
       <section className="final-lab-visual" aria-label="Live robot simulation">
         <RoomScene snapshot={snapshot}/>
+        {snapshot?.room_layout==="iranian-home"&&<span className="home-scene-label">نشیمن و ناهارخوری · فرش قابل عبور</span>}
         {lesson.id==="occupancy-grid"&&map&&<svg className="final-lab-map" viewBox={`0 0 ${map.columns} ${map.rows}`} role="img" aria-label="Live inferred occupancy map">
           {map.states.map((state,i)=><rect key={i} x={i%map.columns} y={Math.floor(i/map.columns)} width={1} height={1} fill={state==="free"?"#247b74":state==="occupied"?"#f5a65b":"#263440"}/>)}
         </svg>}
@@ -85,15 +88,15 @@ function LiveRun({lesson,moving}:{lesson:Lesson;moving:boolean}){
 
 export default function FinalLiveLab(){
   const [selected,setSelected]=useState("integrated-mission");
-  const [moving,setMoving]=useState(false);
+  const [room,setRoom]=useState<RoomChoice>("static");
   const [reset,setReset]=useState(0);
   const lesson=lessons.find(item=>item.id===selected)!;
   return <main className="deck-stage final-lab-stage" aria-label="Final live simulation">
     <div className="final-lab-heading"><div><p className="deck-kicker">LIVE SIMULATION / PYTHON</p><h1 lang="fa">آزمایشگاه زنده جاروبرقی هوشمند</h1></div><div className="final-lab-selectors">
       <label>الگوریتم<select aria-label="Live algorithm" value={selected} onChange={event=>setSelected(event.target.value)}>{lessons.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
-      <label>محیط<select aria-label="Live room" value={moving?"moving":"static"} onChange={event=>setMoving(event.target.value==="moving")}><option value="static">اتاق ثابت</option><option value="moving">مانع متحرک</option></select></label>
+      <label>محیط<select aria-label="Live room" value={room} onChange={event=>setRoom(event.target.value as RoomChoice)}><option value="static">اتاق ثابت</option><option value="moving">مانع متحرک</option><option value="iranian-home">خانه ایرانی</option></select></label>
       <button className="deck-button" aria-label="Reset live experiment" onClick={()=>setReset(value=>value+1)}>بازنشانی</button>
     </div></div>
-    <LiveRun key={selected+":"+moving+":"+reset} lesson={lesson} moving={moving}/>
+    <LiveRun key={selected+":"+room+":"+reset} lesson={lesson} room={room}/>
   </main>;
 }

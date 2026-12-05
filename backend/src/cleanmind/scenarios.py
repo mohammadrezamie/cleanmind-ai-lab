@@ -31,3 +31,27 @@ def baseline_start_pose() -> Pose:
     """Return the initial pose for the baseline scenario."""
 
     return Pose(x=1.3, y=1.1, heading=0.0)
+
+
+def iranian_home_world() -> World:
+    """A synthetic living/dining room inspired by Iranian home layouts.
+
+    Every listed rectangle is a conservative robot-center physical obstacle
+    before footprint clearance. The decorative flat rug is traversable.
+    """
+    return World(
+        width=8.0,
+        height=6.0,
+        obstacles=(
+            RectObstacle("living-sofa", 2.8, 0.35, 2.55, 0.85, "Living room sofa"),
+            RectObstacle("coffee-table", 3.0, 2.4, 1.25, 0.65, "Coffee table"),
+            RectObstacle("tv-console", 3.15, 5.45, 1.9, 0.48, "TV and console"),
+            RectObstacle("dining-table", 6.1, 2.75, 1.25, 1.35, "Dining table"),
+            RectObstacle("dining-chair-left", 5.45, 3.15, 0.48, 0.50, "Dining chair"),
+            RectObstacle("dining-chair-right", 7.48, 3.15, 0.46, 0.50, "Dining chair"),
+            RectObstacle("dining-chair-upper", 6.48, 2.12, 0.48, 0.50, "Dining chair"),
+            RectObstacle("dining-chair-lower", 6.48, 4.23, 0.48, 0.50, "Dining chair"),
+            RectObstacle("accent-chair", 0.35, 4.55, 0.85, 0.80, "Armchair"),
+        ),
+        dock=Dock(x=0.7, y=0.7, heading=0.0),
+    )
