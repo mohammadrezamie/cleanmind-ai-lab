@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Portable classroom build and browser QA artifacts
+/portable-dist/
+/portable-work/
+/CleanMind-Windows-x64.zip
+/CleanMind-Windows-x64.sha256
+/frontend/test-results-classroom/
