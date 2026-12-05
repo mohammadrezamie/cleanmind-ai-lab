@@ -1,0 +1,57 @@
+from fastapi.testclient import TestClient
+
+from cleanmind.api import app
+
+client = TestClient(app)
+
+
+def test_health_endpoint() -> None:
+    response = client.get("/api/health")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ok"
+
+
+def test_session_creation_and_snapshot() -> None:
+    created = client.post("/api/sessions", json={"seed": 41})
+    assert created.status_code == 201
+    payload = created.json()
+    assert payload["snapshot"]["seed"] == 41
+    assert payload["snapshot"]["tick"] == 0
+
+    snapshot = client.get("/api/sessions/" + payload["session_id"])
+    assert snapshot.status_code == 200
+    assert snapshot.json()["world"]["width_m"] == 8.0
+
+
+def test_session_commands_are_applied_by_python_engine() -> None:
+    created = client.post("/api/sessions", json={"seed": 5}).json()
+    session_id = created["session_id"]
+
+    started = client.post(
+        "/api/sessions/" + session_id + "/commands",
+        json={"command": "start"},
+    )
+    assert started.status_code == 200
+    assert started.json()["running"] is True
+
+    stepped = client.post(
+        "/api/sessions/" + session_id + "/commands",
+        json={"command": "single_step", "dt_s": 0.1},
+    )
+    assert stepped.status_code == 200
+    assert stepped.json()["tick"] == 1
+    assert stepped.json()["running"] is False
+
+
+def test_algorithm_source_endpoint_returns_real_python_source() -> None:
+    response = client.get("/api/algorithms/baseline-reactive-avoidance/source")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["language"] == "python"
+    assert payload["path"].endswith("simulation.py")
+    assert "front_clearance" in payload["code"]
+
+
+def test_unknown_algorithm_source_is_not_found() -> None:
+    response = client.get("/api/algorithms/not-implemented/source")
+    assert response.status_code == 404

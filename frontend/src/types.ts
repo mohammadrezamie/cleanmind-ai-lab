@@ -1,0 +1,75 @@
+export type Pose = {
+  x: number;
+  y: number;
+  heading: number;
+};
+
+export type RangeReading = {
+  angle_rad: number;
+  distance_m: number;
+  hit: boolean;
+  valid: boolean;
+};
+
+export type Obstacle = {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+
+export type SimulationSnapshot = {
+  tick: number;
+  simulation_time_s: number;
+  running: boolean;
+  seed: number;
+  active_behaviour: string;
+  world: {
+    width_m: number;
+    height_m: number;
+    obstacles: Obstacle[];
+    dock: { x: number; y: number; heading: number };
+  };
+  robot: {
+    pose: Pose;
+    radius_m: number;
+    linear_velocity_mps: number;
+    angular_velocity_rps: number;
+    battery_percent: number;
+  };
+  sensors: { range: RangeReading[] };
+  coverage: {
+    resolution_m: number;
+    cleaned_cells: [number, number][];
+    cleaned_cell_count: number;
+    cleanable_cell_count: number;
+  };
+  metrics: {
+    coverage_percent: number;
+    distance_travelled_m: number;
+    energy_used_percent: number;
+    battery_percent: number;
+    elapsed_time_s: number;
+    blocked_motion_events: number;
+  };
+  events: { type: string; tick: number; simulation_time_s: number; data: Record<string, unknown> }[];
+};
+
+export type SessionCreated = {
+  session_id: string;
+  snapshot: SimulationSnapshot;
+};
+
+export type AlgorithmSource = {
+  id: string;
+  language: string;
+  path: string;
+  line_start: number;
+  line_end: number;
+  code: string;
+  explanation: string;
+};
+
+export type SimulationCommand = "start" | "resume" | "pause" | "reset" | "single_step";

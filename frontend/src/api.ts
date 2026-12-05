@@ -1,0 +1,50 @@
+import type { AlgorithmSource, SessionCreated, SimulationCommand, SimulationSnapshot } from "./types";
+
+export async function createSession(seed = 7): Promise<SessionCreated> {
+  const response = await fetch("/api/sessions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ seed })
+  });
+  if (!response.ok) throw new Error("Could not create a Python simulation session");
+  return response.json() as Promise<SessionCreated>;
+}
+
+export async function sendCommand(
+  sessionId: string,
+  command: SimulationCommand,
+  options: { seed?: number; dt_s?: number } = {}
+): Promise<SimulationSnapshot> {
+  const response = await fetch("/api/sessions/" + sessionId + "/commands", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ command, ...options })
+  });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => ({}));
+    throw new Error(payload.detail || "Simulation command failed");
+  }
+  return response.json() as Promise<SimulationSnapshot>;
+}
+
+export async function fetchAlgorithmSource(): Promise<AlgorithmSource> {
+  const response = await fetch("/api/algorithms/baseline-reactive-avoidance/source");
+  if (!response.ok) throw new Error("Could not load the Python source");
+  return response.json() as Promise<AlgorithmSource>;
+}
+
+export function connectSessionStream(
+  sessionId: string,
+  onSnapshot: (snapshot: SimulationSnapshot) => void,
+  onError: () => void
+): WebSocket {
+  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+  const socket = new WebSocket(
+    protocol + "//" + window.location.host + "/api/sessions/" + sessionId + "/stream"
+  );
+  socket.onmessage = (event) => {
+    onSnapshot(JSON.parse(event.data) as SimulationSnapshot);
+  };
+  socket.onerror = onError;
+  return socket;
+}
