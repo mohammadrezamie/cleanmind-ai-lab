@@ -85,7 +85,7 @@ See [AGENTS.md](AGENTS.md) for task-specific skill routing and [the curated skil
 
 ## Presentation experience
 
-The [owner-approved experience and storyboard](docs/PRESENTATION_EXPERIENCE.md) defines a slide-first, interactive 3D classroom presentation. The opening, anatomy, pipeline, five live algorithm chapters and their mathematical explanations are merged; use /?view=lab for direct access to the existing Python laboratory. The battery mission and its dedicated slide are merged via PR #16; the bounded global/local DWA recovery supervisor and integrated mission slide merged via PR #17. A paired Python benchmark and synchronized 3D comparison replay are in development. The full 14-slide experience, integrated DWA mission, final visual polish and disconnected rehearsal are not yet complete.
+The [owner-approved experience and storyboard](docs/PRESENTATION_EXPERIENCE.md) defines a fixed 16:9 guided classroom deck. PR #28 merged all 14 core chapters, automatic demonstrations, internal Next/Previous steps, paired mathematics and actual Python source, and measured comparison. The four exact-head workflows passed, including every chapter fit audit and production browser network-blocking checks. Use `/?view=inspect` for specialist controls or `/?view=lab` for the full lab. Physical disconnected laptop/projector rehearsal remains required.
 
 ### Classroom presentation sequence
 
@@ -94,3 +94,7 @@ The development storyboard has 14 core chapters (28 minutes planned) and two opt
 ## Prepared classroom launch (development)
 
 On Windows, run `scripts/prepare-classroom.ps1` once online to install dependencies and build the frontend. Then run `scripts/start-classroom.ps1` on the same laptop. The prepared launcher serves local static assets and the same Python API/WebSocket on a single loopback port; no npm, Vite, pip install, or CDN at launch. This is a prepared source-tree runtime, not a standalone installer. Repeat preparation after code changes. A disconnected physical-laptop rehearsal remains necessary; CI disables package indexes but does not disconnect the network.
+
+## Windows x64 portable classroom (release candidate)
+
+The Windows Portable Package workflow builds an unsigned PyInstaller onedir package from the exact current revision. Extract the entire ZIP, keep `_internal` beside `CleanMind.exe`, then double-click the EXE. The default browser opens the guided deck on loopback. Python and Node are not required on the target machine. Successful Windows runs publish the tested ZIP and SHA-256 checksum as Actions artifacts. This candidate is not a stable release until verified on the latest revision and rehearsed on the target laptop. See [portable instructions](packaging/PORTABLE_README.txt).
