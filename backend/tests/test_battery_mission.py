@@ -62,3 +62,16 @@ def test_unknown_dock_and_empty_battery_fail_closed() -> None:
     before = empty.snapshot()
     assert empty.step()["robot"]["pose"] == before["robot"]["pose"]
     assert not empty.snapshot()["running"]
+
+
+def test_insufficient_return_reserve_never_starts_motion() -> None:
+    config = create_baseline_config()
+    config = replace(config, initial_battery_percent=1,
+                     sensor=replace(config.sensor, beam_count=180))
+    engine = SimulationEngine(config)
+    state = engine.apply_command("battery_mission")
+    assert state["battery_mission"]["reason"] == "insufficient_reserve"
+    engine.start()
+    after = engine.step(0.1)
+    assert after["robot"]["pose"] == state["robot"]["pose"]
+    assert not after["running"]

@@ -186,6 +186,8 @@ class SimulationEngine:
         elif command == "battery_mission":
             self.apply_command("baseline")
             self._mission_phase = "cleaning"
+            self._mission_reason = ""
+            self._return_estimate = None
             self._coverage_mode = True
             if self._battery_percent <= LOW_BATTERY:
                 self._begin_return()
@@ -418,18 +420,21 @@ class SimulationEngine:
         dock = self.config.world.dock  # Known dock coordinates, not obstacle geometry.
         goal = self._occupancy.cell_at(dock.x, dock.y)
         self._set_route(goal, traversable_cells(self._occupancy, self.config.robot_radius_m))
-        self._return_estimate = (
-            estimate_return_energy(
-                len(self._route) - 1, self.config.grid_resolution_m,
-                self.config.max_linear_speed_mps, self.config.max_angular_speed_rps,
-            ) if self._plan_status == "found" else None
-        )
+        self._refresh_return_estimate()
         decision = battery_decision(self._battery_percent, self._return_estimate)
         if decision != "returning":
             self._mission_stop(decision)
             return
         self._mission_phase = "returning"
         self._add_event("return_to_dock", {"estimated_energy": self._return_estimate})
+
+    def _refresh_return_estimate(self) -> None:
+        self._return_estimate = (
+            estimate_return_energy(
+                len(self._route) - 1, self.config.grid_resolution_m,
+                self.config.max_linear_speed_mps, self.config.max_angular_speed_rps,
+            ) if self._plan_status == "found" else None
+        )
 
     def _mission_command(self, dt: float) -> tuple[float, float]:
         if self._mission_phase in ("complete", "blocked"):
@@ -443,7 +448,14 @@ class SimulationEngine:
         if self._mission_phase == "cleaning" and self._battery_percent <= LOW_BATTERY:
             self._begin_return()
             return 0.0, 0.0
+        route_before = self._route
         command = self._navigation_command(dt)
+        if self._mission_phase == "returning" and self._route is not route_before:
+            self._refresh_return_estimate()
+            if self._return_estimate is None or self._battery_percent < self._return_estimate:
+                self._mission_stop("dock_unreachable" if self._return_estimate is None
+                                   else "insufficient_reserve")
+                return 0.0, 0.0
         if self._mission_phase == "returning" and self._plan_status == "arrived":
             dock = self.config.world.dock
             if math.hypot(self._pose.x - dock.x, self._pose.y - dock.y) <= (

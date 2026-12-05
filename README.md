@@ -24,7 +24,7 @@ The first end-to-end web simulator was merged into main via PR #5:
 - Start, pause, single-step, and reset controls.
 - Playwright browser test and Windows one-command launcher.
 
-Phase 3A (PR #6) adds live sensor-derived occupancy mapping and A* graph search. Phase 3B adds map-constrained Python A* route execution: choose a grid target, plan, then Start to follow the route. The route and search traces are visualized in the map, and the path in 3D. Unknown cells are excluded and unsafe routes stop. Reactive baseline remains selectable. Phase 3C adds a systematic row-wise coverage scheduler of reachable known free space, pose-derived swept memory and automatic map-change replanning; merged via PR #8. Phase 3D adds a standalone DWA local-goal demonstration with velocity sampling, predicted paths and candidate scoring, pending verification. Moving-obstacle validation, unknown-space exploration and the final chapter-based presentation are not complete yet.
+Phase 3A (PR #6) adds live sensor-derived occupancy mapping and A* graph search. Phase 3B adds map-constrained Python A* route execution: choose a grid target, plan, then Start to follow the route. The route and search traces are visualized in the map, and the path in 3D. Unknown cells are excluded and unsafe routes stop. Reactive baseline remains selectable. Phase 3C adds a systematic row-wise coverage scheduler of reachable known free space, pose-derived swept memory and automatic map-change replanning; merged via PR #8. Phase 3D adds a standalone DWA local-goal demonstration with velocity sampling, predicted paths and candidate scoring, merged via PR #9. The moving-cart challenge merged via PR #10; integrated autonomous avoidance and unknown-space exploration are still open.
 
 ## Planned experience
 
@@ -85,4 +85,4 @@ See [AGENTS.md](AGENTS.md) for task-specific skill routing and [the curated skil
 
 ## Presentation experience
 
-The [owner-approved experience and storyboard](docs/PRESENTATION_EXPERIENCE.md) defines a slide-first, interactive 3D classroom presentation. The development branch introduces a procedural exploded-view opening and four-view shell; use /?view=lab for direct access to the existing Python laboratory. The full 14-slide experience, integrated mission, final visual polish and disconnected rehearsal are not yet complete.
+The [owner-approved experience and storyboard](docs/PRESENTATION_EXPERIENCE.md) defines a slide-first, interactive 3D classroom presentation. The opening, anatomy, pipeline, five live algorithm chapters and their mathematical explanations are merged; use /?view=lab for direct access to the existing Python laboratory. The battery mission and its dedicated slide are in development. The full 14-slide experience, integrated DWA mission, final visual polish and disconnected rehearsal are not yet complete.
