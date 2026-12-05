@@ -79,3 +79,7 @@ For each task, record slide/step, before and after screenshot or clip, expected 
 ## Expanded owner curriculum request
 
 The proposed 16-chapter, 30-minute revision and source-verified historical timeline, real-media candidates and future AI teaching contract are in [HISTORY_MEDIA_AND_FUTURE_AI.md](HISTORY_MEDIA_AND_FUTURE_AI.md). This extends the 14-chapter baseline and supersedes its proposed scope only after implementation and testing. Real media and the future chapter are not yet shipped.
+
+## Algorithm depth and breadth
+
+Follow [ALGORITHM_TEACHING_EXPANSION.md](ALGORITHM_TEACHING_EXPANSION.md): explain established core algorithms with actual Python, math and measured behavior; cover specialized alternatives briefly. Include cleaning coverage patterns, energy-aware return, physical docking concept and actual charge/resume transitions. No false proprietary algorithm claims or feature inflation. Artifact 15925731384 provides baseline visual evidence.

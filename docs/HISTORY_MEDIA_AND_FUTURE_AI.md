@@ -62,3 +62,7 @@ Proposed two-stage future chapter:
 ## Scientific and visual acceptance
 
 Every historical fact is dated/sourced; real media are labeled with correct model and date; conceptual render not presented as footage. All 16 proposed chapter steps pass fixed-canvas and content tests, meaningful motion/reduced-motion, readable attribution, offline media decode and source integrity. Preserve existing algorithms, mathematical depth, scenarios and real metrics. Rehearse 30-minute pacing, reduce repetition rather than add slides, and verify physical laptop/projector. Keep spoken script deferred until software completion and owner review.
+
+## Algorithm lesson scope
+
+The revised curriculum also follows [ALGORITHM_TEACHING_EXPANSION.md](ALGORITHM_TEACHING_EXPANSION.md): established methods deeply, alternatives in concise grouped cards/appendix, cleaning patterns and return/docking/charge details. Preserve 30-minute planned pacing and distinguish implemented from proposed concepts.

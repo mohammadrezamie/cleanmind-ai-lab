@@ -115,3 +115,7 @@ PR #29 merged at 46cdbe6c after all five exact-head workflows passed on 2b32e93f
 ## Expanded owner request — history, real footage and future AI
 
 Source audit confirmed 14 current chapters, four product examples, conceptual 3D only, no commercial photos/video, no independent future-AI chapter. Proposed revised 16-chapter scope in docs/HISTORY_MEDIA_AND_FUTURE_AI.md with 30-minute timing, historical sources, media rights/attribution candidates and future architecture. Implement after roadmap approval/merge; update storyboard/tests, package media offline, verify playback and evidence. No footage download or new UI implementation claimed in this docs change.
+
+## Algorithm expansion checkpoint
+
+Owner requested famous methods with Python/math/demos and less-central approaches in brief explanations; specifically cleaning, return and charging. Research and teaching contracts in docs/ALGORITHM_TEACHING_EXPANSION.md. Artifact 15925731384 downloaded, 27 real PNGs, six inspected in contact sheet: improve hero/anatomy framing, chart hierarchy and projected legibility. No new algorithm or visual change in this docs commit. Dijkstra comparison and MCL exercise proposed; full SLAM not implemented. Next reconcile scope and execute prioritized PRs under issue #30.
