@@ -5,7 +5,7 @@ import PythonEditor from "./PythonEditor";
 import { fetchAlgorithmSource, fetchPerception } from "../api";
 import type { AlgorithmSource, PerceptionResult } from "../types";
 
-export default function PerceptionChapter(){
+export default function PerceptionChapter({guidedStep}:{guidedStep?:number} = {}){
   const [beams,setBeams]=useState(180);
   const [noise,setNoise]=useState(0);
   const [steps,setSteps]=useState(0);
@@ -13,7 +13,12 @@ export default function PerceptionChapter(){
   const [result,setResult]=useState<PerceptionResult|null>(null);
   const [error,setError]=useState("");
   const [source,setSource]=useState<AlgorithmSource|null>(null);
-  const [showCode,setShowCode]=useState(false);
+  const [manualCode,setShowCode]=useState(false);
+  const showCode=guidedStep===undefined?manualCode:guidedStep===2;
+  useEffect(()=>{
+    if(guidedStep===undefined)return;
+    setNoise(guidedStep===0?0:0.05);setSelected(0);setSteps(0);
+  },[guidedStep]);
   useEffect(()=>{
     const controller=new AbortController();
     setResult(null);setError("");
