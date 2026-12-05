@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { CanvasTexture, RepeatWrapping, Shape, SRGBColorSpace } from "three";
+import { CanvasTexture, DirectionalLight, RepeatWrapping, Shape, SRGBColorSpace } from "three";
 import type { SimulationSnapshot } from "../../types";
 
 /** Floor and exterior walls share the exact backend perimeter.
@@ -56,7 +56,14 @@ export function HomeArchitecture({world}:{world:SimulationSnapshot["world"]}){
     s.closePath();return s;
   },[shapeKey]);
   return <group>
-    <mesh position={[0,-.17,0]} rotation={[-Math.PI/2,0,0]} receiveShadow onAfterRender={renderer=>{renderer.domElement.dataset.homeFloorRendered="true";}}>
+    <mesh position={[0,-.17,0]} rotation={[-Math.PI/2,0,0]} receiveShadow onAfterRender={(renderer,scene)=>{
+      renderer.domElement.dataset.homeFloorRendered="true";
+      const key=scene.getObjectByName("home-daylight-key");
+      if(key instanceof DirectionalLight && key.shadow.map){
+        renderer.domElement.dataset.homeShadowTarget=key.target.position.toArray().join(",");
+        renderer.domElement.dataset.homeShadowExtent=String(key.shadow.camera.right);
+      }
+    }}>
       <extrudeGeometry args={[shape,{depth:.10,bevelEnabled:false}]}/><meshStandardMaterial color="#a59a87" roughness={.95}/>
     </mesh>
     {world.zones?.map(zone=><ZoneSurface key={zone.room_id} zone={zone}/>)}

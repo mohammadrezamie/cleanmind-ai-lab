@@ -9,6 +9,7 @@ import { Grid, Line, OrbitControls } from "@react-three/drei";
 import type { RangeReading, SimulationSnapshot } from "../types";
 import { Furniture } from "./scene/Furniture";
 import { HomeRug } from "./scene/HomeRug";
+import { HomeLighting } from "./scene/HomeLighting";
 import { HomeArchitecture, finishColors, zoneNames } from "./scene/HomeArchitecture";
 
 type RoomSceneProps = {
@@ -114,9 +115,11 @@ function RoomContent({ snapshot, selectedBeam, robotView=false, fitView }: { sna
   return (
     <>
       <color attach="background" args={["#0b1220"]} />
+      {snapshot.room_layout && snapshot.room_layout!=="baseline" ? <HomeLighting width={world.width_m} depth={world.height_m}/> : <>
       <hemisphereLight args={["#e5f1f1","#203039",1.45]} />
       <directionalLight position={[4,9,5]} color="#fff1d9" intensity={2.0} castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={7} shadow-camera-bottom={-7} shadow-normalBias={.025}/>
       <directionalLight position={[-5,3,-4]} color="#a9c5ff" intensity={.65}/>
+      </>}
       {snapshot.room_layout&&snapshot.room_layout!=="baseline"?<><HomeArchitecture world={world}/>{(snapshot.room_layout==="iranian-home"||snapshot.room_layout==="apartment")&&<HomeRug apartment={snapshot.room_layout==="apartment"}/>}</>:<>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[world.width_m / 2, -0.07, world.height_m / 2]} receiveShadow>
         <planeGeometry args={[world.width_m, world.height_m]} />
