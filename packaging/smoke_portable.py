@@ -1,6 +1,7 @@
 """Smoke test a relocated bundle, including exact source and WebSocket telemetry."""
 import json
 import os
+import socket
 import subprocess
 import sys
 import tempfile
@@ -33,8 +34,10 @@ def main():
         env.pop("PYTHONHOME", None)
         env["PIP_NO_INDEX"] = "1"
         env["npm_config_offline"] = "true"
+        assert (exe.parent / "DIAGNOSE.cmd").is_file()
+        log = Path(directory) / "explicit-startup.log"
         process = subprocess.Popen(
-            [str(exe), "--no-browser", "--port", "8013"],
+            [str(exe), "--no-browser", "--port", "8013", "--log-file", str(log)],
             cwd=directory, env=env,
         )
         try:
@@ -48,6 +51,8 @@ def main():
                     time.sleep(0.5)
             else:
                 raise RuntimeError("Portable health check timed out")
+            assert log.is_file()
+            assert "http://127.0.0.1:8013" in log.read_text(encoding="utf-8")
             assert b"/assets/" in request("/")
             for name in ("baseline-reactive-avoidance", "occupancy-grid", "astar",
                          "systematic-coverage", "dwa", "battery-mission",
@@ -71,6 +76,58 @@ def main():
         finally:
             process.terminate()
             process.wait(timeout=20)
+
+        # Exercise the normal default-port selection, without assuming that
+        # the hosted runner has an interactive default browser.
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as occupied:
+            occupied.bind(("127.0.0.1", 0))
+            occupied.listen(1)
+            failure_log = Path(directory) / "occupied-port.log"
+            failed = subprocess.run(
+                [str(exe), "--no-browser", "--port", str(occupied.getsockname()[1]),
+                 "--log-file", str(failure_log)], cwd=directory, env=env,
+                capture_output=True, timeout=30,
+            )
+            assert failed.returncode != 0
+            assert "CleanMind startup failed" in failure_log.read_text(encoding="utf-8")
+            assert b"Diagnostic log:" in failed.stderr
+
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as default_port:
+            try:
+                default_port.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+                default_port.bind(("127.0.0.1", 8000))
+                default_port.listen(1)
+            except OSError:
+                # Already unavailable: the launcher must still select a free port.
+                pass
+            auto_log = Path(directory) / "automatic-startup.log"
+            auto = subprocess.Popen(
+                [str(exe), "--no-browser", "--log-file", str(auto_log)],
+                cwd=directory, env=env,
+            )
+            try:
+                import re
+                for _ in range(60):
+                    if auto.poll() is not None:
+                        raise RuntimeError(f"Automatic port launcher exited: {auto.returncode}")
+                    content = auto_log.read_text(encoding="utf-8") if auto_log.exists() else ""
+                    match = re.search(r"Starting local presentation: (http://127\\.0\\.0\\.1:(\\d+))", content)
+                    if match:
+                        assert int(match.group(2)) != 8000
+                        try:
+                            with urllib.request.urlopen(match.group(1) + "/api/health", timeout=2) as response:
+                                if json.loads(response.read())["status"] == "ok":
+                                    break
+                        except (OSError, ValueError):
+                            pass
+                    time.sleep(0.5)
+                else:
+                    raise RuntimeError("Automatic fallback port health check timed out")
+                assert "Default port 8000 unavailable" in content
+                print("Default-port fallback and occupied-port diagnostics passed.")
+            finally:
+                auto.terminate()
+                auto.wait(timeout=20)
 
 
 if __name__ == "__main__":

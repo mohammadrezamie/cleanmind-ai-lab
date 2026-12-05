@@ -137,3 +137,7 @@ See [ALGORITHM_TOURNAMENT_AND_REFERENCES.md](ALGORITHM_TOURNAMENT_AND_REFERENCES
 ## Final interactive simulation clarification
 
 The approved assignment is design and simulation of a smart vacuum cleaner. [FINAL_LIVE_SIMULATION.md](FINAL_LIVE_SIMULATION.md) requires the full live simulation page after conclusion and immediately before bibliography, with manual selection/play/pause/step/reset and actual Python state. This supersedes previous references-before-closing order. Preserve the technical presenter role and planned 30-minute total. Additional Iranian-inspired environments, matched competitions and full visual quality remain open.
+
+## P0 owner-reported portable launch failure
+
+See [PORTABLE_LAUNCH_RELIABILITY.md](PORTABLE_LAUNCH_RELIABILITY.md). The previously distributed build closes immediately on the owner's Windows laptop. Cause unconfirmed. Guarded startup, persistent logs, native error dialog, automatic port fallback, diagnostic script and relocated tests are now a candidate. Physical double-click remains mandatory. Preserve other in-flight visual/tournament PRs; packaging smoke overlap with route tournament must be reconciled, retaining both test sets. No stable claim.
