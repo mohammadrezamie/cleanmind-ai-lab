@@ -117,13 +117,13 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
         </div>
       </section>
       <section className="lesson-inspector">
-        <p className="lesson-takeaway" lang="fa" dir="rtl">{lesson.takeaway}</p>
+        <p className="lesson-takeaway" lang="fa" dir="rtl">{lesson.takeaway.split(/(A\*|Python|DWA|SLAM|Log Odds)/g).map((text,i)=>/^(A\*|Python|DWA|SLAM|Log Odds)$/.test(text)?<bdi key={i} dir="ltr" lang="en">{text}</bdi>:text)}</p>
         <div className="lesson-tabs"><button className="deck-button" aria-pressed={tab === "map"} onClick={() => setTab("map")}>Live map</button><button className="deck-button" aria-pressed={tab === "source"} onClick={() => setTab("source")}>Python source</button><button className="deck-button" aria-pressed={tab === "math"} onClick={() => setTab("math")}>Mathematics</button></div>
         {tab === "map" ? <>
-          {snapshot && <MapView snapshot={snapshot} target={target} onTarget={cell => { if (selectable) setTarget(cell); }}/>}
-          <p className="lesson-detail" lang="fa" dir="rtl">خاکستری: ناشناخته · سبز: آزاد · نارنجی: مانع · آبی و بنفش: وضعیت جست‌وجو · زرد: مسیر</p>
           {selectable && <div className="lesson-target"><label>Column<input aria-label="Lesson target column" type="number" min={0} max={(snapshot?.occupancy.columns ?? 1)-1} value={target[0]} onChange={e=>setTarget([Math.max(0,Math.min((snapshot?.occupancy.columns ?? 1)-1,Math.trunc(Number(e.target.value)||0))),target[1]])}/></label>
             <label>Row<input aria-label="Lesson target row" type="number" min={0} max={(snapshot?.occupancy.rows ?? 1)-1} value={target[1]} onChange={e=>setTarget([target[0],Math.max(0,Math.min((snapshot?.occupancy.rows ?? 1)-1,Math.trunc(Number(e.target.value)||0)))])}/></label></div>}
+          {snapshot && <MapView snapshot={snapshot} target={target} onTarget={cell => { if (selectable) setTarget(cell); }}/>}
+          <p className="lesson-detail" lang="fa" dir="rtl">خاکستری: ناشناخته · سبز: آزاد · نارنجی: مانع · آبی و بنفش: وضعیت جست‌وجو · زرد: مسیر</p>
           {snapshot && <div className="lesson-result" aria-label="Lesson telemetry">
             {lesson.id === "integrated-mission" ? <>Mission: {snapshot.battery_mission.phase} · Route: {snapshot.navigation.status} · Local: {snapshot.local_supervisor.mode}</> :
              lesson.id === "battery-mission" ? <>Mission: {snapshot.battery_mission.phase} · Consumed: {snapshot.metrics.energy_used_percent.toFixed(3)} pp · Charged: {snapshot.battery_mission.charged_percent.toFixed(2)} pp</> :
