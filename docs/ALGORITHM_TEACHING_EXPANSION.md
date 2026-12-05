@@ -63,3 +63,7 @@ Verified artifact 15925731384, browser workflow 47502676183, exact PR #29 head 2
 ## Latest owner clarification — lightweight expanded deck
 
 [MINIMAL_CINEMATIC_STORYBOARD.md](MINIMAL_CINEMATIC_STORYBOARD.md) is the proposed replacement page-level blueprint: 42 focused core pages / 30 minutes plus optional Q&A/lab, split explanation, execution, code and measured comparisons. Preserve the verified 14-chapter runtime until incremental replacement passes. The 16-page proposal is superseded as a design target. Eight narrative sections and 7/11/12-minute planned speaker groups; no claim of implementation or rehearsed timing. Start with a shared-session A* concept/arena/code slice, then expand. Real robot behavior and evidence override decorative effects.
+
+## Owner clarification — references and algorithm tournament
+
+See [ALGORITHM_TOURNAMENT_AND_REFERENCES.md](ALGORITHM_TOURNAMENT_AND_REFERENCES.md) for projected bibliography, historical/current/research classification, matched competition lanes, metrics, and implementation gates. Current candidate adds 18 core chapters with 30 planned minutes; existing two-controller benchmark remains, new competitions are proposed. References before closing; do not falsely classify classical algorithms as obsolete.

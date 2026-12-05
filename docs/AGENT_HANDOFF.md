@@ -129,3 +129,7 @@ Owner requested famous methods with Python/math/demos and less-central approache
 [FINAL_PRESENTATION_STRUCTURE.md](FINAL_PRESENTATION_STRUCTURE.md) supersedes previous narrative order and speaker allocations. 30 thematic blocks, including optional Q&A; flexible lightweight physical pages, 6/18/6 minutes proposed. The owner presents all technical sections. The earlier 42-page matrix remains a design inventory, not a rigid requirement. Agenda immediately after opening. Use role labels until names are explicitly assigned. No spoken script until software acceptance.
 
 PR #31 adds actual agenda and future conceptual chapter, speaker-role allocation and browser tests. Current candidate runtime has 16 core chapters and planned 30 minutes. Await exact-head CI and actual screenshots before merge. Remaining 30-topic expansion, real media and physical rehearsal are not implemented.
+
+## Owner clarification — references and algorithm tournament
+
+See [ALGORITHM_TOURNAMENT_AND_REFERENCES.md](ALGORITHM_TOURNAMENT_AND_REFERENCES.md) for projected bibliography, historical/current/research classification, matched competition lanes, metrics, and implementation gates. Current candidate adds 18 core chapters with 30 planned minutes; existing two-controller benchmark remains, new competitions are proposed. References before closing; do not falsely classify classical algorithms as obsolete.

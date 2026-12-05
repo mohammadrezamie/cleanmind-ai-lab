@@ -377,3 +377,23 @@ body:has(.guided-deck) {margin:0;overflow:hidden;background:#080e12;}
 .guided-deck .agenda-section li,.guided-deck .future-node p {font-size:30px;}
 .guided-deck .agenda-meta,.guided-deck .agenda-foot,.guided-deck .future-limit {font-size:23px;}
 @media(max-width:850px){.presentation-root:not(.guided-deck) :is(.agenda-sections,.future-flow){grid-template-columns:1fr;gap:18px;}}
+
+/* Academic end pages: readable references grouped by purpose. */
+.references-stage {display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.references-stage h1[lang=fa] {font-family:"Vazirmatn Variable",Tahoma,sans-serif;letter-spacing:normal;line-height:1.25;margin:0;}
+.reference-heading h2 {font-size:30px;margin:0;color:#a7e2d3;}
+.reference-heading p,.reference-note {font-size:20px;margin:6px 0;color:#d5e0e0;}
+.reference-list {list-style:none;padding:0;margin:0;display:grid;gap:10px;text-align:left;}
+.reference-list li {display:flex;align-items:flex-start;gap:20px;border-bottom:1px solid #ffffff20;padding:12px 0;min-width:0;}
+.reference-list li>bdi {font:600 19px var(--mono);color:#a7e2d3;min-width:48px;}
+.reference-list li>div {display:grid;gap:4px;min-width:0;}
+.reference-list strong {font-size:22px;color:#eef5f3;}
+.reference-list a {font-size:19px;color:#c5d5d9;overflow-wrap:anywhere;}
+.guided-deck .references-stage {gap:20px;}
+.guided-deck .references-stage h1 {font-size:68px;line-height:1.2;letter-spacing:normal;}
+.guided-deck .reference-heading h2 {font-size:36px;}
+.guided-deck .reference-heading p,.guided-deck .reference-note {font-size:23px;}
+.guided-deck .reference-list li {padding:12px 0;}
+.guided-deck .reference-list strong {font-size:25px;}
+.guided-deck .reference-list a {font-size:23px;}
+.evolution-methods {color:#a7e2d3!important;margin-bottom:16px!important;}

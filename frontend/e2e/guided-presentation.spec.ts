@@ -98,7 +98,7 @@ const auditChapters=[
   ["Occupancy Grid Mapping",5],["Localization and SLAM",3],["Reactive Navigation",5],
   ["Coverage Path Planning",5],["A* Search",5],["Dynamic Window Approach",6],
   ["Battery-Aware Mission Planning",6],["Integrated Autonomous Mission",5],
-  ["Algorithm Battle",3],["Future of embodied AI",3],["Conclusion",1]
+  ["Algorithm evolution",1],["Algorithm Battle",3],["Future of embodied AI",3],["References",3],["Conclusion",1]
 ] as const;
 for(const [name,count] of auditChapters){
   test("guided fit across all steps: "+name,async({page},testInfo)=>{
@@ -151,6 +151,14 @@ test("future chapter separates real products from conceptual AI and closes the c
   await next(page).click();
   await expect(page.getByRole("heading",{name:"اعتماد پیش از خودمختاری",exact:true})).toBeVisible();
   await next(page).click();
+  await expect(page.getByRole("main",{name:"References"})).toBeVisible();
+  for(let n=0;n<3;n++){
+    await expect(page.getByLabel("Bibliography entries").locator("li")).toHaveCount(5);
+    await expect(page.getByLabel("Bibliography entries")).toHaveCSS("direction","ltr");
+    await fit(page);
+    await page.screenshot({path:testInfo.outputPath("guided-references-"+(n+1)+".png"),animations:"disabled"});
+    await next(page).click();
+  }
   await expect(page.getByRole("main",{name:"Conclusion"})).toBeVisible();
   await expect(next(page)).toBeDisabled();
 });

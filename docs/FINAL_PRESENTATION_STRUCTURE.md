@@ -48,3 +48,7 @@ Three visual sections (no interactive controls): introduction/history/current pr
 The first runtime change adds actual agenda and a three-step sourced future concept chapter. It moves every technical chapter to the technical role and makes current runtime 16 core chapters with 6/18/6 proposed minute allocation. This is an incremental baseline, not the finished 30 topic blocks. The future chapter separates manufacturer-described products, conceptual hybrid architecture and privacy/safety; no LLM execution claim. History, licensed real footage, full simulation arenas, expanded comparisons and scientific/visual polish remain outstanding. The 30 topics will be progressively developed, with physical page count decided by readability rather than forced limits.
 
 Track in issue #30, preserve existing real Python simulation, no extra presenter controls, no clipping/scrolling, local-first, actual screenshots and exact-head CI before merge. Physical rehearsal and owner visual acceptance still required; no spoken script until software is complete.
+
+## Owner clarification — references and algorithm tournament
+
+See [ALGORITHM_TOURNAMENT_AND_REFERENCES.md](ALGORITHM_TOURNAMENT_AND_REFERENCES.md) for projected bibliography, historical/current/research classification, matched competition lanes, metrics, and implementation gates. Current candidate adds 18 core chapters with 30 planned minutes; existing two-controller benchmark remains, new competitions are proposed. References before closing; do not falsely classify classical algorithms as obsolete.
