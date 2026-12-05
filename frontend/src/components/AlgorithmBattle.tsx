@@ -61,10 +61,14 @@ export default function AlgorithmBattle() {
     if (request.current) return;
     const controller = new AbortController();
     request.current = controller;
-    setBusy(true);setError("");setPlaying(false);setResult(null);setIndex(0);
+    setBusy(true);setError("");setPlaying(false);
     try {
       const next = await runBenchmark({duration_s:duration,moving_cart:moving,initial_battery_percent:battery},controller.signal);
-      if (!controller.signal.aborted) setResult(next);
+      if (!controller.signal.aborted) {
+        setPlaying(false);
+        setIndex(0);
+        setResult(next);
+      }
     } catch (reason) {
       if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Benchmark failed");
     } finally {
@@ -84,8 +88,8 @@ export default function AlgorithmBattle() {
       <button className="deck-primary" disabled={busy} onClick={()=>void run()}>{busy?"Running Python…":"Run comparison"}</button>
     </div>
     <p className="lesson-detail" lang="fa" dir="rtl">نتایج ابتدا با گام زمانی ۰٫۱ ثانیه در Python محاسبه و سپس با نمونه‌های یک‌ثانیه‌ای بازپخش می‌شوند. این بازپخش است، نه اجرای زنده هم‌زمان دو موتور.</p>
-    {busy && <p role="status">Computing measured trajectories in Python…</p>}
-    {error && <p role="alert">{error}</p>}
+    {busy && <p role="status">Computing measured trajectories in Python…{result && " Showing the previous completed run."}</p>}
+    {error && <p role="alert">{error}.{result && " Showing the previous completed run."}</p>}
     {result && frame && <>
       <p className="battle-protocol" aria-label="Benchmark protocol">Seed {result.seed} · {result.beam_count} beams · noise {result.noise_std_m} m · {result.scenario} · {result.initial_battery_percent}% initial · {result.duration_s} s budget</p>
       <div className="battle-grid"><RunPanel snapshot={frame.snapshots[0]} index={0}/><RunPanel snapshot={frame.snapshots[1]} index={1}/></div>
