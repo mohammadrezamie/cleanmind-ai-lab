@@ -23,7 +23,7 @@ export default function TechnicalGlossary() {
   const matches = entries.filter(([term, explanation]) =>
     (term + " " + explanation).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   return <>
-    <button className="deck-button" onClick={() => { setQuery(""); dialog.current?.showModal(); }} aria-label="Open technical glossary"><BookOpen size={17}/> Glossary</button>
+    <button className="deck-button" onClick={() => { setQuery(""); dialog.current?.showModal(); }} aria-label="Open technical glossary"><BookOpen size={17}/> واژه‌نامه</button>
     <dialog ref={dialog} className="technical-glossary" aria-labelledby="glossary-title" onClick={event => {
       if (event.target === event.currentTarget) dialog.current?.close();
     }} onKeyDown={event => {
@@ -35,7 +35,7 @@ export default function TechnicalGlossary() {
     }}>
       <div className="glossary-panel">
         <header><div><p className="deck-kicker">TECHNICAL GLOSSARY</p><h2 id="glossary-title" lang="fa" dir="rtl">اصطلاحات تخصصی</h2></div><button className="deck-button" aria-label="Close glossary" onClick={() => dialog.current?.close()}><X size={20}/></button></header>
-        <input aria-label="Search terms" type="search" dir="auto" placeholder="Search / جست‌وجو" value={query} onChange={event => setQuery(event.target.value)} />
+        <input aria-label="Search terms" type="search" dir="auto" placeholder="جست‌وجوی اصطلاحات" value={query} onChange={event => setQuery(event.target.value)} />
         <dl>{matches.map(([term, explanation]) => <div key={term}><dt lang="en" dir="ltr">{term}</dt><dd lang="fa" dir="rtl"><PersianText text={explanation}/></dd></div>)}</dl>
         {matches.length === 0 && <p role="status" lang="fa" dir="rtl"><PersianText text={"اصطلاحی با این عبارت پیدا نشد."}/></p>}
       </div>

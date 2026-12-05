@@ -11,7 +11,7 @@
 .deck-primary { background: #a7e2d3; color: #102722; border: 0; font-weight: 750; padding: 15px 20px; font-size: 16px; }
 .presentation-root button:focus-visible, .presentation-root input:focus-visible { outline: 2px solid #f6d48f; outline-offset: 3px; }
 .deck-stage { flex: 1; min-height: min(660px, 76dvh); padding: clamp(24px, 5vw, 76px) clamp(24px, 6vw, 96px); }
-.reveal-stage { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 18px; align-items: center; background: radial-gradient(ellipse at 76% 38%, #31484c 0, #17282c 35%, #10191e 70%); }
+.reveal-stage { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 18px; align-items: center; background: radial-gradient(ellipse at 24% 38%, #31484c 0, #17282c 35%, #10191e 70%); }
 .reveal-copy { position: relative; z-index: 1; }
 .deck-stage h1 { font-size: clamp(44px, 6.5vw, 112px); letter-spacing: -.075em; line-height: .96; margin: 20px 0 24px; font-weight: 750; }
 .deck-stage h1 em { font-style: normal; color: #a7e2d3; }
@@ -27,7 +27,7 @@
 .reveal-range { display: flex; align-items: center; gap: 8px; }
 .reveal-range input { width: 90px; accent-color: #8dd9ca; }
 .part-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; max-width: 460px; }
-.part-list button { display: flex; align-items: center; gap: 9px; text-align: left; background: #ffffff08; color: #dce5e4; border: 1px solid #ffffff22; border-radius: 7px; padding: 12px; cursor: pointer; }
+.part-list button { display: flex; align-items: center; gap: 9px; text-align: start; background: #ffffff08; color: #dce5e4; border: 1px solid #ffffff22; border-radius: 7px; padding: 12px; cursor: pointer; }
 .part-list button[aria-pressed=true] { border-color: #f5d48e; color: #fff3d4; }
 .part-list i { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
 .part-description { margin-top: 14px; color: #f5d48e; }
@@ -53,7 +53,7 @@
 
 /* Local variable fonts: served by Vite, not a remote font CDN. */
 .presentation-root { font-family: "Manrope Variable", "Segoe UI", sans-serif; }
-.presentation-root :lang(fa) { font-family: "Vazirmatn Variable", Tahoma, sans-serif; letter-spacing: normal; }
+.presentation-root [lang="fa"]:not(.presentation-root) { font-family: "Vazirmatn Variable", Tahoma, sans-serif; letter-spacing: normal; }
 .deck-stage h1 { font-weight: 800; }
 .deck-fa, .deck-lead[lang=fa], .part-description p, .deck-small[lang=fa] { text-align: right; }
 .deck-credits { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; border-top: 1px solid #ffffff24; padding-top: 14px; margin: 0 0 20px; font-size: clamp(14px, 1.15vw, 18px); line-height: 1.8; }
@@ -86,7 +86,7 @@
 .lesson-scene { height:clamp(300px,43vh,500px); border:1px solid #ffffff24; border-radius:12px; overflow:hidden; background:#0b141a; }
 .lesson-toolbar,.lesson-tabs,.lesson-notes { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:12px 0; }
 .lesson-toolbar .deck-primary { padding:10px 18px; font-size:14px; }
-.lesson-tick { font:13px var(--mono); color:#afc5c6; margin-left:auto; }
+.lesson-tick { font:13px var(--mono); color:#afc5c6; margin-inline-start:auto; }
 .lesson-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
 .lesson-metrics div { padding:10px; background:#ffffff08; border-top:1px solid #ffffff30; }
 .lesson-metrics small { display:block; font-size:12px; color:#afc5c6; }
@@ -174,7 +174,7 @@
 .perception-readout span,.perception-readout small {font:12px/1.6 var(--mono);color:#b6c4c6}
 .localization-diagram {display:grid;gap:16px;padding:20px;align-content:center;min-height:320px}
 .localization-diagram>div {padding:16px 20px;border:1px solid #ffffff30;border-radius:10px;font-size:20px;display:flex;align-items:center;gap:15px}
-.localization-diagram strong {font:700 28px var(--mono);margin-left:auto}
+.localization-diagram strong {font:700 28px var(--mono);margin-inline-start:auto}
 .localization-diagram small {font-size:12px}
 .localization-diagram .known {border-color:#8dd9ca;color:#a7e2d3}
 .localization-diagram .estimated {border-color:#e8bc83;color:#e8bc83}
@@ -191,10 +191,10 @@
 .overview-heading h2 {margin:8px 0 20px;font-size:clamp(22px,3vw,34px)}
 .deck-overview h3 {color:#b6c4c6;font-size:16px;margin:16px 0 8px}
 .overview-chapters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.overview-chapters button {display:flex;align-items:center;text-align:left;gap:9px;padding:10px;border:1px solid #ffffff20;background:#ffffff06;color:#eef0e9;border-radius:6px;cursor:pointer;font:inherit;font-size:13px}
+.overview-chapters button {display:flex;align-items:center;text-align:start;gap:9px;padding:10px;border:1px solid #ffffff20;background:#ffffff06;color:#eef0e9;border-radius:6px;cursor:pointer;font:inherit;font-size:13px}
 .overview-chapters button[aria-current=step] {border-color:#a7e2d3;background:#a7e2d312}
 .overview-chapters span,.overview-chapters small {color:#a7e2d3;font:11px var(--mono)}
-.overview-chapters small {margin-left:auto;white-space:nowrap}
+.overview-chapters small {margin-inline-start:auto;white-space:nowrap}
 .conclusion-layout {display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:center}
 .conclusion-findings {font-size:clamp(17px,1.55vw,24px);line-height:1.75;color:#dce8e5}
 .conclusion-findings p {border-inline-start:2px solid #8dd9ca;padding-inline-start:12px}
@@ -225,3 +225,22 @@
 .presentation-root .glossary-panel input { text-align:start; }
 .presentation-root .deck-credits ul { padding-inline-start:0; }
 .presentation-root .conclusion-credits { text-align:right; }
+
+/* Persian-first shell. Flow direction is not a geometric transform. */
+.presentation-root { direction:rtl; text-align:right; font-family:"Manrope Variable","Vazirmatn Variable","Segoe UI",sans-serif; }
+.presentation-root .deck-stage h1[lang="en"],.presentation-root .deck-brand { font-family:"Manrope Variable","Segoe UI",sans-serif; direction:ltr; text-align:right; }
+.presentation-root .deck-course,.presentation-root .chapter-count,.presentation-root .deck-footer nav button { font-family:"Vazirmatn Variable",Tahoma,sans-serif; letter-spacing:normal; }
+.presentation-root .deck-header-actions,.presentation-root .deck-footer > .deck-button,.presentation-root .reveal-copy > .deck-primary { font-family:"Vazirmatn Variable",Tahoma,sans-serif; }
+.presentation-root .deck-footer nav {direction:rtl;}
+.presentation-root .deck-kicker,.presentation-root .visual-index {direction:ltr;unicode-bidi:isolate;text-align:right;}
+.presentation-root .part-list button,.presentation-root .part-description strong,.presentation-root .glossary-panel dt {direction:ltr;unicode-bidi:isolate;text-align:right;}
+.presentation-root .overview-chapters bdi {text-align:right;}
+.presentation-root .reveal-range input,.presentation-root input[type="range"],.presentation-root input[type="number"] {direction:ltr;}
+.presentation-root :is(.robot-reveal,.room-surface,.lesson-map,.battle-chart,.occupancy-svg,.lesson-target,.navigation-inputs,.pose-grid,.sensor-bars,.simulation-readout,.metric-card strong,.source-meta,.code-window,.lesson-engine,.lesson-metrics strong,.battery-readout,.lesson-battery .battery-phase,.battle-coverage strong,.battle-playback output,.battle-delta,.perception-slider input,.perception-readout,.chapter-count) {direction:ltr;unicode-bidi:isolate;}
+.presentation-root :is(.code-window,.source-meta,.lesson-target,.navigation-inputs,.pose-grid,.simulation-readout) {text-align:left;}
+.presentation-root :is(.battery-meter,.battle-track,.battery-bar,.sensor-bar-track) {direction:ltr;}
+.presentation-root .deck-footer > .chapter-count {direction:rtl;}
+.presentation-root .overview-chapters button > span {direction:ltr;unicode-bidi:isolate;}
+.presentation-root .glossary-panel input[dir="auto"] {text-align:start;}
+.presentation-root .app-shell :is(.source-meta,.code-window,.source-select select,.occupancy-map,.navigation-status,.coverage-mission) {direction:ltr;text-align:left;}
+.presentation-root .room-fallback svg,.presentation-root svg.lesson-map,.presentation-root svg.battle-chart {direction:ltr;}

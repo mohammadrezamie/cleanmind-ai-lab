@@ -29,7 +29,7 @@ export default function PerceptionChapter(){
   const snapshot=result?.snapshot;
   const reading=snapshot?.sensors.range[selected];
   return <main className="deck-stage perception-stage" aria-label="Perception experiment">
-    <p className="deck-kicker">LIVE PYTHON / SENSOR MODEL</p><h1>How does a robot <em>see?</em></h1>
+    <p className="deck-kicker">LIVE PYTHON / SENSOR MODEL</p><h1 lang="en" dir="ltr">How does a robot <em>see?</em></h1>
     <p className="lesson-subtitle" lang="fa" dir="rtl"><PersianText text={"ربات با اندازه‌گیری فاصله در جهت‌های مختلف، اطلاعات محیط را دریافت می‌کند."}/></p>
     <div className="perception-layout">
       <section>
@@ -42,7 +42,7 @@ export default function PerceptionChapter(){
           <label>Beam count<select aria-label="Sensor beam count" value={beams} onChange={e=>{setBeams(Number(e.target.value));setSelected(0);setSteps(0);}}>{[24,90,180].map(n=><option key={n}>{n}</option>)}</select></label>
           <label>Noise σ (m)<select aria-label="Sensor noise" value={noise} onChange={e=>{setNoise(Number(e.target.value));setSteps(0);}}>{[0,0.02,0.05,0.1].map(n=><option key={n} value={n}>{n.toFixed(2)}</option>)}</select></label>
         </div>
-        <label className="perception-slider">Selected beam <input type="range" min={0} max={beams-1} value={selected} onChange={e=>setSelected(Number(e.target.value))} aria-label="Selected sensor beam"/></label>
+        <label className="perception-slider">Selected beam <input type="range" dir="ltr" min={0} max={beams-1} value={selected} onChange={e=>setSelected(Number(e.target.value))} aria-label="Selected sensor beam"/></label>
         {reading&&result?<div className="perception-readout" aria-label="Measured range reading">
           <strong>{reading.distance_m.toFixed(3)} m</strong><span>Beam {selected} · {(reading.angle_rad*180/Math.PI).toFixed(1)}° · hit: {String(reading.hit)} · valid: {String(reading.valid)}</span>
           <small>{result.beam_count} beams · σ = {result.noise_std_m.toFixed(2)} m · range ≤ {result.max_range_m} m · seed {result.seed}</small>

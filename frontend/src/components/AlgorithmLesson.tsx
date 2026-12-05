@@ -89,7 +89,7 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
   const selectable = lesson.prepare === "navigate" || lesson.prepare === "dwa";
   return <main className="deck-stage algorithm-lesson" aria-label={lesson.title}>
     <header className="lesson-heading">
-      <div><p className="deck-kicker">{String(number).padStart(2,"0")} / LIVE PYTHON EXPERIMENT</p><h1>{lesson.title}</h1></div>
+      <div><p className="deck-kicker">{String(number).padStart(2,"0")} / LIVE PYTHON EXPERIMENT</p><h1 lang="en" dir="ltr">{lesson.title}</h1></div>
       <span className="lesson-engine" role="status">{connected ? "PYTHON CONNECTED" : "CONNECTING…"}</span>
     </header>
     <p className="lesson-subtitle" lang="fa" dir="rtl"><PersianText text={lesson.subtitle}/></p>

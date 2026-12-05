@@ -8,7 +8,7 @@ const topics=[
 export default function LocalizationChapter(){
  const [index,setIndex]=useState(0);const topic=topics[index];
  return <main className="deck-stage localization-stage" aria-label="Mapping localization and SLAM">
-  <p className="deck-kicker">ROBOTICS / ESTIMATION CONCEPTS</p><h1>Where <em>am I?</em></h1>
+  <p className="deck-kicker">ROBOTICS / ESTIMATION CONCEPTS</p><h1 lang="en" dir="ltr">Where <em>am I?</em></h1>
   <div className="industry-tabs">{topics.map((entry,i)=><button className="deck-button" key={entry.name} aria-pressed={index===i} onClick={()=>setIndex(i)}>{entry.name}</button>)}</div>
   <div className="localization-grid">
    <div className="localization-diagram" role="img" aria-label="Conceptual estimation dependencies">

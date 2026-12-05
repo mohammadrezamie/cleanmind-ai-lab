@@ -114,7 +114,7 @@ export default function App() {
   const pose = snapshot?.robot.pose;
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" lang="en" dir="rtl">
       <header className="topbar">
         <div className="brand-lockup">
           <div className="brand-mark"><Activity size={19} strokeWidth={2.2} /></div>

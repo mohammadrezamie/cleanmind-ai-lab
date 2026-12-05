@@ -13,7 +13,7 @@ export default function IndustryChapter(){
   const item=examples[index];
   return <main className="deck-stage industry-stage" aria-label="Real-world evolution">
     <p className="deck-kicker">INDUSTRY / SOURCED EXAMPLES</p>
-    <h1>From cleaning to <em>intelligence.</em></h1>
+    <h1 lang="en" dir="ltr">From cleaning to <em>intelligence.</em></h1>
     <div className="industry-layout">
       <section>
         <div className="industry-tabs" aria-label="Commercial robot examples">{examples.map((entry,i)=><button key={entry.name} className="deck-button" aria-pressed={i===index} onClick={()=>setIndex(i)}>{entry.name}</button>)}</div>

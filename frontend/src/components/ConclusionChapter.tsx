@@ -7,7 +7,7 @@ export default function ConclusionChapter({onLab}:{onLab:()=>void}) {
     <p className="deck-kicker">14 / FINDINGS & QUESTIONS</p>
     <div className="conclusion-layout">
       <section>
-        <h1>More than <em>motion.</em></h1>
+        <h1 lang="en" dir="ltr">More than <em>motion.</em></h1>
         <p className="deck-fa" lang="fa" dir="rtl"><PersianText text={"هوشمندی در ارتباط میان ادراک، تصمیم و عمل شکل می‌گیرد."}/></p>
         <div className="conclusion-findings" lang="fa" dir="rtl">
           <p>نقشه از داده سنسورها ساخته می‌شود؛ موقعیت در مدل فعلی معلوم است.</p>

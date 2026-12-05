@@ -76,7 +76,7 @@ export default function AlgorithmBattle() {
   const frame = result?.frames[index];
   return <main className="deck-stage battle-stage" aria-label="Algorithm Battle">
     <p className="deck-kicker">CONTROLLED EXPERIMENT / PYTHON</p>
-    <h1>Algorithm <em>Battle.</em></h1>
+    <h1 lang="en" dir="ltr">Algorithm <em>Battle.</em></h1>
     <p className="lesson-subtitle" lang="fa" dir="rtl"><PersianText text={"دو کنترلر، شرایط اولیه یکسان؛ مقایسه براساس داده واقعی."}/></p>
     <div className="battle-settings">
       <label>Scenario<select aria-label="Benchmark scenario" disabled={busy} value={moving?"moving":"static"} onChange={e=>setMoving(e.target.value==="moving")}><option value="static">Static room</option><option value="moving">Moving cart</option></select></label>
@@ -92,7 +92,7 @@ export default function AlgorithmBattle() {
       <div className="battle-grid"><RunPanel snapshot={frame.snapshots[0]} index={0}/><RunPanel snapshot={frame.snapshots[1]} index={1}/></div>
       <div className="battle-playback">
         <button className="deck-button" onClick={()=>{if(index===result.frames.length-1)setIndex(0);setPlaying(!playing);}}>{playing?"Pause replay":"Play replay"}</button>
-        <input type="range" min="0" max={result.frames.length-1} step="1" value={index} aria-label="Comparison time" onChange={e=>{setPlaying(false);setIndex(Number(e.target.value));}}/>
+        <input type="range" dir="ltr" min="0" max={result.frames.length-1} step="1" value={index} aria-label="Comparison time" onChange={e=>{setPlaying(false);setIndex(Number(e.target.value));}}/>
         <output aria-label="Comparison clock">{frame.time_s} / {result.duration_s} s</output>
         <button className="deck-button" onClick={()=>{setPlaying(false);setIndex(result.frames.length-1);}}>Final results</button>
       </div>
