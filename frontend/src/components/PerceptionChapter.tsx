@@ -1,6 +1,7 @@
 import PersianText from "./PersianText";
 import { useEffect, useState } from "react";
 import RoomScene from "./RoomScene";
+import PythonEditor from "./PythonEditor";
 import { fetchAlgorithmSource, fetchPerception } from "../api";
 import type { AlgorithmSource, PerceptionResult } from "../types";
 
@@ -32,11 +33,6 @@ export default function PerceptionChapter(){
     <p className="deck-kicker">LIVE PYTHON / SENSOR MODEL</p><h1 lang="en" dir="ltr">How does a robot <em>see?</em></h1>
     <p className="lesson-subtitle" lang="fa" dir="rtl"><PersianText text={"ربات با اندازه‌گیری فاصله در جهت‌های مختلف، اطلاعات محیط را دریافت می‌کند."}/></p>
     <div className="perception-layout">
-      <section>
-        <div className="lesson-scene"><RoomScene snapshot={snapshot??null} selectedBeam={selected}/></div>
-        <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"نمای سه‌بعدی محیط واقعی شبیه‌ساز است؛ پرتو زرد، اندازه‌گیری انتخاب‌شده است. سایر پرتوها برای خوانایی نمونه‌برداری نمایشی شده‌اند."}/></p>
-        <div className="lesson-toolbar"><button className="deck-button" disabled={!result||steps>=30} onClick={()=>setSteps(n=>n+1)}>Step</button><button className="deck-button" onClick={()=>{setSteps(0);setSelected(0);}}>Reset</button><span aria-label="Perception tick">Tick {snapshot?.tick??"—"}</span></div>
-      </section>
       <section className="perception-inspector">
         <div className="battle-settings">
           <label>Beam count<select aria-label="Sensor beam count" value={beams} onChange={e=>{setBeams(Number(e.target.value));setSelected(0);setSteps(0);}}>{[24,90,180].map(n=><option key={n}>{n}</option>)}</select></label>
@@ -50,8 +46,12 @@ export default function PerceptionChapter(){
         <div className="math-formula" dir="ltr">αᵢ = 2πi/N{"\n"}dᵢ = clip(d_true + ε, 0, d_max){"\n"}ε ~ N(0, σ²)</div>
         <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"زاویه نسبی پرتو با شماره آن و تعداد پرتوها مشخص می‌شود. در مدل Python نویز Gaussian با Seed ثابت به فاصله اضافه و نتیجه به بازه سنسور محدود می‌شود. تغییر تنظیمات، آزمایش را از موقعیت اولیه تکرار می‌کند."}/></p>
         <button className="deck-button" onClick={()=>setShowCode(v=>!v)}>{showCode?"Hide Python source":"Show Python source"}</button>
-        {showCode&&<pre className="lesson-code" dir="ltr" aria-label="Actual range sensor source">{source?.code??"Source unavailable"}</pre>}
         <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={"این سنسور دوبعدی ایده‌آل است، نه مدل کامل LiDAR تجاری؛ [[hit=false]] لزوماً به معنی رسیدن به حداکثر برد نیست، زیرا مرز اتاق نیز می‌تواند پرتو را محدود کند."}/></p>
+      </section>
+      <section>
+        {showCode ? <PythonEditor source={source} label="Actual range sensor source"/> : <div className="lesson-scene"><RoomScene snapshot={snapshot??null} selectedBeam={selected}/></div>}
+        <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"نمای سه‌بعدی محیط واقعی شبیه‌ساز است؛ پرتو زرد، اندازه‌گیری انتخاب‌شده است. سایر پرتوها برای خوانایی نمونه‌برداری نمایشی شده‌اند."}/></p>
+        <div className="lesson-toolbar"><button className="deck-button" disabled={!result||steps>=30} onClick={()=>setSteps(n=>n+1)}>Step</button><button className="deck-button" onClick={()=>{setSteps(0);setSelected(0);}}>Reset</button><span aria-label="Perception tick">Tick {snapshot?.tick??"—"}</span></div>
       </section>
     </div>
     {error&&<p role="alert">{error}</p>}

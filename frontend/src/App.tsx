@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Activity,
   Battery,
@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import RoomScene from "./components/RoomScene";
 import OccupancyMap from "./components/OccupancyMap";
+import PythonEditor from "./components/PythonEditor";
 import { connectSessionStream, createSession, fetchAlgorithmSource, sendCommand } from "./api";
 import type { AlgorithmSource, SimulationCommand, SimulationSnapshot } from "./types";
 
@@ -109,7 +110,6 @@ export default function App() {
     }
   }
 
-  const sourceLines = useMemo(() => source?.code.split("\n") ?? [], [source]);
   const metrics = snapshot?.metrics;
   const pose = snapshot?.robot.pose;
 
@@ -272,20 +272,7 @@ export default function App() {
             </label>
             <h2>{source?.id === "dwa" ? "Dynamic Window Approach" : source?.id === "systematic-coverage" ? "Systematic coverage" : source?.id === "astar" ? "A* path search" : source?.id === "occupancy-grid" ? "Occupancy-grid mapping" : "Reactive range-based baseline"}</h2>
             <p className="algorithm-description">{source?.explanation ?? "Loading the executed Python source…"}</p>
-            <div className="source-meta">
-              <span>{source?.path ?? "simulation.py"}</span>
-              <span>{source ? "L" + source.line_start + "–" + source.line_end : "…"}</span>
-            </div>
-            <div className="code-window">
-              <pre>
-                {sourceLines.map((line, index) => (
-                  <span className="code-line" key={index}>
-                    <i>{(source?.line_start ?? 1) + index}</i>
-                    <code>{line || " "}</code>
-                  </span>
-                ))}
-              </pre>
-            </div>
+            <PythonEditor source={source} compact/>
             <div className="code-footnote">
               <CheckCircle2 size={13} /> This is the actual Python method used by the simulation.
             </div>

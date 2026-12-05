@@ -350,9 +350,36 @@ test("Persian-first deck places slide order and navigation from right to left",a
   await nav.getByRole("button",{name:"A* Search",exact:true}).click();
   await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
   const world=await page.locator(".lesson-world").boundingBox(),inspector=await page.locator(".lesson-inspector").boundingBox();
-  expect(world!.x).toBeGreaterThan(inspector!.x);
+  expect(inspector!.x).toBeGreaterThan(world!.x);
   await expect(page.getByRole("img",{name:"Live inferred map"})).toHaveCSS("direction","ltr");
   await page.getByRole("button",{name:"Mathematics",exact:true}).click();
   await expect(page.getByLabel("Mathematical formula")).toHaveCSS("direction","ltr");
   await page.screenshot({path:testInfo.outputPath("studio-rtl-lesson.png"),animations:"disabled"});
+});
+
+
+test("IDE source view preserves exact Python, real line numbers and presenter controls",async ({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/");
+  const nav=page.getByRole("navigation",{name:"Presentation chapters"});
+  const response=page.waitForResponse(r=>r.url().endsWith("/api/algorithms/astar/source")&&r.ok());
+  await nav.getByRole("button",{name:"A* Search",exact:true}).click();
+  const actual=await (await response).json();
+  await page.getByRole("button",{name:"Python source",exact:true}).click();
+  const editor=page.getByLabel("Python code viewer");
+  await expect(editor).toContainText(actual.path);
+  await expect(editor.locator(".syntax-keyword").first()).toBeVisible();
+  await expect(editor.locator(".ide-line-number").first()).toHaveText(String(actual.line_start));
+  const rendered=await editor.locator(".ide-line-text").allTextContents();
+  expect(rendered.map((s,i)=>s===" "&&actual.code.split("\n")[i]===""?"":s).join("\n")).toBe(actual.code);
+  await expect(editor.locator("[data-highlight=true]")).toHaveCount(1);
+  await editor.getByRole("button",{name:"Increase code font size"}).click();
+  await expect(editor.getByLabel("Code font size")).toHaveText("17px");
+  await editor.getByRole("button",{name:"Wrap code lines"}).click();
+  await expect(editor.getByRole("button",{name:"Wrap code lines"})).toHaveAttribute("aria-pressed","true");
+  await expect(editor.getByLabel("Actual Python source")).toHaveCSS("direction","ltr");
+  await page.screenshot({path:testInfo.outputPath("studio-python-ide.png"),animations:"disabled"});
+  await page.getByRole("button",{name:"Live map",exact:true}).click();
+  await expect(page.locator(".lesson-scene canvas")).toBeVisible();
 });

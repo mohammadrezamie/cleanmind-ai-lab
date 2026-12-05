@@ -1,6 +1,7 @@
 import PersianText from "./PersianText";
 import { useEffect, useRef, useState } from "react";
 import RoomScene from "./RoomScene";
+import PythonEditor from "./PythonEditor";
 import MathExplorer from "./MathExplorer";
 import { connectSessionStream, createSession, fetchAlgorithmSource, sendCommand } from "../api";
 import type { AlgorithmSource, SimulationCommand, SimulationSnapshot } from "../types";
@@ -37,7 +38,6 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
   const [tab, setTab] = useState<"map" | "source" | "math">("map");
   const [noteIndex, setNoteIndex] = useState(0);
   const lock = useRef(false);
-  const sourceBox = useRef<HTMLDivElement>(null);
   const accept = (next: SimulationSnapshot) => setSnapshot(prev => !prev || next.sequence > prev.sequence ? next : prev);
   useEffect(() => {
     let disposed = false;
@@ -79,11 +79,6 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
   const lines = source?.code.trimEnd().split("\n") ?? [];
   const note = lesson.notes[noteIndex];
   const matched = lines.findIndex(line => line.includes(note.anchor));
-  useEffect(() => {
-    const box = sourceBox.current;
-    const line = box?.querySelector<HTMLElement>("[data-highlight=true]");
-    if (box && line) box.scrollTop = Math.max(0, line.offsetTop - box.clientHeight / 3);
-  }, [tab, noteIndex, source]);
   const decision = snapshot?.local_planner.decision;
   const winner = decision && decision.selected !== null ? decision.candidates[decision.selected] : null;
   const selectable = lesson.prepare === "navigate" || lesson.prepare === "dwa";
@@ -94,29 +89,6 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
     </header>
     <p className="lesson-subtitle" lang="fa" dir="rtl"><PersianText text={lesson.subtitle}/></p>
     <div className="lesson-grid">
-      <section className="lesson-world">
-        <div className="lesson-scene"><RoomScene snapshot={snapshot}/></div>
-        <div className="lesson-toolbar">
-          <button className="deck-primary" disabled={!connected || busy} onClick={() => void command(snapshot?.running ? "pause" : "start")}>{snapshot?.running ? "Pause" : "Run"}</button>
-          <button className="deck-button" disabled={!connected || busy} onClick={() => void command("single_step")}>Step</button>
-          <button className="deck-button" disabled={!connected || busy} onClick={() => void command("reset")}>Reset</button>
-          {selectable && <button className="deck-button" disabled={!connected || busy} onClick={() => void command(lesson.prepare)}>Plan selected goal</button>}
-          <span className="lesson-tick">Tick <b>{snapshot?.tick ?? "—"}</b></span>
-        </div>
-        {(lesson.id === "battery-mission" || lesson.id === "integrated-mission") && snapshot && <section className="lesson-battery" aria-label="Battery mission status"><div className="battery-phase">{["returning","charging","cleaning"].map(phase => <span key={phase} aria-current={snapshot.battery_mission.phase === phase ? "step" : undefined}>{phase}</span>)}</div><div className="battery-readout"><strong>{snapshot.robot.battery_percent.toFixed(1)}%</strong><span>Battery · {snapshot.battery_mission.phase} · cycles: {snapshot.battery_mission.charge_cycles}</span></div><div className="battery-meter" role="progressbar" aria-label="Remaining battery" aria-valuenow={snapshot.robot.battery_percent} aria-valuemin={0} aria-valuemax={100}><i style={{width:snapshot.robot.battery_percent+"%"}} /></div><p>{snapshot.battery_mission.reason || "Estimated return reserve: "+(snapshot.battery_mission.return_estimate?.toFixed(2) ?? "—")+" pp"} · charged: {snapshot.battery_mission.charged_percent.toFixed(2)} pp</p></section>}
-        {lesson.id === "integrated-mission" && snapshot && <section className="lesson-battery" aria-label="Integrated controller">
-          <div className="battery-phase">{["tracking","dwa_recovery","blocked"].map(mode => <span key={mode} aria-current={snapshot.local_supervisor.mode === mode ? "step" : undefined}>{mode.replace("_"," ")}</span>)}</div>
-          <p>Controller: {snapshot.local_supervisor.mode} · DWA recovery ticks: {snapshot.local_supervisor.recovery_ticks}</p>
-          <p>Cart yields: {snapshot.dynamic_environment.cart_yields} · Robot guard events: {snapshot.dynamic_environment.robot_guard_events}</p>
-          {winner && <p>Selected DWA: {winner.linear.toFixed(3)} m/s · {winner.angular.toFixed(3)} rad/s</p>}
-          <p lang="fa" dir="rtl"><PersianText text={"مداخله محافظ فیزیکی و تصمیم مستقل کنترلر جداگانه اندازه‌گیری می‌شوند."}/></p>
-        </section>}
-        <div className="lesson-metrics">
-          <div><small>Coverage</small><strong>{snapshot ? snapshot.metrics.coverage_percent.toFixed(1)+"%" : "—"}</strong></div>
-          <div><small>Distance</small><strong>{snapshot ? snapshot.metrics.distance_travelled_m.toFixed(2)+" m" : "—"}</strong></div>
-          <div><small>Guard events</small><strong>{snapshot?.metrics.blocked_motion_events ?? "—"}</strong></div>
-        </div>
-      </section>
       <section className="lesson-inspector">
         <p className="lesson-takeaway" lang="fa" dir="rtl"><PersianText text={lesson.takeaway}/></p>
         <div className="lesson-tabs"><button className="deck-button" aria-pressed={tab === "map"} onClick={() => setTab("map")}>Live map</button><button className="deck-button" aria-pressed={tab === "source"} onClick={() => setTab("source")}>Python source</button><button className="deck-button" aria-pressed={tab === "math"} onClick={() => setTab("math")}>Mathematics</button></div>
@@ -137,13 +109,32 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
         </> : tab === "math" ? <MathExplorer id={lesson.id} snapshot={snapshot} onSource={note => { setNoteIndex(note); setTab("source"); }} /> : <>
           <div className="lesson-notes" aria-label="Code explanation steps">{lesson.notes.map((item, i) => <button key={item.anchor} className="deck-button" aria-pressed={noteIndex === i} onClick={() => setNoteIndex(i)}>{i+1}. {item.title}</button>)}</div>
           <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={matched >= 0 ? note.detail : "این بخش از کد تغییر کرده یا هنوز دریافت نشده است؛ توضیح به خطی نامعتبر متصل نمی‌شود."}/></p>
-          <div className="lesson-code" ref={sourceBox} aria-label="Actual Python source" tabIndex={0} dir="ltr">
-            {lines.map((line,i)=><div key={i} data-highlight={i===matched}><span>{(source?.line_start ?? 1)+i}</span><code>{line || " "}</code></div>)}
-          </div>
-          <p className="lesson-file">{source?.path ?? "Loading source…"}</p>
           <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"هایلایت برای توضیح کد است؛ نشانگر اجرای زنده خط به خط نیست."}/></p>
         </>}
         <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={lesson.limitation}/></p>
+      </section>
+      <section className="lesson-world">
+        {tab === "source" ? <PythonEditor source={source} activeLine={matched}/> : <div className="lesson-scene"><RoomScene snapshot={snapshot}/></div>}
+        <div className="lesson-toolbar">
+          <button className="deck-primary" disabled={!connected || busy} onClick={() => void command(snapshot?.running ? "pause" : "start")}>{snapshot?.running ? "Pause" : "Run"}</button>
+          <button className="deck-button" disabled={!connected || busy} onClick={() => void command("single_step")}>Step</button>
+          <button className="deck-button" disabled={!connected || busy} onClick={() => void command("reset")}>Reset</button>
+          {selectable && <button className="deck-button" disabled={!connected || busy} onClick={() => void command(lesson.prepare)}>Plan selected goal</button>}
+          <span className="lesson-tick">Tick <b>{snapshot?.tick ?? "—"}</b></span>
+        </div>
+        {(lesson.id === "battery-mission" || lesson.id === "integrated-mission") && snapshot && <section className="lesson-battery" aria-label="Battery mission status"><div className="battery-phase">{["returning","charging","cleaning"].map(phase => <span key={phase} aria-current={snapshot.battery_mission.phase === phase ? "step" : undefined}>{phase}</span>)}</div><div className="battery-readout"><strong>{snapshot.robot.battery_percent.toFixed(1)}%</strong><span>Battery · {snapshot.battery_mission.phase} · cycles: {snapshot.battery_mission.charge_cycles}</span></div><div className="battery-meter" role="progressbar" aria-label="Remaining battery" aria-valuenow={snapshot.robot.battery_percent} aria-valuemin={0} aria-valuemax={100}><i style={{width:snapshot.robot.battery_percent+"%"}} /></div><p>{snapshot.battery_mission.reason || "Estimated return reserve: "+(snapshot.battery_mission.return_estimate?.toFixed(2) ?? "—")+" pp"} · charged: {snapshot.battery_mission.charged_percent.toFixed(2)} pp</p></section>}
+        {lesson.id === "integrated-mission" && snapshot && <section className="lesson-battery" aria-label="Integrated controller">
+          <div className="battery-phase">{["tracking","dwa_recovery","blocked"].map(mode => <span key={mode} aria-current={snapshot.local_supervisor.mode === mode ? "step" : undefined}>{mode.replace("_"," ")}</span>)}</div>
+          <p>Controller: {snapshot.local_supervisor.mode} · DWA recovery ticks: {snapshot.local_supervisor.recovery_ticks}</p>
+          <p>Cart yields: {snapshot.dynamic_environment.cart_yields} · Robot guard events: {snapshot.dynamic_environment.robot_guard_events}</p>
+          {winner && <p>Selected DWA: {winner.linear.toFixed(3)} m/s · {winner.angular.toFixed(3)} rad/s</p>}
+          <p lang="fa" dir="rtl"><PersianText text={"مداخله محافظ فیزیکی و تصمیم مستقل کنترلر جداگانه اندازه‌گیری می‌شوند."}/></p>
+        </section>}
+        <div className="lesson-metrics">
+          <div><small>Coverage</small><strong>{snapshot ? snapshot.metrics.coverage_percent.toFixed(1)+"%" : "—"}</strong></div>
+          <div><small>Distance</small><strong>{snapshot ? snapshot.metrics.distance_travelled_m.toFixed(2)+" m" : "—"}</strong></div>
+          <div><small>Guard events</small><strong>{snapshot?.metrics.blocked_motion_events ?? "—"}</strong></div>
+        </div>
       </section>
     </div>
     {error && <p role="alert" className="deck-notice">{error}</p>}

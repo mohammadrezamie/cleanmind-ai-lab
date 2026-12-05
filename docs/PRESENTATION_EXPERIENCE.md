@@ -89,3 +89,7 @@ Refine the procedural concept model with rounded shell geometry, component detai
 ## Persian-first presentation layout (owner clarification)
 
 The full deck uses RTL document/layout flow, including opening, slide order, cards and navigation. Previous sits on the right, Next on the left. ArrowLeft advances and ArrowRight goes back; PageDown/PageUp retain logical forward/back semantics. Numeric inputs/sliders, equations, source, scientific charts and map coordinates remain LTR. Standard English technical names are retained with Persian explanations. Visual acceptance requires actual screenshots and projected readability.
+
+## Owner clarification — visual balance and code presentation
+
+On projection-width slides, arrange Persian narrative and information on the right and the dominant visual/3D model or source viewer on the left. This is a composition rule, not a global coordinate mirror. In algorithm lessons, the right inspector retains Persian explanation and teaching steps; the left switches between actual 3D simulation and an IDE-inspired read-only Python source viewer without replacing the session. Perception follows the same model. The shared viewer tokenizes complete Python source locally with Prism 1.30.0, includes local JetBrains Mono Variable, actual module path and source line numbers, copy, text scaling, wrapping, and teaching highlight. Source is not editable and highlight is not execution tracing. No CDN or new runtime service. Confirm projected readability and exact-source tests before release.
