@@ -105,7 +105,7 @@ $webReady = $false
 $deadline = (Get-Date).AddSeconds(40)
 while ((Get-Date) -lt $deadline) {
     try {
-        $null = Invoke-WebRequest -Uri "http://127.0.0.1:5173" -TimeoutSec 2
+        $null = Invoke-WebRequest -Uri "http://127.0.0.1:5173" -TimeoutSec 2 -UseBasicParsing
         $webReady = $true
         break
     }
