@@ -119,3 +119,7 @@ Source audit confirmed 14 current chapters, four product examples, conceptual 3D
 ## Algorithm expansion checkpoint
 
 Owner requested famous methods with Python/math/demos and less-central approaches in brief explanations; specifically cleaning, return and charging. Research and teaching contracts in docs/ALGORITHM_TEACHING_EXPANSION.md. Artifact 15925731384 downloaded, 27 real PNGs, six inspected in contact sheet: improve hero/anatomy framing, chart hierarchy and projected legibility. No new algorithm or visual change in this docs commit. Dijkstra comparison and MCL exercise proposed; full SLAM not implemented. Next reconcile scope and execute prioritized PRs under issue #30.
+
+## Latest owner clarification — lightweight expanded deck
+
+[MINIMAL_CINEMATIC_STORYBOARD.md](MINIMAL_CINEMATIC_STORYBOARD.md) is the proposed replacement page-level blueprint: 42 focused core pages / 30 minutes plus optional Q&A/lab, split explanation, execution, code and measured comparisons. Preserve the verified 14-chapter runtime until incremental replacement passes. The 16-page proposal is superseded as a design target. Eight narrative sections and 7/11/12-minute planned speaker groups; no claim of implementation or rehearsed timing. Start with a shared-session A* concept/arena/code slice, then expand. Real robot behavior and evidence override decorative effects.

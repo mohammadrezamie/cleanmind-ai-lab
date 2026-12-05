@@ -83,3 +83,7 @@ The proposed 16-chapter, 30-minute revision and source-verified historical timel
 ## Algorithm depth and breadth
 
 Follow [ALGORITHM_TEACHING_EXPANSION.md](ALGORITHM_TEACHING_EXPANSION.md): explain established core algorithms with actual Python, math and measured behavior; cover specialized alternatives briefly. Include cleaning coverage patterns, energy-aware return, physical docking concept and actual charge/resume transitions. No false proprietary algorithm claims or feature inflation. Artifact 15925731384 provides baseline visual evidence.
+
+## Latest owner clarification — lightweight expanded deck
+
+[MINIMAL_CINEMATIC_STORYBOARD.md](MINIMAL_CINEMATIC_STORYBOARD.md) is the proposed replacement page-level blueprint: 42 focused core pages / 30 minutes plus optional Q&A/lab, split explanation, execution, code and measured comparisons. Preserve the verified 14-chapter runtime until incremental replacement passes. The 16-page proposal is superseded as a design target. Eight narrative sections and 7/11/12-minute planned speaker groups; no claim of implementation or rehearsed timing. Start with a shared-session A* concept/arena/code slice, then expand. Real robot behavior and evidence override decorative effects.

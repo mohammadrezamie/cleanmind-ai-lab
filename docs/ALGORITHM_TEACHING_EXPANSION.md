@@ -59,3 +59,7 @@ For named methods not backed by a source in this register, verify a primary pape
 ## Visual evidence baseline
 
 Verified artifact 15925731384, browser workflow 47502676183, exact PR #29 head 2b32e93f. Downloaded archive and inspected actual contact sheet from six selected images (opening, anatomy, A* math/source, inspection-mode live room, integrated mission source, benchmark results). Archive contains 27 PNG screenshots. Existing opening/anatomy model occupies too little visual space, comparison chart is small with low information hierarchy, and text can be difficult at projection size. IDE alignment and actual Python examples are visible. This is baseline evidence, not proof of motion quality or new scope. Preserve before/after comparison. No generated mockup as evidence. Next: implement scope, then verify every actual step, media playback, code and live state, and repackage.
+
+## Latest owner clarification — lightweight expanded deck
+
+[MINIMAL_CINEMATIC_STORYBOARD.md](MINIMAL_CINEMATIC_STORYBOARD.md) is the proposed replacement page-level blueprint: 42 focused core pages / 30 minutes plus optional Q&A/lab, split explanation, execution, code and measured comparisons. Preserve the verified 14-chapter runtime until incremental replacement passes. The 16-page proposal is superseded as a design target. Eight narrative sections and 7/11/12-minute planned speaker groups; no claim of implementation or rehearsed timing. Start with a shared-session A* concept/arena/code slice, then expand. Real robot behavior and evidence override decorative effects.

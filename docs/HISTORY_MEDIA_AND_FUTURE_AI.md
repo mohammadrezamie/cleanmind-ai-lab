@@ -66,3 +66,7 @@ Every historical fact is dated/sourced; real media are labeled with correct mode
 ## Algorithm lesson scope
 
 The revised curriculum also follows [ALGORITHM_TEACHING_EXPANSION.md](ALGORITHM_TEACHING_EXPANSION.md): established methods deeply, alternatives in concise grouped cards/appendix, cleaning patterns and return/docking/charge details. Preserve 30-minute planned pacing and distinguish implemented from proposed concepts.
+
+## Latest owner clarification — lightweight expanded deck
+
+[MINIMAL_CINEMATIC_STORYBOARD.md](MINIMAL_CINEMATIC_STORYBOARD.md) is the proposed replacement page-level blueprint: 42 focused core pages / 30 minutes plus optional Q&A/lab, split explanation, execution, code and measured comparisons. Preserve the verified 14-chapter runtime until incremental replacement passes. The 16-page proposal is superseded as a design target. Eight narrative sections and 7/11/12-minute planned speaker groups; no claim of implementation or rehearsed timing. Start with a shared-session A* concept/arena/code slice, then expand. Real robot behavior and evidence override decorative effects.

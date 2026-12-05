@@ -47,3 +47,7 @@ The default deck is a fixed 16:9 presenter-led sequence, not a dashboard. Next/P
 ## Presentation excellence release gate
 
 Read [docs/PRESENTATION_EXCELLENCE_ROADMAP.md](docs/PRESENTATION_EXCELLENCE_ROADMAP.md) before further presentation work. The owner requires a substantially higher quality bar than passing CI: every element must serve the teaching narrative. Use the slide-specific acceptance contracts and issue #30; record objective evidence, do not report arbitrary completion percentages or claim stable before owner review and physical rehearsal.
+
+## Latest owner clarification — lightweight expanded deck
+
+[MINIMAL_CINEMATIC_STORYBOARD.md](docs/MINIMAL_CINEMATIC_STORYBOARD.md) is the proposed replacement page-level blueprint: 42 focused core pages / 30 minutes plus optional Q&A/lab, split explanation, execution, code and measured comparisons. Preserve the verified 14-chapter runtime until incremental replacement passes. The 16-page proposal is superseded as a design target. Eight narrative sections and 7/11/12-minute planned speaker groups; no claim of implementation or rehearsed timing. Start with a shared-session A* concept/arena/code slice, then expand. Real robot behavior and evidence override decorative effects.

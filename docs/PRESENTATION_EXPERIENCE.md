@@ -105,3 +105,7 @@ The next implementation is governed by [PRESENTATION_EXCELLENCE_ROADMAP.md](PRES
 ## Proposed revised scope — history, real media and future AI
 
 See [HISTORY_MEDIA_AND_FUTURE_AI.md](HISTORY_MEDIA_AND_FUTURE_AI.md) for the proposed 16 core chapters, 30-minute timing and licensed real media candidates. Retain the current 14-slide baseline until the revised storyboard is implemented and tested. New chapter requirements: dedicated historical timeline and a future AI/embodied robotics chapter distinguishing verified commercial features, research, and conceptual architecture.
+
+## Latest owner clarification — lightweight expanded deck
+
+[MINIMAL_CINEMATIC_STORYBOARD.md](MINIMAL_CINEMATIC_STORYBOARD.md) is the proposed replacement page-level blueprint: 42 focused core pages / 30 minutes plus optional Q&A/lab, split explanation, execution, code and measured comparisons. Preserve the verified 14-chapter runtime until incremental replacement passes. The 16-page proposal is superseded as a design target. Eight narrative sections and 7/11/12-minute planned speaker groups; no claim of implementation or rehearsed timing. Start with a shared-session A* concept/arena/code slice, then expand. Real robot behavior and evidence override decorative effects.
