@@ -6,6 +6,7 @@ import RobotReveal, { parts, type PartId } from "./components/RobotReveal";
 import { presentationCredits } from "./presentationCredits";
 import TechnicalGlossary from "./components/TechnicalGlossary";
 import AlgorithmLesson from "./components/AlgorithmLesson";
+import { formulaCount } from "./components/MathExplorer";
 import AlgorithmBattle from "./components/AlgorithmBattle";
 import IndustryChapter from "./components/IndustryChapter";
 import PerceptionChapter from "./components/PerceptionChapter";
@@ -17,6 +18,14 @@ import "./presentation.css";
 
 const chapters = storyboard;
 const total = chapters.length;
+function stepsFor(index: number) {
+  const id = chapters[index].id;
+  if (id === "anatomy") return parts.length;
+  if (id === "industry") return 4;
+  if (id === "localization" || id === "perception" || id === "battle") return 3;
+  const count = formulaCount(id);
+  return count ? count + 2 : 1;
+}
 const ease = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 
 export function revealAt(seconds: number) {
@@ -27,6 +36,8 @@ export function revealAt(seconds: number) {
 }
 
 export default function Presentation() {
+  const [step, setStep] = useState(0);
+  const [scale, setScale] = useState(() => Math.min(innerWidth / 1920, innerHeight / 1080));
   const [chapter, setChapter] = useState(() => new URLSearchParams(location.search).get("view") === "lab" ? total - 1 : 0);
   const [reduced, setReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [progress, setProgress] = useState(0);
@@ -39,6 +50,14 @@ export default function Presentation() {
   const overview = useRef<HTMLDialogElement>(null);
   const current = chapters[chapter];
   const lesson = lessons.find(item => item.id === current.id);
+  const guided = new URLSearchParams(location.search).get("view") !== "inspect" && chapter < coreCount;
+  const stepCount = guided ? stepsFor(chapter) : 1;
+  useEffect(() => {
+    const resize = () => setScale(Math.min(innerWidth / 1920, innerHeight / 1080));
+    window.addEventListener("resize", resize);
+    document.addEventListener("fullscreenchange", resize);
+    return () => { window.removeEventListener("resize", resize); document.removeEventListener("fullscreenchange", resize); };
+  }, []);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -62,14 +81,23 @@ export default function Presentation() {
     return () => cancelAnimationFrame(handle);
   }, [playing, chapter, reduced]);
 
-  function go(next: number) {
+  function go(next: number, entryStep = 0) {
     const page = Math.max(0, Math.min(total - 1, next));
     if (page === chapter) return;
     setPlaying(false);
     setChapter(page);
+    setStep(entryStep);
     setProgress(chapters[page].id === "anatomy" ? 1 : 0);
   }
 
+  function advance() {
+    if (guided && step + 1 < stepCount) setStep(s => s + 1);
+    else if (chapter !== coreCount - 1 && chapter < total - 1) go(chapter + 1);
+  }
+  function retreat() {
+    if (guided && step > 0) setStep(s => s - 1);
+    else if (chapter > 0) go(chapter - 1, guided ? stepsFor(chapter - 1) - 1 : 0);
+  }
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -77,6 +105,15 @@ export default function Presentation() {
       const inChapterControls = target instanceof HTMLButtonElement && chapterFooter.current?.contains(target);
       if (!inChapterControls && target instanceof HTMLElement &&
           (target.isContentEditable || target.closest("input, select, textarea, button, a, dialog"))) return;
+      if (guided && ["ArrowLeft","PageDown","ArrowRight","PageUp","Home"," "].includes(event.key)) {
+        if (event.key === " " && target instanceof HTMLButtonElement) return;
+        event.preventDefault();
+        if (event.repeat) return;
+        if (event.key === "Home") { if (chapter === 0) setStep(0); else go(0); }
+        else if (["ArrowLeft","PageDown"," "].includes(event.key)) advance();
+        else retreat();
+        return;
+      }
       let next: number;
       if (event.key === "ArrowLeft" || event.key === "PageDown") next = chapter + 1;
       else if (event.key === "ArrowRight" || event.key === "PageUp") next = chapter - 1;
@@ -89,18 +126,19 @@ export default function Presentation() {
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [chapter]);
+  }, [chapter, step, guided, stepCount]);
 
   async function fullscreen() {
     try {
       setFullscreenError("");
       if (document.fullscreenElement) await document.exitFullscreen();
-      else await root.current?.requestFullscreen();
+      else await (guided ? document.documentElement : root.current)?.requestFullscreen();
     } catch { setFullscreenError("Fullscreen unavailable in this browser. Use the browser's fullscreen control."); }
   }
 
-  const part = parts.find(p => p.id === selected)!;
-  return <div className="presentation-root" lang="fa" dir="rtl" ref={root}>
+  const activePart = guided && current.id === "anatomy" ? parts[step].id : selected;
+  const part = parts.find(p => p.id === activePart)!;
+  return <div className={"presentation-root"+(guided?" guided-deck":"")} style={guided?{transform:`translate(-50%, -50%) scale(${scale})`}:undefined} data-slide-step={step+1} lang="fa" dir="rtl" ref={root}>
     <header className="deck-header">
       <button className="deck-brand" lang="en" dir="ltr" onClick={() => go(0)} aria-label="Return to opening"><Box size={21} /> CLEANMIND <span>AI LAB</span></button>
       <span className="deck-course">هوش مصنوعی و تحول دیجیتال</span>
@@ -123,7 +161,7 @@ export default function Presentation() {
             <div><span>ارائه‌دهندگان</span><ul>{presentationCredits.presenters.map(name => <li key={name}>{name}</li>)}</ul></div>
             <div><span>استاد درس</span><strong>{presentationCredits.instructor}</strong><small>{presentationCredits.course}</small></div>
           </div>
-          <button className="deck-primary" onClick={() => go(1)}>شروع ارائه <ArrowLeft size={19}/></button>
+          <button className="deck-primary" onClick={advance}>شروع ارائه <ArrowLeft size={19}/></button>
         </> : <>
           <div className="part-list" aria-label="Robot components">{parts.map(p => <button key={p.id} aria-pressed={p.id === selected} onClick={() => { setSelected(p.id); setProgress(1); }}>
             <i style={{ background: p.color }} />{p.name}
@@ -134,7 +172,7 @@ export default function Presentation() {
       </div>
       <div className="reveal-visual">
         <span className="visual-index">CM / 01 <span>·</span> INTERACTIVE 3D</span>
-        <div className="robot-reveal" aria-label="Interactive three dimensional robot"><RobotReveal progress={progress} selected={current.id === "anatomy" ? selected : null} /></div>
+        <div className="robot-reveal" aria-label="Interactive three dimensional robot"><RobotReveal progress={progress} selected={current.id === "anatomy" ? activePart : null} /></div>
         <div className="reveal-controls">
           {chapter === 0 && <button className="deck-button" disabled={playing || reduced} onClick={() => setPlaying(true)}><RotateCcw size={16}/> Replay reveal</button>}
           <button className="deck-button" onClick={() => { setPlaying(false); setProgress(1); }}>Explode</button>
@@ -150,12 +188,13 @@ export default function Presentation() {
       <div className="loop-diagram">{["Sense", "Map", "Plan", "Act"].map((item, index) => <div key={item}><span>0{index + 1}</span><strong>{item}</strong><p lang="fa" dir="rtl"><PersianText text={["دریافت فاصله از سنسورها", "تخمین وضعیت سلول‌های نقشه", "انتخاب مسیر و ناحیه نظافت", "ارسال فرمان حرکت"][index]}/></p></div>)}</div>
       <p className="deck-lead" lang="fa" dir="rtl">در آزمایشگاه، الگوریتم‌های واقعی <bdi lang="en" dir="ltr">Python</bdi> را جداگانه یا در مأموریت ترکیبی اجرا می‌کنیم؛ موفقیت در همه محیط‌ها تضمین نمی‌شود.</p>
       <button className="deck-primary" onClick={() => go(total - 1)}><FlaskConical size={20}/> آزمایشگاه کامل <ArrowLeft size={19}/></button>
-    </main> : current.id === "industry" ? <IndustryChapter /> : current.id === "perception" ? <PerceptionChapter /> : current.id === "localization" ? <LocalizationChapter /> : lesson ? <AlgorithmLesson key={lesson.id} lesson={lesson} number={chapter + 1} /> : current.id === "battle" ? <AlgorithmBattle /> : current.id === "conclusion" ? <ConclusionChapter onLab={()=>go(total-1)} /> : <main className="deck-lab"><p className="deck-notice" lang="fa" dir="rtl"><PersianText text="آزمایشگاه Python؛ بازگشت به اسلایدها این جلسه آزمایش را پایان می‌دهد."/></p><App /></main>}
+    </main> : current.id === "industry" ? <IndustryChapter guidedStep={guided?step:undefined} /> : current.id === "perception" ? <PerceptionChapter guidedStep={guided?step:undefined} /> : current.id === "localization" ? <LocalizationChapter guidedStep={guided?step:undefined} /> : lesson ? <AlgorithmLesson key={lesson.id} lesson={lesson} number={chapter + 1} guidedStep={guided?step:undefined} /> : current.id === "battle" ? <AlgorithmBattle guidedStep={guided?step:undefined} /> : current.id === "conclusion" ? <ConclusionChapter onLab={()=>go(total-1)} /> : <main className="deck-lab"><p className="deck-notice" lang="fa" dir="rtl"><PersianText text="آزمایشگاه Python؛ بازگشت به اسلایدها این جلسه آزمایش را پایان می‌دهد."/></p><App /></main>}
     <footer className="deck-footer" ref={chapterFooter}>
-      <button className="deck-button" disabled={chapter === 0} onClick={() => go(chapter - 1)}><ArrowRight size={17}/> قبلی</button>
+      <button className="deck-button" disabled={chapter === 0 && step === 0} onClick={retreat}><ArrowRight size={17}/> قبلی</button>
       <nav ref={chapterNav} aria-label="Presentation chapters">{chapters.map((c, i) => <button key={c.id} title={c.name} aria-label={c.name} aria-current={chapter === i ? "step" : undefined} className={i>=coreCount?"appendix-tab":""} onClick={() => go(i)}>{i<coreCount?(i+1).toLocaleString("fa-IR",{minimumIntegerDigits:2,useGrouping:false}):"A"+(i-coreCount+1)}</button>)}</nav>
+      {guided && <span className="guided-step-count" aria-label="Slide step">{step+1} / {stepCount}</span>}
       <span className="chapter-count">{chapter<coreCount?(chapter+1).toLocaleString("fa-IR")+" از "+coreCount.toLocaleString("fa-IR"):"ضمیمه"}</span>
-      <button className="deck-button" disabled={chapter === total - 1 || chapter === coreCount - 1} onClick={() => go(chapter + 1)}>بعدی <ArrowLeft size={17}/></button>
+      <button className="deck-button" disabled={(chapter === total - 1 || chapter === coreCount - 1) && step+1 >= stepCount} onClick={advance}>بعدی <ArrowLeft size={17}/></button>
     </footer>
   </div>;
 }
