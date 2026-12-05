@@ -234,8 +234,8 @@ test("canonical storyboard, overview and conclusion separate optional appendix",
   await expect(dialog.getByRole("heading",{name:"بخش تخصصی و آزمایش‌ها · ۱۹ دقیقه"})).toBeVisible();
   await expect(dialog.getByRole("heading",{name:"آینده و جمع‌بندی · ۶ دقیقه"})).toBeVisible();
   await dialog.getByRole("button",{name:/Conclusion/}).click();
-  await expect(page.getByRole("heading",{name:"More than motion."})).toBeVisible();
-  await page.getByRole("button",{name:"Questions · Open live lab"}).click();
+  await expect(page.getByRole("heading",{name:/فراتر از حرکت/})).toBeVisible();
+  await page.getByRole("button",{name:"ورود به شبیه‌سازی نهایی"}).click();
   await expect(page.getByRole("main",{name:"Final live simulation"})).toBeVisible();
   await page.getByRole("button",{name:"بعدی",exact:true}).click();
   await expect(page.getByRole("main",{name:"References"})).toBeVisible();

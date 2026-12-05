@@ -1,24 +1,32 @@
 import PersianText from "./PersianText";
 import RobotReveal from "./RobotReveal";
 import { presentationCredits } from "../presentationCredits";
+import "./conclusionChapter.css";
+
+const findings = [
+  ["ادراک", "نقشه از داده سنسورها ساخته می‌شود؛ موقعیت ربات در مدل فعلی معلوم است."],
+  ["تصمیم", "مسیر، پوشش کف و مدیریت انرژی با الگوریتم‌های واقعی Python به هم متصل‌اند."],
+  ["ارزیابی", "معیار مقایسه، داده اندازه‌گیری‌شده است؛ نه پیچیدگی الگوریتم."],
+] as const;
 
 export default function ConclusionChapter({onLab,guided=false}:{onLab:()=>void;guided?:boolean}) {
-  return <main className="deck-stage conclusion-stage" aria-label="Conclusion">
-    <p className="deck-kicker">14 / FINDINGS & QUESTIONS</p>
+  return <main className="deck-stage conclusion-stage conclusion-editorial" aria-label="Conclusion">
     <div className="conclusion-layout">
-      <section>
-        <h1 lang="en" dir="ltr">More than <em>motion.</em></h1>
-        <p className="deck-fa" lang="fa" dir="rtl"><PersianText text={"هوشمندی در ارتباط میان ادراک، تصمیم و عمل شکل می‌گیرد."}/></p>
-        <div className="conclusion-findings" lang="fa" dir="rtl">
-          <p>نقشه از داده سنسورها ساخته می‌شود؛ موقعیت در مدل فعلی معلوم است.</p>
-          <p><PersianText text="برنامه‌ریزی سراسری، کنترل محلی و مدیریت انرژی در یک مأموریت Python با هم کار می‌کنند."/></p>
-          <p>مقایسه باید بر اساس داده اندازه‌گیری‌شده باشد، حتی اگر کنترلر پیشرفته بهتر عمل نکند.</p>
+      <section className="conclusion-narrative" aria-label="Scientific findings" lang="fa" dir="rtl">
+        <p className="conclusion-eyebrow" lang="en" dir="ltr">CLEANMIND / KEY FINDINGS</p>
+        <h1 lang="fa">فراتر از حرکت؛<br/><em>یک چرخه هوشمند.</em></h1>
+        <div className="conclusion-findings">
+          {findings.map(([label,detail],index)=><div className="conclusion-finding" key={label}>
+            <bdi dir="ltr">0{index+1}</bdi>
+            <div><h2>{label}</h2><p><PersianText text={detail}/></p></div>
+          </div>)}
         </div>
-        <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={"محدودیت‌ها: SLAM مستقل، تضمین اجتناب از موانع متحرک، اتصال فیزیکی شارژر و رفتار واقعی باتری مدل نشده یا اثبات نشده‌اند."}/></p>
-        <button className="deck-primary" onClick={onLab}>Questions · Open live lab</button>
+        <aside className="lesson-limit conclusion-boundary" aria-label="Scientific limitations"><strong>مرز شبیه‌سازی</strong><p><PersianText text="SLAM مستقل، اجتناب تضمین‌شده از مانع متحرک، اتصال فیزیکی شارژر و رفتار واقعی باتری اثبات نشده‌اند."/></p></aside>
+        {!guided&&<button className="deck-primary" onClick={onLab}>ورود به شبیه‌سازی نهایی</button>}
       </section>
-      <section>
+      <section className="conclusion-visual" aria-label="Robot model and live simulation transition">
         <div className="industry-model"><RobotReveal guided={guided} progress={0} selected={null}/></div>
+        <div className="conclusion-next" lang="fa" dir="rtl"><strong>گام بعد: آزمایش زنده</strong><span>مشاهده رفتار ربات در آپارتمان، سپس منابع</span></div>
         <div className="conclusion-credits" lang="fa" dir="rtl">
           <strong>با سپاس از {presentationCredits.instructor}</strong>
           <p>{presentationCredits.presenters.join(" · ")}</p>
