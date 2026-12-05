@@ -83,7 +83,7 @@ export default function Presentation() {
 
   function go(next: number, entryStep = 0) {
     const page = Math.max(0, Math.min(total - 1, next));
-    if (page === chapter) return;
+    if (page === chapter) { setStep(entryStep); return; }
     setPlaying(false);
     setChapter(page);
     setStep(entryStep);
@@ -103,6 +103,14 @@ export default function Presentation() {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const target = event.target;
       const inChapterControls = target instanceof HTMLButtonElement && chapterFooter.current?.contains(target);
+      if (guided && target instanceof HTMLElement && target.closest(".deck-header") && !document.querySelector("dialog[open]") && ["ArrowLeft","PageDown","ArrowRight","PageUp","Home"].includes(event.key)) {
+        event.preventDefault();
+        if(event.repeat)return;
+        if(event.key==="Home")go(0);
+        else if(event.key==="ArrowLeft"||event.key==="PageDown")advance();
+        else retreat();
+        return;
+      }
       if (!inChapterControls && target instanceof HTMLElement &&
           (target.isContentEditable || target.closest("input, select, textarea, button, a, dialog"))) return;
       if (guided && ["ArrowLeft","PageDown","ArrowRight","PageUp","Home"," "].includes(event.key)) {
