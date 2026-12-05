@@ -407,7 +407,7 @@ test("simulation fullscreen preserves the live session, restores the slide and s
   await expect(page.getByRole("status")).toHaveText("PYTHON RESULTS READY");
   await button.click();
   await expect(page.locator(".presentation-root")).toHaveAttribute("data-simulation-focus","true");
-  await expect(page.getByRole("img")).toHaveCount(2);
+  await expect(page.getByRole("main",{name:"Route planning tournament"}).getByRole("img")).toHaveCount(2);
   await button.click();
   await fit(page);
 });
