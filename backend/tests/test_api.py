@@ -145,3 +145,17 @@ def test_moving_cart_scenario_api() -> None:
     stepped = client.post(path, json={"command": "single_step"}).json()
     assert stepped["world"]["obstacles"][-1]["y"] > state["world"]["obstacles"][-1]["y"]
     assert client.post(path, json={"command": "static_room"}).json()["scenario"] == "baseline-room"
+
+
+def test_battery_mission_api_validates_initial_energy() -> None:
+    created = client.post("/api/sessions", json={
+        "beam_count": 180, "initial_battery_percent": 19,
+    }).json()
+    path = "/api/sessions/" + created["session_id"] + "/commands"
+    state = client.post(path, json={"command": "battery_mission"}).json()
+    assert state["battery_mission"]["phase"] == "returning"
+    assert state["robot"]["battery_percent"] == 19
+    assert client.get("/api/algorithms/battery-mission/source").json()["code"].startswith(
+        "def battery_decision"
+    )
+    assert client.post("/api/sessions", json={"initial_battery_percent": 101}).status_code == 422

@@ -2,6 +2,7 @@ import type { SimulationCommand } from "./types";
 
 export type Lesson = {
   id: string; title: string; subtitle: string; takeaway: string; limitation: string;
+  initialBattery?: number;
   prepare: SimulationCommand; notes: readonly { anchor: string; title: string; detail: string }[];
 };
 
@@ -66,6 +67,19 @@ export const lessons: readonly Lesson[] = [
       { anchor: "state = integrate(state", title: "Trajectory rollout", detail: "با همان مدل حرکت موتور Python، موقعیت آینده برای هر فرمان پیش‌بینی می‌شود." },
       { anchor: "reserve = linear ** 2", title: "Braking clearance", detail: "فضای لازم برای توقف، حرکت بین نمونه‌ها و حاشیه ایمنی تخمین زده می‌شود." },
       { anchor: "if score is not None and score > best:", title: "Select command", detail: "فقط گزینه‌های معتبر وارد مقایسه امتیاز می‌شوند و بهترین گزینه انتخاب می‌شود." }
+    ]
+  },
+  {
+    id: "battery-mission", title: "Battery-Aware Mission Planning",
+    subtitle: "ربات چه زمانی باید نظافت را متوقف کند و به شارژر برگردد؟",
+    takeaway: "با کاهش باتری، مسیر ایستگاه شارژ از نقشه ربات محاسبه و انرژی لازم تخمین زده می‌شود. پس از شارژ، حافظه نظافت حفظ می‌شود.",
+    limitation: "نرخ شارژ برای نمایش کلاسی شتاب داده شده است؛ موقعیت ایستگاه معلوم است و اتصال فیزیکی و جهت‌گیری دقیق شارژر مدل نشده‌اند.",
+    prepare: "battery_mission", initialBattery: 19,
+    notes: [
+      { anchor: "if battery <= 0:", title: "Empty battery", detail: "با پایان انرژی، حرکت متوقف می‌شود." },
+      { anchor: "if battery > LOW_BATTERY:", title: "Threshold", detail: "بالاتر از آستانه ۲۰ درصد، نظافت ادامه دارد." },
+      { anchor: "if return_estimate is None:", title: "Known route", detail: "اگر مسیر امن شناخته‌شده‌ای تا ایستگاه وجود نداشته باشد، ربات متوقف می‌شود." },
+      { anchor: "if battery < return_estimate:", title: "Reserve", detail: "اگر انرژی باقی‌مانده از تخمین هزینه بازگشت کمتر باشد، بازگشت آغاز نمی‌شود." }
     ]
   }
 ];
