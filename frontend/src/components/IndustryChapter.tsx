@@ -25,7 +25,7 @@ export default function IndustryChapter({guidedStep}:{guidedStep?:number} = {}){
           <a href={item.url} target="_blank" rel="noreferrer">{item.source} ↗</a>
         </article>
       </section>
-      <section><div className="industry-model"><RobotReveal progress={0.75} selected={item.part}/></div>
+      <section><div className="industry-model"><RobotReveal guided={guidedStep!==undefined} progress={0.75} selected={item.part}/></div>
         <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"مدل سه‌بعدی عمومی و مفهومی است؛ شکل واقعی محصول انتخاب‌شده یا کالبدشکافی آن نیست."}/></p></section>
     </div>
     <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={"این نمونه‌ها برای شناخت فناوری انتخاب شده‌اند، نه رتبه‌بندی بازار. ادعاهای سازنده را از الگوریتم‌های واقعی Python پروژه جدا نگه می‌داریم؛ جزئیات اختصاصی محصولات معلوم نیست. منابع برای مطالعه اختیاری‌اند و محتوا بدون اینترنت قابل مشاهده است."}/></p>
