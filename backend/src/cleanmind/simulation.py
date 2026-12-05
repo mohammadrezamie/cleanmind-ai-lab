@@ -117,9 +117,9 @@ class SimulationEngine:
             return self.reset(seed=payload.get("seed", self.seed))
         elif command == "single_step":
             self._running = True
-            result = self.step(payload.get("dt_s", 0.1))
+            self.step(payload.get("dt_s", 0.1))
             self._running = False
-            return result
+            return self.snapshot()
         else:
             raise ValueError(f"Unsupported simulation command: {command}")
         return self.snapshot()
