@@ -48,7 +48,7 @@ These are initial architecture decisions. Any change must preserve the core cont
 
 ## Project status
 
-**Phase 1 complete — deterministic Python simulation core.** The headless engine, geometry, range sensor, baseline scenario, CLI demo, and initial tests are implemented and verified by GitHub Actions in PR #2. The frontend and advanced planning algorithms are not implemented yet.
+**Phase 1 complete — deterministic Python simulation core merged into main.** The headless engine, geometry, range sensor, baseline scenario, CLI demo, and initial tests are implemented and verified by GitHub Actions in PR #2. Phase 2 (FastAPI + React/Three.js vertical slice) is tracked in issue #3.
 
 ## Quick start
 
