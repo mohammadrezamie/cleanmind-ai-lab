@@ -1,5 +1,7 @@
-import { Canvas } from "@react-three/fiber";
-import { Grid, Line, OrbitControls } from "@react-three/drei";
+import { Component, useLayoutEffect, useRef, type ReactNode } from "react";
+import { Canvas, useThree } from "@react-three/fiber";
+import { Object3D, type InstancedMesh } from "three";
+import { Grid, Line, OrbitControls, RoundedBox } from "@react-three/drei";
 import type { RangeReading, SimulationSnapshot } from "../types";
 
 type RoomSceneProps = {
@@ -51,6 +53,56 @@ function Robot({ snapshot }: { snapshot: SimulationSnapshot }) {
   );
 }
 
+type Obstacle = SimulationSnapshot["world"]["obstacles"][number];
+
+// The full rectangular Python collision footprint remains visible at floor level.
+// Furniture detail is decorative, confined to that exact footprint.
+function Furniture({obstacle:o}:{obstacle:Obstacle}) {
+  const w=o.width,d=o.height;
+  const cart=o.id==="moving-cart", sofa=o.id.toLowerCase().includes("sofa"),
+    table=o.id.toLowerCase().includes("table"), chair=o.id.toLowerCase().includes("chair");
+  return <group position={[o.x+w/2,0,o.y+d/2]}>
+    <mesh position={[0,.005,0]}><boxGeometry args={[w,.035,d]}/><meshBasicMaterial color={cart?"#e2a36a":"#607880"}/></mesh>
+    {sofa||chair?<group>
+      <RoundedBox args={[w,.27,d]} radius={Math.min(.065,w/8,d/8)} smoothness={3} position={[0,.155,0]} castShadow receiveShadow><meshStandardMaterial color="#819a98" roughness={.94}/></RoundedBox>
+      <RoundedBox args={[w,.43,d*.23]} radius={.04} smoothness={3} position={[0,.40,-d*.385]} castShadow><meshStandardMaterial color="#617b79" roughness={.91}/></RoundedBox>
+      {[-1,1].map(side=><RoundedBox key={side} args={[w*.12,.31,d*.88]} radius={.04} smoothness={3} position={[side*w*.44,.34,0]} castShadow><meshStandardMaterial color="#688582" roughness={.95}/></RoundedBox>)}
+      {Array.from({length:sofa?3:1},(_,i)=><RoundedBox key={i} args={[w*.75/(sofa?3:1),.115,d*.66]} radius={.035} smoothness={3} position={[(i-((sofa?3:1)-1)/2)*w*.76/(sofa?3:1),.345,d*.055]} castShadow><meshStandardMaterial color="#a6b8af" roughness={.98}/></RoundedBox>)}
+    </group>:table?<group>
+      {[-1,1].flatMap(x=>[-1,1].map(z=><mesh key={x+":"+z} position={[x*w*.40,.26,z*d*.40]} castShadow><boxGeometry args={[w*.08,.52,d*.08]}/><meshStandardMaterial color="#384a4b" roughness={.7}/></mesh>))}
+      <RoundedBox args={[w,.075,d]} radius={.025} smoothness={3} position={[0,.54,0]} castShadow receiveShadow><meshStandardMaterial color="#b09b7e" roughness={.77}/></RoundedBox>
+    </group>:<group>
+      <RoundedBox args={[w,.36,d]} radius={Math.min(.04,w/8,d/8)} smoothness={3} position={[0,.20,0]} castShadow><meshStandardMaterial color={cart?"#b96837":"#607783"} roughness={.72}/></RoundedBox>
+      <mesh position={[0,.39,0]}><boxGeometry args={[w*.88,.04,d*.88]}/><meshStandardMaterial color={cart?"#ffc482":"#8299a2"} roughness={.65}/></mesh>
+    </group>}
+  </group>;
+}
+
+function CoverageInstances({snapshot}:{snapshot:SimulationSnapshot}) {
+  const mesh=useRef<InstancedMesh>(null);
+  const invalidate=useThree(state=>state.invalidate);
+  const cells=snapshot.coverage.cleaned_cells,r=snapshot.coverage.resolution_m;
+  const capacity=Math.max(1,snapshot.occupancy.columns*snapshot.occupancy.rows,cells.length);
+  useLayoutEffect(()=>{
+    if(!mesh.current)return;
+    const dummy=new Object3D();
+    dummy.rotation.x=-Math.PI/2;
+    cells.forEach(([col,row],i)=>{
+      dummy.position.set((col+.5)*r,-.048,(row+.5)*r);
+      dummy.updateMatrix();
+      mesh.current!.setMatrixAt(i,dummy.matrix);
+    });
+    mesh.current.count=cells.length;
+    mesh.current.instanceMatrix.needsUpdate=true;
+    mesh.current.computeBoundingSphere();
+    invalidate();
+  },[cells,r,capacity,invalidate]);
+  return <instancedMesh key={capacity} ref={mesh} args={[undefined,undefined,capacity]} frustumCulled={false}>
+    <planeGeometry args={[r*.96,r*.96]}/>
+    <meshBasicMaterial color="#39c6aa" transparent opacity={.30} depthWrite={false}/>
+  </instancedMesh>;
+}
+
 function RoomContent({ snapshot, selectedBeam }: { snapshot: SimulationSnapshot; selectedBeam?: number }) {
   const world = snapshot.world;
   const resolution = snapshot.coverage.resolution_m;
@@ -59,11 +111,12 @@ function RoomContent({ snapshot, selectedBeam }: { snapshot: SimulationSnapshot;
   return (
     <>
       <color attach="background" args={["#080d13"]} />
-      <ambientLight intensity={0.72} />
-      <directionalLight position={[4, 9, 5]} intensity={1.65} castShadow />
+      <hemisphereLight args={["#e5f1f1","#203039",1.45]} />
+      <directionalLight position={[4,9,5]} color="#fff1d9" intensity={2.0} castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={7} shadow-camera-bottom={-7} shadow-normalBias={.025}/>
+      <directionalLight position={[-5,3,-4]} color="#8bbecb" intensity={.65}/>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[world.width_m / 2, -0.07, world.height_m / 2]} receiveShadow>
         <planeGeometry args={[world.width_m, world.height_m]} />
-        <meshStandardMaterial color="#101c27" roughness={0.92} />
+        <meshStandardMaterial color="#253841" roughness={0.92} />
       </mesh>
       <Grid
         position={[world.width_m / 2, -0.055, world.height_m / 2]}
@@ -92,32 +145,7 @@ function RoomContent({ snapshot, selectedBeam }: { snapshot: SimulationSnapshot;
         <meshStandardMaterial color="#263746" />
       </mesh>
 
-      {world.obstacles.map((obstacle) => (
-        <group key={obstacle.id}>
-          <mesh
-            position={[
-              obstacle.x + obstacle.width / 2,
-              0.18,
-              obstacle.y + obstacle.height / 2
-            ]}
-            castShadow
-            receiveShadow
-          >
-            <boxGeometry args={[obstacle.width, 0.5, obstacle.height]} />
-            <meshStandardMaterial color={obstacle.id === "moving-cart" ? "#b96837" : "#34495a"} roughness={0.78} />
-          </mesh>
-          <mesh
-            position={[
-              obstacle.x + obstacle.width / 2,
-              0.445,
-              obstacle.y + obstacle.height / 2
-            ]}
-          >
-            <boxGeometry args={[obstacle.width * 0.92, 0.018, obstacle.height * 0.92]} />
-            <meshStandardMaterial color={obstacle.id === "moving-cart" ? "#ffc482" : "#526a7c"} roughness={0.9} />
-          </mesh>
-        </group>
-      ))}
+      {world.obstacles.map(obstacle=><Furniture key={obstacle.id} obstacle={obstacle}/>)}
 
       <group position={[world.dock.x, -0.055, world.dock.y]}>
         <mesh receiveShadow>
@@ -134,20 +162,7 @@ function RoomContent({ snapshot, selectedBeam }: { snapshot: SimulationSnapshot;
         </mesh>
       </group>
 
-      {snapshot.coverage.cleaned_cells.slice(0, 600).map(([column, row]) => (
-        <mesh
-          key={column + "-" + row}
-          position={[
-            (column + 0.5) * resolution,
-            -0.058,
-            (row + 0.5) * resolution
-          ]}
-          rotation={[-Math.PI / 2, 0, 0]}
-        >
-          <planeGeometry args={[resolution * 0.9, resolution * 0.9]} />
-          <meshBasicMaterial color="#1d8b7e" transparent opacity={0.22} />
-        </mesh>
-      ))}
+      <CoverageInstances snapshot={snapshot}/>
 
       {snapshot.navigation.path.length > 1 && (
         <Line points={snapshot.navigation.path.map(([col, row]): [number, number, number] => [
@@ -191,19 +206,47 @@ function RoomContent({ snapshot, selectedBeam }: { snapshot: SimulationSnapshot;
   );
 }
 
+function RoomFallback({snapshot,selectedBeam}: {snapshot:SimulationSnapshot;selectedBeam?:number}) {
+  const w=snapshot.world,pose=snapshot.robot.pose,r=snapshot.coverage.resolution_m;
+  const reading=selectedBeam===undefined?undefined:snapshot.sensors.range[selectedBeam];
+  return <div className="room-fallback" aria-label="2D simulation fallback">
+    <svg viewBox={`0 0 ${w.width_m} ${w.height_m}`} role="img" aria-label="Actual Python room state in two dimensions">
+      <rect width={w.width_m} height={w.height_m} fill="#243941"/>
+      {snapshot.coverage.cleaned_cells.map(([x,y])=><rect key={x+":"+y} x={x*r} y={y*r} width={r} height={r} fill="#3ba68e" opacity={.45}/>)}
+      {w.obstacles.map(o=><rect key={o.id} x={o.x} y={o.y} width={o.width} height={o.height} rx={.025} fill={o.id==="moving-cart"?"#d79459":"#819697"}/>)}
+      <circle cx={w.dock.x} cy={w.dock.y} r={.17} fill="#8dd9ca" />
+      {snapshot.navigation.path.length>1&&<polyline points={snapshot.navigation.path.map(([x,y])=>((x+.5)*snapshot.occupancy.resolution_m)+","+((y+.5)*snapshot.occupancy.resolution_m)).join(" ")} stroke="#fff4b0" strokeWidth={.035} fill="none"/>}
+      {snapshot.sensors.range.filter((_,i)=>i%Math.max(1,Math.ceil(snapshot.sensors.range.length/30))===0).map((beam,i)=><line key={i} x1={pose.x} y1={pose.y} x2={pose.x+Math.cos(pose.heading+beam.angle_rad)*beam.distance_m} y2={pose.y+Math.sin(pose.heading+beam.angle_rad)*beam.distance_m} stroke={beam.hit?"#f5a65b":"#38bdf8"} strokeWidth={.015} opacity={.55}/>)}
+      {reading&&<line x1={pose.x} y1={pose.y} x2={pose.x+Math.cos(pose.heading+reading.angle_rad)*reading.distance_m} y2={pose.y+Math.sin(pose.heading+reading.angle_rad)*reading.distance_m} stroke="#fff4b0" strokeWidth={.04}/>}
+      {snapshot.local_planner.decision?.candidates.map((c,i)=><polyline key={i} points={c.points.map(([x,y])=>x+","+y).join(" ")} fill="none" stroke={i===snapshot.local_planner.decision?.selected?"#6ee7a1":c.score===null?"#f87171":"#60a5fa"} strokeWidth={.025}/>)}
+      <circle cx={pose.x} cy={pose.y} r={snapshot.robot.radius_m} fill="#eef0e9"/>
+      <line x1={pose.x} y1={pose.y} x2={pose.x+Math.cos(pose.heading)*snapshot.robot.radius_m} y2={pose.y+Math.sin(pose.heading)*snapshot.robot.radius_m} stroke="#102722" strokeWidth={.04}/>
+    </svg>
+    <small>2D fallback · actual Python state · WebGL unavailable</small>
+  </div>;
+}
+
+class RoomBoundary extends Component<{children:ReactNode;fallback:ReactNode},{failed:boolean}> {
+  state={failed:false};
+  static getDerivedStateFromError(){return {failed:true};}
+  render(){return this.state.failed?this.props.fallback:this.props.children;}
+}
+
 export default function RoomScene({ snapshot, selectedBeam }: RoomSceneProps) {
   if (!snapshot) {
     return <div className="scene-loading">Preparing the Python simulation…</div>;
   }
 
+  const fallback=<RoomFallback snapshot={snapshot} selectedBeam={selectedBeam}/>;
   return (
-    <Canvas
+    <RoomBoundary fallback={fallback}><Canvas fallback={fallback}
       shadows
-      dpr={[1, 1.6]}
+      frameloop="demand"
+      dpr={[1, 1.5]}
       camera={{ position: [8.8, 8.6, 9.5], fov: 42, near: 0.1, far: 80 }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
     >
       <RoomContent snapshot={snapshot} selectedBeam={selectedBeam} />
-    </Canvas>
+    </Canvas></RoomBoundary>
   );
 }
