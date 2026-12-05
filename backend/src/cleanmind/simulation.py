@@ -12,6 +12,7 @@ import random
 from dataclasses import dataclass, field
 from typing import Any
 
+from cleanmind.coverage import choose_coverage_target, swept_at_pose
 from cleanmind.geometry import point_in_rect, pose_collides
 from cleanmind.mapping import OccupancyGrid
 from cleanmind.models import Pose, RangeReading, World
@@ -104,6 +105,12 @@ class SimulationEngine:
         self._blocked_motion_events = 0
         self._tick = 0
         self._running = False
+        self._coverage_mode = False
+        self._coverage_choices = 0
+        self._coverage_replans = 0
+        self._coverage_reachable = 0
+        self._coverage_remaining = 0
+        self._swept_cells: set[tuple[int, int]] = set()
         self._goal: tuple[int, int] | None = None
         self._route: tuple[tuple[int, int], ...] = ()
         self._route_index = 0
@@ -118,6 +125,7 @@ class SimulationEngine:
             self.config.world.width, self.config.world.height, self.config.grid_resolution_m
         )
         self._occupancy.update_scan(self._pose, self._latest_readings)
+        self._record_sweep()
         self._add_event("simulation_reset", {"seed": self.seed})
         return self.snapshot()
 
@@ -146,8 +154,15 @@ class SimulationEngine:
             return self.reset(seed=payload.get("seed", self.seed))
         elif command == "navigate":
             self.plan_navigation(payload.get("target"))
+        elif command == "coverage":
+            self.pause()
+            self._coverage_mode = True
+            self._coverage_choices = 0
+            self._coverage_replans = 0
+            self._plan_coverage(traversable_cells(self._occupancy, self.config.robot_radius_m))
         elif command == "baseline":
             self.pause()
+            self._coverage_mode = False
             self._goal = None
             self._route = ()
             self._route_index = 0
@@ -171,7 +186,7 @@ class SimulationEngine:
             return self.snapshot()
         self._events = []
         self._latest_readings = self._sensor.scan(self._pose, self.config.world, self._rng)
-        if self._goal is None:
+        if self._goal is None and not self._coverage_mode:
             linear, angular, obstacle_ahead = self._baseline_command(self._latest_readings)
         else:
             linear, angular = self._navigation_command(dt_s)
@@ -194,7 +209,7 @@ class SimulationEngine:
                 max(0.35, abs(angular)),
             )
             self._add_event("motion_blocked", {"reason": "collision_boundary_or_obstacle"})
-            if self._goal is not None:
+            if self._goal is not None or self._coverage_mode:
                 self._stop_navigation("collision_guard")
         else:
             self._pose = candidate
@@ -221,6 +236,7 @@ class SimulationEngine:
         )
         self._tick += 1
         self._mark_cleaned_area()
+        self._record_sweep()
         self._latest_readings = self._sensor.scan(self._pose, self.config.world, self._rng)
         self._occupancy.update_scan(self._pose, self._latest_readings)
         return self.snapshot()
@@ -237,16 +253,41 @@ class SimulationEngine:
         if not self._occupancy.inside(goal):
             raise ValueError("navigation target is outside the map")
         self.pause()
+        self._coverage_mode = False
+        self._set_route(goal, traversable_cells(self._occupancy, self.config.robot_radius_m))
+
+    def _set_route(self, goal: tuple[int, int], safe: set[tuple[int, int]]) -> None:
         self._goal = goal
         start = self._occupancy.cell_at(self._pose.x, self._pose.y)
-        self._search = astar(
-            traversable_cells(self._occupancy, self.config.robot_radius_m),
-            start, goal, diagonal=False,
-        )
+        self._search = astar(safe, start, goal, diagonal=False)
         self._route = self._search.path
         self._route_index = 0
         self._plan_status = self._search.status
         self._add_event("navigation_planned", {"status": self._plan_status})
+
+    def _record_sweep(self) -> None:
+        grid = self._occupancy
+        self._swept_cells.update(swept_at_pose(
+            self._pose, self.config.cleaning_radius_m, grid.resolution_m,
+            grid.columns, grid.rows,
+        ))
+
+    def _plan_coverage(self, safe: set[tuple[int, int]]) -> None:
+        start = self._occupancy.cell_at(self._pose.x, self._pose.y)
+        choice = choose_coverage_target(safe, start, self._swept_cells)
+        self._coverage_reachable = choice.reachable
+        self._coverage_remaining = choice.remaining
+        if choice.goal is None:
+            self._goal = None
+            self._route = ()
+            self._route_index = 0
+            self._search = None
+            status = "known_region_exhausted" if start in safe else "map_unavailable"
+            self._stop_navigation(status)
+            return
+        self._coverage_choices += 1
+        self._set_route(choice.goal, safe)
+        self._add_event("coverage_target", {"goal": choice.goal, "remaining": choice.remaining})
 
     def _stop_navigation(self, status: str) -> None:
         self._plan_status = status
@@ -264,7 +305,13 @@ class SimulationEngine:
         safe = traversable_cells(self._occupancy, self.config.robot_radius_m)
         current = self._occupancy.cell_at(self._pose.x, self._pose.y)
         if current not in safe or not set(self._route[self._route_index:]) <= safe:
-            self._stop_navigation("map_changed")
+            if self._coverage_mode:
+                self._coverage_replans += 1
+                self._plan_coverage(safe)
+            elif self._goal is not None:
+                self._set_route(self._goal, safe)
+                if self._plan_status != "found":
+                    self._stop_navigation("map_changed")
             return 0.0, 0.0
         r = self._occupancy.resolution_m
         while self._route_index < len(self._route):
@@ -276,7 +323,10 @@ class SimulationEngine:
                     self.config.max_linear_speed_mps, self.config.max_angular_speed_rps,
                 )
             self._route_index += 1
-        self._stop_navigation("arrived")
+        if self._coverage_mode:
+            self._plan_coverage(safe)
+        else:
+            self._stop_navigation("arrived")
         return 0.0, 0.0
 
     def _baseline_command(
@@ -382,8 +432,17 @@ class SimulationEngine:
             "running": self._running,
             "seed": self.seed,
             "active_behaviour": (
+                "systematic_coverage" if self._coverage_mode else
                 "astar_navigation" if self._goal is not None else "baseline_reactive_avoidance"
             ),
+            "coverage_mission": {
+                "enabled": self._coverage_mode,
+                "targets_selected": self._coverage_choices,
+                "replans": self._coverage_replans,
+                "reachable_at_plan": self._coverage_reachable,
+                "remaining_at_plan": self._coverage_remaining,
+                "estimated_swept_cells": sorted(self._swept_cells),
+            },
             "navigation": {
                 "goal": self._goal,
                 "path": self._route,
