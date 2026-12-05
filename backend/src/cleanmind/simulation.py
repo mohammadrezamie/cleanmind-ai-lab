@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from cleanmind.geometry import point_in_rect, pose_collides
@@ -30,7 +30,7 @@ class SimulationConfig:
     initial_battery_percent: float = 100.0
     max_linear_speed_mps: float = 0.25
     max_angular_speed_rps: float = 1.2
-    sensor: RangeSensorConfig = RangeSensorConfig()
+    sensor: RangeSensorConfig = field(default_factory=RangeSensorConfig)
 
     def __post_init__(self) -> None:
         numeric_values = (
