@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import RoomScene from "./RoomScene";
 import PythonEditor from "./PythonEditor";
 import MathExplorer, { formulaNote } from "./MathExplorer";
-import { connectSessionStream, createSession, fetchAlgorithmSource, sendCommand } from "../api";
+import "./technicalLesson.css";
+import { connectSessionStream, createSession, disposeSession, fetchAlgorithmSource, sendCommand } from "../api";
 import type { AlgorithmSource, SimulationCommand, SimulationSnapshot } from "../types";
 import type { Lesson } from "../algorithmChapters";
 
@@ -51,7 +52,7 @@ export default function AlgorithmLesson({ lesson, number, guidedStep }: { lesson
       try {
         const created = await createSession(7, lesson.initialBattery ?? 100, lesson.movingCart ?? false);
         id = created.session_id;
-        if (disposed) return;
+        if (disposed) { void disposeSession(id).catch(() => undefined); return; }
         const [code, state] = await Promise.all([
           fetchAlgorithmSource(lesson.id),
           sendCommand(id, lesson.prepare, { target: [10, 5] })
@@ -61,13 +62,13 @@ export default function AlgorithmLesson({ lesson, number, guidedStep }: { lesson
         socket = connectSessionStream(id, next => { if (!disposed) accept(next); }, () => { if (!disposed) setConnected(false); });
         socket.onopen = () => { if (!disposed) setConnected(true); };
         socket.onclose = () => { if (!disposed) setConnected(false); };
-      } catch (reason) { if (!disposed) setError(reason instanceof Error ? reason.message : "Could not load Python"); }
+      } catch (reason) { if (id) void disposeSession(id).catch(() => undefined); if (!disposed) setError(reason instanceof Error ? reason.message : "Could not load Python"); }
     }
     void init();
     return () => {
       disposed = true;
       socket?.close();
-      if (id) void sendCommand(id, "pause").catch(() => undefined);
+      if (id) void disposeSession(id).catch(() => undefined);
     };
   }, [lesson]);
   async function command(name: SimulationCommand) {
@@ -121,7 +122,10 @@ export default function AlgorithmLesson({ lesson, number, guidedStep }: { lesson
           <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={matched >= 0 ? note.detail : "این بخش از کد تغییر کرده یا هنوز دریافت نشده است؛ توضیح به خطی نامعتبر متصل نمی‌شود."}/></p>
           <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"هایلایت برای توضیح کد است؛ نشانگر اجرای زنده خط به خط نیست."}/></p>
         </>}
-        {guided && tab==="math" && matched>=0 && <p className="lesson-detail guided-code-note" lang="fa" dir="rtl"><PersianText text={note.detail}/></p>}
+        {guided && tab==="math" && <div className="lesson-detail guided-code-note technical-source-note" lang="fa" dir="rtl" aria-label="Related Python explanation">
+          <div className="technical-source-heading"><strong>پیوند رابطه به کد</strong>{source && matched>=0 && <bdi dir="ltr" aria-label="Related source line">Ln {source.line_start+matched}</bdi>}</div>
+          <p><PersianText text={matched>=0 ? note.detail : "خط مرتبط هنوز دریافت نشده یا تغییر کرده است؛ توضیح به خط نامعتبر متصل نمی‌شود."}/></p>
+        </div>}
         <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={lesson.limitation}/></p>
       </section>
       <section className="lesson-world">

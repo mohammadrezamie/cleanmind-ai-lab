@@ -45,7 +45,7 @@ export type SimulationSnapshot = {
     angular_velocity_rps: number;
     battery_percent: number;
   };
-  sensors: { range: RangeReading[] };
+  sensors: { range: RangeReading[]; range_config?: {beam_count:number;max_range_m:number;noise_std_m:number} };
   local_supervisor: { enabled: boolean; mode: string; recovery_ticks: number };
   battery_mission: {
     phase: string; reason: string; low_threshold: number; charge_target: number;

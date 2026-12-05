@@ -1,0 +1,30 @@
+/* Editorial closing slide. Preserve the shared deck dimensions and RTL order. */
+.presentation-root .conclusion-editorial {display:flex;align-items:center;}
+.conclusion-editorial .conclusion-layout {width:100%;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,3vw,54px);}
+.conclusion-narrative,.conclusion-visual {min-width:0;}
+.conclusion-eyebrow {font:600 14px var(--mono);letter-spacing:.12em;color:var(--cm-muted);text-align:right;margin:0 0 12px;}
+.presentation-root .conclusion-editorial h1 {font-family:"Vazirmatn Variable",Tahoma,sans-serif;letter-spacing:normal;line-height:1.28;margin:0 0 24px;font-size:clamp(36px,4vw,70px);}
+.conclusion-editorial .conclusion-findings {display:grid;gap:12px;}
+.conclusion-finding {display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;align-items:start;padding-block:10px;border-block-start:1px solid #ffffff20;}
+.conclusion-finding>bdi {font:600 22px var(--mono);color:var(--cm-accent);padding-top:5px;}
+.conclusion-finding h2 {font-size:clamp(19px,1.8vw,30px);margin:0;color:var(--cm-text);}
+.conclusion-editorial .conclusion-finding p {font-size:clamp(16px,1.45vw,24px);line-height:1.6;margin:4px 0 0;border:none;padding:0;color:var(--cm-text-soft);}
+.conclusion-boundary {padding-inline-start:14px;}
+.conclusion-boundary p {margin:3px 0 0;}
+.conclusion-editorial .industry-model {height:clamp(280px,44vh,460px);}
+.conclusion-next {display:grid;gap:5px;border-block:1px solid #ffffff26;padding:16px 0;color:var(--cm-text-soft);}
+.conclusion-next strong {color:var(--cm-accent);font-size:clamp(19px,1.7vw,28px);}
+.conclusion-next span {font-size:clamp(15px,1.3vw,22px);}
+.conclusion-editorial .conclusion-credits {margin-top:12px;}
+.conclusion-editorial .conclusion-credits p {margin:4px 0;}
+.guided-deck .conclusion-editorial h1 {font-size:72px;margin-bottom:24px;}
+.guided-deck .conclusion-eyebrow {font-size:19px;}
+.guided-deck .conclusion-finding {grid-template-columns:55px minmax(0,1fr);padding-block:12px;}
+.guided-deck .conclusion-finding>bdi {font-size:28px;}
+.guided-deck .conclusion-finding h2 {font-size:32px;}
+.guided-deck .conclusion-editorial .conclusion-finding p {font-size:28px;}
+.guided-deck .conclusion-editorial .industry-model {height:430px;}
+.guided-deck .conclusion-next strong {font-size:32px;}
+.guided-deck .conclusion-next span {font-size:24px;}
+.guided-deck .conclusion-editorial .conclusion-credits {font-size:22px;}
+@media(max-width:850px){.presentation-root:not(.guided-deck) .conclusion-editorial .conclusion-layout {grid-template-columns:1fr;}}

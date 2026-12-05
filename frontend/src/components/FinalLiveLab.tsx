@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { lessons, type Lesson } from "../algorithmChapters";
-import { createSession, connectSessionStream, sendCommand } from "../api";
+import { createSession, connectSessionStream, disposeSession, sendCommand } from "../api";
 import type { SimulationSnapshot, SimulationCommand } from "../types";
 import RoomScene from "./RoomScene";
 import PersianText from "./PersianText";
@@ -79,14 +79,17 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
 
     async function prepare(){
       try{
-        const created=await createSession(7,lesson.initialBattery??100,room==="moving",room==="iranian-home"||room==="apartment"?room:"baseline");
+        // The dedicated battery lesson still starts low; the final integrated demo starts with a full charge.
+        const initialBattery=lesson.id==="integrated-mission"?100:lesson.initialBattery??100;
+        const created=await createSession(7,initialBattery,room==="moving",room==="iranian-home"||room==="apartment"?room:"baseline");
         id=created.session_id;
-        if(disposed)return;
+        if(disposed){void disposeSession(id).catch(()=>undefined);return;}
         const prepared=await sendCommand(id,lesson.prepare,{target:[10,5]});
         if(disposed)return;
         accept(prepared);setSession(id);
         openStream();
       }catch(reason){
+        if(id)void disposeSession(id).catch(()=>undefined);
         if(!disposed){
           setConnection("disconnected");
           setError(reason instanceof Error?reason.message:"Python session failed");
@@ -98,7 +101,7 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
       disposed=true;alive.current=false;retryStream.current=null;
       window.clearTimeout(retryTimer);
       dropSocket();
-      if(id)void sendCommand(id,"pause").catch(()=>undefined);
+      if(id)void disposeSession(id).catch(()=>undefined);
     };
   },[lesson,room]);
   async function control(command:SimulationCommand){
@@ -107,7 +110,7 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
     try{
       const next=await sendCommand(session,command);
       if(alive.current)accept(next);
-      else await sendCommand(session,"pause").catch(()=>undefined);
+      else await disposeSession(session).catch(()=>undefined);
     }catch(reason){if(alive.current)setError(reason instanceof Error?reason.message:"Command failed");}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   }
@@ -139,12 +142,12 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
         </dl>
         <p className="final-lab-tick" dir="ltr">Tick <b aria-label="Live simulation tick">{snapshot?.tick??"—"}</b> · <span aria-label="Live controller">{snapshot?.active_behaviour??"—"}</span></p>
         {snapshot&&<p className="final-lab-detail" dir="ltr" aria-label="Algorithm live state">{lesson.id==="occupancy-grid"?`Scans: ${map?.scan_count} · Unknown: ${map?.counts.unknown} · Free: ${map?.counts.free}`:lesson.id==="dwa"?`Candidates: ${decision?.candidates.length??0} · ${snapshot.local_planner.status}`:lesson.id==="battery-mission"||lesson.id==="integrated-mission"?`Mission: ${phase} · Charges: ${snapshot.battery_mission.charge_cycles}`:lesson.id==="astar"?`Route: ${snapshot.navigation.status} · Expanded: ${snapshot.navigation.explored.length}`:`Guards: ${metrics?.blocked_motion_events} · v: ${snapshot.robot.linear_velocity_mps.toFixed(2)} m/s`}</p>}
+        {snapshot?.room_layout==="iranian-home"&&<p className="final-lab-room-description">نشیمن و ناهارخوری L‌شکل · فرش قابل عبور</p>}
+        {snapshot?.room_layout==="apartment"&&<p className="final-lab-room-description">دو اتاق خواب · حمام و سرویس جدا</p>}
         {error&&<p role="alert">{error}</p>}
       </section>
       <section className="final-lab-visual" aria-label="Live robot simulation">
         <RoomScene snapshot={snapshot} telemetry="default"/>
-        {snapshot?.room_layout==="iranian-home"&&<span className="home-scene-label">پلان L‌شکل · نشیمن و ناهارخوری · فرش قابل عبور</span>}
-        {snapshot?.room_layout==="apartment"&&<span className="home-scene-label">آپارتمان کامل · دو اتاق خواب · حمام و سرویس جدا</span>}
         {lesson.id==="occupancy-grid"&&map&&<svg className="final-lab-map" viewBox={`0 0 ${map.columns} ${map.rows}`} role="img" aria-label="Live inferred occupancy map">
           {map.states.map((state,i)=><rect key={i} x={i%map.columns} y={Math.floor(i/map.columns)} width={1} height={1} fill={state==="free"?"#247b74":state==="occupied"?"#f5a65b":"#263440"}/>)}
         </svg>}
@@ -156,13 +159,13 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
 
 export default function FinalLiveLab(){
   const [selected,setSelected]=useState("integrated-mission");
-  const [room,setRoom]=useState<RoomChoice>("static");
+  const [room,setRoom]=useState<RoomChoice>("apartment");
   const [reset,setReset]=useState(0);
   const lesson=lessons.find(item=>item.id===selected)!;
   return <main className="deck-stage final-lab-stage" aria-label="Final live simulation">
     <div className="final-lab-heading"><div><p className="deck-kicker">LIVE SIMULATION / PYTHON</p><h1 lang="fa">آزمایشگاه زنده جاروبرقی هوشمند</h1></div><div className="final-lab-selectors">
       <label>الگوریتم<select aria-label="Live algorithm" value={selected} onChange={event=>setSelected(event.target.value)}>{lessons.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
-      <label>محیط<select aria-label="Live room" value={room} onChange={event=>setRoom(event.target.value as RoomChoice)}><option value="static">اتاق ثابت</option><option value="moving">مانع متحرک</option><option value="iranian-home">نشیمن ایرانی L‌شکل</option><option value="apartment">آپارتمان چنداتاقه</option></select></label>
+      <label>محیط<select aria-label="Live room" value={room} onChange={event=>setRoom(event.target.value as RoomChoice)}><option value="static">اتاق ثابت</option><option value="moving">مانع متحرک</option><option value="iranian-home">نشیمن ایرانی L‌شکل</option><option value="apartment">آپارتمان کامل</option></select></label>
       <button className="deck-button" aria-label="Reset live experiment" onClick={()=>setReset(value=>value+1)}>بازنشانی</button>
     </div></div>
     <LiveRun key={selected+":"+room+":"+reset} lesson={lesson} room={room}/>

@@ -55,9 +55,9 @@ export default function MathExplorer({ id, snapshot, onSource, index, onSelect, 
     {guided ? <h2 className="guided-formula-title" dir="ltr">{item.title}</h2> : <div className="math-select">{items.map((formula,i)=><button key={formula.title} className="deck-button" aria-pressed={i===index} onClick={()=>onSelect(i)}>{formula.title}</button>)}</div>}
     <div className="math-formula" dir="ltr" aria-label="Mathematical formula">{item.equation}</div>
     <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={item.explanation}/></p>
-    <div className="math-example"><small>WORKED EXAMPLE · illustrative</small><p lang="fa" dir="rtl"><PersianText text={item.example}/></p></div>
+    <div className="math-example" aria-label="Illustrative worked example"><small lang="fa" dir="rtl">{guided ? "مثال آموزشی · داده فرضی" : "WORKED EXAMPLE · illustrative"}</small><p lang="fa" dir="rtl"><PersianText text={item.example}/></p></div>
     {snapshot && <div className="math-live" aria-label="Measured Python values">
-      <small>LIVE PYTHON TELEMETRY</small>
+      <small lang={guided?"fa":"en"} dir={guided?"rtl":"ltr"}>{guided?"اندازه‌گیری واقعی Python":"LIVE PYTHON TELEMETRY"}</small>
       <p>{id==="dwa" ? winner ? "P="+winner.progress.toFixed(3)+" · H="+winner.heading.toFixed(3)+" · C="+winner.clearance.toFixed(3)+" m · S="+winner.speed.toFixed(3)+" · J="+winner.score?.toFixed(3) : "No admissible selected candidate" :
           id==="integrated-mission" ? "Local: "+snapshot.local_supervisor.mode+" · recovery ticks: "+snapshot.local_supervisor.recovery_ticks+" · route: "+snapshot.navigation.status+" · B="+snapshot.robot.battery_percent.toFixed(2)+"%" :
           id==="battery-mission" ? "B="+snapshot.robot.battery_percent.toFixed(2)+"% · phase: "+snapshot.battery_mission.phase+" · reserve: "+(snapshot.battery_mission.return_estimate?.toFixed(2)??"—")+" pp · charged: "+snapshot.battery_mission.charged_percent.toFixed(2)+" pp" :
