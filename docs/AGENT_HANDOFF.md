@@ -8,8 +8,8 @@
 - **Default branch:** main
 - **Visibility:** Public
 - **Project:** CleanMind AI Lab
-- **Current phase:** Phase 0 — product contract and handoff
-- **Current implementation state:** Repository foundation and documentation only. No simulator, algorithm, frontend, or backend is implemented yet.
+- **Current phase:** Phase 1 — Python simulation core
+- **Current implementation state:** The headless Python core is implemented on branch feat/python-simulation-core: typed world/robot models, geometry and collision checks, a 24-beam ray-cast range sensor, deterministic fixed-step simulation, a baseline reactive behaviour, coverage/energy/distance metrics, a CLI demo, and initial pytest coverage. No FastAPI service, frontend, 3D renderer, A*, DWA, coverage planner, or localization filter is implemented yet.
 
 ## 2. Mission
 
@@ -130,6 +130,10 @@ After each meaningful milestone, update this file with:
 - **Checkpoint date:** 2026-12-05.
 - **Branch:** main.
 - **Baseline commit before project specification:** 66dffebecc2fba8309e96265d7919192b6ba510a.
-- **Work completed at this checkpoint:** repository inspected; product specification, architecture direction, algorithm scope, presentation plan, roadmap, and handoff document committed in 55dc8a6a7cd8c63088f8579152d26e5da47be4c2. GitHub implementation issue #1 created: https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/1.
-- **Tests:** none; there is no executable application yet.
-- **Next action:** implement the deterministic Python simulation core described in issue #1, then add unit tests for geometry, sensors, reset, and deterministic replay.
+- **Current feature branch:** feat/python-simulation-core.
+- **Current feature branch head at checkpoint:** 533cb1b1bf5d87062de725c874a046bce584d84a (verify branch head before continuing).
+- **Foundation documentation commit:** 55dc8a6a7cd8c63088f8579152d26e5da47be4c2.
+- **Implementation tracker:** issue #1 — https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/1.
+- **Tests:** 19 tests passed in a local source-mirrored workspace; Python compileall passed; a 200-tick CLI smoke run completed. A fresh checkout of the exact branch has not yet been tested and remains a pre-merge gate.
+- **Known limitations:** the current controller is intentionally a simple reactive baseline, not an advanced AI planner. The coverage metric measures cells touched by the cleaning footprint; it is not a coverage path-planning algorithm. The current simulator has no occupancy mapping, A*, DWA, MCL, FastAPI, or frontend.
+- **Next action:** independently test the exact branch checkout, fix any discrepancies, then implement the local FastAPI/WebSocket adapter and the first React/Three.js vertical slice.
