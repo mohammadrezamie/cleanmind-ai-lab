@@ -437,7 +437,7 @@ test("immersive simulation controls remain usable and fit the guided canvas",asy
   await enter(/Perception/);
   const sensor=page.getByRole("main",{name:"Perception experiment"});
   await expect(sensor.getByLabel("Measured range reading")).toBeVisible();
-  await sensor.getByLabel("Sensor beam count").selectOption("90");
+  await sensor.getByLabel("Sensor beam count",{exact:true}).selectOption("90");
   await expect(sensor.getByLabel("Measured range reading")).toContainText("90 beams");
   await expect(sensor.getByLabel("Selected sensor beam")).toBeVisible();
   await fit(page);
@@ -532,7 +532,7 @@ test("perception console uses configured scale and selected Python beam",async({
   const console=sensor.getByLabel("Live sensor console",{exact:true});
   await expect(console.getByLabel("Sensor beam counts")).toHaveText("180 / 180");
   const response=page.waitForResponse(r=>r.url().endsWith("/api/perception")&&r.request().method()==="POST"&&r.request().postDataJSON().beam_count===90);
-  await sensor.getByLabel("Sensor beam count").selectOption("90");
+  await sensor.getByLabel("Sensor beam count",{exact:true}).selectOption("90");
   const payload=await (await response).json();
   await expect(console.getByLabel("Sensor beam counts")).toHaveText("90 / 90");
   await expect(console.getByLabel("Range scan scale")).toHaveText(payload.max_range_m.toFixed(1)+" m fixed");
