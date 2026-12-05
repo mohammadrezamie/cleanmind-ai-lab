@@ -21,7 +21,7 @@ Build a complete, testable vertical slice before expanding. Every milestone shou
 
 ## Phase 1 — Python simulation core
 
-**Status:** Core implementation and tests are on feat/python-simulation-core; independent clean-checkout verification is still required before merge.
+**Status:** Complete — implementation and clean-checkout CI verification passed in PR #2.
 
 - [x] Create the Python package and development dependency configuration.
 - [x] Define world, robot pose, obstacle, dock, sensor-reading, and metrics models.
@@ -31,9 +31,9 @@ Build a complete, testable vertical slice before expanding. Every milestone shou
 - [x] Add a furnished baseline room and repeatable reset.
 - [x] Add unit tests for geometry, sensors, configuration, commands, metrics, and deterministic replay.
 - [x] Add a headless command-line demo and setup instructions.
-- [ ] Run the test suite from a fresh checkout of the exact feature branch and review the resulting source before merge.
+- [x] Run the test suite from a fresh GitHub Actions checkout of the exact feature branch and review the resulting source before merge.
 
-**Local validation note:** 19 tests passed in a local source-mirrored workspace; compileall and a 200-tick CLI smoke run also passed. The test run must be repeated from a clean checkout before this phase is declared fully verified.
+**Verification:** GitHub Actions run #14 passed on the feature branch: 17 pytest tests passed, Ruff reported all checks passed, Python compileall passed, and the 200-tick deterministic smoke simulation completed successfully.
 
 **Exit gate:** A headless Python test can run a robot through a scenario and produce deterministic snapshots and metrics.
 
