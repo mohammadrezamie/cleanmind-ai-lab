@@ -47,6 +47,7 @@ class CreateSessionRequest(BaseModel):
     beam_count: int = Field(default=24, ge=24, le=180)
     initial_battery_percent: float = Field(default=100.0, ge=0.0, le=100.0)
     moving_cart: bool = False
+    room_layout: Literal["baseline", "iranian-home"] = "baseline"
 
 
 class BenchmarkRequest(BaseModel):
@@ -267,7 +268,9 @@ async def create_session(request: CreateSessionRequest) -> dict[str, object]:
     """Create a fresh Python simulation session."""
 
     session_id = str(uuid4())
-    config = create_baseline_config()
+    if request.room_layout == "iranian-home" and request.moving_cart:
+        raise HTTPException(status_code=422, detail="Moving cart is only supported in the baseline room")
+    config = create_baseline_config(request.room_layout)
     config = replace(
         config, sensor=replace(config.sensor, beam_count=request.beam_count),
         initial_battery_percent=request.initial_battery_percent, moving_cart=request.moving_cart,
@@ -289,6 +292,8 @@ async def session_command(session_id: str, request: CommandRequest) -> dict[str,
     """Apply a command directly to the Python simulation engine."""
 
     engine = get_engine(session_id)
+    if request.command == "moving_room" and engine.config.room_layout == "iranian-home":
+        raise HTTPException(status_code=400, detail="Moving cart is only supported in the baseline room")
     try:
         snapshot = engine.apply_command(
             request.command,

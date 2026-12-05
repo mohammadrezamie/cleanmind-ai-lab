@@ -221,3 +221,31 @@ test("classroom identity retains readable contrast and semantic color separation
   await fit(page);
   await page.screenshot({path:testInfo.outputPath("palette-agenda.png"),animations:"disabled"});
 });
+
+
+test("Iranian living room renders actual Python furniture and a traversable carpet",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await jump(page,/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  const created=page.waitForResponse(r=>r.url().endsWith("/api/sessions")&&r.request().method()==="POST"&&r.request().postDataJSON().room_layout==="iranian-home");
+  await lab.getByLabel("Live room").selectOption("iranian-home");
+  const payload=await (await created).json();
+  expect(payload.snapshot.room_layout).toBe("iranian-home");
+  expect(payload.snapshot.world.obstacles.map((o:{id:string})=>o.id)).toContain("tv-console");
+  expect(payload.snapshot.world.obstacles).toHaveLength(12);
+  expect(payload.snapshot.world.floor_outline).toHaveLength(6);
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-home-tv-rendered","true");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-home-rug-rendered","true");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-home-floor-rendered","true");
+  await lab.getByLabel("Live algorithm").selectOption("astar");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await lab.getByLabel("Step live run").click();
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-iranian-home.png"),animations:"disabled"});
+  await next(page).click();
+  await expect(page.getByRole("main",{name:"References"})).toBeVisible();
+});
