@@ -130,6 +130,6 @@ After each meaningful milestone, update this file with:
 - **Checkpoint date:** 2026-12-05.
 - **Branch:** main.
 - **Baseline commit before project specification:** 66dffebecc2fba8309e96265d7919192b6ba510a.
-- **Work completed at this checkpoint:** repository inspected; product specification, architecture direction, algorithm scope, presentation plan, roadmap, and handoff document committed in 55dc8a6a7cd8c63088f8579152d26e5da47be4c2. GitHub implementation issue #undefined created: undefined.
+- **Work completed at this checkpoint:** repository inspected; product specification, architecture direction, algorithm scope, presentation plan, roadmap, and handoff document committed in 55dc8a6a7cd8c63088f8579152d26e5da47be4c2. GitHub implementation issue #1 created: https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/1.
 - **Tests:** none; there is no executable application yet.
-- **Next action:** implement the deterministic Python simulation core described in issue #undefined, then add unit tests for geometry, sensors, reset, and deterministic replay.
+- **Next action:** implement the deterministic Python simulation core described in issue #1, then add unit tests for geometry, sensors, reset, and deterministic replay.
