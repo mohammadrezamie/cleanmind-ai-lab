@@ -43,6 +43,10 @@ export type SimulationSnapshot = {
     battery_percent: number;
   };
   sensors: { range: RangeReading[] };
+  battery_mission: {
+    phase: string; reason: string; low_threshold: number; charge_target: number;
+    charge_rate: number; return_estimate: number | null; charged_percent: number; charge_cycles: number;
+  };
   local_planner: {
     goal: [number, number] | null;
     status: string;
@@ -112,4 +116,4 @@ export type AlgorithmSource = {
   explanation: string;
 };
 
-export type SimulationCommand = "start" | "resume" | "pause" | "reset" | "single_step" | "navigate" | "baseline" | "coverage" | "dwa" | "moving_room" | "static_room";
+export type SimulationCommand = "start" | "resume" | "pause" | "reset" | "single_step" | "navigate" | "baseline" | "coverage" | "dwa" | "moving_room" | "static_room" | "battery_mission";

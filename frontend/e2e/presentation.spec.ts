@@ -133,3 +133,23 @@ test("mathematics connects every algorithm to source and measured telemetry", as
     await expect(page.locator(".lesson-code [data-highlight=true]")).toHaveCount(1);
   }
 });
+
+
+test("battery lesson displays real return plan and math", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Presentation chapters" }).getByRole("button", { name: "Battery-Aware Mission Planning", exact: true }).click();
+  await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
+  const battery = page.getByLabel("Battery mission status");
+  await expect(battery).toContainText("19.0%");
+  await expect(battery).toContainText("Estimated return reserve:");
+  await expect(page.getByLabel("Lesson telemetry")).toContainText("Mission: returning");
+  await page.getByRole("button", { name: "Step", exact: true }).click();
+  await expect(page.locator(".lesson-tick b")).toHaveText("1");
+  await page.getByRole("button", { name: "Mathematics", exact: true }).click();
+  await expect(page.getByLabel("Mathematical formula")).toContainText("ΔE");
+  await page.getByRole("button", { name: "Related Python code" }).click();
+  await expect(page.getByLabel("Actual Python source")).toContainText("def battery_decision");
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(battery).toContainText("19.0%");
+});

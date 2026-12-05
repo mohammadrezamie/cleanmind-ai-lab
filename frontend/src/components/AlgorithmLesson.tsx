@@ -44,7 +44,7 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
     let id: string | null = null;
     async function init() {
       try {
-        const created = await createSession(7);
+        const created = await createSession(7, lesson.initialBattery ?? 100);
         id = created.session_id;
         if (disposed) return;
         const [code, state] = await Promise.all([
@@ -102,6 +102,7 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
           {selectable && <button className="deck-button" disabled={!connected || busy} onClick={() => void command(lesson.prepare)}>Plan selected goal</button>}
           <span className="lesson-tick">Tick <b>{snapshot?.tick ?? "—"}</b></span>
         </div>
+        {lesson.id === "battery-mission" && snapshot && <section className="lesson-battery" aria-label="Battery mission status"><div className="battery-phase">{["returning","charging","cleaning"].map(phase => <span key={phase} aria-current={snapshot.battery_mission.phase === phase ? "step" : undefined}>{phase}</span>)}</div><div className="battery-readout"><strong>{snapshot.robot.battery_percent.toFixed(1)}%</strong><span>Battery · {snapshot.battery_mission.phase} · cycles: {snapshot.battery_mission.charge_cycles}</span></div><div className="battery-meter" role="progressbar" aria-label="Remaining battery" aria-valuenow={snapshot.robot.battery_percent} aria-valuemin={0} aria-valuemax={100}><i style={{width:snapshot.robot.battery_percent+"%"}} /></div><p>{snapshot.battery_mission.reason || "Estimated return reserve: "+(snapshot.battery_mission.return_estimate?.toFixed(2) ?? "—")+" pp"} · charged: {snapshot.battery_mission.charged_percent.toFixed(2)} pp</p></section>}
         <div className="lesson-metrics">
           <div><small>Coverage</small><strong>{snapshot ? snapshot.metrics.coverage_percent.toFixed(1)+"%" : "—"}</strong></div>
           <div><small>Distance</small><strong>{snapshot ? snapshot.metrics.distance_travelled_m.toFixed(2)+" m" : "—"}</strong></div>
@@ -117,7 +118,8 @@ export default function AlgorithmLesson({ lesson, number }: { lesson: Lesson; nu
           {selectable && <div className="lesson-target"><label>Column<input aria-label="Lesson target column" type="number" min={0} max={(snapshot?.occupancy.columns ?? 1)-1} value={target[0]} onChange={e=>setTarget([Math.max(0,Math.min((snapshot?.occupancy.columns ?? 1)-1,Math.trunc(Number(e.target.value)||0))),target[1]])}/></label>
             <label>Row<input aria-label="Lesson target row" type="number" min={0} max={(snapshot?.occupancy.rows ?? 1)-1} value={target[1]} onChange={e=>setTarget([target[0],Math.max(0,Math.min((snapshot?.occupancy.rows ?? 1)-1,Math.trunc(Number(e.target.value)||0)))])}/></label></div>}
           {snapshot && <div className="lesson-result" aria-label="Lesson telemetry">
-            {lesson.id === "occupancy-grid" ? <>Scans: {snapshot.occupancy.scan_count} · Unknown: {snapshot.occupancy.counts.unknown} · Free: {snapshot.occupancy.counts.free} · Occupied: {snapshot.occupancy.counts.occupied}</> :
+            {lesson.id === "battery-mission" ? <>Mission: {snapshot.battery_mission.phase} · Consumed: {snapshot.metrics.energy_used_percent.toFixed(3)} pp · Charged: {snapshot.battery_mission.charged_percent.toFixed(2)} pp</> :
+             lesson.id === "occupancy-grid" ? <>Scans: {snapshot.occupancy.scan_count} · Unknown: {snapshot.occupancy.counts.unknown} · Free: {snapshot.occupancy.counts.free} · Occupied: {snapshot.occupancy.counts.occupied}</> :
              lesson.id === "astar" ? <>Route: {snapshot.navigation.status} · Expanded: {snapshot.navigation.explored.length} · Cost: {snapshot.navigation.cost_m?.toFixed(2) ?? "—"} m</> :
              lesson.id === "systematic-coverage" ? <>Targets: {snapshot.coverage_mission.targets_selected} · Remaining at plan: {snapshot.coverage_mission.remaining_at_plan}</> :
              lesson.id === "dwa" ? <>Status: {snapshot.local_planner.status} · Candidates: {decision?.candidates.length ?? 0} · Rejected: {decision?.candidates.filter(c => c.score === null).length ?? 0}{winner && <> · v: {winner.linear.toFixed(2)} m/s · score: {winner.score?.toFixed(2)}</>}</> :

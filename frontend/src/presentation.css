@@ -118,3 +118,13 @@
 .math-example small,.math-live small { font:11px var(--mono); color:#a7e2d3; }
 .math-example p,.math-live p { margin:5px 0 0; font-size:clamp(14px,1.2vw,17px); line-height:1.6; overflow-wrap:anywhere; }
 .math-live p { font-family:var(--mono); }
+
+.lesson-battery { padding:12px; margin:10px 0; border:1px solid #ffffff24; border-radius:8px; background:#0b141a; }
+.battery-phase { display:flex; gap:8px; flex-wrap:wrap; }
+.battery-phase span { color:#91a5a8; font:12px var(--mono); text-transform:uppercase; }
+.battery-phase span[aria-current=step] { color:#a7e2d3; font-weight:700; border-bottom:2px solid #a7e2d3; }
+.battery-readout { display:flex; align-items:center; gap:12px; margin:8px 0; }
+.battery-readout strong { font-size:clamp(24px,3vw,40px); color:#a7e2d3; }
+.battery-readout span,.lesson-battery p { font:12px/1.5 var(--mono); color:#b6c4c6; }
+.battery-meter { height:8px; border-radius:5px; background:#34434d; overflow:hidden; }
+.battery-meter i { display:block; height:100%; background:#8dd9ca; }

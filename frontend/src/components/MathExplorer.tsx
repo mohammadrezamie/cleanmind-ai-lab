@@ -28,6 +28,12 @@ const formulas: Record<string, Formula[]> = {
     {title:"Unicycle motion",equation:"ẋ = v cos θ   ẏ = v sin θ   θ̇ = ω\nθ′ = θ + ωΔt",explanation:"مدل سینماتیکی ربات با فرمان سرعت ثابت در هر بازه انتگرال‌گیری می‌شود. تابع integrate در motion.py مسیر خطی یا قوسی را محاسبه می‌کند؛ پیش‌بینی DWA شامل ۸ گام ۰٫۱ ثانیه‌ای است.",example:"θ=0، v=0.2، ω=0، Δt=0.1 → Δx=0.02 m، Δy=0",note:1},
     {title:"Braking reserve",equation:"B(v) = v² / (2aᵥ) + 0.1v + 0.03\nAccept only if C ≥ B(v)",explanation:"C کمترین فاصله نمونه‌های مسیر تا نقاط مشاهده‌شده پس از کسر شعاع ربات است. B فضای توقف، جابه‌جایی بین نمونه‌ها و حاشیه ۳ سانتی‌متر را لحاظ می‌کند. این تضمین ایمنی واقعی نیست.",example:"v=0.2، aᵥ=0.5 → B=0.09 m",note:2},
     {title:"Candidate scoring",equation:"J = 2P + 0.45H + 0.2 min(C,1) + 0.1S\n(v*,ω*) = argmax J (valid candidates)",explanation:"P پیشرفت نرمال‌شده به سوی هدف، H=(1+cos(β−θ′))/2 هم‌راستایی، C فاصله آزاد بر حسب متر و S=v/v_max نسبت سرعت است. وزن‌ها مخصوص همین پیاده‌سازی آموزشی‌اند.",example:"P=0.3، H=0.8، C=0.5، S=0.6 → J=1.12",note:3}
+  ],
+  "battery-mission": [
+    {title:"Energy consumption",equation:"ΔE = Δt (0.012 + 0.025|v| + 0.004|ω|)\nB′ = max(0, B − ΔE)",explanation:"B مقدار باتری بر حسب درصد، ΔE مصرف بر حسب واحد درصد و v و ω سرعت خطی و زاویه‌ای هستند. تابع energy_cost در battery.py مدل تجربی مصرف را محاسبه می‌کند؛ توان واقعی الکتریکی نیست.",example:"Δt=10 s، v=0.2 m/s، ω=0 → ΔE=0.17 واحد درصد",note:0},
+    {title:"Return reserve",equation:"E_return ≈ E_move + E_turn + 2\nD = (N+1)r;  Θ = (N+1)π",explanation:"N تعداد گام‌های مسیر، r اندازه سلول و Θ بودجه تقریبی چرخش است. تابع estimate_return_energy از زمان حرکت و چرخش در بیشینه سرعت و حاشیه ۲ واحد درصد استفاده می‌کند. مسیر جدید ممکن است هزینه بیشتری داشته باشد.",example:"N=5، r=0.2 → D=1.2 m، Θ=6π rad",note:3},
+    {title:"Decision threshold",equation:"B > 20: Clean\n0 < B ≤ 20 and B ≥ E_return: Return\notherwise: Stop if empty or route unavailable/unaffordable",explanation:"در آستانه ۲۰ درصد بازگشت بررسی می‌شود؛ وجود مسیر امن و کفایت انرژی ضروری است. این آستانه یک سیاست آموزشی است، نه بهینه‌سازی مصرف جهانی.",example:"B=19 و E_return=3 → Return",note:1},
+    {title:"Charging model",equation:"B′ = min(80, B + 10Δt)",explanation:"در ایستگاه، باتری با نرخ ۱۰ واحد درصد بر ثانیه شبیه‌سازی تا ۸۰ درصد افزایش می‌یابد. این شارژ سریع صرفاً برای نمایش کلاسی است. سپس برنامه نظافت با همان حافظه ادامه پیدا می‌کند.",example:"B=20، Δt=6 s → B′=80%",note:1}
   ]
 };
 
@@ -46,6 +52,7 @@ export default function MathExplorer({ id, snapshot, onSource }: { id: string; s
     {snapshot && <div className="math-live" aria-label="Measured Python values">
       <small>LIVE PYTHON TELEMETRY</small>
       <p>{id==="dwa" ? winner ? "P="+winner.progress.toFixed(3)+" · H="+winner.heading.toFixed(3)+" · C="+winner.clearance.toFixed(3)+" m · S="+winner.speed.toFixed(3)+" · J="+winner.score?.toFixed(3) : "No admissible selected candidate" :
+          id==="battery-mission" ? "B="+snapshot.robot.battery_percent.toFixed(2)+"% · phase: "+snapshot.battery_mission.phase+" · reserve: "+(snapshot.battery_mission.return_estimate?.toFixed(2)??"—")+" pp · charged: "+snapshot.battery_mission.charged_percent.toFixed(2)+" pp" :
           id==="astar" ? "Route: "+snapshot.navigation.status+" · Cost: "+(snapshot.navigation.cost_m?.toFixed(2)??"—")+" m" :
           id==="occupancy-grid" ? "Scans: "+snapshot.occupancy.scan_count+" · Free: "+snapshot.occupancy.counts.free+" · Occupied: "+snapshot.occupancy.counts.occupied :
           id==="systematic-coverage" ? snapshot.coverage.cleaned_cell_count+" / "+snapshot.coverage.cleanable_cell_count+" cells · "+snapshot.metrics.coverage_percent.toFixed(1)+"%" :

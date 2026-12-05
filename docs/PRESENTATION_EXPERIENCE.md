@@ -61,3 +61,7 @@ The first five live algorithm slides now have their own presentation layout: one
 ## Mathematical foundations
 
 Each live algorithm chapter includes a Mathematics tab: equations, variables and units, natural Persian explanation, a worked example explicitly labeled illustrative, live Python telemetry and navigation to a related source block. Preserve implementation-specific constants and limitations; do not present the heuristic DWA score as a universal formula. Keep examples separate from measured results. Formula panels are optional during the 28-minute talk, useful for technical questions. Current equation rendering uses local system math fonts and Unicode, not a full typesetting engine; inspect projection legibility.
+
+## Battery mission lesson
+
+A sixth live algorithm chapter demonstrates low energy (19% initial battery), return planning, charging and resume. Python decides at a 20% threshold and checks an approximate route energy reserve, including on changed return routes. The model uses percentage points rather than electrical power; accelerated charging at 10 percentage points per simulated second stops at 80%. The map and swept memory persist during return and charge. Explain energy cost, return estimate, decision and charging equation using four additional Mathematics panels. Known dock position and grid-cell arrival tolerance are explicit assumptions; no physical connector or heading alignment is simulated. The chapter does not establish optimal energy scheduling or integrated DWA avoidance.
