@@ -93,21 +93,39 @@ class World:
 
     @property
     def floor_outline(self) -> tuple[tuple[float, float], ...]:
-        """Physical perimeter, excluding a single upper-left exterior cutout.
+        """Orthogonal outline with optional independent left and right corner cutouts.
 
-        The cutout remains a solid rectangle for collision and range sensing.
-        This restricted orthogonal representation is not a general polygon solver.
+        Cutouts are solid rectangles to collision, range and coverage code.
+        Their shared geometry defines the perimeter used by the renderer.
+        This is a bounded orthogonal plan model, not an arbitrary CAD solver.
         """
-        cutout = next((o for o in self.obstacles if o.obstacle_id == "outside-floor"), None)
-        if cutout is None:
-            return ((0.0, 0.0), (self.width, 0.0),
-                    (self.width, self.height), (0.0, self.height))
-        if (cutout.left != 0.0 or not math.isclose(cutout.top, self.height)
-                or not 0.0 < cutout.right < self.width or not 0.0 < cutout.bottom < self.height):
-            raise ValueError("outside-floor must be a proper upper-left corner cutout")
-        return ((0.0, 0.0), (self.width, 0.0), (self.width, self.height),
-                (cutout.right, self.height), (cutout.right, cutout.bottom),
-                (0.0, cutout.bottom))
+        left = next((o for o in self.obstacles if o.obstacle_id == "outside-floor"), None)
+        right = next((o for o in self.obstacles if o.obstacle_id == "outside-floor-right"), None)
+        for cutout, at_left in ((left, True), (right, False)):
+            if cutout is None:
+                continue
+            if (not math.isclose(cutout.top, self.height)
+                    or not 0.0 < cutout.bottom < self.height
+                    or not 0.0 < cutout.width < self.width):
+                raise ValueError("outside-floor must be a proper corner cutout")
+            if at_left and cutout.left != 0.0:
+                raise ValueError("left cutout must touch the left edge")
+            if not at_left and not math.isclose(cutout.right, self.width):
+                raise ValueError("right cutout must touch the right edge")
+        if left is not None and right is not None and left.right >= right.left:
+            raise ValueError("corner cutouts must leave a connected central wing")
+        points = [(0.0, 0.0), (self.width, 0.0)]
+        if right is None:
+            points.append((self.width, self.height))
+        else:
+            points.extend(((self.width, right.bottom), (right.left, right.bottom),
+                           (right.left, self.height)))
+        if left is None:
+            points.append((0.0, self.height))
+        else:
+            points.extend(((left.right, self.height), (left.right, left.bottom),
+                           (0.0, left.bottom)))
+        return tuple(points)
 
 
 @dataclass(frozen=True, slots=True)

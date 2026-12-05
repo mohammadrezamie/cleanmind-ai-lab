@@ -355,3 +355,59 @@ test("scaled classroom uses the full logical WebGL surface instead of double sca
     await page.screenshot({path:testInfo.outputPath("framing-home-"+viewport.width+".png"),animations:"disabled"});
   }
 });
+
+test("complete apartment uses actual Python plan and rendered nonrectangular floor",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await jump(page,/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  const created=page.waitForResponse(r=>r.url().endsWith("/api/sessions")&&r.request().method()==="POST"&&r.request().postDataJSON().room_layout==="apartment");
+  await lab.getByLabel("Live room").selectOption("apartment");
+  const payload=await (await created).json();
+  expect(payload.snapshot.world.floor_outline).toHaveLength(8);
+  expect(payload.snapshot.world.obstacles).toHaveLength(29);
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-home-floor-rendered","true");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
+  await lab.getByLabel("Step live run").click();
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-apartment-3d.png"),animations:"disabled"});
+  expect(payload.snapshot.world.obstacles.map((o:{id:string})=>o.id)).toEqual(expect.arrayContaining(["bath-shower","wc-toilet","bath-basin","wc-basin"]));
+  await lab.getByRole("button",{name:"2D",exact:true}).click();
+  await expect(lab.getByRole("img",{name:"Actual Python room state in two dimensions"}).locator("polygon")).toHaveAttribute("points",payload.snapshot.world.floor_outline.map((p:number[])=>p.join(",")).join(" "));
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-apartment-plan.png"),animations:"disabled"});
+});
+
+test("simulation fullscreen preserves the live session, restores the slide and supports escape",async({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  // Exercise the fallback too: a browser may deny native fullscreen.
+  await page.evaluate(()=>{Object.defineProperty(document.documentElement,"requestFullscreen",{value:()=>Promise.reject(new Error("denied")),configurable:true});});
+  await jump(page,/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await lab.getByLabel("Step live run").click();
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
+  const button=page.getByRole("button",{name:"Toggle simulation fullscreen"});
+  await button.click();
+  await expect(page.locator(".presentation-root")).toHaveAttribute("data-simulation-focus","true");
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
+  await expect(lab.getByLabel("Live algorithm")).toBeVisible();
+  await lab.getByLabel("Step live run").click();
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("2");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".presentation-root")).toHaveAttribute("data-simulation-focus","false");
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("2");
+  await fit(page);
+  await jump(page,/Route planning tournament/);
+  await expect(page.getByRole("status")).toHaveText("PYTHON RESULTS READY");
+  await button.click();
+  await expect(page.locator(".presentation-root")).toHaveAttribute("data-simulation-focus","true");
+  await expect(page.getByRole("main",{name:"Route planning tournament"}).getByRole("img")).toHaveCount(2);
+  await button.click();
+  await fit(page);
+});
