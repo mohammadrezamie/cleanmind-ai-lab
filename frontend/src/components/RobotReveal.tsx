@@ -116,7 +116,7 @@ class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode
 export default function RobotReveal(props: RevealProps & { guided?: boolean }) {
   const fallback = <FlatFallback {...props} />;
   return <SceneBoundary fallback={fallback}>
-    <Canvas fallback={fallback} camera={{ position: [6.8, 4.0, 8.5], fov: props.guided ? 21 : 31, near: 0.1, far: 60 }}
+    <Canvas fallback={fallback} camera={{ position: [6.8, 4.0, 8.5], fov: props.guided ? (props.selected ? 27 : 23) : 31, near: 0.1, far: 60 }}
       dpr={[1, 1.5]} frameloop="demand" gl={{ antialias: true, powerPreference: "high-performance" }}>
       <hemisphereLight args={["#d7e8ef","#28393d",1.3]} />
       <directionalLight position={[4, 7, 3]} color="#fff4e0" intensity={2.3} />
