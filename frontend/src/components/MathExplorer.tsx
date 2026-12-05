@@ -67,6 +67,6 @@ export default function MathExplorer({ id, snapshot, onSource, index, onSelect, 
           "v="+snapshot.robot.linear_velocity_mps.toFixed(3)+" m/s · ω="+snapshot.robot.angular_velocity_rps.toFixed(3)+" rad/s"}</p>
     </div>}
     {!guided && <button className="deck-button" onClick={()=>onSource(item.note)}>Related Python code →</button>}
-    <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"مثال عددی برای آموزش است؛ داده زنده از موتور Python دریافت می‌شود. پیوند کد به بلوک توضیحی مرتبط اشاره دارد."}/></p>
+    {!guided && <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"مثال عددی برای آموزش است؛ داده زنده از موتور Python دریافت می‌شود. پیوند کد به بلوک توضیحی مرتبط اشاره دارد."}/></p>}
   </section>;
 }
