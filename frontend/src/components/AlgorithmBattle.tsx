@@ -41,7 +41,7 @@ function RunPanel({ snapshot, index }: { snapshot: SimulationSnapshot; index: 0 
   </section>;
 }
 
-export default function AlgorithmBattle() {
+export default function AlgorithmBattle({guidedStep}:{guidedStep?:number} = {}) {
   const [duration, setDuration] = useState(20);
   const [moving, setMoving] = useState(false);
   const [battery, setBattery] = useState(100);
@@ -73,6 +73,18 @@ export default function AlgorithmBattle() {
       if (!controller.signal.aborted) setBusy(false);
     }
   }
+  const started = useRef(false);
+  useEffect(()=>{
+    if(guidedStep===undefined || started.current)return;
+    started.current=true;
+    void run();
+  },[guidedStep]);
+  useEffect(()=>{
+    if(guidedStep===undefined || !result)return;
+    if(guidedStep===2){setPlaying(false);setIndex(result.frames.length-1);}
+    else if(guidedStep===1){setIndex(0);setPlaying(true);}
+    else {setPlaying(false);setIndex(0);}
+  },[guidedStep,result]);
   const frame = result?.frames[index];
   return <main className="deck-stage battle-stage" aria-label="Algorithm Battle">
     <p className="deck-kicker">CONTROLLED EXPERIMENT / PYTHON</p>
