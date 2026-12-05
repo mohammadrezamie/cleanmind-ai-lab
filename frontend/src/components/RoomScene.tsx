@@ -4,6 +4,7 @@ import type { RangeReading, SimulationSnapshot } from "../types";
 
 type RoomSceneProps = {
   snapshot: SimulationSnapshot | null;
+  selectedBeam?: number;
 };
 
 function SensorRays({ snapshot }: { snapshot: SimulationSnapshot }) {
@@ -50,9 +51,11 @@ function Robot({ snapshot }: { snapshot: SimulationSnapshot }) {
   );
 }
 
-function RoomContent({ snapshot }: { snapshot: SimulationSnapshot }) {
+function RoomContent({ snapshot, selectedBeam }: { snapshot: SimulationSnapshot; selectedBeam?: number }) {
   const world = snapshot.world;
   const resolution = snapshot.coverage.resolution_m;
+  const reading = selectedBeam === undefined ? undefined : snapshot.sensors.range[selectedBeam];
+  const pose = snapshot.robot.pose;
   return (
     <>
       <color attach="background" args={["#080d13"]} />
@@ -172,6 +175,10 @@ function RoomContent({ snapshot }: { snapshot: SimulationSnapshot }) {
         </mesh>
       )}
       <SensorRays snapshot={snapshot} />
+      {reading && <Line points={[[pose.x, 0.19, pose.y], [
+        pose.x + Math.cos(pose.heading + reading.angle_rad) * reading.distance_m, 0.19,
+        pose.y + Math.sin(pose.heading + reading.angle_rad) * reading.distance_m
+      ]]} color="#fff4b0" lineWidth={4} />}
       <Robot snapshot={snapshot} />
       <OrbitControls
         makeDefault
@@ -184,7 +191,7 @@ function RoomContent({ snapshot }: { snapshot: SimulationSnapshot }) {
   );
 }
 
-export default function RoomScene({ snapshot }: RoomSceneProps) {
+export default function RoomScene({ snapshot, selectedBeam }: RoomSceneProps) {
   if (!snapshot) {
     return <div className="scene-loading">Preparing the Python simulation…</div>;
   }
@@ -196,7 +203,7 @@ export default function RoomScene({ snapshot }: RoomSceneProps) {
       camera={{ position: [8.8, 8.6, 9.5], fov: 42, near: 0.1, far: 80 }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
     >
-      <RoomContent snapshot={snapshot} />
+      <RoomContent snapshot={snapshot} selectedBeam={selectedBeam} />
     </Canvas>
   );
 }

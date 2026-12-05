@@ -19,6 +19,7 @@ from cleanmind.dwa import dynamic_window
 from cleanmind.hybrid import supervise_waypoint
 from cleanmind.mapping import OccupancyGrid
 from cleanmind.planning import astar
+from cleanmind.sensors import RangeSensor
 from cleanmind.simulation import SimulationEngine, create_baseline_config
 
 app = FastAPI(
@@ -62,6 +63,35 @@ def benchmark(request: BenchmarkRequest) -> dict:
         request.seed, request.duration_s, request.moving_cart,
         request.initial_battery_percent,
     )
+
+
+class PerceptionRequest(BaseModel):
+    seed: int = 7
+    beam_count: int = Field(default=180, ge=24, le=180)
+    noise_std_m: float = Field(default=0.0, ge=0.0, le=0.1)
+    steps: int = Field(default=0, ge=0, le=30)
+
+
+@app.post("/api/perception")
+def perception(request: PerceptionRequest) -> dict:
+    """Replay a bounded seeded experiment without allocating a live session."""
+    base = create_baseline_config()
+    config = replace(base, sensor=replace(
+        base.sensor, beam_count=request.beam_count, noise_std_m=request.noise_std_m,
+    ))
+    engine = SimulationEngine(config, seed=request.seed)
+    snapshot = engine.snapshot()
+    if request.steps:
+        engine.start()
+        for _ in range(request.steps):
+            snapshot = engine.step(0.1)
+        engine.pause()
+        snapshot = engine.snapshot()
+    return {
+        "seed": request.seed, "beam_count": request.beam_count,
+        "noise_std_m": request.noise_std_m, "max_range_m": config.sensor.max_range_m,
+        "snapshot": {**snapshot, "sequence": request.steps},
+    }
 
 
 class CommandRequest(BaseModel):
@@ -175,6 +205,10 @@ def algorithm_source(algorithm_id: str) -> dict[str, object]:
     """Return the exact Python method used by the active baseline controller."""
 
     sources = {
+        "range-sensor": (
+            RangeSensor.scan, "backend/src/cleanmind/sensors.py",
+            "Casts evenly spaced rays and adds optional seeded measurement noise.",
+        ),
         "integrated-mission": (
             supervise_waypoint, "backend/src/cleanmind/hybrid.py",
             "Supervises global waypoints using scan clearance and bounded DWA recovery.",

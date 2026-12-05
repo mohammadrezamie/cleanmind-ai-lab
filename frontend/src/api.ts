@@ -1,4 +1,4 @@
-import type { BenchmarkResult, AlgorithmSource, SessionCreated, SimulationCommand, SimulationSnapshot } from "./types";
+import type { PerceptionResult, BenchmarkResult, AlgorithmSource, SessionCreated, SimulationCommand, SimulationSnapshot } from "./types";
 
 export async function createSession(seed = 7, initialBattery = 100, movingCart = false): Promise<SessionCreated> {
   const response = await fetch("/api/sessions", {
@@ -56,4 +56,13 @@ export async function runBenchmark(options: {duration_s: number; moving_cart: bo
   });
   if (!response.ok) throw new Error("Python benchmark failed");
   return response.json() as Promise<BenchmarkResult>;
+}
+
+export async function fetchPerception(options: {beam_count:number; noise_std_m:number; steps:number}, signal:AbortSignal): Promise<PerceptionResult> {
+  const response = await fetch("/api/perception", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({seed:7,...options}), signal
+  });
+  if(!response.ok) throw new Error("Python perception experiment failed");
+  return response.json() as Promise<PerceptionResult>;
 }
