@@ -25,7 +25,7 @@ function Vacuum({ progress, selected }: RevealProps) {
   return (
     <group rotation={[0, -0.22, 0]}>
       <Layer y={0.88} offset={2.25} progress={progress}>
-        <mesh castShadow>
+        <mesh castShadow onAfterRender={renderer=>{renderer.domElement.dataset.robotRendered="true";}}>
           <cylinderGeometry args={[0.38, 0.38, 0.22, 64]} />
           <meshStandardMaterial color={accent("lidar", "#273b42")} metalness={0.65} roughness={0.27} />
         </mesh>
