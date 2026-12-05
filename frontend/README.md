@@ -2,7 +2,23 @@
 
 The frontend is a React + TypeScript presentation shell with a Three.js room renderer. It receives simulation state from the local Python API; it does not calculate robot decisions.
 
-## Run locally
+## One-command launch on Windows
+
+From the repository root, run:
+
+~~~powershell
+.\scripts\start-dev.ps1
+~~~
+
+On the first launch, the script creates the Python environment and installs dependencies. That setup step requires internet access. Once dependencies are installed, the presentation itself runs locally and does not call a cloud AI service.
+
+The launcher opens:
+- Presentation: http://127.0.0.1:5173
+- Python API documentation: http://127.0.0.1:8000/docs
+
+Close the two service console windows to stop the local servers.
+
+## Manual development
 
 Terminal 1 — Python API:
 

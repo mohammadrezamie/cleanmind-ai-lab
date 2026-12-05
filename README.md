@@ -31,7 +31,7 @@ This is not a static slide deck. The audience should watch real Python algorithm
 - **Python runtime:** FastAPI-based local service hosting the simulation and algorithm implementations.
 - **Simulation:** deterministic, step-based Python engine with a WebSocket telemetry stream.
 - **Code education:** source files served directly from the Python implementation; explanations are linked to source ranges.
-- **Testing:** pytest for Python, frontend unit tests, and browser-level end-to-end tests.
+- **Testing:** pytest for Python, frontend production build, and Playwright browser end-to-end tests.
 
 These are initial architecture decisions. Any change must preserve the core contract: the algorithms shown to the audience are real Python code and are the algorithms driving the simulation.
 
@@ -48,11 +48,17 @@ These are initial architecture decisions. Any change must preserve the core cont
 
 ## Project status
 
-**Phase 1 complete — deterministic Python simulation core merged into main.** The headless engine, geometry, range sensor, baseline scenario, CLI demo, and initial tests are implemented and verified by GitHub Actions in PR #2. Phase 2 (FastAPI + React/Three.js vertical slice) is tracked in issue #3.
+**Phase 2 in progress — first end-to-end 3D web simulator.** The Python API, React/Three.js room, live sensor rays, telemetry, Python source panel, Playwright browser test, and Windows development launcher are implemented on the feat/first-3d-web-simulator branch. Advanced planning algorithms and the final slide-by-slide presentation are still future milestones.
 
 ## Quick start
 
-The current headless Python core setup and test commands are documented in [backend/README.md](backend/README.md). A single-command browser launch will be added with the first frontend/API vertical slice.
+On Windows, run the following from the repository root:
+
+~~~powershell
+.\scripts\start-dev.ps1
+~~~
+
+The first launch installs local dependencies and requires internet access. After setup, the simulation runs locally without a cloud AI service. Manual backend/frontend instructions are in [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md).
 
 ## Language policy
 
