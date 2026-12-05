@@ -51,7 +51,7 @@ Track in issue #30, preserve existing real Python simulation, no extra presenter
 
 ## Owner clarification — references and algorithm tournament
 
-See [ALGORITHM_TOURNAMENT_AND_REFERENCES.md](ALGORITHM_TOURNAMENT_AND_REFERENCES.md) for projected bibliography, historical/current/research classification, matched competition lanes, metrics, and implementation gates. Current candidate adds 18 core chapters with 30 planned minutes; existing two-controller benchmark remains, new competitions are proposed. References before closing; do not falsely classify classical algorithms as obsolete.
+See [ALGORITHM_TOURNAMENT_AND_REFERENCES.md](algorithms/ALGORITHM_TOURNAMENT_AND_REFERENCES.md) for projected bibliography, historical/current/research classification, matched competition lanes, metrics, and implementation gates. Current candidate adds 18 core chapters with 30 planned minutes; existing two-controller benchmark remains, new competitions are proposed. References before closing; do not falsely classify classical algorithms as obsolete.
 
 ## Final interactive simulation clarification
 

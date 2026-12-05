@@ -27,3 +27,7 @@ No stable release claim. Known-pose occupancy mapping is not full SLAM. Virtual 
 ## Historical records
 
 [Archived handoff](history/AGENT_HANDOFF_2026-12-05.md) preserves earlier checkpoint details, including old branch names and candidate statuses. Treat it as chronology, never as current action instructions. Use the actual GitHub head and PR state before implementing.
+
+## Documentation grouping follow-up
+
+A stacked candidate after PR #57 groups five teaching/experiment documents in `docs/algorithms/` and two research notes in `docs/research/`, updating relative links while preserving core contracts. Do not merge this follow-up until #57 and its own applicable checks are verified. No runtime files changed.

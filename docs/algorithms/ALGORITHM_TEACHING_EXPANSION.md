@@ -1,6 +1,6 @@
 # Expanded algorithm teaching and cleaning/docking research
 
-Owner instruction, 2026-12-05. Proposed scope, not implementation evidence. Keep the 16-chapter / 30-minute proposed presentation from HISTORY_MEDIA_AND_FUTURE_AI.md; add progressive steps or optional appendix cards rather than crowding the core. Priority is a coherent, deep set of real Python lessons plus a concise alternatives atlas. The selection reflects educational relevance and established robotics literature, not measured commercial market prevalence; proprietary robot implementations are generally undisclosed.
+Owner instruction, 2026-12-05. Proposed scope, not implementation evidence. Keep the 16-chapter / 30-minute proposed presentation from ../research/HISTORY_MEDIA_AND_FUTURE_AI.md; add progressive steps or optional appendix cards rather than crowding the core. Priority is a coherent, deep set of real Python lessons plus a concise alternatives atlas. The selection reflects educational relevance and established robotics literature, not measured commercial market prevalence; proprietary robot implementations are generally undisclosed.
 
 ## Tier A: explain algorithm, source, mathematics and actual behavior
 
@@ -54,7 +54,7 @@ For named methods not backed by a source in this register, verify a primary pape
 - Nav2 planner/controller catalogue: https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/
 - Nav2 Smac A* planner family: https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/planners_plugins/smac/
 - Nav2 docking architecture: https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/core_servers/configuring_docking_server/ and https://api.nav2.org/nav2-jazzy/html/md_nav2_docking_README.html
-- Preserve prior SLAM and product sources in PRODUCT_RESEARCH.md. Validate each algorithm against the project implementation before quoting equations, constants or capabilities.
+- Preserve prior SLAM and product sources in ../research/PRODUCT_RESEARCH.md. Validate each algorithm against the project implementation before quoting equations, constants or capabilities.
 
 ## Visual evidence baseline
 
@@ -62,7 +62,7 @@ Verified artifact 15925731384, browser workflow 47502676183, exact PR #29 head 2
 
 ## Latest owner clarification — lightweight expanded deck
 
-[MINIMAL_CINEMATIC_STORYBOARD.md](MINIMAL_CINEMATIC_STORYBOARD.md) is the proposed replacement page-level blueprint: 42 focused core pages / 30 minutes plus optional Q&A/lab, split explanation, execution, code and measured comparisons. Preserve the verified 14-chapter runtime until incremental replacement passes. The 16-page proposal is superseded as a design target. Eight narrative sections and 7/11/12-minute planned speaker groups; no claim of implementation or rehearsed timing. Start with a shared-session A* concept/arena/code slice, then expand. Real robot behavior and evidence override decorative effects.
+[MINIMAL_CINEMATIC_STORYBOARD.md](../MINIMAL_CINEMATIC_STORYBOARD.md) is the proposed replacement page-level blueprint: 42 focused core pages / 30 minutes plus optional Q&A/lab, split explanation, execution, code and measured comparisons. Preserve the verified 14-chapter runtime until incremental replacement passes. The 16-page proposal is superseded as a design target. Eight narrative sections and 7/11/12-minute planned speaker groups; no claim of implementation or rehearsed timing. Start with a shared-session A* concept/arena/code slice, then expand. Real robot behavior and evidence override decorative effects.
 
 ## Owner clarification — references and algorithm tournament
 

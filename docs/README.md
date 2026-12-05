@@ -28,14 +28,16 @@ Start with the product contract, canonical presentation structure and current ha
 
 ## Algorithms and scientific teaching
 
+Detailed teaching and experiment notes live in [algorithms/](algorithms/). The core algorithm contract remains at its existing path.
+
 | Document | Purpose |
 | --- | --- |
 | [ALGORITHMS](ALGORITHMS.md) | Algorithm catalogue and teaching contract |
-| [ALGORITHM_TEACHING_EXPANSION](ALGORITHM_TEACHING_EXPANSION.md) | Math, code and teaching scope |
-| [ALGORITHM_TOURNAMENT_AND_REFERENCES](ALGORITHM_TOURNAMENT_AND_REFERENCES.md) | Comparison and bibliography policy |
-| [ROUTE_PLANNING_TOURNAMENT](ROUTE_PLANNING_TOURNAMENT.md) | Route search experiment |
-| [ROUTE_TOURNAMENT_ARENA](ROUTE_TOURNAMENT_ARENA.md) | Arena design |
-| [SENSOR_ATLAS](SENSOR_ATLAS.md) | Sensor evolution and scope |
+| [ALGORITHM_TEACHING_EXPANSION](algorithms/ALGORITHM_TEACHING_EXPANSION.md) | Math, code and teaching scope |
+| [ALGORITHM_TOURNAMENT_AND_REFERENCES](algorithms/ALGORITHM_TOURNAMENT_AND_REFERENCES.md) | Comparison and bibliography policy |
+| [ROUTE_PLANNING_TOURNAMENT](algorithms/ROUTE_PLANNING_TOURNAMENT.md) | Route search experiment |
+| [ROUTE_TOURNAMENT_ARENA](algorithms/ROUTE_TOURNAMENT_ARENA.md) | Arena design |
+| [SENSOR_ATLAS](algorithms/SENSOR_ATLAS.md) | Sensor evolution and scope |
 
 ## Simulation and environments
 
@@ -56,10 +58,12 @@ Implementation notes are grouped in [simulation/](simulation/). Older issue comm
 
 ## Research
 
+Research and media sourcing notes live in [research/](research/).
+
 | Document | Purpose |
 | --- | --- |
-| [PRODUCT_RESEARCH](PRODUCT_RESEARCH.md) | Sourced product examples |
-| [HISTORY_MEDIA_AND_FUTURE_AI](HISTORY_MEDIA_AND_FUTURE_AI.md) | History, media rights and future concepts |
+| [PRODUCT_RESEARCH](research/PRODUCT_RESEARCH.md) | Sourced product examples |
+| [HISTORY_MEDIA_AND_FUTURE_AI](research/HISTORY_MEDIA_AND_FUTURE_AI.md) | History, media rights and future concepts |
 
 ## Delivery and verification
 
