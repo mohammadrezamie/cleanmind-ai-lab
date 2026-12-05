@@ -121,6 +121,7 @@ export default function AlgorithmLesson({ lesson, number, guidedStep }: { lesson
           <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={matched >= 0 ? note.detail : "این بخش از کد تغییر کرده یا هنوز دریافت نشده است؛ توضیح به خطی نامعتبر متصل نمی‌شود."}/></p>
           <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"هایلایت برای توضیح کد است؛ نشانگر اجرای زنده خط به خط نیست."}/></p>
         </>}
+        {guided && tab==="math" && matched>=0 && <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={note.detail}/></p>}
         <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={lesson.limitation}/></p>
       </section>
       <section className="lesson-world">
@@ -148,6 +149,6 @@ export default function AlgorithmLesson({ lesson, number, guidedStep }: { lesson
       </section>
     </div>
     {error && <p role="alert" className="deck-notice">{error}</p>}
-    <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"هر آزمایش با Seed ثابت و وضعیت مستقل آغاز می‌شود؛ خروج از صفحه آزمایش را متوقف می‌کند."}/></p>
+    {!guided && <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"هر آزمایش با Seed ثابت و وضعیت مستقل آغاز می‌شود؛ خروج از صفحه آزمایش را متوقف می‌کند."}/></p>}
   </main>;
 }
