@@ -118,3 +118,11 @@ export type AlgorithmSource = {
 };
 
 export type SimulationCommand = "start" | "resume" | "pause" | "reset" | "single_step" | "navigate" | "baseline" | "coverage" | "dwa" | "moving_room" | "static_room" | "battery_mission" | "integrated_mission";
+
+export type BenchmarkResult = {
+  seed: number; duration_s: number; dt_s: number; sample_interval_s: number;
+  beam_count: number; noise_std_m: number; initial_battery_percent: number;
+  scenario: SimulationSnapshot["scenario"];
+  controllers: ["baseline", "integrated_mission"];
+  frames: {time_s: number; snapshots: [SimulationSnapshot, SimulationSnapshot]}[];
+};

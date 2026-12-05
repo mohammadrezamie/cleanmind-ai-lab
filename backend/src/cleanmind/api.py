@@ -13,6 +13,7 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 
 from cleanmind.battery import battery_decision
+from cleanmind.benchmark import run_benchmark
 from cleanmind.coverage import choose_coverage_target
 from cleanmind.dwa import dynamic_window
 from cleanmind.hybrid import supervise_waypoint
@@ -45,6 +46,22 @@ class CreateSessionRequest(BaseModel):
     beam_count: int = Field(default=24, ge=24, le=180)
     initial_battery_percent: float = Field(default=100.0, ge=0.0, le=100.0)
     moving_cart: bool = False
+
+
+class BenchmarkRequest(BaseModel):
+    seed: int = 7
+    duration_s: int = Field(default=20, ge=1, le=30)
+    moving_cart: bool = False
+    initial_battery_percent: float = Field(default=100.0, ge=0.0, le=100.0)
+
+
+@app.post("/api/benchmark")
+def benchmark(request: BenchmarkRequest) -> dict:
+    """Run a bounded, isolated comparison outside the live session event loop."""
+    return run_benchmark(
+        request.seed, request.duration_s, request.moving_cart,
+        request.initial_battery_percent,
+    )
 
 
 class CommandRequest(BaseModel):

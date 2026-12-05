@@ -175,3 +175,18 @@ def test_integrated_mission_source_and_scenario() -> None:
     assert client.get("/api/algorithms/integrated-mission/source").json()["code"].startswith(
         "def supervise_waypoint"
     )
+
+
+def test_benchmark_isolated_and_validated() -> None:
+    from cleanmind.api import SESSIONS
+
+    before = len(SESSIONS)
+    response = client.post("/api/benchmark", json={"duration_s": 1, "moving_cart": True})
+    assert response.status_code == 200
+    result = response.json()
+    assert result["scenario"] == "moving-room"
+    assert result["beam_count"] == 180
+    assert len(result["frames"]) == 2
+    assert len(result["frames"][1]["snapshots"]) == 2
+    assert len(SESSIONS) == before
+    assert client.post("/api/benchmark", json={"duration_s": 31}).status_code == 422
