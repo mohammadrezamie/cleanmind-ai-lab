@@ -226,7 +226,11 @@ def test_iranian_home_has_real_furniture_geometry_and_live_engine() -> None:
     obstacles = {item["id"]: item for item in state["world"]["obstacles"]}
     assert {"living-sofa", "coffee-table", "tv-console", "dining-table",
             "dining-chair-left", "dining-chair-right", "dining-chair-upper",
-            "dining-chair-lower", "accent-chair"} == set(obstacles)
+            "dining-chair-lower", "accent-chair", "outside-floor",
+            "wall-partition-west", "wall-partition-east"} == set(obstacles)
+    assert state["world"]["floor_outline"] == [
+        [0.0, 0.0], [8.0, 0.0], [8.0, 6.0], [2.4, 6.0], [2.4, 3.8], [0.0, 3.8],
+    ]
     assert all("rug" not in name for name in obstacles)
     path = "/api/sessions/" + payload["session_id"] + "/commands"
     for command in ("baseline", "coverage", "navigate", "dwa",

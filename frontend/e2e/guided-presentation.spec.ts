@@ -234,10 +234,12 @@ test("Iranian living room renders actual Python furniture and a traversable carp
   const payload=await (await created).json();
   expect(payload.snapshot.room_layout).toBe("iranian-home");
   expect(payload.snapshot.world.obstacles.map((o:{id:string})=>o.id)).toContain("tv-console");
-  expect(payload.snapshot.world.obstacles).toHaveLength(9);
+  expect(payload.snapshot.world.obstacles).toHaveLength(12);
+  expect(payload.snapshot.world.floor_outline).toHaveLength(6);
   await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
   await expect(lab.locator("canvas")).toHaveAttribute("data-home-tv-rendered","true");
   await expect(lab.locator("canvas")).toHaveAttribute("data-home-rug-rendered","true");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-home-floor-rendered","true");
   await lab.getByLabel("Live algorithm").selectOption("astar");
   await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
   await lab.getByLabel("Step live run").click();

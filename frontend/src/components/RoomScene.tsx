@@ -65,7 +65,7 @@ function Furniture({obstacle:o}:{obstacle:Obstacle}) {
   const dining=o.id==="dining-table", tv=o.id==="tv-console";
   return <group position={[o.x+w/2,0,o.y+d/2]}>
     <mesh position={[0,.005,0]}><boxGeometry args={[w,.035,d]}/><meshBasicMaterial color={cart?"#e2a36a":"#607880"}/></mesh>
-    {tv?<group>
+    {o.id.startsWith("wall-partition")?<mesh position={[0,.45,0]} castShadow receiveShadow><boxGeometry args={[w,.9,d]}/><meshStandardMaterial color="#c2b9a9" roughness={.96}/></mesh>:tv?<group>
       <RoundedBox args={[w,.43,d]} radius={.025} smoothness={3} position={[0,.25,0]} castShadow receiveShadow><meshStandardMaterial color="#76533a" roughness={.63}/></RoundedBox>
       {[-1,0,1].map(i=><mesh key={i} position={[i*w*.31,.26,-d*.505]}><boxGeometry args={[w*.29,.31,.012]}/><meshStandardMaterial color={i===0?"#3a302a":"#a27b50"}/></mesh>)}
       <mesh position={[0,.49,0]}><boxGeometry args={[w*.28,.04,d*.62]}/><meshStandardMaterial color="#252a31" metalness={.45}/></mesh>
@@ -143,6 +143,28 @@ function CoverageInstances({snapshot}:{snapshot:SimulationSnapshot}) {
   </instancedMesh>;
 }
 
+
+/** Floor and exterior walls share the exact backend perimeter.
+ * The current orthogonal L-shaped plan has one rectangular exterior cutout. */
+function HomeArchitecture({world}:{world:SimulationSnapshot["world"]}){
+  const outline=world.floor_outline??[[0,0],[world.width_m,0],[world.width_m,world.height_m],[0,world.height_m]];
+  const cutout=world.obstacles.find(o=>o.id==="outside-floor");
+  const slabs=cutout?[
+    {x:0,y:0,w:world.width_m,d:cutout.y},
+    {x:cutout.width,y:cutout.y,w:world.width_m-cutout.width,d:world.height_m-cutout.y}
+  ]:[{x:0,y:0,w:world.width_m,d:world.height_m}];
+  return <group>
+    {slabs.map((s,i)=><mesh key={i} position={[s.x+s.w/2,-.12,s.y+s.d/2]} receiveShadow onAfterRender={renderer=>{renderer.domElement.dataset.homeFloorRendered="true";}}><boxGeometry args={[s.w,.10,s.d]}/><meshStandardMaterial color="#a59a87" roughness={.95}/></mesh>)}
+    {outline.map(([x,y],i)=>{
+      const [nx,ny]=outline[(i+1)%outline.length];
+      const dx=nx-x,dy=ny-y,len=Math.hypot(dx,dy);
+      return <mesh key={i} position={[(x+nx)/2+.06*dy/len,.40,(y+ny)/2-.06*dx/len]} rotation={[0,-Math.atan2(dy,dx),0]} castShadow receiveShadow>
+        <boxGeometry args={[len,.94,.12]}/><meshStandardMaterial color="#c2b9a9" roughness={.95}/>
+      </mesh>;
+    })}
+  </group>;
+}
+
 function RoomContent({ snapshot, selectedBeam }: { snapshot: SimulationSnapshot; selectedBeam?: number }) {
   const world = snapshot.world;
   const resolution = snapshot.coverage.resolution_m;
@@ -154,11 +176,11 @@ function RoomContent({ snapshot, selectedBeam }: { snapshot: SimulationSnapshot;
       <hemisphereLight args={["#e5f1f1","#203039",1.45]} />
       <directionalLight position={[4,9,5]} color="#fff1d9" intensity={2.0} castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={7} shadow-camera-bottom={-7} shadow-normalBias={.025}/>
       <directionalLight position={[-5,3,-4]} color="#a9c5ff" intensity={.65}/>
+      {snapshot.room_layout==="iranian-home"?<><HomeArchitecture world={world}/><HomeRug/></>:<>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[world.width_m / 2, -0.07, world.height_m / 2]} receiveShadow>
         <planeGeometry args={[world.width_m, world.height_m]} />
         <meshStandardMaterial color="#857b69" roughness={0.92} />
       </mesh>
-      {snapshot.room_layout==="iranian-home"&&<HomeRug/>}
       <Grid
         position={[world.width_m / 2, -0.055, world.height_m / 2]}
         args={[world.width_m, world.height_m]}
@@ -186,7 +208,8 @@ function RoomContent({ snapshot, selectedBeam }: { snapshot: SimulationSnapshot;
         <meshStandardMaterial color="#596678" />
       </mesh>
 
-      {world.obstacles.map(obstacle=><Furniture key={obstacle.id} obstacle={obstacle}/>)}
+      </>}
+      {world.obstacles.filter(o=>o.id!=="outside-floor").map(obstacle=><Furniture key={obstacle.id} obstacle={obstacle}/>)}
 
       <group position={[world.dock.x, -0.055, world.dock.y]}>
         <mesh receiveShadow>
@@ -252,10 +275,10 @@ function RoomFallback({snapshot,selectedBeam,manual=false}: {snapshot:Simulation
   const reading=selectedBeam===undefined?undefined:snapshot.sensors.range[selectedBeam];
   return <div className="room-fallback" aria-label="2D simulation fallback">
     <svg viewBox={`0 0 ${w.width_m} ${w.height_m}`} role="img" aria-label="Actual Python room state in two dimensions">
-      <rect width={w.width_m} height={w.height_m} fill="#655d51"/>
+      <polygon points={(w.floor_outline??[[0,0],[w.width_m,0],[w.width_m,w.height_m],[0,w.height_m]]).map(([x,y])=>x+","+y).join(" ")} fill="#655d51" stroke="#c2b9a9" strokeWidth={.05}/>
       {snapshot.room_layout==="iranian-home"&&<rect x={2.32} y={1.47} width={2.8} height={2.1} fill="#753d38" stroke="#d4bb8e" strokeWidth={.04}/> }
       {snapshot.coverage.cleaned_cells.map(([x,y])=><rect key={x+":"+y} x={x*r} y={y*r} width={r} height={r} fill="#3ba68e" opacity={.45}/>)}
-      {w.obstacles.map(o=><rect key={o.id} x={o.x} y={o.y} width={o.width} height={o.height} rx={.025} fill={o.id==="moving-cart"?"#d79459":"#819697"}/>)}
+      {w.obstacles.filter(o=>o.id!=="outside-floor").map(o=><rect key={o.id} x={o.x} y={o.y} width={o.width} height={o.height} rx={.025} fill={o.id==="moving-cart"?"#d79459":"#819697"}/>)}
       <circle cx={w.dock.x} cy={w.dock.y} r={.17} fill="#8dd9ca" />
       {snapshot.navigation.path.length>1&&<polyline points={snapshot.navigation.path.map(([x,y])=>((x+.5)*snapshot.occupancy.resolution_m)+","+((y+.5)*snapshot.occupancy.resolution_m)).join(" ")} stroke="#fff4b0" strokeWidth={.035} fill="none"/>}
       {snapshot.sensors.range.filter((_,i)=>i%Math.max(1,Math.ceil(snapshot.sensors.range.length/30))===0).map((beam,i)=><line key={i} x1={pose.x} y1={pose.y} x2={pose.x+Math.cos(pose.heading+beam.angle_rad)*beam.distance_m} y2={pose.y+Math.sin(pose.heading+beam.angle_rad)*beam.distance_m} stroke={beam.hit?"#f5a65b":"#38bdf8"} strokeWidth={.015} opacity={.55}/>)}

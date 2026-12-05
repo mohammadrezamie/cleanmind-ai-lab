@@ -76,7 +76,7 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
       </section>
       <section className="final-lab-visual" aria-label="Live robot simulation">
         <RoomScene snapshot={snapshot}/>
-        {snapshot?.room_layout==="iranian-home"&&<span className="home-scene-label">نشیمن و ناهارخوری · فرش قابل عبور</span>}
+        {snapshot?.room_layout==="iranian-home"&&<span className="home-scene-label">پلان L‌شکل · نشیمن و ناهارخوری · فرش قابل عبور</span>}
         {lesson.id==="occupancy-grid"&&map&&<svg className="final-lab-map" viewBox={`0 0 ${map.columns} ${map.rows}`} role="img" aria-label="Live inferred occupancy map">
           {map.states.map((state,i)=><rect key={i} x={i%map.columns} y={Math.floor(i/map.columns)} width={1} height={1} fill={state==="free"?"#247b74":state==="occupied"?"#f5a65b":"#263440"}/>)}
         </svg>}

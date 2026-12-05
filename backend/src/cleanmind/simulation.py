@@ -31,7 +31,10 @@ from cleanmind.motion import integrate
 from cleanmind.navigation import traversable_cells, waypoint_command
 from cleanmind.planning import astar
 from cleanmind.scenarios import (
-    baseline_sensor_config, baseline_start_pose, baseline_world, iranian_home_world,
+    baseline_sensor_config,
+    baseline_start_pose,
+    baseline_world,
+    iranian_home_world,
 )
 from cleanmind.sensors import RangeSensor, RangeSensorConfig
 
@@ -746,6 +749,7 @@ class SimulationEngine:
             "world": {
                 "width_m": world.width,
                 "height_m": world.height,
+                "floor_outline": world.floor_outline,
                 "obstacles": [
                     {
                         "id": item.obstacle_id,

@@ -33,6 +33,7 @@ export type SimulationSnapshot = {
   world: {
     width_m: number;
     height_m: number;
+    floor_outline?: [number, number][];
     obstacles: Obstacle[];
     dock: { x: number; y: number; heading: number };
   };

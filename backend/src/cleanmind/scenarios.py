@@ -34,7 +34,7 @@ def baseline_start_pose() -> Pose:
 
 
 def iranian_home_world() -> World:
-    """A synthetic living/dining room inspired by Iranian home layouts.
+    """An L-shaped synthetic living/dining home with an open partition.
 
     Every listed rectangle is a conservative robot-center physical obstacle
     before footprint clearance. The decorative flat rug is traversable.
@@ -43,6 +43,9 @@ def iranian_home_world() -> World:
         width=8.0,
         height=6.0,
         obstacles=(
+            RectObstacle("outside-floor", 0.0, 3.8, 2.4, 2.2, "Exterior void"),
+            RectObstacle("wall-partition-west", 2.4, 3.8, 0.8, 0.12, "Partition"),
+            RectObstacle("wall-partition-east", 4.5, 3.8, 0.75, 0.12, "Partition"),
             RectObstacle("living-sofa", 2.8, 0.35, 2.55, 0.85, "Living room sofa"),
             RectObstacle("coffee-table", 3.0, 2.4, 1.25, 0.65, "Coffee table"),
             RectObstacle("tv-console", 3.15, 5.45, 1.9, 0.48, "TV and console"),
@@ -51,7 +54,7 @@ def iranian_home_world() -> World:
             RectObstacle("dining-chair-right", 7.48, 3.15, 0.46, 0.50, "Dining chair"),
             RectObstacle("dining-chair-upper", 6.48, 2.12, 0.48, 0.50, "Dining chair"),
             RectObstacle("dining-chair-lower", 6.48, 4.23, 0.48, 0.50, "Dining chair"),
-            RectObstacle("accent-chair", 0.35, 4.55, 0.85, 0.80, "Armchair"),
+            RectObstacle("accent-chair", 0.35, 2.65, 0.85, 0.80, "Armchair"),
         ),
         dock=Dock(x=0.7, y=0.7, heading=0.0),
     )

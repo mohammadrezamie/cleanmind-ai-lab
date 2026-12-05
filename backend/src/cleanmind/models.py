@@ -88,6 +88,26 @@ class World:
                 raise ValueError("obstacles must be inside the room")
         if not (0.0 <= self.dock.x <= self.width and 0.0 <= self.dock.y <= self.height):
             raise ValueError("dock must be inside the room")
+        # Validate the restricted exterior cutout at construction.
+        self.floor_outline
+
+    @property
+    def floor_outline(self) -> tuple[tuple[float, float], ...]:
+        """Physical perimeter, excluding a single upper-left exterior cutout.
+
+        The cutout remains a solid rectangle for collision and range sensing.
+        This restricted orthogonal representation is not a general polygon solver.
+        """
+        cutout = next((o for o in self.obstacles if o.obstacle_id == "outside-floor"), None)
+        if cutout is None:
+            return ((0.0, 0.0), (self.width, 0.0),
+                    (self.width, self.height), (0.0, self.height))
+        if (cutout.left != 0.0 or not math.isclose(cutout.top, self.height)
+                or not 0.0 < cutout.right < self.width or not 0.0 < cutout.bottom < self.height):
+            raise ValueError("outside-floor must be a proper upper-left corner cutout")
+        return ((0.0, 0.0), (self.width, 0.0), (self.width, self.height),
+                (cutout.right, self.height), (cutout.right, cutout.bottom),
+                (0.0, cutout.bottom))
 
 
 @dataclass(frozen=True, slots=True)
