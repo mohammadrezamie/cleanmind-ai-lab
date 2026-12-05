@@ -6,7 +6,6 @@ import math
 
 from cleanmind.models import RectObstacle, World
 
-
 _EPSILON = 1e-10
 
 
