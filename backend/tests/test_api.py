@@ -55,3 +55,23 @@ def test_algorithm_source_endpoint_returns_real_python_source() -> None:
 def test_unknown_algorithm_source_is_not_found() -> None:
     response = client.get("/api/algorithms/not-implemented/source")
     assert response.status_code == 404
+
+
+def test_websocket_stream_reflects_python_engine_ticks() -> None:
+    created = client.post("/api/sessions", json={"seed": 13}).json()
+    session_id = created["session_id"]
+    started = client.post(
+        "/api/sessions/" + session_id + "/commands",
+        json={"command": "start"},
+    )
+    assert started.status_code == 200
+
+    with client.websocket_connect("/api/sessions/" + session_id + "/stream") as websocket:
+        streamed = websocket.receive_json()
+        assert streamed["tick"] == 1
+        assert streamed["running"] is True
+
+
+def test_unknown_session_returns_not_found() -> None:
+    response = client.get("/api/sessions/does-not-exist")
+    assert response.status_code == 404
