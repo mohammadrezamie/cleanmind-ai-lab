@@ -504,3 +504,21 @@ body:has(.guided-deck) {background:#070c16;}
 .presentation-root[data-simulation-focus="true"] .battle-stage:not(.guided-battle-results) .battle-scene{height:clamp(300px,54vh,620px);}
 .presentation-root[data-simulation-focus="true"] .route-arenas .route-run svg{max-height:620px;}
 .presentation-root[data-simulation-focus="true"]:not(.guided-deck){min-height:100dvh;}
+
+
+/* Preserve meaningful controls and fit every focused simulation in logical
+   presentation pixels, independent of the physical projector resolution. */
+.guided-deck[data-simulation-focus="true"] .perception-inspector .battle-settings{display:flex;}
+.guided-deck[data-simulation-focus="true"] .perception-slider{display:flex;}
+.guided-deck[data-simulation-focus="true"] .battle-playback :is(button,input){display:inline-flex;}
+.guided-deck[data-simulation-focus="true"] .perception-layout{align-items:stretch;}
+.guided-deck[data-simulation-focus="true"] .perception-layout>section{min-width:0;}
+.guided-deck[data-simulation-focus="true"] .lesson-inspector .lesson-takeaway,
+.guided-deck[data-simulation-focus="true"] .perception-inspector>.lesson-detail,
+.guided-deck[data-simulation-focus="true"] .perception-inspector>.math-formula{display:none;}
+.guided-deck[data-simulation-focus="true"] .lesson-world .lesson-metrics{flex:none;}
+.guided-deck[data-simulation-focus="true"] .battle-stage:not(.guided-battle-results) .battle-scene{height:420px;}
+.guided-deck[data-simulation-focus="true"] .battle-stage .battle-playback{flex:none;}
+.guided-deck[data-simulation-focus="true"] .route-arenas .route-run svg{max-height:490px;}
+.guided-deck[data-simulation-focus="true"] .route-heading h1[lang=fa]{font-size:42px;}
+.guided-deck[data-simulation-focus="true"] .route-stage{gap:12px;}

@@ -411,7 +411,71 @@ test("simulation fullscreen preserves the live session, restores the slide and s
   await expect(page.getByRole("status")).toHaveText("PYTHON RESULTS READY");
   await button.click();
   await expect(page.locator(".presentation-root")).toHaveAttribute("data-simulation-focus","true");
-  await expect(page.getByRole("img")).toHaveCount(2);
+  await expect(page.getByRole("main",{name:"Route planning tournament"}).getByRole("img")).toHaveCount(2);
   await button.click();
   await fit(page);
+});
+
+
+test("immersive simulation controls remain usable and fit the guided canvas",async({page},testInfo)=>{
+  test.setTimeout(180_000);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await page.evaluate(()=>{Object.defineProperty(document.documentElement,"requestFullscreen",{value:()=>Promise.reject(new Error("denied")),configurable:true});});
+  const toggle=page.getByRole("button",{name:"Toggle simulation fullscreen"});
+  async function enter(chapter:RegExp){
+    await jump(page,chapter);
+    await toggle.click();
+    await expect(page.locator(".presentation-root")).toHaveAttribute("data-simulation-focus","true");
+  }
+  async function leave(){
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".presentation-root")).toHaveAttribute("data-simulation-focus","false");
+    await fit(page);
+  }
+  await enter(/Perception/);
+  const sensor=page.getByRole("main",{name:"Perception experiment"});
+  await expect(sensor.getByLabel("Measured range reading")).toBeVisible();
+  await sensor.getByLabel("Sensor beam count").selectOption("90");
+  await expect(sensor.getByLabel("Measured range reading")).toContainText("90 beams");
+  await expect(sensor.getByLabel("Selected sensor beam")).toBeVisible();
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-focused-perception.png"),animations:"disabled"});
+  await leave();
+
+  await enter(/A\* Search/);
+  await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
+  await expect(page.locator(".lesson-toolbar").getByRole("button",{name:"Step",exact:true})).toBeEnabled();
+  await page.locator(".lesson-toolbar").getByRole("button",{name:"Step",exact:true}).click();
+  await expect(page.locator(".lesson-tick")).toContainText("1");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-focused-astar.png"),animations:"disabled"});
+  await leave();
+
+  await enter(/Route planning tournament/);
+  const route=page.getByRole("main",{name:"Route planning tournament"});
+  await expect(route.getByRole("status")).toHaveText("PYTHON RESULTS READY");
+  await route.getByRole("button",{name:"Show route results"}).click();
+  await expect(route.getByLabel("Route result").first()).toHaveText("مسیر یافت شد");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-focused-route.png"),animations:"disabled"});
+  await leave();
+
+  await enter(/Algorithm Battle/);
+  const battle=page.getByRole("main",{name:"Algorithm Battle"});
+  await expect(battle.getByRole("button",{name:"Play replay"})).toBeVisible({timeout:60_000});
+  await expect(battle.getByLabel("Comparison time")).toBeVisible();
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-focused-battle.png"),animations:"disabled"});
+  await leave();
+
+  await enter(/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  await lab.getByLabel("Live room").selectOption("apartment");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-room-finishes-rendered","true");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-focused-apartment.png"),animations:"disabled"});
+  await leave();
 });
