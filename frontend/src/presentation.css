@@ -251,3 +251,16 @@
 /* RTL reading order: explanation/controls right, dominant visual or source left. */
 .presentation-root .lesson-inspector,.presentation-root .perception-inspector {text-align:right;}
 .presentation-root .python-editor {direction:ltr;text-align:left;}
+
+/* Keep the code, controls and measured metrics above the sticky chapter bar on
+   classroom projectors. Preserve the font size and scroll inside the editor. */
+@media (min-width:851px) {
+  .algorithm-lesson .python-editor .ide-scroll {
+    height:clamp(170px,min(39vh,calc(100dvh - 630px)),460px);
+  }
+}
+@media (min-width:851px) and (max-height:800px) {
+  .algorithm-lesson:has(.python-editor) h1 {margin-block:4px;}
+  .algorithm-lesson:has(.python-editor) .lesson-subtitle {margin-bottom:8px;}
+  .algorithm-lesson:has(.python-editor) .lesson-toolbar {margin-block:6px;}
+}
