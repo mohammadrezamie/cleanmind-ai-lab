@@ -137,7 +137,8 @@ class SimulationEngine:
         if obstacle_ahead:
             self._add_event("obstacle_detected", {"minimum_front_range_m": self._front_clearance()})
 
-        candidate = self._integrate(self._pose, linear, angular, dt_s)
+        previous_pose = self._pose
+        candidate = self._integrate(previous_pose, linear, angular, dt_s)
         if pose_collides(
             candidate.x,
             candidate.y,
@@ -156,8 +157,8 @@ class SimulationEngine:
             self._linear_velocity = linear
             self._angular_velocity = angular
             self._distance_travelled_m += math.hypot(
-                candidate.x - self._previous_pose_x,
-                candidate.y - self._previous_pose_y,
+                candidate.x - previous_pose.x,
+                candidate.y - previous_pose.y,
             )
 
         self._elapsed_time_s += dt_s
@@ -178,14 +179,6 @@ class SimulationEngine:
         self._mark_cleaned_area()
         self._latest_readings = self._sensor.scan(self._pose, self.config.world, self._rng)
         return self.snapshot()
-
-    @property
-    def _previous_pose_x(self) -> float:
-        return getattr(self, "__previous_pose_x", self._pose.x)
-
-    @_previous_pose_x.setter
-    def _previous_pose_x(self, value: float) -> None:
-        self.__previous_pose_x = value
 
     def _baseline_command(
         self,
