@@ -50,3 +50,15 @@
 .reveal-fallback small { color: #b7c8ca; margin-top: 12px; }
 @media (max-width: 850px) { .deck-course { display: none; } .reveal-stage { grid-template-columns: 1fr; } .deck-stage h1 { font-size: clamp(44px, 9vw, 76px); } .robot-reveal { height: 400px; } .loop-diagram { grid-template-columns: repeat(2, 1fr); } .deck-footer { gap: 7px; flex-wrap: wrap; } .chapter-count { display: none; } }
 @media (max-width: 440px) { .deck-header, .deck-footer { padding: 12px; } .deck-brand { font-size: 11px; } .deck-button { padding: 8px; font-size: 12px; } .deck-stage { padding: 20px; } .robot-reveal { height: 320px; } .deck-footer nav button { width: 29px; } }
+
+/* Local variable fonts: served by Vite, not a remote font CDN. */
+.presentation-root { font-family: "Manrope Variable", "Segoe UI", sans-serif; }
+.presentation-root :lang(fa) { font-family: "Vazirmatn Variable", Tahoma, sans-serif; letter-spacing: normal; }
+.deck-stage h1 { font-weight: 800; }
+.deck-fa, .deck-lead[lang=fa], .part-description p, .deck-small[lang=fa] { text-align: right; }
+.deck-credits { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; border-top: 1px solid #ffffff24; padding-top: 14px; margin: 0 0 20px; font-size: clamp(14px, 1.15vw, 18px); line-height: 1.8; }
+.deck-credits span { color: #a7e2d3; font-size: .88em; display: block; margin-bottom: 5px; }
+.deck-credits ul { list-style: none; padding: 0; margin: 0; }
+.deck-credits strong { display: block; font-weight: 650; }
+.deck-credits small { display: block; color: #b6c4c6; font-size: .83em; }
+@media (max-width: 440px) { .deck-credits { grid-template-columns: 1fr; gap: 12px; } }
