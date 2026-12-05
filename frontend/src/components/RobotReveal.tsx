@@ -1,0 +1,121 @@
+import { Component, type ReactNode } from "react";
+import { Canvas } from "@react-three/fiber";
+import { OrbitControls } from "@react-three/drei";
+
+export const parts = [
+  { id: "lidar", name: "LiDAR", fa: "سنجش فاصله و هندسه محیط", color: "#78d8c8" },
+  { id: "shell", name: "Shell & bumper", fa: "بدنه و محافظ تماس", color: "#e5e9e7" },
+  { id: "board", name: "Controller", fa: "پردازش داده و اجرای الگوریتم", color: "#5b9e88" },
+  { id: "battery", name: "Battery", fa: "تأمین انرژی حرکت و نظافت", color: "#d8a66c" },
+  { id: "bin", name: "Dust bin", fa: "جمع‌آوری گرد و غبار", color: "#8fb9cf" },
+  { id: "drive", name: "Drive & brushes", fa: "حرکت، برس و جمع‌آوری آلودگی", color: "#9da8ad" }
+] as const;
+
+export type PartId = typeof parts[number]["id"];
+type RevealProps = { progress: number; selected: PartId | null };
+
+function Layer({ y, offset, progress, children }: { y: number; offset: number; progress: number; children: ReactNode }) {
+  return <group position={[0, y + offset * progress, 0]}>{children}</group>;
+}
+
+function Vacuum({ progress, selected }: RevealProps) {
+  const accent = (id: PartId, normal: string) => selected === id ? "#f5d48e" : normal;
+  return (
+    <group rotation={[0, -0.22, 0]}>
+      <Layer y={0.88} offset={2.25} progress={progress}>
+        <mesh castShadow>
+          <cylinderGeometry args={[0.38, 0.38, 0.22, 64]} />
+          <meshStandardMaterial color={accent("lidar", "#273b42")} metalness={0.65} roughness={0.27} />
+        </mesh>
+        <mesh position={[0, 0.115, 0]}>
+          <cylinderGeometry args={[0.34, 0.34, 0.025, 64]} />
+          <meshStandardMaterial color="#cdd8d8" metalness={0.6} roughness={0.24} />
+        </mesh>
+        <mesh position={[0, -0.025, 0.345]}>
+          <boxGeometry args={[0.23, 0.085, 0.08]} />
+          <meshStandardMaterial color="#63d9ca" emissive="#2bb7a5" emissiveIntensity={0.8} />
+        </mesh>
+      </Layer>
+      <Layer y={0.56} offset={1.30} progress={progress}>
+        <mesh castShadow>
+          <cylinderGeometry args={[1.42, 1.48, 0.34, 96]} />
+          <meshStandardMaterial color={accent("shell", "#e7ebe7")} metalness={0.28} roughness={0.29} />
+        </mesh>
+        <mesh position={[0, -0.20, 0]}>
+          <cylinderGeometry args={[1.49, 1.49, 0.075, 96]} />
+          <meshStandardMaterial color="#192a31" metalness={0.3} roughness={0.38} />
+        </mesh>
+        <mesh position={[0, 0.185, 0.78]}>
+          <cylinderGeometry args={[0.105, 0.105, 0.023, 32]} />
+          <meshStandardMaterial color="#64c8bb" emissive="#176b62" emissiveIntensity={0.5} />
+        </mesh>
+      </Layer>
+      <Layer y={0.31} offset={0.63} progress={progress}>
+        <group position={[-0.41, 0, -0.20]}>
+          <mesh castShadow>
+            <boxGeometry args={[1.28, 0.075, 0.88]} />
+            <meshStandardMaterial color={accent("board", "#296854")} metalness={0.25} roughness={0.49} />
+          </mesh>
+          {Array.from({ length: 6 }, (_, i) => <mesh key={i} position={[-0.43 + (i % 3) * 0.42, 0.075, -0.22 + Math.floor(i / 3) * 0.42]}>
+            <boxGeometry args={[0.26, 0.09, 0.24]} />
+            <meshStandardMaterial color={i === 1 ? "#b1bfbe" : "#182728"} metalness={0.38} roughness={0.4} />
+          </mesh>)}
+        </group>
+      </Layer>
+      <Layer y={0.13} offset={-0.18} progress={progress}>
+        <group position={[0.53, 0, -0.24]}>
+          <mesh castShadow><boxGeometry args={[0.89, 0.23, 0.92]} /><meshStandardMaterial color={accent("battery", "#bd9058")} metalness={0.2} roughness={0.4} /></mesh>
+          {[0, 1, 2, 3].map(i => <mesh key={i} position={[-0.29 + i * 0.19, 0.12, 0]}><boxGeometry args={[0.035, 0.02, 0.84]} /><meshStandardMaterial color="#e2bf88" /></mesh>)}
+        </group>
+        <group position={[-0.15, 0, 0.72]}>
+          <mesh castShadow><boxGeometry args={[1.15, 0.22, 0.55]} /><meshStandardMaterial color={accent("bin", "#7198ad")} metalness={0.12} roughness={0.25} transparent opacity={0.82} /></mesh>
+          <mesh position={[0, 0.12, 0]}><boxGeometry args={[0.9, 0.025, 0.42]} /><meshStandardMaterial color="#b4d2da" /></mesh>
+        </group>
+      </Layer>
+      <Layer y={-0.08} offset={-0.91} progress={progress}>
+        <mesh castShadow><cylinderGeometry args={[1.45, 1.42, 0.23, 96]} /><meshStandardMaterial color={accent("drive", "#34454c")} metalness={0.3} roughness={0.54} /></mesh>
+        {[-1, 1].map(side => <group key={side} position={[side * 1.04, -0.16, 0]} rotation={[0, 0, Math.PI / 2]}>
+          <mesh castShadow><cylinderGeometry args={[0.32, 0.32, 0.25, 40]} /><meshStandardMaterial color="#131d21" roughness={0.85} /></mesh>
+          <mesh position={[0, side * 0.13, 0]}><cylinderGeometry args={[0.19, 0.19, 0.02, 32]} /><meshStandardMaterial color="#87989d" metalness={0.6} roughness={0.35} /></mesh>
+        </group>)}
+        <group position={[0, -0.20, 0.39]} rotation={[0, 0, Math.PI / 2]}>
+          <mesh><cylinderGeometry args={[0.19, 0.19, 1.28, 32]} /><meshStandardMaterial color="#bd8850" roughness={0.58} /></mesh>
+          {[0, 1, 2, 3, 4].map(i => <mesh key={i} position={[0, -0.48 + i * 0.24, 0]}><torusGeometry args={[0.19, 0.025, 8, 24]} /><meshStandardMaterial color="#293b41" /></mesh>)}
+        </group>
+      </Layer>
+      <Layer y={-0.35} offset={-1.50} progress={progress}>
+        <group position={[-0.91, 0, 0.78]}>
+          <mesh><cylinderGeometry args={[0.12, 0.12, 0.065, 24]} /><meshStandardMaterial color="#82969c" /></mesh>
+          {[0, 1, 2].map(i => <group key={i} rotation={[0, i * Math.PI * 2 / 3, 0]}><mesh position={[0.23, 0, 0]}><boxGeometry args={[0.45, 0.035, 0.07]} /><meshStandardMaterial color="#afbdbe" /></mesh></group>)}
+        </group>
+      </Layer>
+    </group>
+  );
+}
+
+function FlatFallback({ progress }: RevealProps) {
+  return <div className="reveal-fallback" role="img" aria-label="Simplified vacuum component diagram">
+    {parts.map((part, i) => <div key={part.id} style={{ borderColor: part.color, transform: "translateY(" + ((i - 2.5) * progress * 5) + "px)" }}>{part.name}</div>)}
+    <small>2D fallback · WebGL unavailable</small>
+  </div>;
+}
+
+class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+
+export default function RobotReveal(props: RevealProps) {
+  const fallback = <FlatFallback {...props} />;
+  return <SceneBoundary fallback={fallback}>
+    <Canvas fallback={fallback} camera={{ position: [6.8, 4.0, 8.5], fov: 36, near: 0.1, far: 60 }}
+      dpr={[1, 1.5]} frameloop="demand" gl={{ antialias: true, powerPreference: "high-performance" }}>
+      <ambientLight intensity={0.85} />
+      <directionalLight position={[4, 7, 3]} color="#fff4e0" intensity={3.0} />
+      <directionalLight position={[-5, 2, -3]} color="#75c5c6" intensity={2.2} />
+      <Vacuum {...props} />
+      <OrbitControls target={[0, 0.45, 0]} enablePan={false} minDistance={6.0} maxDistance={15} />
+    </Canvas>
+  </SceneBoundary>;
+}
