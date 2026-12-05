@@ -1,0 +1,363 @@
+"""Headless deterministic simulation engine.
+
+This first milestone intentionally uses a simple reactive baseline behaviour.
+It exists to validate world geometry, sensors, motion, metrics, and deterministic
+execution before advanced planning algorithms are added.
+"""
+
+from __future__ import annotations
+
+import math
+import random
+from dataclasses import dataclass, field
+from typing import Any
+
+from cleanmind.geometry import point_in_rect, pose_collides
+from cleanmind.models import Pose, RangeReading, World
+from cleanmind.scenarios import baseline_sensor_config, baseline_start_pose, baseline_world
+from cleanmind.sensors import RangeSensor, RangeSensorConfig
+
+
+@dataclass(frozen=True, slots=True)
+class SimulationConfig:
+    """Immutable configuration for one simulation session."""
+
+    world: World
+    initial_pose: Pose
+    robot_radius_m: float = 0.18
+    cleaning_radius_m: float = 0.24
+    grid_resolution_m: float = 0.20
+    initial_battery_percent: float = 100.0
+    max_linear_speed_mps: float = 0.25
+    max_angular_speed_rps: float = 1.2
+    sensor: RangeSensorConfig = field(default_factory=RangeSensorConfig)
+
+    def __post_init__(self) -> None:
+        numeric_values = (
+            self.robot_radius_m,
+            self.cleaning_radius_m,
+            self.grid_resolution_m,
+            self.initial_battery_percent,
+            self.max_linear_speed_mps,
+            self.max_angular_speed_rps,
+        )
+        if not all(math.isfinite(value) for value in numeric_values):
+            raise ValueError("simulation configuration values must be finite")
+        if self.robot_radius_m <= 0.0:
+            raise ValueError("robot_radius_m must be positive")
+        if self.cleaning_radius_m <= 0.0:
+            raise ValueError("cleaning_radius_m must be positive")
+        if self.grid_resolution_m <= 0.0:
+            raise ValueError("grid_resolution_m must be positive")
+        if not 0.0 <= self.initial_battery_percent <= 100.0:
+            raise ValueError("initial_battery_percent must be between 0 and 100")
+        if self.max_linear_speed_mps <= 0.0 or self.max_angular_speed_rps <= 0.0:
+            raise ValueError("robot speed limits must be positive")
+        if pose_collides(
+            self.initial_pose.x,
+            self.initial_pose.y,
+            self.robot_radius_m,
+            self.world,
+        ):
+            raise ValueError("initial robot pose collides with the room or an obstacle")
+
+
+def create_baseline_config() -> SimulationConfig:
+    """Create the initial furnished-room configuration."""
+
+    return SimulationConfig(
+        world=baseline_world(),
+        initial_pose=baseline_start_pose(),
+        sensor=baseline_sensor_config(),
+    )
+
+
+class SimulationEngine:
+    """A fixed-step simulation engine independent of any web framework."""
+
+    def __init__(
+        self,
+        config: SimulationConfig | None = None,
+        seed: int = 7,
+    ) -> None:
+        self.config = config or create_baseline_config()
+        self.seed = seed
+        self.reset(seed=seed)
+
+    def reset(self, seed: int | None = None) -> dict[str, Any]:
+        """Restore the initial state and reset the seeded random generator."""
+
+        if seed is not None:
+            self.seed = seed
+        self._rng = random.Random(self.seed)
+        self._sensor = RangeSensor(self.config.sensor)
+        self._pose = self.config.initial_pose
+        self._linear_velocity = 0.0
+        self._angular_velocity = 0.0
+        self._battery_percent = self.config.initial_battery_percent
+        self._elapsed_time_s = 0.0
+        self._distance_travelled_m = 0.0
+        self._energy_used_percent = 0.0
+        self._blocked_motion_events = 0
+        self._tick = 0
+        self._running = False
+        self._events: list[dict[str, Any]] = []
+        self._cleanable_cells = self._build_cleanable_cells()
+        self._cleaned_cells: set[tuple[int, int]] = set()
+        self._mark_cleaned_area()
+        self._latest_readings = self._sensor.scan(self._pose, self.config.world, self._rng)
+        self._add_event("simulation_reset", {"seed": self.seed})
+        return self.snapshot()
+
+    def start(self) -> None:
+        """Start continuous simulation stepping."""
+
+        self._running = True
+        self._add_event("simulation_started", {})
+
+    def pause(self) -> None:
+        """Pause continuous simulation stepping."""
+
+        self._running = False
+        self._linear_velocity = 0.0
+        self._angular_velocity = 0.0
+        self._add_event("simulation_paused", {})
+
+    def apply_command(self, command: str, **payload: Any) -> dict[str, Any]:
+        """Apply a small set of explicit simulation commands."""
+
+        if command == "start" or command == "resume":
+            self.start()
+        elif command == "pause":
+            self.pause()
+        elif command == "reset":
+            return self.reset(seed=payload.get("seed", self.seed))
+        elif command == "single_step":
+            self._running = True
+            self.step(payload.get("dt_s", 0.1))
+            self._running = False
+            return self.snapshot()
+        else:
+            raise ValueError(f"Unsupported simulation command: {command}")
+        return self.snapshot()
+
+    def step(self, dt_s: float = 0.1) -> dict[str, Any]:
+        """Advance the simulation by one fixed-duration step."""
+
+        if not math.isfinite(dt_s) or dt_s <= 0.0 or dt_s > 0.25:
+            raise ValueError("dt_s must be finite and in the interval (0, 0.25]")
+        if not self._running:
+            return self.snapshot()
+        self._events = []
+        self._latest_readings = self._sensor.scan(self._pose, self.config.world, self._rng)
+        linear, angular, obstacle_ahead = self._baseline_command(self._latest_readings)
+        if obstacle_ahead:
+            self._add_event("obstacle_detected", {"minimum_front_range_m": self._front_clearance()})
+
+        previous_pose = self._pose
+        candidate = self._integrate(previous_pose, linear, angular, dt_s)
+        if pose_collides(
+            candidate.x,
+            candidate.y,
+            self.config.robot_radius_m,
+            self.config.world,
+        ):
+            self._blocked_motion_events += 1
+            self._linear_velocity = 0.0
+            self._angular_velocity = min(
+                self.config.max_angular_speed_rps,
+                max(0.35, abs(angular)),
+            )
+            self._add_event("motion_blocked", {"reason": "collision_boundary_or_obstacle"})
+        else:
+            self._pose = candidate
+            self._linear_velocity = linear
+            self._angular_velocity = angular
+            self._distance_travelled_m += math.hypot(
+                candidate.x - previous_pose.x,
+                candidate.y - previous_pose.y,
+            )
+
+        self._elapsed_time_s += dt_s
+        energy_delta = dt_s * (
+            0.012
+            + abs(self._linear_velocity) * 0.025
+            + abs(self._angular_velocity) * 0.004
+        )
+        self._energy_used_percent = min(
+            self.config.initial_battery_percent,
+            self._energy_used_percent + energy_delta,
+        )
+        self._battery_percent = max(
+            0.0,
+            self.config.initial_battery_percent - self._energy_used_percent,
+        )
+        self._tick += 1
+        self._mark_cleaned_area()
+        self._latest_readings = self._sensor.scan(self._pose, self.config.world, self._rng)
+        return self.snapshot()
+
+    def _baseline_command(
+        self,
+        readings: tuple[RangeReading, ...],
+    ) -> tuple[float, float, bool]:
+        """Choose a simple forward-or-turn command from front/side range readings."""
+
+        front = [
+            reading.distance_m
+            for reading in readings
+            if abs(self._normalise_angle(reading.angle)) <= math.pi / 4.0
+        ]
+        front_clearance = min(front, default=self.config.sensor.max_range_m)
+        if front_clearance < 0.72:
+            left = [
+                reading.distance_m
+                for reading in readings
+                if 0.0 < reading.angle < math.pi
+            ]
+            right = [
+                reading.distance_m
+                for reading in readings
+                if math.pi < reading.angle < 2.0 * math.pi
+            ]
+            left_clearance = sum(left) / len(left) if left else 0.0
+            right_clearance = sum(right) / len(right) if right else 0.0
+            direction = 1.0 if left_clearance >= right_clearance else -1.0
+            return 0.0, direction * self.config.max_angular_speed_rps * 0.75, True
+        return min(0.22, self.config.max_linear_speed_mps), 0.0, False
+
+    def _front_clearance(self) -> float:
+        front = [
+            reading.distance_m
+            for reading in self._latest_readings
+            if abs(self._normalise_angle(reading.angle)) <= math.pi / 4.0
+        ]
+        return min(front, default=self.config.sensor.max_range_m)
+
+    @staticmethod
+    def _normalise_angle(angle: float) -> float:
+        return (angle + math.pi) % (2.0 * math.pi) - math.pi
+
+    @staticmethod
+    def _integrate(pose: Pose, linear: float, angular: float, dt_s: float) -> Pose:
+        """Integrate a unicycle-model command over one fixed timestep."""
+
+        new_heading = pose.heading + angular * dt_s
+        if abs(angular) < 1e-9:
+            new_x = pose.x + linear * math.cos(pose.heading) * dt_s
+            new_y = pose.y + linear * math.sin(pose.heading) * dt_s
+        else:
+            radius = linear / angular
+            new_x = pose.x + radius * (math.sin(new_heading) - math.sin(pose.heading))
+            new_y = pose.y - radius * (math.cos(new_heading) - math.cos(pose.heading))
+        return Pose(new_x, new_y, new_heading % (2.0 * math.pi))
+
+    def _build_cleanable_cells(self) -> set[tuple[int, int]]:
+        resolution = self.config.grid_resolution_m
+        columns = math.ceil(self.config.world.width / resolution)
+        rows = math.ceil(self.config.world.height / resolution)
+        cells: set[tuple[int, int]] = set()
+        for row in range(rows):
+            for column in range(columns):
+                x = (column + 0.5) * resolution
+                y = (row + 0.5) * resolution
+                if x >= self.config.world.width or y >= self.config.world.height:
+                    continue
+                if not any(point_in_rect(x, y, obstacle) for obstacle in self.config.world.obstacles):
+                    cells.add((column, row))
+        return cells
+
+    def _mark_cleaned_area(self) -> None:
+        resolution = self.config.grid_resolution_m
+        radius = self.config.cleaning_radius_m
+        for column, row in self._cleanable_cells:
+            if (column, row) in self._cleaned_cells:
+                continue
+            x = (column + 0.5) * resolution
+            y = (row + 0.5) * resolution
+            if math.hypot(x - self._pose.x, y - self._pose.y) <= radius:
+                self._cleaned_cells.add((column, row))
+
+    def _add_event(self, event_type: str, data: dict[str, Any]) -> None:
+        self._events.append(
+            {
+                "type": event_type,
+                "tick": self._tick,
+                "simulation_time_s": round(self._elapsed_time_s, 4),
+                "data": data,
+            }
+        )
+        self._events = self._events[-20:]
+
+    def snapshot(self) -> dict[str, Any]:
+        """Return a JSON-serializable snapshot of the current simulation state."""
+
+        world = self.config.world
+        resolution = self.config.grid_resolution_m
+        return {
+            "tick": self._tick,
+            "simulation_time_s": round(self._elapsed_time_s, 4),
+            "running": self._running,
+            "seed": self.seed,
+            "active_behaviour": "baseline_reactive_avoidance",
+            "world": {
+                "width_m": world.width,
+                "height_m": world.height,
+                "obstacles": [
+                    {
+                        "id": item.obstacle_id,
+                        "label": item.label,
+                        "x": item.x,
+                        "y": item.y,
+                        "width": item.width,
+                        "height": item.height,
+                    }
+                    for item in world.obstacles
+                ],
+                "dock": {
+                    "x": world.dock.x,
+                    "y": world.dock.y,
+                    "heading": world.dock.heading,
+                },
+            },
+            "robot": {
+                "pose": {
+                    "x": round(self._pose.x, 6),
+                    "y": round(self._pose.y, 6),
+                    "heading": round(self._pose.heading, 6),
+                },
+                "radius_m": self.config.robot_radius_m,
+                "linear_velocity_mps": round(self._linear_velocity, 6),
+                "angular_velocity_rps": round(self._angular_velocity, 6),
+                "battery_percent": round(self._battery_percent, 4),
+            },
+            "sensors": {
+                "range": [
+                    {
+                        "angle_rad": round(reading.angle, 6),
+                        "distance_m": round(reading.distance_m, 6),
+                        "hit": reading.hit,
+                        "valid": reading.valid,
+                    }
+                    for reading in self._latest_readings
+                ]
+            },
+            "coverage": {
+                "resolution_m": resolution,
+                "cleaned_cells": [list(cell) for cell in sorted(self._cleaned_cells)],
+                "cleaned_cell_count": len(self._cleaned_cells),
+                "cleanable_cell_count": len(self._cleanable_cells),
+            },
+            "metrics": {
+                "coverage_percent": round(
+                    100.0 * len(self._cleaned_cells) / max(1, len(self._cleanable_cells)),
+                    3,
+                ),
+                "distance_travelled_m": round(self._distance_travelled_m, 4),
+                "energy_used_percent": round(self._energy_used_percent, 4),
+                "battery_percent": round(self._battery_percent, 4),
+                "elapsed_time_s": round(self._elapsed_time_s, 4),
+                "blocked_motion_events": self._blocked_motion_events,
+            },
+            "events": list(self._events),
+        }

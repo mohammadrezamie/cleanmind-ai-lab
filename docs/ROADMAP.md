@@ -6,7 +6,7 @@ Build a complete, testable vertical slice before expanding. Every milestone shou
 
 ## Phase 0 — Product contract and handoff
 
-**Status:** In progress
+**Status:** Complete
 
 - [x] Initialize public repository.
 - [x] Record product specification.
@@ -21,13 +21,19 @@ Build a complete, testable vertical slice before expanding. Every milestone shou
 
 ## Phase 1 — Python simulation core
 
-- [ ] Create Python package and pinned dependencies.
-- [ ] Define world, robot, pose, obstacle, dock, sensor, and metrics models.
-- [ ] Implement deterministic simulation clock and seeded random generator.
-- [ ] Implement collision geometry and motion integration.
-- [ ] Implement sensor models and event logging.
-- [ ] Add baseline scenario and repeatable reset.
-- [ ] Add unit tests for the simulation core.
+**Status:** Complete — implementation and clean-checkout CI verification passed in PR #2.
+
+- [x] Create the Python package and development dependency configuration.
+- [x] Define world, robot pose, obstacle, dock, sensor-reading, and metrics models.
+- [x] Implement deterministic fixed-step execution and seeded random generation.
+- [x] Implement collision geometry and unicycle-model motion integration.
+- [x] Implement a 360-degree ray-cast range sensor with optional seeded noise.
+- [x] Add a furnished baseline room and repeatable reset.
+- [x] Add unit tests for geometry, sensors, configuration, commands, metrics, and deterministic replay.
+- [x] Add a headless command-line demo and setup instructions.
+- [x] Run the test suite from a fresh GitHub Actions checkout of the exact feature branch and review the resulting source before merge.
+
+**Verification:** GitHub Actions run #14 passed on the feature branch: 17 pytest tests passed, Ruff reported all checks passed, Python compileall passed, and the 200-tick deterministic smoke simulation completed successfully.
 
 **Exit gate:** A headless Python test can run a robot through a scenario and produce deterministic snapshots and metrics.
 
