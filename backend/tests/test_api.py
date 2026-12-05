@@ -85,3 +85,26 @@ def test_mapping_source_and_live_snapshot() -> None:
     occupancy = session["snapshot"]["occupancy"]
     assert occupancy["counts"]["unknown"] > 0
     assert occupancy["scan_count"] == 1
+
+
+def test_navigation_api_returns_real_search_and_source() -> None:
+    created = client.post("/api/sessions", json={"beam_count": 180}).json()
+    path = "/api/sessions/" + created["session_id"] + "/commands"
+    plan = client.post(path, json={"command": "navigate", "target": [10, 5]})
+    assert plan.status_code == 200
+    assert plan.json()["navigation"]["status"] == "found"
+    assert plan.json()["navigation"]["path"][-1] == [10, 5]
+    assert client.get("/api/algorithms/astar/source").json()["code"].startswith("def astar")
+    assert client.post(path, json={"command": "navigate", "target": [400, 0]}).status_code == 400
+
+
+def test_transport_sequence_increases_across_commands_and_reset() -> None:
+    created = client.post("/api/sessions", json={}).json()
+    path = "/api/sessions/" + created["session_id"]
+    initial = created["snapshot"]
+    stepped = client.post(path + "/commands", json={"command": "single_step"}).json()
+    reset = client.post(path + "/commands", json={"command": "reset"}).json()
+    read = client.get(path).json()
+    assert initial["sequence"] < stepped["sequence"] < reset["sequence"] < read["sequence"]
+    assert stepped["tick"] == 1
+    assert reset["tick"] == 0

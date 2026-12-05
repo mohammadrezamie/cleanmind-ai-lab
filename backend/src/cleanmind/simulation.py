@@ -15,6 +15,8 @@ from typing import Any
 from cleanmind.geometry import point_in_rect, pose_collides
 from cleanmind.mapping import OccupancyGrid
 from cleanmind.models import Pose, RangeReading, World
+from cleanmind.navigation import traversable_cells, waypoint_command
+from cleanmind.planning import astar
 from cleanmind.scenarios import baseline_sensor_config, baseline_start_pose, baseline_world
 from cleanmind.sensors import RangeSensor, RangeSensorConfig
 
@@ -102,6 +104,11 @@ class SimulationEngine:
         self._blocked_motion_events = 0
         self._tick = 0
         self._running = False
+        self._goal: tuple[int, int] | None = None
+        self._route: tuple[tuple[int, int], ...] = ()
+        self._route_index = 0
+        self._plan_status = "idle"
+        self._search = None
         self._events: list[dict[str, Any]] = []
         self._cleanable_cells = self._build_cleanable_cells()
         self._cleaned_cells: set[tuple[int, int]] = set()
@@ -137,6 +144,15 @@ class SimulationEngine:
             self.pause()
         elif command == "reset":
             return self.reset(seed=payload.get("seed", self.seed))
+        elif command == "navigate":
+            self.plan_navigation(payload.get("target"))
+        elif command == "baseline":
+            self.pause()
+            self._goal = None
+            self._route = ()
+            self._route_index = 0
+            self._search = None
+            self._plan_status = "idle"
         elif command == "single_step":
             self._running = True
             self.step(payload.get("dt_s", 0.1))
@@ -155,7 +171,11 @@ class SimulationEngine:
             return self.snapshot()
         self._events = []
         self._latest_readings = self._sensor.scan(self._pose, self.config.world, self._rng)
-        linear, angular, obstacle_ahead = self._baseline_command(self._latest_readings)
+        if self._goal is None:
+            linear, angular, obstacle_ahead = self._baseline_command(self._latest_readings)
+        else:
+            linear, angular = self._navigation_command(dt_s)
+            obstacle_ahead = False
         if obstacle_ahead:
             self._add_event("obstacle_detected", {"minimum_front_range_m": self._front_clearance()})
 
@@ -174,6 +194,8 @@ class SimulationEngine:
                 max(0.35, abs(angular)),
             )
             self._add_event("motion_blocked", {"reason": "collision_boundary_or_obstacle"})
+            if self._goal is not None:
+                self._stop_navigation("collision_guard")
         else:
             self._pose = candidate
             self._linear_velocity = linear
@@ -202,6 +224,60 @@ class SimulationEngine:
         self._latest_readings = self._sensor.scan(self._pose, self.config.world, self._rng)
         self._occupancy.update_scan(self._pose, self._latest_readings)
         return self.snapshot()
+
+    def plan_navigation(self, target: tuple[int, int] | None) -> None:
+        """Plan a cardinal route from the inferred map; do not move until Start."""
+        if (
+            not isinstance(target, (tuple, list))
+            or len(target) != 2
+            or any(type(value) is not int for value in target)
+        ):
+            raise ValueError("navigation target must contain two integer cell indices")
+        goal = (target[0], target[1])
+        if not self._occupancy.inside(goal):
+            raise ValueError("navigation target is outside the map")
+        self.pause()
+        self._goal = goal
+        start = self._occupancy.cell_at(self._pose.x, self._pose.y)
+        self._search = astar(
+            traversable_cells(self._occupancy, self.config.robot_radius_m),
+            start, goal, diagonal=False,
+        )
+        self._route = self._search.path
+        self._route_index = 0
+        self._plan_status = self._search.status
+        self._add_event("navigation_planned", {"status": self._plan_status})
+
+    def _stop_navigation(self, status: str) -> None:
+        self._plan_status = status
+        self._running = False
+        self._linear_velocity = self._angular_velocity = 0.0
+        self._add_event("navigation_stopped", {"status": status})
+
+    def _navigation_command(self, dt: float) -> tuple[float, float]:
+        if self._plan_status != "found":
+            self._running = False
+            return 0.0, 0.0
+        if self._battery_percent <= 0:
+            self._stop_navigation("battery_empty")
+            return 0.0, 0.0
+        safe = traversable_cells(self._occupancy, self.config.robot_radius_m)
+        current = self._occupancy.cell_at(self._pose.x, self._pose.y)
+        if current not in safe or not set(self._route[self._route_index:]) <= safe:
+            self._stop_navigation("map_changed")
+            return 0.0, 0.0
+        r = self._occupancy.resolution_m
+        while self._route_index < len(self._route):
+            x, y = self._route[self._route_index]
+            waypoint = ((x + 0.5) * r, (y + 0.5) * r)
+            if math.hypot(waypoint[0] - self._pose.x, waypoint[1] - self._pose.y) > 1e-6:
+                return waypoint_command(
+                    self._pose, waypoint, dt,
+                    self.config.max_linear_speed_mps, self.config.max_angular_speed_rps,
+                )
+            self._route_index += 1
+        self._stop_navigation("arrived")
+        return 0.0, 0.0
 
     def _baseline_command(
         self,
@@ -305,7 +381,19 @@ class SimulationEngine:
             "simulation_time_s": round(self._elapsed_time_s, 4),
             "running": self._running,
             "seed": self.seed,
-            "active_behaviour": "baseline_reactive_avoidance",
+            "active_behaviour": (
+                "astar_navigation" if self._goal is not None else "baseline_reactive_avoidance"
+            ),
+            "navigation": {
+                "goal": self._goal,
+                "path": self._route,
+                "waypoint_index": self._route_index,
+                "status": self._plan_status,
+                "explored": self._search.explored if self._search else (),
+                "frontier": self._search.frontier if self._search else (),
+                "cost_m": (self._search.cost * resolution
+                           if self._search and self._search.cost is not None else None),
+            },
             "world": {
                 "width_m": world.width,
                 "height_m": world.height,

@@ -10,7 +10,7 @@ function SensorRays({ snapshot }: { snapshot: SimulationSnapshot }) {
   const pose = snapshot.robot.pose;
   return (
     <>
-      {snapshot.sensors.range.map((reading: RangeReading, index: number) => {
+      {snapshot.sensors.range.filter((_, i, readings) => i % Math.max(1, Math.ceil(readings.length / 30)) === 0).map((reading: RangeReading, index: number) => {
         const angle = pose.heading + reading.angle_rad;
         const endX = pose.x + Math.cos(angle) * reading.distance_m;
         const endY = pose.y + Math.sin(angle) * reading.distance_m;
@@ -146,6 +146,18 @@ function RoomContent({ snapshot }: { snapshot: SimulationSnapshot }) {
         </mesh>
       ))}
 
+      {snapshot.navigation.path.length > 1 && (
+        <Line points={snapshot.navigation.path.map(([col, row]): [number, number, number] => [
+          (col + 0.5) * snapshot.occupancy.resolution_m, 0.04, (row + 0.5) * snapshot.occupancy.resolution_m
+        ])} color="#fff4b0" lineWidth={2.2} />
+      )}
+      {snapshot.navigation.goal && (
+        <mesh position={[(snapshot.navigation.goal[0] + 0.5) * snapshot.occupancy.resolution_m, 0.025,
+          (snapshot.navigation.goal[1] + 0.5) * snapshot.occupancy.resolution_m]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.14, 0.18, 32]} />
+          <meshBasicMaterial color="#fff4b0" />
+        </mesh>
+      )}
       <SensorRays snapshot={snapshot} />
       <Robot snapshot={snapshot} />
       <OrbitControls

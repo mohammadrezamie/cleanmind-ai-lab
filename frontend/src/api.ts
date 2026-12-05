@@ -4,7 +4,7 @@ export async function createSession(seed = 7): Promise<SessionCreated> {
   const response = await fetch("/api/sessions", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ seed })
+    body: JSON.stringify({ seed, beam_count: 180 })
   });
   if (!response.ok) throw new Error("Could not create a Python simulation session");
   return response.json() as Promise<SessionCreated>;
@@ -13,7 +13,7 @@ export async function createSession(seed = 7): Promise<SessionCreated> {
 export async function sendCommand(
   sessionId: string,
   command: SimulationCommand,
-  options: { seed?: number; dt_s?: number } = {}
+  options: { seed?: number; dt_s?: number; target?: [number, number] } = {}
 ): Promise<SimulationSnapshot> {
   const response = await fetch("/api/sessions/" + sessionId + "/commands", {
     method: "POST",

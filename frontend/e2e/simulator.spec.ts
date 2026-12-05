@@ -17,8 +17,15 @@ test("browser displays and controls the Python-driven 3D simulation", async ({ p
   await expect.poll(async () => Number(await tickValue.textContent())).toBeGreaterThan(0);
   await expect.poll(async () => await xValue.textContent()).not.toBe(initialX);
 
+  const pauseResponse = page.waitForResponse(response =>
+    response.url().endsWith("/commands") && response.request().postDataJSON().command === "pause"
+  );
   await page.getByRole("button", { name: "Pause simulation" }).click();
-  const pausedTick = Number(await tickValue.textContent());
+  const paused = await (await pauseResponse).json();
+  expect(paused.running).toBe(false);
+  const pausedTick = paused.tick;
+  await expect(page.locator(".scene-state")).toContainText("SIMULATION PAUSED");
+  await expect(tickValue).toHaveText(String(pausedTick));
   await page.waitForTimeout(350);
   expect(Number(await tickValue.textContent())).toBe(pausedTick);
 
@@ -37,4 +44,18 @@ test("sensor-derived map and actual mapping source are available", async ({ page
   await expect(page.locator(".occupancy-card")).toContainText("2 SCANS");
   await page.getByRole("button", { name: "Reset simulation" }).click();
   await expect(page.locator(".occupancy-card")).toContainText("1 SCANS");
+});
+
+
+test("A* route is planned by Python and then executed in the browser", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".connection-state")).toContainText("PYTHON ENGINE CONNECTED");
+  await page.getByRole("button", { name: "PLAN ROUTE" }).click();
+  await expect(page.locator(".navigation-status")).toContainText("Route: found");
+  await expect(page.locator(".code-window")).toContainText("def astar");
+  await page.getByRole("button", { name: "Start simulation" }).click();
+  await expect(page.locator(".navigation-status")).toContainText("Route: arrived", { timeout: 25000 });
+  await expect(page.locator(".pose-grid strong").first()).toContainText("2.10");
+  await page.getByRole("button", { name: "Reset simulation" }).click();
+  await expect(page.locator(".navigation-status")).toContainText("Route: idle");
 });

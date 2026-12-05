@@ -21,6 +21,7 @@ export type Obstacle = {
 };
 
 export type SimulationSnapshot = {
+  sequence: number;
   tick: number;
   simulation_time_s: number;
   running: boolean;
@@ -40,6 +41,15 @@ export type SimulationSnapshot = {
     battery_percent: number;
   };
   sensors: { range: RangeReading[] };
+  navigation: {
+    goal: [number, number] | null;
+    path: [number, number][];
+    waypoint_index: number;
+    status: string;
+    explored: [number, number][];
+    frontier: [number, number][];
+    cost_m: number | null;
+  };
   occupancy: {
     columns: number;
     rows: number;
@@ -81,4 +91,4 @@ export type AlgorithmSource = {
   explanation: string;
 };
 
-export type SimulationCommand = "start" | "resume" | "pause" | "reset" | "single_step";
+export type SimulationCommand = "start" | "resume" | "pause" | "reset" | "single_step" | "navigate" | "baseline";

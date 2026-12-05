@@ -59,8 +59,8 @@ Build a complete, testable vertical slice before expanding. Every milestone shou
 
 Recommended order:
 
-1. [ ] Occupancy-grid mapping from sensor observations — implementation, UI and tests staged; CI pending.
-2. [ ] A* global path planning — standalone graph implementation and oracle tests staged; map clearance integration and route execution pending.
+1. [x] Occupancy-grid mapping from sensor observations — merged in PR #6.
+2. [ ] A* global path planning — graph implementation merged in PR #6; footprint-aware route execution, source viewer, target controls and visualization on feat/astar-navigation, with 46 Python tests passing; remaining exact-head CI/merge pending.
 3. [ ] Boustrophedon/lawnmower coverage planning.
 4. [ ] DWA local obstacle avoidance.
 5. [ ] Battery-aware return-to-dock and mission resume.
