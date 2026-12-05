@@ -55,7 +55,8 @@ export default function AlgorithmBattle({guidedStep}:{guidedStep?:number} = {}) 
   useEffect(() => {
     if (!playing || !result) return;
     if (index >= result.frames.length - 1) {setPlaying(false);return;}
-    const timer = window.setTimeout(() => setIndex(i => i + 1), result.sample_interval_s*1000);
+    const lastFrame = result.frames.length - 1;
+    const timer = window.setTimeout(() => setIndex(i => Math.min(i + 1, lastFrame)), result.sample_interval_s*1000);
     return () => window.clearTimeout(timer);
   }, [playing, result, index]);
   async function run() {

@@ -123,3 +123,25 @@ test("default guided classroom advances real Python demonstrations without exter
   expect(external).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test("the packaged guided comparison keeps measured results across a retry and immediate advance", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.route("**/api/benchmark", route => route.fulfill({ status: 503 }), { times: 1 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open chapter overview" }).click();
+  await page.getByRole("dialog", { name: "Chapter overview" })
+    .getByRole("button", { name: /Algorithm Battle/ }).click();
+  const battle = page.getByRole("main", { name: "Algorithm Battle" });
+  const result = page.waitForResponse(r => r.url().endsWith("/api/benchmark") && r.ok());
+  await battle.getByRole("button", { name: "تلاش دوباره", exact: true }).click();
+  const measured = await (await result).json();
+  await expect(battle.getByLabel("Benchmark protocol")).toContainText("20 s budget");
+  const next = page.getByRole("button", { name: "بعدی", exact: true });
+  await next.click();
+  await next.click();
+  await expect(battle.getByLabel("Comparison clock")).toHaveText("20 / 20 s");
+  const snapshots = measured.frames.at(-1).snapshots;
+  const delta = snapshots[1].metrics.coverage_percent - snapshots[0].metrics.coverage_percent;
+  await expect(battle.getByLabel("Coverage difference")).toHaveText(delta.toFixed(2) + " pp");
+});
