@@ -81,3 +81,7 @@ Three new development views present sourced commercial examples, a real seeded P
 ## Canonical presentation order
 
 The 14 core chapters now follow the table above. The pipeline and full laboratory are explicitly optional appendix views (A1/A2). Next/Right/PageDown stop at Conclusion during the core presentation. The Overview provides direct chapter access and suggested speaker handoff (first four: 7 min; next five: 11 min; last five: 10 min, using supplied presenter order). This is planned timing, not a measured rehearsal or private presenter notes. The keyboard focus behavior from parallel PR #18 is preserved with updated regression coverage. Closing states real limitations rather than claiming universal controller superiority. Actual visual QA, presenter notes and offline rehearsal remain open.
+
+## Studio visual pass (development)
+
+Refine the procedural concept model with rounded shell geometry, component detailing and independent battery/bin separation. Furnished room visuals preserve Python obstacle footprints and actual sensor/coverage geometry. All cleaned cells render via instancing; 3D/top/2D camera controls preserve simulation state. WebGL fallback shows actual state rather than a static placeholder. Capture 1440x900 screenshots of exploded model and room in browser CI; inspect them rather than claim visual quality from green builds. GPU performance and projector acceptance are still open.

@@ -237,3 +237,32 @@ test("canonical storyboard, overview and conclusion separate optional appendix",
   await page.getByRole("button",{name:"Questions · Open live lab"}).click();
   await expect(page.locator(".connection-state")).toContainText("PYTHON ENGINE CONNECTED");
 });
+
+
+test("studio scene switches between 3D and measured 2D without resetting Python", async ({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/");
+  await expect(page.locator(".robot-reveal canvas")).toBeVisible();
+  await page.getByRole("button",{name:"Explode",exact:true}).click();
+  await expect(page.getByLabel("Assembly state")).toHaveText("Exploded");
+  await page.screenshot({path:testInfo.outputPath("studio-exploded.png"),animations:"disabled"});
+  await page.getByRole("navigation",{name:"Presentation chapters"}).getByRole("button",{name:"A* Search",exact:true}).click();
+  await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
+  await expect(page.locator(".lesson-scene canvas")).toBeVisible();
+  await page.getByRole("button",{name:"Step",exact:true}).click();
+  await expect(page.locator(".lesson-tick b")).toHaveText("1");
+  await page.screenshot({path:testInfo.outputPath("studio-room.png"),animations:"disabled"});
+  const views=page.getByRole("group",{name:"Room view"});
+  await views.getByRole("button",{name:"Top",exact:true}).click();
+  await expect(views.getByRole("button",{name:"Top",exact:true})).toHaveAttribute("aria-pressed","true");
+  await expect(page.locator(".lesson-scene canvas")).toBeVisible();
+  await views.getByRole("button",{name:"2D",exact:true}).click();
+  await expect(page.getByRole("img",{name:"Actual Python room state in two dimensions"})).toBeVisible();
+  await expect(page.locator(".lesson-tick b")).toHaveText("1");
+  await page.getByRole("button",{name:"Step",exact:true}).click();
+  await expect(page.locator(".lesson-tick b")).toHaveText("2");
+  await views.getByRole("button",{name:"3D",exact:true}).click();
+  await expect(page.locator(".lesson-scene canvas")).toBeVisible();
+  await expect(page.locator(".lesson-tick b")).toHaveText("2");
+});

@@ -1,4 +1,4 @@
-import { Component, useLayoutEffect, useRef, type ReactNode } from "react";
+import { Component, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { Object3D, type InstancedMesh } from "three";
 import { Grid, Line, OrbitControls, RoundedBox } from "@react-three/drei";
@@ -206,7 +206,7 @@ function RoomContent({ snapshot, selectedBeam }: { snapshot: SimulationSnapshot;
   );
 }
 
-function RoomFallback({snapshot,selectedBeam}: {snapshot:SimulationSnapshot;selectedBeam?:number}) {
+function RoomFallback({snapshot,selectedBeam,manual=false}: {snapshot:SimulationSnapshot;selectedBeam?:number;manual?:boolean}) {
   const w=snapshot.world,pose=snapshot.robot.pose,r=snapshot.coverage.resolution_m;
   const reading=selectedBeam===undefined?undefined:snapshot.sensors.range[selectedBeam];
   return <div className="room-fallback" aria-label="2D simulation fallback">
@@ -222,7 +222,7 @@ function RoomFallback({snapshot,selectedBeam}: {snapshot:SimulationSnapshot;sele
       <circle cx={pose.x} cy={pose.y} r={snapshot.robot.radius_m} fill="#eef0e9"/>
       <line x1={pose.x} y1={pose.y} x2={pose.x+Math.cos(pose.heading)*snapshot.robot.radius_m} y2={pose.y+Math.sin(pose.heading)*snapshot.robot.radius_m} stroke="#102722" strokeWidth={.04}/>
     </svg>
-    <small>2D fallback · actual Python state · WebGL unavailable</small>
+    <small>{manual ? "Plan view · actual Python state" : "2D fallback · actual Python state · WebGL unavailable"}</small>
   </div>;
 }
 
@@ -232,21 +232,44 @@ class RoomBoundary extends Component<{children:ReactNode;fallback:ReactNode},{fa
   render(){return this.state.failed?this.props.fallback:this.props.children;}
 }
 
+function ContextGuard({onLost}:{onLost:()=>void}) {
+  const gl=useThree(state=>state.gl);
+  useEffect(()=>{
+    const lost=(event:Event)=>{event.preventDefault();onLost();};
+    gl.domElement.addEventListener("webglcontextlost",lost);
+    return ()=>gl.domElement.removeEventListener("webglcontextlost",lost);
+  },[gl,onLost]);
+  return null;
+}
+
 export default function RoomScene({ snapshot, selectedBeam }: RoomSceneProps) {
+  const [view,setView]=useState<"orbit"|"top"|"plan">("orbit");
+  const [lost,setLost]=useState(false);
   if (!snapshot) {
     return <div className="scene-loading">Preparing the Python simulation…</div>;
   }
 
   const fallback=<RoomFallback snapshot={snapshot} selectedBeam={selectedBeam}/>;
-  return (
-    <RoomBoundary fallback={fallback}><Canvas fallback={fallback}
+  const w=snapshot.world;
+  const cameraPosition: [number,number,number] = view==="top"
+    ? [w.width_m/2,Math.max(w.width_m,w.height_m)*1.6,w.height_m/2+.001]
+    : [8.8,8.6,9.5];
+  return <div className="room-surface">
+    <div className="room-view-controls" role="group" aria-label="Room view">
+      {(["orbit","top","plan"] as const).map(mode=><button type="button" key={mode}
+        aria-pressed={mode===view && !lost || mode==="plan" && lost}
+        onClick={()=>{setLost(false);setView(mode);}}>{mode==="orbit"?"3D":mode==="top"?"Top":"2D"}</button>)}
+    </div>
+    {view==="plan" || lost ? <RoomFallback snapshot={snapshot} selectedBeam={selectedBeam} manual={!lost}/> :
+    <RoomBoundary key={view} fallback={fallback}><Canvas fallback={fallback}
       shadows
       frameloop="demand"
       dpr={[1, 1.5]}
-      camera={{ position: [8.8, 8.6, 9.5], fov: 42, near: 0.1, far: 80 }}
+      camera={{ position: cameraPosition, fov: 42, near: 0.1, far: 80 }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
     >
+      <ContextGuard onLost={()=>setLost(true)}/>
       <RoomContent snapshot={snapshot} selectedBeam={selectedBeam} />
-    </Canvas></RoomBoundary>
-  );
+    </Canvas></RoomBoundary>}
+  </div>;
 }
