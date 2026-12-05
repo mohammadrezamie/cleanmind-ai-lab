@@ -260,3 +260,7 @@ When trade-offs arise, prioritize:
 5. Additional features.
 
 A smaller, correct, polished experience is preferable to a large, unreliable one.
+
+## 15. Owner-approved presentation direction
+
+See [PRESENTATION_EXPERIENCE.md](PRESENTATION_EXPERIENCE.md) for the approved slide-first experience, 14-chapter storyboard and opening exploded-view animation. It refines the presentation requirements without changing the Python autonomy boundary or the final academic acceptance gates.

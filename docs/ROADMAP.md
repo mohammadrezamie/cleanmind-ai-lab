@@ -64,7 +64,7 @@ Recommended order:
 3. [x] Grid-based serpentine coverage of reachable known free cells — PR #8 merged, all checks passed. Not full cellular decomposition or unknown-space exploration.
 4. [ ] DWA local obstacle avoidance — standalone mode merged in PR #9; integrated global/local control pending.
 5. [ ] Battery-aware return-to-dock and mission resume.
-6. [ ] Deterministic moving-obstacle scenario — cart motion, sensor integration, metrics, UI and tests on feat/moving-obstacle-scenario; exact-head CI pending.
+6. [x] Deterministic moving-obstacle scenario — merged in PR #10; autonomous avoidance remains a separate verification gate.
 7. [ ] Source-linked teaching annotations and algorithm decision traces.
 
 For each algorithm:
@@ -80,7 +80,7 @@ For each algorithm:
 
 ## Phase 4 — Presentation experience
 
-- [ ] Chapter-based presentation navigation.
+- [ ] Chapter-based presentation navigation — initial four-view shell and animated 3D opening on feat/cinematic-presentation-opening; full 14-slide experience planned in PRESENTATION_EXPERIENCE.md.
 - [ ] Premium visual system and self-hosted fonts.
 - [ ] Synchronized line-by-line Python explanation.
 - [ ] Sensor callouts and compact inferred-map overlay.

@@ -1,0 +1,127 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Maximize, RotateCcw, Box, FlaskConical } from "lucide-react";
+import App from "./App";
+import RobotReveal, { parts, type PartId } from "./components/RobotReveal";
+import "./presentation.css";
+
+const chapters = ["Opening", "Robot anatomy", "Intelligence loop", "Live laboratory"];
+const total = chapters.length;
+const ease = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
+
+export function revealAt(seconds: number) {
+  if (seconds < 0.7) return 0;
+  if (seconds < 1.65) return ease((seconds - 0.7) / 0.95);
+  if (seconds < 3.3) return 1;
+  return 1 - ease((seconds - 3.3) / 1.5);
+}
+
+export default function Presentation() {
+  const [chapter, setChapter] = useState(() => new URLSearchParams(location.search).get("view") === "lab" ? 3 : 0);
+  const [reduced, setReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [progress, setProgress] = useState(0);
+  const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches && !new URLSearchParams(location.search).has("view"));
+  const [selected, setSelected] = useState<PartId>("lidar");
+  const [fullscreenError, setFullscreenError] = useState("");
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const change = () => { setReduced(query.matches); if (query.matches) { setPlaying(false); setProgress(0); } };
+    query.addEventListener("change", change);
+    return () => query.removeEventListener("change", change);
+  }, []);
+
+  useEffect(() => {
+    if (!playing || chapter !== 0 || reduced) return;
+    let elapsed = 0, last = 0, handle = 0;
+    setProgress(0);
+    const frame = (now: number) => {
+      if (last) elapsed += Math.min(0.05, (now - last) / 1000);
+      last = now;
+      setProgress(revealAt(elapsed));
+      if (elapsed < 4.8) handle = requestAnimationFrame(frame);
+      else { setProgress(0); setPlaying(false); }
+    };
+    handle = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(handle);
+  }, [playing, chapter, reduced]);
+
+  function go(next: number) {
+    const page = Math.max(0, Math.min(total - 1, next));
+    if (page === chapter) return;
+    setPlaying(false);
+    setChapter(page);
+    setProgress(page === 1 ? 1 : 0);
+  }
+
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.target instanceof HTMLElement && (event.target.isContentEditable || /INPUT|SELECT|TEXTAREA|BUTTON|A/.test(event.target.tagName))) return;
+      if (event.key === "ArrowRight" || event.key === "PageDown") { event.preventDefault(); go(chapter + 1); }
+      if (event.key === "ArrowLeft" || event.key === "PageUp") { event.preventDefault(); go(chapter - 1); }
+      if (event.key === "Home") { event.preventDefault(); go(0); }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [chapter]);
+
+  async function fullscreen() {
+    try {
+      setFullscreenError("");
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await root.current?.requestFullscreen();
+    } catch { setFullscreenError("Fullscreen unavailable in this browser. Use the browser's fullscreen control."); }
+  }
+
+  const part = parts.find(p => p.id === selected)!;
+  return <div className="presentation-root" ref={root}>
+    <header className="deck-header">
+      <button className="deck-brand" onClick={() => go(0)} aria-label="Return to opening"><Box size={21} /> CLEANMIND <span>AI LAB</span></button>
+      <span className="deck-course">ARTIFICIAL INTELLIGENCE & DIGITAL TRANSFORMATION</span>
+      <button className="deck-button" onClick={() => void fullscreen()} aria-label="Toggle fullscreen"><Maximize size={17} /> Fullscreen</button>
+    </header>
+    {fullscreenError && <p role="status" className="deck-notice">{fullscreenError}</p>}
+    {chapter === 0 || chapter === 1 ? <main className="deck-stage reveal-stage" aria-label={chapters[chapter]}>
+      <div className="reveal-copy">
+        <p className="deck-kicker">0{chapter + 1} / {chapter === 0 ? "THE INTELLIGENCE INSIDE" : "THE ROBOT ANATOMY"}</p>
+        <h1>{chapter === 0 ? <>Intelligence<br/>in <em>motion.</em></> : <>Inside the<br/><em>machine.</em></>}</h1>
+        <p dir="rtl" lang="fa" className="deck-fa">{chapter === 0 ? "هوش پنهان در یک جاروبرقی خودمختار" : "از سنسورها تا تصمیم‌گیری و حرکت"}</p>
+        {chapter === 0 ? <>
+          <p className="deck-lead">One robot. A world of decisions. Discover how sensing, planning and real Python algorithms turn motion into autonomy.</p>
+          <button className="deck-primary" onClick={() => go(1)}>Begin presentation <ArrowRight size={19}/></button>
+        </> : <>
+          <div className="part-list" aria-label="Robot components">{parts.map(p => <button key={p.id} aria-pressed={p.id === selected} onClick={() => { setSelected(p.id); setProgress(1); }}>
+            <i style={{ background: p.color }} />{p.name}
+          </button>)}</div>
+          <div className="part-description"><strong>{part.name}</strong><p dir="rtl" lang="fa">{part.fa}</p></div>
+        </>}
+        <p className="deck-small">Conceptual educational model · not a commercial teardown</p>
+      </div>
+      <div className="reveal-visual">
+        <span className="visual-index">CM / 01 <span>·</span> INTERACTIVE 3D</span>
+        <div className="robot-reveal" aria-label="Interactive three dimensional robot"><RobotReveal progress={progress} selected={chapter === 1 ? selected : null} /></div>
+        <div className="reveal-controls">
+          {chapter === 0 && <button className="deck-button" disabled={playing || reduced} onClick={() => setPlaying(true)}><RotateCcw size={16}/> Replay reveal</button>}
+          <button className="deck-button" onClick={() => { setPlaying(false); setProgress(1); }}>Explode</button>
+          <button className="deck-button" onClick={() => { setPlaying(false); setProgress(0); }}>Assemble</button>
+          <label className="reveal-range">Separation<input aria-label="Part separation" type="range" min="0" max="1" step="0.01" value={progress} onChange={event => { setPlaying(false); setProgress(Number(event.target.value)); }} /></label>
+          <output aria-label="Assembly state">{playing ? "Animating" : progress === 0 ? "Assembled" : progress === 1 ? "Exploded" : "Inspecting"}</output>
+        </div>
+      </div>
+    </main> : chapter === 2 ? <main className="deck-stage loop-stage">
+      <p className="deck-kicker">03 / AUTONOMY PIPELINE</p>
+      <h1>From <em>perception</em> to action.</h1>
+      <p className="deck-fa" dir="rtl" lang="fa">ربات با دریافت اطلاعات، ساخت نقشه و انتخاب مسیر تصمیم می‌گیرد.</p>
+      <div className="loop-diagram">{["Sense", "Map", "Plan", "Act"].map((item, index) => <div key={item}><span>0{index + 1}</span><strong>{item}</strong><p>{["Range observations", "Occupancy beliefs", "A* & coverage", "Motion commands"][index]}</p></div>)}</div>
+      <p className="deck-lead">The live laboratory shows separate, working Python demonstrations. A fully integrated autonomous mission remains under development.</p>
+      <button className="deck-primary" onClick={() => go(3)}><FlaskConical size={20}/> Open live laboratory <ArrowRight size={19}/></button>
+    </main> : <main className="deck-lab"><p className="deck-notice">Live Python laboratory · returning to a slide ends this lab session. Persistent chapter sessions are a later milestone.</p><App /></main>}
+    <footer className="deck-footer">
+      <button className="deck-button" disabled={chapter === 0} onClick={() => go(chapter - 1)}><ArrowLeft size={17}/> Previous</button>
+      <nav aria-label="Presentation chapters">{chapters.map((name, i) => <button key={name} title={name} aria-label={name} aria-current={chapter === i ? "step" : undefined} onClick={() => go(i)}>{String(i + 1).padStart(2, "0")}</button>)}</nav>
+      <span className="chapter-count">{chapter + 1} / {total}</span>
+      <button className="deck-button" disabled={chapter === total - 1} onClick={() => go(chapter + 1)}>Next <ArrowRight size={17}/></button>
+    </footer>
+  </div>;
+}

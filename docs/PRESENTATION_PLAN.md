@@ -106,3 +106,7 @@ The presentation should preserve simulation state when moving between chapters u
 - [ ] Metrics update from real simulation state.
 - [ ] The demo works with internet disconnected.
 - [ ] A short fallback recording or precomputed run is available if live execution fails.
+
+## Presentation-first refinement
+
+The owner approved the [14-slide storyboard and cinematic opening](PRESENTATION_EXPERIENCE.md). The opening is an exploded 3D vacuum that reassembles, not a static title slide. The storyboard is the refined timing guide; the rehearsal checklist above still applies.
