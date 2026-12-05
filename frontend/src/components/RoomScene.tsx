@@ -64,13 +64,13 @@ function Furniture({obstacle:o}:{obstacle:Obstacle}) {
   return <group position={[o.x+w/2,0,o.y+d/2]}>
     <mesh position={[0,.005,0]}><boxGeometry args={[w,.035,d]}/><meshBasicMaterial color={cart?"#e2a36a":"#607880"}/></mesh>
     {sofa||chair?<group>
-      <RoundedBox args={[w,.27,d]} radius={Math.min(.065,w/8,d/8)} smoothness={3} position={[0,.155,0]} castShadow receiveShadow><meshStandardMaterial color="#819a98" roughness={.94}/></RoundedBox>
-      <RoundedBox args={[w,.43,d*.23]} radius={.04} smoothness={3} position={[0,.40,-d*.385]} castShadow><meshStandardMaterial color="#617b79" roughness={.91}/></RoundedBox>
-      {[-1,1].map(side=><RoundedBox key={side} args={[w*.12,.31,d*.88]} radius={.04} smoothness={3} position={[side*w*.44,.34,0]} castShadow><meshStandardMaterial color="#688582" roughness={.95}/></RoundedBox>)}
-      {Array.from({length:sofa?3:1},(_,i)=><RoundedBox key={i} args={[w*.75/(sofa?3:1),.115,d*.66]} radius={.035} smoothness={3} position={[(i-((sofa?3:1)-1)/2)*w*.76/(sofa?3:1),.345,d*.055]} castShadow><meshStandardMaterial color="#a6b8af" roughness={.98}/></RoundedBox>)}
+      <RoundedBox args={[w,.27,d]} radius={Math.min(.065,w/8,d/8)} smoothness={3} position={[0,.155,0]} castShadow receiveShadow><meshStandardMaterial color="#9d8c79" roughness={.94}/></RoundedBox>
+      <RoundedBox args={[w,.43,d*.23]} radius={.04} smoothness={3} position={[0,.40,-d*.385]} castShadow><meshStandardMaterial color="#6c645d" roughness={.91}/></RoundedBox>
+      {[-1,1].map(side=><RoundedBox key={side} args={[w*.12,.31,d*.88]} radius={.04} smoothness={3} position={[side*w*.44,.34,0]} castShadow><meshStandardMaterial color="#817368" roughness={.95}/></RoundedBox>)}
+      {Array.from({length:sofa?3:1},(_,i)=><RoundedBox key={i} args={[w*.75/(sofa?3:1),.115,d*.66]} radius={.035} smoothness={3} position={[(i-((sofa?3:1)-1)/2)*w*.76/(sofa?3:1),.345,d*.055]} castShadow><meshStandardMaterial color="#c5b5a2" roughness={.98}/></RoundedBox>)}
     </group>:table?<group>
       {[-1,1].flatMap(x=>[-1,1].map(z=><mesh key={x+":"+z} position={[x*w*.40,.26,z*d*.40]} castShadow><boxGeometry args={[w*.08,.52,d*.08]}/><meshStandardMaterial color="#384a4b" roughness={.7}/></mesh>))}
-      <RoundedBox args={[w,.075,d]} radius={.025} smoothness={3} position={[0,.54,0]} castShadow receiveShadow><meshStandardMaterial color="#b09b7e" roughness={.77}/></RoundedBox>
+      <RoundedBox args={[w,.075,d]} radius={.025} smoothness={3} position={[0,.54,0]} castShadow receiveShadow><meshStandardMaterial color="#9d754e" roughness={.77}/></RoundedBox>
     </group>:<group>
       <RoundedBox args={[w,.36,d]} radius={Math.min(.04,w/8,d/8)} smoothness={3} position={[0,.20,0]} castShadow><meshStandardMaterial color={cart?"#b96837":"#607783"} roughness={.72}/></RoundedBox>
       <mesh position={[0,.39,0]}><boxGeometry args={[w*.88,.04,d*.88]}/><meshStandardMaterial color={cart?"#ffc482":"#8299a2"} roughness={.65}/></mesh>
@@ -110,39 +110,39 @@ function RoomContent({ snapshot, selectedBeam }: { snapshot: SimulationSnapshot;
   const pose = snapshot.robot.pose;
   return (
     <>
-      <color attach="background" args={["#080d13"]} />
+      <color attach="background" args={["#0b1220"]} />
       <hemisphereLight args={["#e5f1f1","#203039",1.45]} />
       <directionalLight position={[4,9,5]} color="#fff1d9" intensity={2.0} castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={7} shadow-camera-bottom={-7} shadow-normalBias={.025}/>
-      <directionalLight position={[-5,3,-4]} color="#8bbecb" intensity={.65}/>
+      <directionalLight position={[-5,3,-4]} color="#a9c5ff" intensity={.65}/>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[world.width_m / 2, -0.07, world.height_m / 2]} receiveShadow>
         <planeGeometry args={[world.width_m, world.height_m]} />
-        <meshStandardMaterial color="#253841" roughness={0.92} />
+        <meshStandardMaterial color="#857b69" roughness={0.92} />
       </mesh>
       <Grid
         position={[world.width_m / 2, -0.055, world.height_m / 2]}
         args={[world.width_m, world.height_m]}
         cellSize={resolution}
         sectionSize={1}
-        cellColor="#213444"
-        sectionColor="#365164"
+        cellColor="#756e62"
+        sectionColor="#a99b83"
         fadeDistance={12}
         infiniteGrid={false}
       />
       <mesh position={[world.width_m / 2, 0.17, 0]} castShadow>
         <boxGeometry args={[world.width_m, 0.48, 0.12]} />
-        <meshStandardMaterial color="#263746" />
+        <meshStandardMaterial color="#596678" />
       </mesh>
       <mesh position={[world.width_m / 2, 0.17, world.height_m]} castShadow>
         <boxGeometry args={[world.width_m, 0.48, 0.12]} />
-        <meshStandardMaterial color="#263746" />
+        <meshStandardMaterial color="#596678" />
       </mesh>
       <mesh position={[0, 0.17, world.height_m / 2]} castShadow>
         <boxGeometry args={[0.12, 0.48, world.height_m]} />
-        <meshStandardMaterial color="#263746" />
+        <meshStandardMaterial color="#596678" />
       </mesh>
       <mesh position={[world.width_m, 0.17, world.height_m / 2]} castShadow>
         <boxGeometry args={[0.12, 0.48, world.height_m]} />
-        <meshStandardMaterial color="#263746" />
+        <meshStandardMaterial color="#596678" />
       </mesh>
 
       {world.obstacles.map(obstacle=><Furniture key={obstacle.id} obstacle={obstacle}/>)}
@@ -211,7 +211,7 @@ function RoomFallback({snapshot,selectedBeam,manual=false}: {snapshot:Simulation
   const reading=selectedBeam===undefined?undefined:snapshot.sensors.range[selectedBeam];
   return <div className="room-fallback" aria-label="2D simulation fallback">
     <svg viewBox={`0 0 ${w.width_m} ${w.height_m}`} role="img" aria-label="Actual Python room state in two dimensions">
-      <rect width={w.width_m} height={w.height_m} fill="#243941"/>
+      <rect width={w.width_m} height={w.height_m} fill="#655d51"/>
       {snapshot.coverage.cleaned_cells.map(([x,y])=><rect key={x+":"+y} x={x*r} y={y*r} width={r} height={r} fill="#3ba68e" opacity={.45}/>)}
       {w.obstacles.map(o=><rect key={o.id} x={o.x} y={o.y} width={o.width} height={o.height} rx={.025} fill={o.id==="moving-cart"?"#d79459":"#819697"}/>)}
       <circle cx={w.dock.x} cy={w.dock.y} r={.17} fill="#8dd9ca" />

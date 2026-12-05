@@ -137,3 +137,7 @@ See [ALGORITHM_TOURNAMENT_AND_REFERENCES.md](ALGORITHM_TOURNAMENT_AND_REFERENCES
 ## Final interactive simulation clarification
 
 The approved assignment is design and simulation of a smart vacuum cleaner. [FINAL_LIVE_SIMULATION.md](FINAL_LIVE_SIMULATION.md) requires the full live simulation page after conclusion and immediately before bibliography, with manual selection/play/pause/step/reset and actual Python state. This supersedes previous references-before-closing order. Preserve the technical presenter role and planned 30-minute total. Additional Iranian-inspired environments, matched competitions and full visual quality remain open.
+
+## Visual identity checkpoint
+
+PR #33 merged with all five exact-head workflows green. New palette candidate follows docs/VISUAL_IDENTITY.md: navy, ivory, blue, warm amber, restrained chapter accents, independent data colors, larger hero and warmer furniture. Await exact-head CI and screenshots; not a full room redesign. PR #32 backend tournament passed all five on its earlier base; reconcile before merge.

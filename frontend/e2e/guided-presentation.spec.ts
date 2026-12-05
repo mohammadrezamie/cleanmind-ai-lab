@@ -198,3 +198,26 @@ test("final simulation selects real controllers and leaves directly for referenc
   await next(page).click();
   await expect(page.getByRole("main",{name:"References"})).toBeVisible();
 });
+
+test("classroom identity retains readable contrast and semantic color separation",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  const tokens=await page.locator(".presentation-root").evaluate(el=>{
+    const css=getComputedStyle(el);
+    return Object.fromEntries(["--cm-bg","--cm-text","--cm-muted","--cm-accent","--cm-on-accent","--cm-panel","--cm-warm-text"].map(key=>[key,css.getPropertyValue(key).trim()]));
+  });
+  const luminance=(hex:string)=>{const channels=hex.slice(1).match(/.{2}/g)!.map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*channels[0]+.7152*channels[1]+.0722*channels[2];};
+  const ratio=(a:string,b:string)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+  expect(ratio(tokens["--cm-text"],tokens["--cm-bg"])).toBeGreaterThanOrEqual(7);
+  expect(ratio(tokens["--cm-muted"],tokens["--cm-panel"])).toBeGreaterThanOrEqual(4.5);
+  expect(ratio(tokens["--cm-accent"],tokens["--cm-bg"])).toBeGreaterThanOrEqual(4.5);
+  expect(ratio(tokens["--cm-on-accent"],tokens["--cm-accent"])).toBeGreaterThanOrEqual(4.5);
+  expect(ratio(tokens["--cm-warm-text"],tokens["--cm-panel"])).toBeGreaterThanOrEqual(4.5);
+  await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-robot-rendered","true");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("palette-opening.png"),animations:"disabled"});
+  await next(page).click();
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("palette-agenda.png"),animations:"disabled"});
+});
