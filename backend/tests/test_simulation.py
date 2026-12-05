@@ -25,6 +25,13 @@ def test_reset_replays_the_same_trace() -> None:
     assert first_trace == second_trace
 
 
+def test_distance_metric_increases_when_robot_moves() -> None:
+    engine = SimulationEngine(seed=5)
+    engine.start()
+    snapshot = engine.step(0.1)
+    assert snapshot["metrics"]["distance_travelled_m"] > 0.0
+
+
 def test_pause_prevents_time_and_pose_from_advancing() -> None:
     engine = SimulationEngine(seed=1)
     engine.start()
