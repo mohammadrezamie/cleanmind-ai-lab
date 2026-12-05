@@ -14,7 +14,7 @@ Build a complete, testable vertical slice before expanding. Every milestone shou
 - [x] Define algorithm teaching scope.
 - [x] Define 25–30 minute presentation narrative.
 - [x] Define agent handoff contract.
-- [ ] Create a tracked implementation issue.
+- [x] Create tracked implementation issue: #1 — https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/1.
 - [ ] Confirm team names and instructor details before adding them to the UI.
 
 **Exit gate:** A new agent can start without asking the user to repeat the product vision.
