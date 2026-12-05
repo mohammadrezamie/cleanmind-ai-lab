@@ -55,17 +55,22 @@ export default function AlgorithmBattle({guidedStep}:{guidedStep?:number} = {}) 
   useEffect(() => {
     if (!playing || !result) return;
     if (index >= result.frames.length - 1) {setPlaying(false);return;}
-    const timer = window.setTimeout(() => setIndex(i => i + 1), result.sample_interval_s*1000);
+    const lastFrame = result.frames.length - 1;
+    const timer = window.setTimeout(() => setIndex(i => Math.min(i + 1, lastFrame)), result.sample_interval_s*1000);
     return () => window.clearTimeout(timer);
   }, [playing, result, index]);
   async function run() {
     if (request.current) return;
     const controller = new AbortController();
     request.current = controller;
-    setBusy(true);setError("");setPlaying(false);setResult(null);setIndex(0);
+    setBusy(true);setError("");setPlaying(false);
     try {
       const next = await runBenchmark({duration_s:duration,moving_cart:moving,initial_battery_percent:battery},controller.signal);
-      if (!controller.signal.aborted) setResult(next);
+      if (!controller.signal.aborted) {
+        setPlaying(false);
+        setIndex(0);
+        setResult(next);
+      }
     } catch (reason) {
       if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Benchmark failed");
     } finally {
@@ -97,8 +102,15 @@ export default function AlgorithmBattle({guidedStep}:{guidedStep?:number} = {}) 
       <button className="deck-primary" disabled={busy} onClick={()=>void run()}>{busy?"Running Python…":"Run comparison"}</button>
     </div>
     <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"نتایج ابتدا با گام زمانی ۰٫۱ ثانیه در Python محاسبه و سپس با نمونه‌های یک‌ثانیه‌ای بازپخش می‌شوند. این بازپخش است، نه اجرای زنده هم‌زمان دو موتور.":"بازپخش داده‌های واقعی Python با زمان مشترک."}/></p>
-    {busy && <p role="status">Computing measured trajectories in Python…</p>}
-    {error && <p role="alert">{error}</p>}
+    {busy && <p role="status" lang="fa" dir="rtl">در حال اجرای مقایسه…{result && " نتیجهٔ اجرای قبلی نمایش داده می‌شود."}</p>}
+    {error && <>
+      <p role="alert" lang="fa" dir="rtl">
+        {guidedStep === undefined ? <bdi lang="en" dir="ltr">{error}.</bdi> : "مقایسه انجام نشد."}
+        {result && " نتیجهٔ اجرای قبلی نمایش داده می‌شود."}
+      </p>
+      {guidedStep !== undefined && !result && <button type="button" className="deck-primary"
+        lang="fa" dir="rtl" onClick={() => void run()}>تلاش دوباره</button>}
+    </>}
     {result && frame && <>
       <p className="battle-protocol" aria-label="Benchmark protocol">Seed {result.seed} · {result.beam_count} beams · noise {result.noise_std_m} m · {result.scenario} · {result.initial_battery_percent}% initial · {result.duration_s} s budget</p>
       <div className="battle-grid"><RunPanel snapshot={frame.snapshots[0]} index={0} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2}/><RunPanel snapshot={frame.snapshots[1]} index={1} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2}/></div>
