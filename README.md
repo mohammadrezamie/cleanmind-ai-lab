@@ -15,50 +15,57 @@ This is not a static slide deck. The audience should watch real Python algorithm
 - **Local-first and reliable.** The demonstration must run on a laptop without internet access after dependencies are installed.
 - **Focused quality.** A small number of deeply explained, well-tested algorithms is better than a large collection of superficial demos.
 
+## Current experience
+
+The first end-to-end web simulator is implemented on branch feat/first-3d-web-simulator:
+- Python FastAPI service and WebSocket telemetry.
+- React + TypeScript + Three.js room with robot, obstacles, dock, and range rays.
+- Live telemetry and actual Python baseline source viewer.
+- Start, pause, single-step, and reset controls.
+- Playwright browser test and Windows one-command launcher.
+
+The advanced autonomy algorithms and final chapter-based presentation are not complete yet. The current robot behaviour is a simple reactive baseline, not A*, DWA, or a coverage planner.
+
 ## Planned experience
 
 - Cinematic, keyboard-operable presentation mode.
-- Detailed but uncluttered 3D room, robot, charging dock, furniture, and obstacles.
-- Live sensor visualization and a compact 2D occupancy/coverage overlay.
+- Live inferred occupancy map and coverage overlay.
 - Real Python source with synchronized line-by-line explanations.
-- Interactive scenarios and algorithm controls.
-- Live metrics: coverage, collisions, path length, energy, completion time, and docking status.
+- A* global path planning, DWA local avoidance, and systematic coverage planning.
+- Battery-aware return-to-dock and mission resume.
 - Research-backed comparison of selected real-world robotic vacuum designs and their sensor approaches.
 
-## Technology direction
+## Technology
 
-- **Frontend:** React, TypeScript, Vite, and Three.js through React Three Fiber.
-- **Python runtime:** FastAPI-based local service hosting the simulation and algorithm implementations.
-- **Simulation:** deterministic, step-based Python engine with a WebSocket telemetry stream.
-- **Code education:** source files served directly from the Python implementation; explanations are linked to source ranges.
-- **Testing:** pytest for Python, frontend production build, and Playwright browser end-to-end tests.
-
-These are initial architecture decisions. Any change must preserve the core contract: the algorithms shown to the audience are real Python code and are the algorithms driving the simulation.
+- Frontend: React, TypeScript, Vite, Three.js / React Three Fiber.
+- Python runtime: FastAPI local service hosting the simulation and algorithms.
+- Simulation: deterministic fixed-step Python engine with WebSocket telemetry.
+- Tests: pytest, Ruff, Vite production build, Playwright E2E, Windows launcher smoke test.
 
 ## Repository guide
 
 | Document | Purpose |
 | --- | --- |
 | [Project specification](docs/PROJECT_SPEC.md) | Product requirements, constraints, and acceptance criteria |
-| [Architecture](docs/ARCHITECTURE.md) | Runtime design, components, data flow, and proposed repository structure |
+| [Architecture](docs/ARCHITECTURE.md) | Runtime design, components, data flow, and proposed folders |
 | [Algorithms](docs/ALGORITHMS.md) | Algorithm scope, teaching goals, and implementation expectations |
 | [Presentation plan](docs/PRESENTATION_PLAN.md) | 25–30 minute story and three-person delivery plan |
 | [Roadmap](docs/ROADMAP.md) | Delivery phases and quality gates |
 | [Agent handoff](docs/AGENT_HANDOFF.md) | Current checkpoint and instructions for the next developer or agent |
 
-## Project status
+## Quick start on Windows
 
-**Phase 2 in progress — first end-to-end 3D web simulator.** The Python API, React/Three.js room, live sensor rays, telemetry, Python source panel, Playwright browser test, and Windows development launcher are implemented on the feat/first-3d-web-simulator branch. Advanced planning algorithms and the final slide-by-slide presentation are still future milestones.
-
-## Quick start
-
-On Windows, run the following from the repository root:
+From the repository root:
 
 ~~~powershell
 .\scripts\start-dev.ps1
 ~~~
 
-The first launch installs local dependencies and requires internet access. After setup, the simulation runs locally without a cloud AI service. Manual backend/frontend instructions are in [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md).
+First launch creates the Python environment and installs local dependencies, requiring internet access. After setup, the presentation runs locally without a cloud AI service. See [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md) for manual commands.
+
+## Phase 3 tracker
+
+The next algorithm milestone is tracked in [issue #4](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/4): occupancy-grid mapping, A*, DWA, systematic coverage, battery-aware docking, and a deterministic moving-obstacle scenario.
 
 ## Language policy
 
