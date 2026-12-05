@@ -75,3 +75,7 @@ This matrix specifies design/teaching outcomes, not claims that all targets are 
 ## Evidence and release procedure
 
 For each task, record slide/step, before and after screenshot or clip, expected behavior, test results on exact commit, limitations and next action in issue #30 and handoff. Store full guided screenshots at 1280x720 and 1920x1080, plus 1440x900 letterbox and normal-motion recordings of key transitions. Confirm meaningful content visibility, actual rendered meshes, source/telemetry, keyboard and reduced motion. Verify packed application starts with Python/Node absent from application PATH and external HTTP blocked; then rehearse on physical target with network disconnected. Include a clearly labeled deterministic fallback/recovery plan, checksum, unsigned status, license notices and final source revision. Do not mark the release complete until user reviews quality and final rehearsal passes. The spoken script is a separate final collaboration, not part of this software plan.
+
+## Expanded owner curriculum request
+
+The proposed 16-chapter, 30-minute revision and source-verified historical timeline, real-media candidates and future AI teaching contract are in [HISTORY_MEDIA_AND_FUTURE_AI.md](HISTORY_MEDIA_AND_FUTURE_AI.md). This extends the 14-chapter baseline and supersedes its proposed scope only after implementation and testing. Real media and the future chapter are not yet shipped.

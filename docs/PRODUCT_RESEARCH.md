@@ -14,3 +14,7 @@ Manufacturer descriptions are attributed, not independently benchmarked. Do not 
 ## Scientific reference
 
 H. Durrant-Whyte and T. Bailey, "Simultaneous localization and mapping: part I," IEEE Robotics & Automation Magazine, 13(2), June 2006, DOI [10.1109/MRA.2006.1638022](https://doi.org/10.1109/MRA.2006.1638022). The concept slide differentiates mapping with known pose, localization with known map, and joint SLAM. CleanMind receives exact simulator pose; it does not implement a pose estimator or SLAM. The posterior expressions are general conceptual formulations, not claims about the engine's exact probabilistic implementation.
+
+## Historical and future research extension
+
+See [HISTORY_MEDIA_AND_FUTURE_AI.md](HISTORY_MEDIA_AND_FUTURE_AI.md) for source-verified milestones, real-media license candidates and contemporary AI/robotics examples. No candidate file is bundled yet; manufacturer descriptions do not establish use of particular proprietary models.

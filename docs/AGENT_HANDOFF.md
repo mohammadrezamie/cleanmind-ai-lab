@@ -111,3 +111,7 @@ PR #28 merged at f416f496 after four exact-head workflows passed on 4e48c978. Al
 ## Current checkpoint — excellence roadmap
 
 PR #29 merged at 46cdbe6c after all five exact-head workflows passed on 2b32e93f, including Windows portable package artifact 15925407071. The owner requests a substantially more impressive, balanced, academically rigorous presentation, not merely a working ZIP. Follow docs/PRESENTATION_EXCELLENCE_ROADMAP.md and issue #30. Next is E1 all-step evidence audit, then scoped E2–E5 polish and scientific QA. Physical target-laptop rehearsal, full packed guided browser verification, owner approval, and spoken scenario remain open. No stable release claim.
+
+## Expanded owner request — history, real footage and future AI
+
+Source audit confirmed 14 current chapters, four product examples, conceptual 3D only, no commercial photos/video, no independent future-AI chapter. Proposed revised 16-chapter scope in docs/HISTORY_MEDIA_AND_FUTURE_AI.md with 30-minute timing, historical sources, media rights/attribution candidates and future architecture. Implement after roadmap approval/merge; update storyboard/tests, package media offline, verify playback and evidence. No footage download or new UI implementation claimed in this docs change.

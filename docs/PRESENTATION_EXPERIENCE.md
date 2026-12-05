@@ -101,3 +101,7 @@ The classroom route defaults to a fixed logical 1920×1080 canvas, scaled unifor
 ## Excellence roadmap
 
 The next implementation is governed by [PRESENTATION_EXCELLENCE_ROADMAP.md](PRESENTATION_EXCELLENCE_ROADMAP.md) and issue #30. It specifies proposed scoring weights, each chapter's visual/teaching target, motion and performance targets, reference basis and release gates. Preserve the existing guided controls and 14-chapter narrative while improving quality; do not add decorative complexity.
+
+## Proposed revised scope — history, real media and future AI
+
+See [HISTORY_MEDIA_AND_FUTURE_AI.md](HISTORY_MEDIA_AND_FUTURE_AI.md) for the proposed 16 core chapters, 30-minute timing and licensed real media candidates. Retain the current 14-slide baseline until the revised storyboard is implemented and tested. New chapter requirements: dedicated historical timeline and a future AI/embodied robotics chapter distinguishing verified commercial features, research, and conceptual architecture.
