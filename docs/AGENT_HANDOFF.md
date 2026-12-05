@@ -10,9 +10,9 @@
 
 ## Active work
 
-Issue [#55](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/55): owner requests clearer repository structure and significantly higher presentation quality. PR #56 merged at `5f333993` after Python, frontend, browser and Windows launcher checks passed on `0c8b679`. The Windows portable workflow did not trigger because its path filter excludes documentation-only edits. The next scoped candidate moves ten simulation feature notes to `docs/simulation/`, preserving their original Git blobs and updating current index/handoff links. Core contract paths, source, packaging and algorithms are unchanged. Candidate checks remain pending.
+Issue [#55](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/55): owner requests clearer repository structure and significantly higher presentation quality. PR #56 merged at `5f333993` after Python, frontend, browser and Windows launcher checks passed on `0c8b679`. The Windows portable workflow did not trigger because its path filter excludes documentation-only edits. PR #57 merged at `ea8b5c27` and #58 at `fc002b50`; four applicable checks passed on each exact PR head. Simulation, algorithm and research notes now have dedicated folders. Core contract paths remain unchanged.
 
-Next: verify the simulation-doc grouping, continue other document groups with reference audits, then decompose large frontend and simulation files in separate tested PRs. Review real 720p/1080p slide renders, prioritizing narrative clarity and scientific correctness, before adding visual complexity.
+Next: verify the scene decomposition candidate, then continue targeted source organization and real 720p/1080p slide review.
 
 ## Authority and release gates
 
@@ -28,6 +28,6 @@ No stable release claim. Known-pose occupancy mapping is not full SLAM. Virtual 
 
 [Archived handoff](history/AGENT_HANDOFF_2026-12-05.md) preserves earlier checkpoint details, including old branch names and candidate statuses. Treat it as chronology, never as current action instructions. Use the actual GitHub head and PR state before implementing.
 
-## Documentation grouping follow-up
+## Scene architecture follow-up
 
-A stacked candidate after PR #57 groups five teaching/experiment documents in `docs/algorithms/` and two research notes in `docs/research/`, updating relative links while preserving core contracts. Do not merge this follow-up until #57 and its own applicable checks are verified. No runtime files changed.
+Candidate extracts furniture meshes, local carpet texture and room architecture/finishes from RoomScene into `frontend/src/components/scene/`. The parent keeps camera, simulation overlays, fallback, canvas and controls. Geometry, material values, render markers, Python data and public props are unchanged. Candidate build, browser and packaging checks pending. Keep parallel autonomy changes independent.
