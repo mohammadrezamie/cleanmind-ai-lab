@@ -41,7 +41,7 @@ export default function Presentation() {
   const [chapter, setChapter] = useState(() => new URLSearchParams(location.search).get("view") === "lab" ? total - 1 : 0);
   const [reduced, setReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [progress, setProgress] = useState(0);
-  const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches && !new URLSearchParams(location.search).has("view"));
+  const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches && new URLSearchParams(location.search).get("view") !== "lab");
   const [selected, setSelected] = useState<PartId>("lidar");
   const [fullscreenError, setFullscreenError] = useState("");
   const root = useRef<HTMLDivElement>(null);
