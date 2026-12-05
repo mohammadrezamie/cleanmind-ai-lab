@@ -782,6 +782,7 @@ class SimulationEngine:
                 "battery_percent": round(self._battery_percent, 4),
             },
             "sensors": {
+                "range_config": asdict(self.config.sensor),
                 "range": [
                     {
                         "angle_rad": round(reading.angle, 6),

@@ -394,6 +394,6 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry }: RoomSce
       <RoomContent snapshot={snapshot} selectedBeam={selectedBeam} robotView={view==="robot"}/>
     </Canvas></RoomBoundary>}
     {view==="robot"&&!lost&&<div className="robot-pov-note" aria-label="Virtual camera notice">نمای مجازی ربات · بدون حسگر تصویر</div>}
-    {telemetry&&consoleOpen&&<SensorConsole snapshot={snapshot}/>}
+    {telemetry&&consoleOpen&&<SensorConsole snapshot={snapshot} selectedBeam={selectedBeam}/>}
   </div>;
 }

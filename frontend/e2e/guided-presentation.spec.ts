@@ -498,6 +498,10 @@ test("live console reflects Python measurements and robot POV follows the same s
   await expect(console.getByLabel("Sensor console tick")).toHaveText(String(state.tick));
   const valid=state.sensors.range.filter((r:{valid:boolean;distance_m:number})=>r.valid&&Number.isFinite(r.distance_m)&&r.distance_m>=0);
   await expect(console.getByLabel("Minimum measured range")).toHaveText(Math.min(...valid.map((r:{distance_m:number})=>r.distance_m)).toFixed(2)+" m");
+  const hits=valid.filter((r:{hit:boolean})=>r.hit);
+  await expect(console.getByLabel("Nearest obstacle hit")).toHaveText(hits.length?Math.min(...hits.map((r:{distance_m:number})=>r.distance_m)).toFixed(2)+" m":"—");
+  await expect(console.getByLabel("Range scan scale")).toHaveText(state.sensors.range_config.max_range_m.toFixed(1)+" m fixed");
+  await expect(console.getByLabel("Sensor configuration")).toContainText("σ "+state.sensors.range_config.noise_std_m.toFixed(3)+" m");
   await fit(page);
   await page.screenshot({path:testInfo.outputPath("guided-apartment-telemetry.png"),animations:"disabled"});
   await lab.getByLabel("Virtual robot view").click();
@@ -511,5 +515,32 @@ test("live console reflects Python measurements and robot POV follows the same s
   await lab.getByRole("button",{name:"3D",exact:true}).click();
   await expect(lab.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
   await expect(lab.getByLabel("Live simulation tick")).toHaveText(String(state.tick));
+  await fit(page);
+});
+
+
+test("perception console uses configured scale and selected Python beam",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await page.evaluate(()=>{Object.defineProperty(document.documentElement,"requestFullscreen",{value:()=>Promise.reject(new Error("denied")),configurable:true});});
+  await jump(page,/Perception/);
+  await page.getByRole("button",{name:"Toggle simulation fullscreen"}).click();
+  const sensor=page.getByRole("main",{name:"Perception experiment"});
+  await expect(sensor.getByLabel("Measured range reading")).toBeVisible();
+  await sensor.getByLabel("Toggle sensor console").click();
+  const console=sensor.getByLabel("Live sensor console",{exact:true});
+  await expect(console.getByLabel("Sensor beam counts")).toHaveText("180 / 180");
+  const response=page.waitForResponse(r=>r.url().endsWith("/api/perception")&&r.request().method()==="POST"&&r.request().postDataJSON().beam_count===90);
+  await sensor.getByLabel("Sensor beam count").selectOption("90");
+  const payload=await (await response).json();
+  await expect(console.getByLabel("Sensor beam counts")).toHaveText("90 / 90");
+  await expect(console.getByLabel("Range scan scale")).toHaveText(payload.max_range_m.toFixed(1)+" m fixed");
+  await sensor.getByLabel("Selected sensor beam").fill("15");
+  const reading=payload.snapshot.sensors.range[15];
+  await expect(console.getByLabel("Selected raw beam")).toHaveText("#15 · "+(reading.angle_rad*180/Math.PI).toFixed(1)+"° · "+reading.distance_m.toFixed(3)+" m · "+(reading.hit?"HIT":"NO HIT"));
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-calibrated-perception-console.png"),animations:"disabled"});
+  await page.keyboard.press("Escape");
   await fit(page);
 });
