@@ -98,7 +98,7 @@ const auditChapters=[
   ["Occupancy Grid Mapping",5],["Localization and SLAM",3],["Reactive Navigation",5],
   ["Coverage Path Planning",5],["A* Search",5],["Dynamic Window Approach",6],
   ["Battery-Aware Mission Planning",6],["Integrated Autonomous Mission",5],
-  ["Algorithm evolution",1],["Algorithm Battle",3],["Future of embodied AI",3],["Conclusion",1],["Final live simulation",1],["References",3]
+  ["Algorithm evolution",1],["Route planning tournament",4],["Algorithm Battle",3],["Future of embodied AI",3],["Conclusion",1],["Final live simulation",1],["References",3]
 ] as const;
 for(const [name,count] of auditChapters){
   test("guided fit across all steps: "+name,async({page},testInfo)=>{
@@ -117,6 +117,7 @@ for(const [name,count] of auditChapters){
     for(let n=0;n<count;n++){
       await expect(page.getByLabel("Slide step")).toHaveText((n+1)+" / "+count);
       if(name==="Perception")await expect(page.getByLabel("Measured range reading")).toBeVisible();
+      if(name==="Route planning tournament")await expect(page.getByRole("main",{name}).getByRole("status")).toHaveText("PYTHON RESULTS READY");
       if(name==="Algorithm Battle"&&n===2){
         await expect(page.getByRole("img",{name:"Measured coverage over comparison time"})).toBeVisible();
         await expect(page.getByLabel("Comparison clock")).toHaveText("20 / 20 s");
@@ -248,4 +249,29 @@ test("Iranian living room renders actual Python furniture and a traversable carp
   await page.screenshot({path:testInfo.outputPath("guided-iranian-home.png"),animations:"disabled"});
   await next(page).click();
   await expect(page.getByRole("main",{name:"References"})).toBeVisible();
+});
+
+test("route tournament replays actual Python expansions and handles blocked goal",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  const response=page.waitForResponse(r=>r.url().endsWith("/api/route-comparison")&&r.request().method()==="POST");
+  await jump(page,/Route planning tournament/);
+  const data=await (await response).json();
+  const arena=page.getByRole("main",{name:"Route planning tournament"});
+  await expect(arena.getByRole("status")).toHaveText("PYTHON RESULTS READY");
+  await expect(arena.getByRole("img")).toHaveCount(2);
+  await next(page).click();
+  await expect.poll(async()=>Number(await arena.getByLabel("Expanded nodes").first().textContent())).toBeGreaterThan(0);
+  await next(page).click();
+  for(let i=0;i<2;i++){
+    await expect(arena.getByLabel("Expanded nodes").nth(i)).toHaveText(String(data.results[i].expanded_count));
+    await expect(arena.getByLabel("Route cost").nth(i)).toHaveText(String(data.results[i].cost));
+  }
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-route-tournament.png"),animations:"disabled"});
+  await next(page).click();
+  await expect(arena.getByLabel("Comparison conclusion")).toContainText("هر دو روش نبود مسیر را تشخیص دادند");
+  await expect(arena.getByLabel("Computed route")).toHaveCount(0);
+  await fit(page);
 });

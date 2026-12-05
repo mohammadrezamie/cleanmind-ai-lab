@@ -59,3 +59,7 @@ Read [docs/PRESENTATION_EXCELLENCE_ROADMAP.md](docs/PRESENTATION_EXCELLENCE_ROAD
 ## Final interactive simulation clarification
 
 The approved assignment is design and simulation of a smart vacuum cleaner. [FINAL_LIVE_SIMULATION.md](docs/FINAL_LIVE_SIMULATION.md) requires the full live simulation page after conclusion and immediately before bibliography, with manual selection/play/pause/step/reset and actual Python state. This supersedes previous references-before-closing order. Preserve the technical presenter role and planned 30-minute total. Additional Iranian-inspired environments, matched competitions and full visual quality remain open.
+
+## Technology-neutral project policy (owner clarification)
+
+[docs/TECHNOLOGY_POLICY.md](docs/TECHNOLOGY_POLICY.md) is authoritative: only the robot intelligence, actual algorithms and movement controller are required to be Python. All other technologies, reusable code and assets are permitted subject to license, provenance, offline reliability, maintainability and scientific consistency. Avoid forced technology migrations or artificial visual-only motion. Use real Python state and source, not a second fake implementation. Preserve the final lab before references and fixed RTL slides/LTR code.
