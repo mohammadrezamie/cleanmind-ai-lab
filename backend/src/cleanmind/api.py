@@ -47,7 +47,8 @@ class CommandRequest(BaseModel):
     """A supported command sent to one simulation session."""
 
     command: Literal[
-        "start", "resume", "pause", "reset", "single_step", "navigate", "baseline", "coverage", "dwa"
+        "start", "resume", "pause", "reset", "single_step", "navigate", "baseline",
+        "coverage", "dwa", "moving_room", "static_room"
     ]
     target: tuple[int, int] | None = None
     seed: int | None = None
@@ -79,6 +80,11 @@ def scenarios() -> list[dict[str, str]]:
             "id": "baseline-room",
             "title": "Baseline furnished room",
             "description": "A compact room with a sofa, table, chair, and charging dock.",
+        },
+        {
+            "id": "moving-room",
+            "title": "Moving cart challenge",
+            "description": "The same room with a deterministic moving cart and explicit yield guard.",
         }
     ]
 

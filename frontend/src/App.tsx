@@ -149,7 +149,7 @@ export default function App() {
 
           <div className="scene-frame">
             <div className="scene-toolbar">
-              <span><span className="toolbar-square" /> BASELINE ROOM / 8.0 × 6.0 M</span>
+              <span><span className="toolbar-square" /> {snapshot?.scenario === "moving-room" ? "MOVING CART CHALLENGE" : "BASELINE ROOM"} / 8.0 × 6.0 M</span>
               <span>ORBIT · ZOOM · INSPECT</span>
             </div>
             <RoomScene snapshot={snapshot} />
@@ -163,6 +163,12 @@ export default function App() {
 
           <div className="control-bar">
             <div className="transport-controls">
+              <select aria-label="Simulation scenario" value={snapshot?.scenario ?? "baseline-room"} disabled={!snapshot || busy || !connected}
+                onChange={event => void command(event.target.value === "moving-room" ? "moving_room" : "static_room")}
+                style={{ background: "#121e29", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 6, padding: 8 }}>
+                <option value="baseline-room">Static room</option>
+                <option value="moving-room">Moving cart</option>
+              </select>
               <button
                 className="control-button primary"
                 onClick={() => void command(snapshot?.running ? "pause" : "start")}
@@ -186,6 +192,7 @@ export default function App() {
             </div>
           </div>
 
+          {snapshot?.scenario === "moving-room" && <div className="inspector-card" aria-label="Moving obstacle metrics" style={{marginTop: 12}}><h3>Dynamic environment</h3><p>Cart time: {snapshot.dynamic_environment.cart_time_s.toFixed(1)} s · Cart yields: {snapshot.dynamic_environment.cart_yields} · Robot collision guards: {snapshot.dynamic_environment.robot_guard_events}</p><p className="algorithm-description">The cart follows a deterministic crossing path. Its simulator-only yield guard is counted separately; a yield is not evidence that the robot avoided the obstacle autonomously.</p></div>}
           {error ? <div className="error-banner"><CircleHelp size={15} /> {error}</div> : null}
 
           <div className="metrics-grid">

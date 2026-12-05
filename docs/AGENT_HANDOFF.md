@@ -10,7 +10,8 @@ Read [PROJECT_SPEC.md](PROJECT_SPEC.md), [ARCHITECTURE.md](ARCHITECTURE.md), [AL
 - Phase 3A merged via PR #6 at cb5dd2814729f0346cff95e757285a37f67df64d; all four CI workflows passed on the PR head.
 - Phase 3B merged via PR #7 at d557da6dac8b8297aee0dea1e04f6ece3017d9ae. All four checks on 9fdcb0b4 passed (Python 47483614102, browser 47483614103, frontend 47483614020, Windows 47483614044). A flaky pause assertion exposed transport ordering; API snapshots now carry monotonic sequence numbers, commands are serialized on the local event loop, and a single WebSocket drives each session.
 - Phase 3C merged via PR #8 at ce6cb81bb135726c9bf7c218f3dd762125ec2e65. All four exact-head workflows on dfec250b passed: Python 47483853920, frontend 47483853884, browser 47483853911, Windows 47483853812 (51 Python tests).
-- Active branch: feat/dwa-local-planner. Python core commit 61dc3671b0695564d7677fa64c75b9ecdd0ec01f. Check exact-head CI before merge.
+- Phase 3D merged via PR #9 at 78b17d58d34988351d26b73f3460f9b8b38b9091. Exact-head Python 47484331709 (56 tests), frontend 47484331828, Windows 47484331727 and browser 47484331771 passed.
+- Active branch: feat/moving-obstacle-scenario. Core commit cbb20e4ca52cb02f4e5aeb80d4e5b88b489cd9c6 adds a deterministic cart crossing the room. The moving cart is sensed by the normal ray caster and displayed using Python state. Simulator-only cart yields and robot collision guards are counted separately. Static floor coverage denominator is preserved, and temporarily occupied floor is not marked cleaned. Check exact-head CI.
 - Phase 3C Python implementation: efd42adf4282a55b1fde51fe68086a7dc140d76c. Adds reachable-component flood-fill and serpentine scheduling of unswept centres, Python A* route execution, estimated swept footprint, automatic map-change replanning, UI and source endpoint. Merged and verified.
 - Phase 3B implementation: 4d08858e6332cb85608f5c207ddd942d5bc1ab1d (Python control), 340a3084af6f9059cdb46d393605c0d4f1597f63 (browser, API tests). Python CI run 47483326289: 46 tests passed, Ruff, compile and smoke checks passed. Subsequent exact-head CI passed after transport ordering fix.
 - Phase 3A implementation commits: 8baa50d8a4f66f00168fa848bdc4d95817a6bf3a (core), 2d861cd9f6319f31ba4f8a1c6e1f8d5f37ff4bb2 (API and browser).
@@ -26,9 +27,9 @@ Mapping, A* and systematic known-space coverage are merged. Phase 3D adds a sepa
 
 ## Next actions
 
-1. Inspect exact-head CI for feat/dwa-local-planner; fix actual failures, merge only when green.
+1. Inspect exact-head CI for feat/moving-obstacle-scenario; fix actual failures, merge only when green.
 2. Validate deterministic coverage on static layouts and design a fair baseline comparison. Add frontier exploration later if needed; current mode stops when reachable known safe centres are exhausted.
-3. Add deterministic moving obstacles, validate DWA against them, and integrate local avoidance with A*/coverage; then battery-aware docking and resume. Preserve the baseline for fair comparisons.
+3. Verify moving-cart DWA behavior and distinguish simulator guard intervention from autonomous avoidance; integrate local avoidance with A*/coverage; then battery-aware docking and resume. Preserve the baseline for fair comparisons.
 4. Add synchronized source annotations, bilingual presentation chapters, sourced real-world research and rehearsal/fallback packaging per the roadmap.
 
 ## Language boundary — explicit owner clarification

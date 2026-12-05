@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import math
 import random
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from typing import Any
 
 from cleanmind.coverage import choose_coverage_target, swept_at_pose
 from cleanmind.dwa import dynamic_window, scan_points
-from cleanmind.geometry import point_in_rect, pose_collides
+from cleanmind.dynamic_world import moving_obstacle, swept_obstacle
+from cleanmind.geometry import circle_intersects_rect, point_in_rect, pose_collides
 from cleanmind.mapping import OccupancyGrid
 from cleanmind.models import Pose, RangeReading, World
 from cleanmind.motion import integrate
@@ -37,6 +38,7 @@ class SimulationConfig:
     max_linear_speed_mps: float = 0.25
     max_angular_speed_rps: float = 1.2
     sensor: RangeSensorConfig = field(default_factory=RangeSensorConfig)
+    moving_cart: bool = False
 
     def __post_init__(self) -> None:
         numeric_values = (
@@ -102,6 +104,9 @@ class SimulationEngine:
         self._angular_velocity = 0.0
         self._battery_percent = self.config.initial_battery_percent
         self._elapsed_time_s = 0.0
+        self._cart_time = 0.0
+        self._cart_yields = 0
+        self._dynamic_guard_events = 0
         self._distance_travelled_m = 0.0
         self._energy_used_percent = 0.0
         self._blocked_motion_events = 0
@@ -125,7 +130,7 @@ class SimulationEngine:
         self._cleanable_cells = self._build_cleanable_cells()
         self._cleaned_cells: set[tuple[int, int]] = set()
         self._mark_cleaned_area()
-        self._latest_readings = self._sensor.scan(self._pose, self.config.world, self._rng)
+        self._latest_readings = self._sensor.scan(self._pose, self._current_world(), self._rng)
         self._occupancy = OccupancyGrid(
             self.config.world.width, self.config.world.height, self.config.grid_resolution_m
         )
@@ -157,6 +162,10 @@ class SimulationEngine:
             self.pause()
         elif command == "reset":
             return self.reset(seed=payload.get("seed", self.seed))
+        elif command in ("moving_room", "static_room"):
+            self.config = replace(create_baseline_config(), sensor=self.config.sensor,
+                                  moving_cart=command == "moving_room")
+            return self.reset()
         elif command == "navigate":
             self.plan_navigation(payload.get("target"))
         elif command == "dwa":
@@ -194,7 +203,7 @@ class SimulationEngine:
         if not self._running:
             return self.snapshot()
         self._events = []
-        self._latest_readings = self._sensor.scan(self._pose, self.config.world, self._rng)
+        self._latest_readings = self._sensor.scan(self._pose, self._current_world(), self._rng)
         if self._local_goal is not None:
             linear, angular = self._local_command(dt_s)
             obstacle_ahead = False
@@ -208,13 +217,18 @@ class SimulationEngine:
 
         previous_pose = self._pose
         candidate = self._integrate(previous_pose, linear, angular, dt_s)
+        world = self._advance_cart(dt_s, candidate)
         if pose_collides(
             candidate.x,
             candidate.y,
             self.config.robot_radius_m,
-            self.config.world,
+            world,
         ):
             self._blocked_motion_events += 1
+            if self.config.moving_cart and not pose_collides(
+                candidate.x, candidate.y, self.config.robot_radius_m, self.config.world
+            ):
+                self._dynamic_guard_events += 1
             self._linear_velocity = 0.0
             self._angular_velocity = min(
                 self.config.max_angular_speed_rps,
@@ -252,9 +266,36 @@ class SimulationEngine:
         self._tick += 1
         self._mark_cleaned_area()
         self._record_sweep()
-        self._latest_readings = self._sensor.scan(self._pose, self.config.world, self._rng)
+        self._latest_readings = self._sensor.scan(self._pose, self._current_world(), self._rng)
         self._occupancy.update_scan(self._pose, self._latest_readings)
         return self.snapshot()
+
+    def _current_world(self) -> World:
+        world = self.config.world
+        if not self.config.moving_cart:
+            return world
+        return replace(world, obstacles=world.obstacles + (moving_obstacle(self._cart_time),))
+
+    def _advance_cart(self, dt: float, candidate: Pose) -> World:
+        """Advance the cart or yield; return conservative collision-test geometry.
+
+        This explicit simulator-only yield prevents the cart from driving into
+        the robot. It is counted independently and is not controller success.
+        """
+        world = self.config.world
+        if not self.config.moving_cart:
+            return world
+        before = moving_obstacle(self._cart_time)
+        after = moving_obstacle(self._cart_time + dt)
+        swept = swept_obstacle(before, after)
+        radius = self.config.robot_radius_m
+        if any(circle_intersects_rect(pose.x, pose.y, radius, swept)
+               for pose in (self._pose, candidate)):
+            self._cart_yields += 1
+            self._add_event("cart_yielded", {"reason": "simulator_overlap_guard"})
+            return self._current_world()
+        self._cart_time += dt
+        return replace(world, obstacles=world.obstacles + (swept,))
 
     def plan_navigation(self, target: tuple[int, int] | None) -> None:
         """Plan a cardinal route from the inferred map; do not move until Start."""
@@ -456,11 +497,14 @@ class SimulationEngine:
     def _mark_cleaned_area(self) -> None:
         resolution = self.config.grid_resolution_m
         radius = self.config.cleaning_radius_m
+        cart = moving_obstacle(self._cart_time) if self.config.moving_cart else None
         for column, row in self._cleanable_cells:
             if (column, row) in self._cleaned_cells:
                 continue
             x = (column + 0.5) * resolution
             y = (row + 0.5) * resolution
+            if cart is not None and point_in_rect(x, y, cart):
+                continue
             if math.hypot(x - self._pose.x, y - self._pose.y) <= radius:
                 self._cleaned_cells.add((column, row))
 
@@ -478,9 +522,15 @@ class SimulationEngine:
     def snapshot(self) -> dict[str, Any]:
         """Return a JSON-serializable snapshot of the current simulation state."""
 
-        world = self.config.world
+        world = self._current_world()
         resolution = self.config.grid_resolution_m
         return {
+            "scenario": "moving-room" if self.config.moving_cart else "baseline-room",
+            "dynamic_environment": {
+                "cart_time_s": round(self._cart_time, 4),
+                "cart_yields": self._cart_yields,
+                "robot_guard_events": self._dynamic_guard_events,
+            },
             "tick": self._tick,
             "simulation_time_s": round(self._elapsed_time_s, 4),
             "running": self._running,
