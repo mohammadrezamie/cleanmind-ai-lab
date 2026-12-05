@@ -46,6 +46,7 @@ function Furniture({obstacle:o}:{obstacle:Obstacle}) {
   const cart=o.id==="moving-cart", sofa=o.id.toLowerCase().includes("sofa"),
     table=o.id.toLowerCase().includes("table"), chair=o.id.toLowerCase().includes("chair");
   const dining=o.id==="dining-table", tv=o.id==="tv-console";
+  const pillows=o.id==="bed-main"?2:1;
   return <group position={[o.x+w/2,0,o.y+d/2]}>
     <mesh position={[0,.005,0]}><boxGeometry args={[w,.035,d]}/><meshBasicMaterial color={cart?"#e2a36a":"#607880"}/></mesh>
     {o.id==="bath-shower"?<group>
@@ -64,7 +65,7 @@ function Furniture({obstacle:o}:{obstacle:Obstacle}) {
       <RoundedBox args={[w,.23,d]} radius={.045} smoothness={3} position={[0,.135,0]} castShadow receiveShadow><meshStandardMaterial color="#655447" roughness={.75}/></RoundedBox>
       <RoundedBox args={[w*.96,.20,d*.91]} radius={.055} smoothness={3} position={[0,.34,d*.025]} castShadow receiveShadow><meshStandardMaterial color="#ded9cc" roughness={.98}/></RoundedBox>
       <RoundedBox args={[w,.65,.10]} radius={.035} smoothness={3} position={[0,.36,-d*.5+.05]} castShadow><meshStandardMaterial color="#94785f" roughness={.86}/></RoundedBox>
-      {Array.from({length:o.id==="bed-main"?2:1},(_,i,all)=><RoundedBox key={i} args={[w*.86/all.length,.115,d*.22]} radius={.045} smoothness={4} position={[(i-(all.length-1)/2)*w*.45,.49,-d*.26]} castShadow><meshStandardMaterial color="#ece5d7" roughness={.96}/></RoundedBox>)}
+      {Array.from({length:pillows},(_,i)=><RoundedBox key={i} args={[w*.86/pillows,.115,d*.22]} radius={.045} smoothness={4} position={[(i-(pillows-1)/2)*w*.45,.49,-d*.26]} castShadow><meshStandardMaterial color="#ece5d7" roughness={.96}/></RoundedBox>)}
       <RoundedBox args={[w*.95,.095,d*.60]} radius={.035} smoothness={3} position={[0,.48,d*.155]} castShadow><meshStandardMaterial color={o.id==="bed-main"?"#637e83":"#b58d72"} roughness={.98}/></RoundedBox>
       <RoundedBox args={[w*.95,.035,d*.11]} radius={.012} smoothness={2} position={[0,.542,-d*.085]}><meshStandardMaterial color="#d4c6ad" roughness={.95}/></RoundedBox>
       {[-1,0,1].map(i=><mesh key={i} position={[w*.26*i,.53,d*.19]}><boxGeometry args={[.012,.006,d*.43]}/><meshStandardMaterial color="#f0e2c9" transparent opacity={.35}/></mesh>)}
