@@ -26,6 +26,10 @@ Tests are authored but must be verified on the exact branch head. Do not mark th
 3. Add systematic coverage, DWA, deterministic moving obstacles, battery-aware docking and resume; preserve the baseline for fair comparisons.
 4. Add synchronized source annotations, bilingual presentation chapters, sourced real-world research and rehearsal/fallback packaging per the roadmap.
 
+## Language boundary — explicit owner clarification
+
+Only the robot's code and its intelligence algorithms are required to be Python. All other aspects of the presentation are deliberately technology-agnostic: use whatever languages, libraries, 3D engines, animation systems, design tools, or packaging methods best serve the classroom experience. React/TypeScript/Three.js are current choices, not mandatory constraints. Do not move robot intelligence into a rendering layer or show illustrative code in place of the real Python implementation. Preserve the 25–30 minute presentation, local reliability, excellent typography, and quality-over-quantity priorities.
+
 ## Known limitations and quality gates
 
 Only reactive baseline movement is currently implemented. Phase 2 has a single room; the Windows launcher smoke test is not a disconnected-network rehearsal. Session lifetime and multiple WebSocket subscribers need hardening. The map uses simple point-ray measurements and known pose; the inferred grid is not a safety-certified representation. No final presentation release exists.

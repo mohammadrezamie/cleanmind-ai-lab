@@ -8,7 +8,7 @@ This is not a static slide deck. The audience should watch real Python algorithm
 
 ## Product principles
 
-- **Python is the source of truth for autonomy.** The algorithms shown in the code viewer must be the same Python implementations that control the simulator.
+- **Python is the source of truth for autonomy.** Only the robot's code and intelligence algorithms are required to be Python. The algorithms shown in the code viewer must be the same Python implementations that control the simulator. All other application and presentation technology is unrestricted; choose it for the highest quality and classroom reliability.
 - **Visible cause and effect.** Algorithm execution, robot motion, sensor readings, maps, and metrics must remain connected.
 - **Classical AI, not an API wrapper.** The project uses implemented search, planning, probabilistic estimation, and autonomous decision-making. It does not depend on an LLM, hosted AI API, or cloud agent.
 - **Presentation-first.** A polished 25–30 minute classroom experience is the primary deliverable.
