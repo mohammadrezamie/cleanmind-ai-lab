@@ -90,3 +90,7 @@ The [owner-approved experience and storyboard](docs/PRESENTATION_EXPERIENCE.md) 
 ### Classroom presentation sequence
 
 The development storyboard has 14 core chapters (28 minutes planned) and two optional appendix views. The chapter overview groups slides by proposed presenter assignment; /?view=lab still opens the full lab. The conclusion marks the end of the core presentation. Projector and offline rehearsal remain release gates.
+
+## Prepared classroom launch (development)
+
+On Windows, run `scripts/prepare-classroom.ps1` once online to install dependencies and build the frontend. Then run `scripts/start-classroom.ps1` on the same laptop. The prepared launcher serves local static assets and the same Python API/WebSocket on a single loopback port; no npm, Vite, pip install, or CDN at launch. This is a prepared source-tree runtime, not a standalone installer. Repeat preparation after code changes. A disconnected physical-laptop rehearsal remains necessary; CI disables package indexes but does not disconnect the network.

@@ -25,7 +25,7 @@ function Vacuum({ progress, selected }: RevealProps) {
   return (
     <group rotation={[0, -0.22, 0]}>
       <Layer y={0.88} offset={2.25} progress={progress}>
-        <mesh castShadow>
+        <mesh castShadow onAfterRender={renderer=>{renderer.domElement.dataset.robotRendered="true";}}>
           <cylinderGeometry args={[0.38, 0.38, 0.22, 64]} />
           <meshStandardMaterial color={accent("lidar", "#273b42")} metalness={0.65} roughness={0.27} />
         </mesh>
@@ -113,10 +113,10 @@ class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-export default function RobotReveal(props: RevealProps) {
+export default function RobotReveal(props: RevealProps & { guided?: boolean }) {
   const fallback = <FlatFallback {...props} />;
   return <SceneBoundary fallback={fallback}>
-    <Canvas fallback={fallback} camera={{ position: [6.8, 4.0, 8.5], fov: 36, near: 0.1, far: 60 }}
+    <Canvas fallback={fallback} camera={{ position: [6.8, 4.0, 8.5], fov: props.guided ? 23 : 31, near: 0.1, far: 60 }}
       dpr={[1, 1.5]} frameloop="demand" gl={{ antialias: true, powerPreference: "high-performance" }}>
       <hemisphereLight args={["#d7e8ef","#28393d",1.3]} />
       <directionalLight position={[4, 7, 3]} color="#fff4e0" intensity={2.3} />

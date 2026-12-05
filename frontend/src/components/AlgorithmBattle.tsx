@@ -1,3 +1,4 @@
+import PersianText from "./PersianText";
 import { useEffect, useRef, useState } from "react";
 import RoomScene from "./RoomScene";
 import { runBenchmark } from "../api";
@@ -19,11 +20,11 @@ function CoverageChart({ result, index }: { result: BenchmarkResult; index: numb
   </svg>;
 }
 
-function RunPanel({ snapshot, index }: { snapshot: SimulationSnapshot; index: 0 | 1 }) {
+function RunPanel({ snapshot, index, resultsOnly = false, guidedReplay = false }: { snapshot: SimulationSnapshot; index: 0 | 1; resultsOnly?: boolean; guidedReplay?: boolean }) {
   const m = snapshot.metrics;
   return <section className="battle-run" aria-label={names[index]}>
     <header><h2 style={{color:colors[index]}}>{names[index]}</h2><span>{snapshot.running ? "Active" : "Stopped"}</span></header>
-    <div className="battle-scene"><RoomScene snapshot={snapshot}/></div>
+    {!resultsOnly && <div className="battle-scene"><RoomScene snapshot={snapshot}/></div>}
     <div className="battle-coverage"><span>Coverage</span><strong>{m.coverage_percent.toFixed(2)}%</strong></div>
     <div className="battle-track"><i style={{width:m.coverage_percent+"%",background:colors[index]}}/></div>
     <dl className="battle-metrics">
@@ -32,15 +33,15 @@ function RunPanel({ snapshot, index }: { snapshot: SimulationSnapshot; index: 0 
       <div><dt>Active time</dt><dd>{m.elapsed_time_s.toFixed(1)} s</dd></div>
       <div><dt>Battery</dt><dd>{snapshot.robot.battery_percent.toFixed(1)}%</dd></div>
       <div><dt>Motion guards</dt><dd>{m.blocked_motion_events}</dd></div>
-      <div><dt>Cart yields</dt><dd>{snapshot.dynamic_environment.cart_yields}</dd></div>
+      {!guidedReplay && <><div><dt>Cart yields</dt><dd>{snapshot.dynamic_environment.cart_yields}</dd></div>
       <div><dt>Charge cycles</dt><dd>{snapshot.battery_mission.charge_cycles}</dd></div>
-      <div><dt>Recovery ticks</dt><dd>{snapshot.local_supervisor.recovery_ticks}</dd></div>
+      <div><dt>Recovery ticks</dt><dd>{snapshot.local_supervisor.recovery_ticks}</dd></div></>}
     </dl>
     <p className="lesson-detail">{index === 0 ? "Reactive controller" : snapshot.battery_mission.phase+" · "+snapshot.local_supervisor.mode}{snapshot.battery_mission.reason && " · "+snapshot.battery_mission.reason}</p>
   </section>;
 }
 
-export default function AlgorithmBattle() {
+export default function AlgorithmBattle({guidedStep}:{guidedStep?:number} = {}) {
   const [duration, setDuration] = useState(20);
   const [moving, setMoving] = useState(false);
   const [battery, setBattery] = useState(100);
@@ -76,34 +77,53 @@ export default function AlgorithmBattle() {
       if (!controller.signal.aborted) setBusy(false);
     }
   }
+  const started = useRef(false);
+  useEffect(()=>{
+    if(guidedStep===undefined || started.current)return;
+    started.current=true;
+    void run();
+  },[guidedStep]);
+  useEffect(()=>{
+    if(guidedStep===undefined || !result)return;
+    if(guidedStep===2){setPlaying(false);setIndex(result.frames.length-1);}
+    else if(guidedStep===1){setIndex(0);setPlaying(true);}
+    else {setPlaying(false);setIndex(0);}
+  },[guidedStep,result]);
   const frame = result?.frames[index];
-  return <main className="deck-stage battle-stage" aria-label="Algorithm Battle">
+  return <main className={"deck-stage battle-stage"+(guidedStep===2?" guided-battle-results":"")} aria-label="Algorithm Battle">
     <p className="deck-kicker">CONTROLLED EXPERIMENT / PYTHON</p>
-    <h1>Algorithm <em>Battle.</em></h1>
-    <p className="lesson-subtitle" lang="fa" dir="rtl">دو کنترلر، شرایط اولیه یکسان؛ مقایسه براساس داده واقعی.</p>
+    <h1 lang="en" dir="ltr">Algorithm <em>Battle.</em></h1>
+    <p className="lesson-subtitle" lang="fa" dir="rtl"><PersianText text={"دو کنترلر، شرایط اولیه یکسان؛ مقایسه براساس داده واقعی."}/></p>
     <div className="battle-settings">
       <label>Scenario<select aria-label="Benchmark scenario" disabled={busy} value={moving?"moving":"static"} onChange={e=>setMoving(e.target.value==="moving")}><option value="static">Static room</option><option value="moving">Moving cart</option></select></label>
       <label>Time budget<select aria-label="Benchmark duration" disabled={busy} value={duration} onChange={e=>setDuration(Number(e.target.value))}>{[5,10,20,30].map(t=><option key={t} value={t}>{t} s</option>)}</select></label>
       <label>Initial battery<select aria-label="Benchmark battery" disabled={busy} value={battery} onChange={e=>setBattery(Number(e.target.value))}><option value={100}>100%</option><option value={19}>19%</option></select></label>
       <button className="deck-primary" disabled={busy} onClick={()=>void run()}>{busy?"Running Python…":"Run comparison"}</button>
     </div>
-    <p className="lesson-detail" lang="fa" dir="rtl">نتایج ابتدا با گام زمانی ۰٫۱ ثانیه در Python محاسبه و سپس با نمونه‌های یک‌ثانیه‌ای بازپخش می‌شوند. این بازپخش است، نه اجرای زنده هم‌زمان دو موتور.</p>
-    {busy && <p role="status">Computing measured trajectories in Python…{result && " Showing the previous completed run."}</p>}
-    {error && <p role="alert">{error}.{result && " Showing the previous completed run."}</p>}
+    <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"نتایج ابتدا با گام زمانی ۰٫۱ ثانیه در Python محاسبه و سپس با نمونه‌های یک‌ثانیه‌ای بازپخش می‌شوند. این بازپخش است، نه اجرای زنده هم‌زمان دو موتور.":"بازپخش داده‌های واقعی Python با زمان مشترک."}/></p>
+    {busy && <p role="status" lang="fa" dir="rtl">در حال اجرای مقایسه…{result && " نتیجهٔ اجرای قبلی نمایش داده می‌شود."}</p>}
+    {error && <>
+      <p role="alert" lang="fa" dir="rtl">
+        {guidedStep === undefined ? <bdi lang="en" dir="ltr">{error}.</bdi> : "مقایسه انجام نشد."}
+        {result && " نتیجهٔ اجرای قبلی نمایش داده می‌شود."}
+      </p>
+      {guidedStep !== undefined && !result && <button type="button" className="deck-primary"
+        lang="fa" dir="rtl" onClick={() => void run()}>تلاش دوباره</button>}
+    </>}
     {result && frame && <>
       <p className="battle-protocol" aria-label="Benchmark protocol">Seed {result.seed} · {result.beam_count} beams · noise {result.noise_std_m} m · {result.scenario} · {result.initial_battery_percent}% initial · {result.duration_s} s budget</p>
-      <div className="battle-grid"><RunPanel snapshot={frame.snapshots[0]} index={0}/><RunPanel snapshot={frame.snapshots[1]} index={1}/></div>
+      <div className="battle-grid"><RunPanel snapshot={frame.snapshots[0]} index={0} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2}/><RunPanel snapshot={frame.snapshots[1]} index={1} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2}/></div>
       <div className="battle-playback">
         <button className="deck-button" onClick={()=>{if(index===result.frames.length-1)setIndex(0);setPlaying(!playing);}}>{playing?"Pause replay":"Play replay"}</button>
-        <input type="range" min="0" max={result.frames.length-1} step="1" value={index} aria-label="Comparison time" onChange={e=>{setPlaying(false);setIndex(Number(e.target.value));}}/>
+        <input type="range" dir="ltr" min="0" max={result.frames.length-1} step="1" value={index} aria-label="Comparison time" onChange={e=>{setPlaying(false);setIndex(Number(e.target.value));}}/>
         <output aria-label="Comparison clock">{frame.time_s} / {result.duration_s} s</output>
         <button className="deck-button" onClick={()=>{setPlaying(false);setIndex(result.frames.length-1);}}>Final results</button>
       </div>
-      <div className="battle-summary">
+      {(guidedStep===undefined||guidedStep===2) && <div className="battle-summary">
         <div><h2>Coverage over time</h2><CoverageChart result={result} index={index}/></div>
-        <div><h2>Coverage difference</h2><strong className="battle-delta" aria-label="Coverage difference">{(frame.snapshots[1].metrics.coverage_percent-frame.snapshots[0].metrics.coverage_percent).toFixed(2)} pp</strong><p lang="fa" dir="rtl" className="lesson-detail">اختلاف درصد پوشش کنترلر یکپارچه منهای کنترلر واکنشی. نتیجه ممکن است مثبت یا منفی باشد.</p></div>
-      </div>
+        <div><h2>Coverage difference</h2><strong className="battle-delta" aria-label="Coverage difference">{(frame.snapshots[1].metrics.coverage_percent-frame.snapshots[0].metrics.coverage_percent).toFixed(2)} pp</strong><p lang="fa" dir="rtl" className="lesson-detail"><PersianText text={"اختلاف درصد پوشش کنترلر یکپارچه منهای کنترلر واکنشی. نتیجه ممکن است مثبت یا منفی باشد."}/></p></div>
+      </div>}
     </>}
-    <p className="lesson-limit" lang="fa" dir="rtl">این مقایسه محدود به یک اتاق و بودجه زمانی انتخاب‌شده است؛ وضعیت توقف حفظ می‌شود، مداخله محافظ شبیه‌ساز جداگانه ثبت می‌شود و حرکت مانع ممکن است به علت واکنش به هر ربات متفاوت شود. نتایج اثبات برتری عمومی نیستند.</p>
+    <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"این مقایسه محدود به یک اتاق و بودجه زمانی انتخاب‌شده است؛ وضعیت توقف حفظ می‌شود، مداخله محافظ شبیه‌ساز جداگانه ثبت می‌شود و حرکت مانع ممکن است به علت واکنش به هر ربات متفاوت شود. نتایج اثبات برتری عمومی نیستند.":"نتیجه محدود به همین اتاق و زمان آزمایش است؛ مداخله محافظ شبیه‌ساز معادل اجتناب مستقل نیست."}/></p>
   </main>;
 }
