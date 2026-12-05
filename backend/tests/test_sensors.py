@@ -34,3 +34,5 @@ def test_sensor_config_rejects_invalid_values() -> None:
         RangeSensorConfig(max_range_m=0.0)
     with pytest.raises(ValueError):
         RangeSensorConfig(noise_std_m=-0.1)
+    with pytest.raises(ValueError):
+        RangeSensorConfig(max_range_m=float("nan"))
