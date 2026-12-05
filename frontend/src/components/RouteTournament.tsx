@@ -26,7 +26,7 @@ function SearchGrid({data,result,index}:{data:Comparison;result:SearchResult;ind
     <div className="route-readout"><div><span>گره‌های بررسی‌شده</span><strong aria-label="Expanded nodes">{n}</strong></div><div><span>هزینه مسیر (سلول)</span><strong aria-label="Route cost">{complete?result.cost??"—":"…"}</strong></div><div><span>نتیجه</span><strong className="route-outcome" aria-label="Route result">{complete?(result.status==="found"?"مسیر یافت شد":"مسیر وجود ندارد"):"جست‌وجو"}</strong></div></div>
   </section>;
 }
-export default function RouteTournament({guidedStep}:{guidedStep?:number}={}){
+export default function RouteTournament({guidedStep,immersive=false}:{guidedStep?:number;immersive?:boolean}={}){
   const [manualScenario,setManualScenario]=useState<Scenario>("furnished");
   const scenario=guidedStep===3?"blocked":guidedStep===undefined?manualScenario:"furnished";
   const [data,setData]=useState<Comparison|null>(null);
@@ -62,7 +62,7 @@ export default function RouteTournament({guidedStep}:{guidedStep?:number}={}){
   const final=!!current&&index>=max;
   return <main className="deck-stage route-stage" aria-label="Route planning tournament">
     <div className="route-heading"><div><p className="deck-kicker">MATCHED SEARCH / PYTHON</p><h1 lang="fa">رقابت مسیریابی</h1><p>شبکه یکسان، موانع یکسان، دو روش جست‌وجو</p></div><span className="route-engine" role="status">{current?"PYTHON RESULTS READY":"COMPUTING…"}</span></div>
-    {guidedStep===undefined&&<div className="route-controls"><select aria-label="Route scenario" value={scenario} onChange={e=>setManualScenario(e.target.value as Scenario)}><option value="furnished">موانع</option><option value="open">محیط باز</option><option value="blocked">مسیر مسدود</option></select><button className="deck-primary" disabled={!current} onClick={()=>{if(index>=max)setIndex(0);setPlaying(!playing);}}>{playing?"توقف":"بازپخش"}</button><button className="deck-button" disabled={!current} onClick={()=>{setPlaying(false);setIndex(max);}}>نتایج</button></div>}
+    {(guidedStep===undefined||immersive)&&<div className="route-controls">{guidedStep===undefined&&<select aria-label="Route scenario" value={scenario} onChange={e=>setManualScenario(e.target.value as Scenario)}><option value="furnished">موانع</option><option value="open">محیط باز</option><option value="blocked">مسیر مسدود</option></select>}<button aria-label="Toggle route replay" className="deck-primary" disabled={!current} onClick={()=>{if(index>=max)setIndex(0);setPlaying(!playing);}}>{playing?"توقف":"بازپخش"}</button><button aria-label="Show route results" className="deck-button" disabled={!current} onClick={()=>{setPlaying(false);setIndex(max);}}>نتایج</button></div>}
     {error&&<p role="alert">{error}</p>}
     {current&&<><div className="route-arenas">{current.results.map(result=><SearchGrid key={result.algorithm} data={current} result={result} index={index}/>)}</div>
     <div className="route-legend"><span>■ مانع</span><span>■ سلول بررسی‌شده</span><span>● شروع / مقصد</span><span>━ مسیر نهایی</span><bdi dir="ltr" aria-label="Shared expansion index">{index} / {max}</bdi></div>

@@ -31,6 +31,7 @@ from cleanmind.motion import integrate
 from cleanmind.navigation import traversable_cells, waypoint_command
 from cleanmind.planning import astar
 from cleanmind.scenarios import (
+    apartment_world,
     baseline_sensor_config,
     baseline_start_pose,
     baseline_world,
@@ -53,7 +54,7 @@ class SimulationConfig:
     max_angular_speed_rps: float = 1.2
     sensor: RangeSensorConfig = field(default_factory=RangeSensorConfig)
     moving_cart: bool = False
-    room_layout: Literal["baseline", "iranian-home"] = "baseline"
+    room_layout: Literal["baseline", "iranian-home", "apartment"] = "baseline"
 
     def __post_init__(self) -> None:
         numeric_values = (
@@ -86,12 +87,13 @@ class SimulationConfig:
 
 
 def create_baseline_config(
-    room_layout: Literal["baseline", "iranian-home"] = "baseline",
+    room_layout: Literal["baseline", "iranian-home", "apartment"] = "baseline",
 ) -> SimulationConfig:
     """Create the initial furnished-room configuration."""
 
     return SimulationConfig(
-        world=iranian_home_world() if room_layout == "iranian-home" else baseline_world(),
+        world={"baseline": baseline_world, "iranian-home": iranian_home_world,
+               "apartment": apartment_world}[room_layout](),
         room_layout=room_layout,
         initial_pose=baseline_start_pose(),
         sensor=baseline_sensor_config(),
@@ -750,6 +752,7 @@ class SimulationEngine:
                 "width_m": world.width,
                 "height_m": world.height,
                 "floor_outline": world.floor_outline,
+                "zones": [asdict(zone) for zone in world.zones],
                 "obstacles": [
                     {
                         "id": item.obstacle_id,
