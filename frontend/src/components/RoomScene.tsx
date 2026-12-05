@@ -152,6 +152,30 @@ function CoverageInstances({snapshot}:{snapshot:SimulationSnapshot}) {
 
 /** Floor and exterior walls share the exact backend perimeter.
  * The current orthogonal L-shaped plan has one rectangular exterior cutout. */
+
+const zoneNames:Record<string,string>={living:"نشیمن",kitchen:"آشپزخانه","main-bedroom":"اتاق خواب","guest-bedroom":"اتاق دوم",bathroom:"حمام",wc:"سرویس بهداشتی",hallway:"راهرو"};
+const finishColors={wood:"#b29a7c",stone:"#c1bdb1",tile:"#b8d5d5"} as const;
+function ZoneSurface({zone}:{zone:NonNullable<SimulationSnapshot["world"]["zones"]>[number]}){
+  const texture=useMemo(()=>{
+    const canvas=document.createElement("canvas");
+    canvas.width=256;canvas.height=256;
+    const c=canvas.getContext("2d");
+    if(!c)return null;
+    c.fillStyle=finishColors[zone.finish];c.fillRect(0,0,256,256);
+    const spacing=zone.finish==="wood"?32:64;
+    c.strokeStyle=zone.finish==="wood"?"#8e775f":"#8ca2a3";
+    c.lineWidth=1.5;
+    for(let i=0;i<256;i+=spacing){c.beginPath();c.moveTo(0,i);c.lineTo(256,i);c.stroke();}
+    if(zone.finish!=="wood"){for(let i=0;i<256;i+=spacing){c.beginPath();c.moveTo(i,0);c.lineTo(i,256);c.stroke();}}
+    else{for(let i=0;i<8;i++){const y=i*32;const x=(i*93)%256;c.beginPath();c.moveTo(x,y);c.lineTo(x,y+32);c.stroke();}}
+    const t=new CanvasTexture(canvas);t.colorSpace=SRGBColorSpace;return t;
+  },[zone.finish]);
+  useEffect(()=>()=>texture?.dispose(),[texture]);
+  return <mesh position={[zone.x+zone.width/2,-.064,zone.y+zone.height/2]} rotation={[-Math.PI/2,0,0]} receiveShadow onAfterRender={renderer=>{renderer.domElement.dataset.roomFinishesRendered="true";}}>
+    <planeGeometry args={[zone.width,zone.height]}/><meshStandardMaterial color={texture?"#ffffff":finishColors[zone.finish]} map={texture??undefined} roughness={.93}/>
+  </mesh>;
+}
+
 function HomeArchitecture({world}:{world:SimulationSnapshot["world"]}){
   const outline=world.floor_outline??[[0,0],[world.width_m,0],[world.width_m,world.height_m],[0,world.height_m]];
   const shapeKey=JSON.stringify(outline);
@@ -165,6 +189,7 @@ function HomeArchitecture({world}:{world:SimulationSnapshot["world"]}){
     <mesh position={[0,-.17,0]} rotation={[-Math.PI/2,0,0]} receiveShadow onAfterRender={renderer=>{renderer.domElement.dataset.homeFloorRendered="true";}}>
       <extrudeGeometry args={[shape,{depth:.10,bevelEnabled:false}]}/><meshStandardMaterial color="#a59a87" roughness={.95}/>
     </mesh>
+    {world.zones?.map(zone=><ZoneSurface key={zone.room_id} zone={zone}/>)}
     {outline.map(([x,y],i)=>{
       const [nx,ny]=outline[(i+1)%outline.length];
       const dx=nx-x,dy=ny-y,len=Math.hypot(dx,dy);
@@ -287,8 +312,10 @@ function RoomFallback({snapshot,selectedBeam,manual=false}: {snapshot:Simulation
     <svg viewBox={`0 0 ${w.width_m} ${w.height_m}`} role="img" aria-label="Actual Python room state in two dimensions">
       <polygon points={(w.floor_outline??[[0,0],[w.width_m,0],[w.width_m,w.height_m],[0,w.height_m]]).map(([x,y])=>x+","+y).join(" ")} fill="#655d51" stroke="#c2b9a9" strokeWidth={.05}/>
       {snapshot.room_layout==="iranian-home"&&<rect x={2.32} y={1.47} width={2.8} height={2.1} fill="#753d38" stroke="#d4bb8e" strokeWidth={.04}/> }
+      {w.zones?.map(z=><rect key={z.room_id} x={z.x} y={z.y} width={z.width} height={z.height} fill={finishColors[z.finish]}/>)}
       {snapshot.coverage.cleaned_cells.map(([x,y])=><rect key={x+":"+y} x={x*r} y={y*r} width={r} height={r} fill="#3ba68e" opacity={.45}/>)}
       {w.obstacles.filter(o=>!o.id.startsWith("outside-floor")).map(o=><rect key={o.id} x={o.x} y={o.y} width={o.width} height={o.height} rx={.025} fill={o.id==="moving-cart"?"#d79459":"#819697"}/>)}
+      {w.zones?.map(z=><text key={z.room_id} x={z.label_x} y={z.label_y} fontSize={z.room_id==="wc" ? .19 : .23} textAnchor="middle" fill="#243044" stroke="#f4eee5" strokeWidth={.025} paintOrder="stroke" direction="rtl" data-room-label={z.room_id}>{zoneNames[z.room_id]??z.room_id}</text>)}
       <circle cx={w.dock.x} cy={w.dock.y} r={.17} fill="#8dd9ca" />
       {snapshot.navigation.path.length>1&&<polyline points={snapshot.navigation.path.map(([x,y])=>((x+.5)*snapshot.occupancy.resolution_m)+","+((y+.5)*snapshot.occupancy.resolution_m)).join(" ")} stroke="#fff4b0" strokeWidth={.035} fill="none"/>}
       {snapshot.sensors.range.filter((_,i)=>i%Math.max(1,Math.ceil(snapshot.sensors.range.length/30))===0).map((beam,i)=><line key={i} x1={pose.x} y1={pose.y} x2={pose.x+Math.cos(pose.heading+beam.angle_rad)*beam.distance_m} y2={pose.y+Math.sin(pose.heading+beam.angle_rad)*beam.distance_m} stroke={beam.hit?"#f5a65b":"#38bdf8"} strokeWidth={.015} opacity={.55}/>)}

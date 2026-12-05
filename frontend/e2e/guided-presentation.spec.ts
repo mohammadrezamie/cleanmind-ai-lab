@@ -367,17 +367,21 @@ test("complete apartment uses actual Python plan and rendered nonrectangular flo
   const payload=await (await created).json();
   expect(payload.snapshot.world.floor_outline).toHaveLength(8);
   expect(payload.snapshot.world.obstacles).toHaveLength(29);
+  expect(payload.snapshot.world.zones).toHaveLength(7);
   await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
   await expect(lab.locator("canvas")).toHaveAttribute("data-home-floor-rendered","true");
   await expect(lab.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
   await lab.getByLabel("Step live run").click();
   await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
   await fit(page);
+  await expect(lab.locator("canvas")).toHaveAttribute("data-room-finishes-rendered","true");
   await page.screenshot({path:testInfo.outputPath("guided-apartment-3d.png"),animations:"disabled"});
   expect(payload.snapshot.world.obstacles.map((o:{id:string})=>o.id)).toEqual(expect.arrayContaining(["bath-shower","wc-toilet","bath-basin","wc-basin"]));
   await lab.getByRole("button",{name:"2D",exact:true}).click();
   await expect(lab.getByRole("img",{name:"Actual Python room state in two dimensions"}).locator("polygon")).toHaveAttribute("points",payload.snapshot.world.floor_outline.map((p:number[])=>p.join(",")).join(" "));
   await fit(page);
+  await expect(lab.locator("[data-room-label]")).toHaveCount(7);
+  await expect(lab.locator("[data-room-label=wc]")).toHaveText("سرویس بهداشتی");
   await page.screenshot({path:testInfo.outputPath("guided-apartment-plan.png"),animations:"disabled"});
 });
 

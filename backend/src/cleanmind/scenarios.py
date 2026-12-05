@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from cleanmind.models import Dock, Pose, RectObstacle, World
+from cleanmind.models import Dock, Pose, RectObstacle, RoomZone, World
 from cleanmind.sensors import RangeSensorConfig
 
 
@@ -101,4 +101,13 @@ def apartment_world() -> World:
             RectObstacle("wc-basin", 7.6, 6.45, 0.5, 0.4, "Wash basin"),
         ),
         dock=Dock(x=0.7, y=0.7, heading=0.0),
+        zones=(
+            RoomZone("living", 0.0, 0.0, 4.0, 3.75, "wood", 2.8, 1.65),
+            RoomZone("kitchen", 0.0, 3.89, 4.0, 2.41, "stone", 3.05, 5.85),
+            RoomZone("main-bedroom", 5.99, 0.0, 4.01, 3.75, "wood", 7.05, 3.25),
+            RoomZone("guest-bedroom", 5.99, 3.89, 4.01, 1.91, "wood", 6.65, 5.45),
+            RoomZone("bathroom", 1.6, 6.42, 2.4, 1.58, "tile", 3.30, 7.25),
+            RoomZone("wc", 5.99, 6.42, 2.41, 1.58, "tile", 6.85, 7.25),
+            RoomZone("hallway", 4.14, 0.0, 1.71, 8.0, "stone", 5.0, 4.0),
+        ),
     )

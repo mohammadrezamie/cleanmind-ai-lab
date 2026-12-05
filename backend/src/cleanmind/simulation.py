@@ -752,6 +752,7 @@ class SimulationEngine:
                 "width_m": world.width,
                 "height_m": world.height,
                 "floor_outline": world.floor_outline,
+                "zones": [asdict(zone) for zone in world.zones],
                 "obstacles": [
                     {
                         "id": item.obstacle_id,
