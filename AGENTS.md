@@ -2,7 +2,7 @@
 
 ## Scope and source of truth
 
-Work only in this repository. Read README.md, docs/PROJECT_SPEC.md, docs/ARCHITECTURE.md, docs/ALGORITHMS.md, docs/PRESENTATION_PLAN.md, docs/ROADMAP.md and docs/AGENT_HANDOFF.md before implementing. Owner requirements override generic skill suggestions. Other repositories are read-only unless the owner explicitly requests a separate change.
+Work only in this repository. Read README.md, docs/PROJECT_SPEC.md, docs/ARCHITECTURE.md, docs/ALGORITHMS.md, docs/PRESENTATION_PLAN.md, docs/PRESENTATION_EXPERIENCE.md, docs/ROADMAP.md and docs/AGENT_HANDOFF.md before implementing. Owner requirements override generic skill suggestions. Other repositories are read-only unless the owner explicitly requests a separate change.
 
 Robot control and all showcased intelligence algorithms must be implemented in Python. Other layers are technology-agnostic. UI must present actual Python execution and measured data, not duplicated decision logic or fabricated results. Preserve local-first classroom operation and the 25–30 minute presentation. Repository documentation and development records are English; UI can be bilingual.
 

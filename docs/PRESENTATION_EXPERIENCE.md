@@ -1,0 +1,49 @@
+# Presentation experience — owner-approved direction
+
+Date: 2026-12-05. The owner approved the presentation-first concept and explicitly requested a three-dimensional opening with an animated exploded vacuum assembly, then reassembly. The application itself is the slide deck: a guided 25–30 minute presentation for three speakers, not a dashboard with decorative slides.
+
+## Opening choreography
+
+Start with an assembled conceptual robot. Hold briefly (0.7 seconds), separate parts quickly but coherently (0.95 seconds), hold the exploded view (1.65 seconds), then reassemble (1.5 seconds). The opening is a visual illustration, not Python robot motion or a real commercial teardown. Replay, manual explode/assemble, separation slider, camera orbit and component selection support explanation. Respect reduced motion, allow immediate skip, and provide a textual/2D fallback. Use local procedural assets initially; improve the model after actual visual review.
+
+## Storyboard target (14 slides, 28 minutes)
+
+| Chapter | Min | Audience experience |
+| --- | ---: | --- |
+| 01 Opening | 1 | Exploded-view reveal, reassembly, course and project identity |
+| 02 Real-world evolution | 2 | Sourced historical and product comparison, three or four representative designs |
+| 03 Anatomy | 2 | Interactive 3D component selection; distinguish modeled versus industry sensors |
+| 04 Perception | 2 | Range sensing and noise; true environment versus observations |
+| 05 Occupancy | 3 | Live unknown/free/occupied map and Python update explanation |
+| 06 Localization | 1 | Concept and uncertainty; explicitly state known-pose assumption unless estimation is implemented |
+| 07 Baseline | 2 | Reactive robot, actual measured path and coverage |
+| 08 Coverage | 2 | Systematic target selection, reachable region and swept memory |
+| 09 A* | 3 | Stepwise search, cost/heuristic, actual route and source |
+| 10 DWA | 3 | Candidate trajectories, scores, rejected options and actual command |
+| 11 Battery | 2 | Return, dock, charge, resume when implemented and verified |
+| 12 Integrated mission | 2 | Demonstrate a complete mission with an obstacle and low battery |
+| 13 Comparison | 2 | Identical initial conditions, seed, time budget and honest measured metrics |
+| 14 Conclusion | 1 | Findings, limitations, credits, questions |
+
+Presentation slides must have one dominant visual, readable technical content, keyboard navigation, chapter index, fullscreen, and a consistent projector-first layout. Use progressive disclosure for algorithm details, with source-linked block/line explanations, optional deeper inspector, and a live lab reachable without leaving the application. Later preserve simulation sessions across chapters, or explicitly reset for controlled experiments. Add presenter notes/timer without exposing private notes on the projected screen. No need for dozens of maps. Use 3D for meaningful explanations and real simulation, not arbitrary 3D text.
+
+## Research and design references
+
+- [Reveal.js](https://revealjs.com/): slide navigation, progressive fragments and matching-element transitions. Inspiration, not a dependency decision.
+- [Reveal.js configuration](https://revealjs.com/config/): keyboard navigation and presentation configuration.
+- [Quarto presenting slides](https://quarto.org/docs/presentations/revealjs/presenting.html): speaker view, timer, notes and overview.
+- [Three.js animation system](https://threejs.org/manual/pages/animation-system.html): animation clips and mixer for imported models; procedural transforms are sufficient for the initial reveal.
+- [React Three Fiber performance](https://r3f.docs.pmnd.rs/advanced/scaling-performance): on-demand rendering and performance scaling; avoid running inactive scenes.
+- [React Three Fiber hooks](https://r3f.docs.pmnd.rs/next/api/hooks): render-loop and frame controls; verify against installed version before adoption.
+
+These sources were reviewed for design patterns, not copied. Product research is a separate sourced milestone. Use existing React/Three.js for the first implementation without adding dependencies. No new runtime requirement outside the existing stack.
+
+## Acceptance and priority
+
+1. Opening loads by default and has a true 3D component scene; automatic reveal completes, manual states and orbit work, reduced-motion mode remains usable.
+2. Build the first four views (opening, anatomy, pipeline, existing live lab) without regressions. Add real browser tests.
+3. Continue the integrated Python mission and docking in parallel with chapter authoring. Never replace Python intelligence with animations.
+4. Add remaining chapters, actual code-linked explanations, measured comparison, verified product research and local fonts.
+5. Inspect rendered screenshots, rehearse on a projector and in disconnected mode, verify WebGL fallback and release only after the actual experience is ready.
+
+Initial scope: four views, a procedural conceptual model, no final typography, no persistent lab session when navigating away, no final comparison or integrated mission yet. The initial lab is available directly at /?view=lab. Treat all additional items as planned, not implemented.

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("browser displays and controls the Python-driven 3D simulation", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?view=lab");
 
   await expect(page.getByText("CLEANMIND", { exact: false }).first()).toBeVisible();
   await expect(page.locator(".connection-state")).toContainText("PYTHON ENGINE CONNECTED");
@@ -35,7 +35,7 @@ test("browser displays and controls the Python-driven 3D simulation", async ({ p
 
 
 test("sensor-derived map and actual mapping source are available", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?view=lab");
   await expect(page.getByRole("img", { name: "Sensor-derived occupancy grid" })).toBeVisible();
   await expect(page.locator(".occupancy-card")).toContainText("1 SCANS");
   await page.getByLabel("Algorithm source").selectOption("occupancy-grid");
@@ -48,7 +48,7 @@ test("sensor-derived map and actual mapping source are available", async ({ page
 
 
 test("A* route is planned by Python and then executed in the browser", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?view=lab");
   await expect(page.locator(".connection-state")).toContainText("PYTHON ENGINE CONNECTED");
   await page.getByRole("button", { name: "PLAN ROUTE" }).click();
   await expect(page.locator(".navigation-status")).toContainText("Route: found");
@@ -62,7 +62,7 @@ test("A* route is planned by Python and then executed in the browser", async ({ 
 
 
 test("systematic coverage selects a target and moves using real Python", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?view=lab");
   await expect(page.locator(".connection-state")).toContainText("PYTHON ENGINE CONNECTED");
   await page.getByRole("button", { name: "SYSTEMATIC COVERAGE" }).click();
   await expect(page.getByLabel("Coverage mission")).toContainText("Targets selected: 1");
@@ -77,7 +77,7 @@ test("systematic coverage selects a target and moves using real Python", async (
 
 
 test("DWA displays real velocity candidates and executes the selected command", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?view=lab");
   await expect(page.locator(".connection-state")).toContainText("PYTHON ENGINE CONNECTED");
   await page.getByRole("button", { name: "DWA LOCAL GOAL" }).click();
   await expect(page.getByLabel("DWA decision")).toContainText("velocity candidates");
@@ -91,7 +91,7 @@ test("DWA displays real velocity candidates and executes the selected command", 
 
 
 test("moving cart scenario advances and resets through Python", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?view=lab");
   await expect(page.locator(".connection-state")).toContainText("PYTHON ENGINE CONNECTED");
   await page.getByLabel("Simulation scenario").selectOption("moving-room");
   await expect(page.locator(".scene-toolbar")).toContainText("MOVING CART CHALLENGE");

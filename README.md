@@ -82,3 +82,7 @@ Select Moving cart in the scenario selector to reset the room with a moving obst
 ## Agent skills
 
 See [AGENTS.md](AGENTS.md) for task-specific skill routing and [the curated skill catalog](docs/AGENT_SKILLS.md) for scope, attribution and licensing.
+
+## Presentation experience
+
+The [owner-approved experience and storyboard](docs/PRESENTATION_EXPERIENCE.md) defines a slide-first, interactive 3D classroom presentation. The development branch introduces a procedural exploded-view opening and four-view shell; use /?view=lab for direct access to the existing Python laboratory. The full 14-slide experience, integrated mission, final visual polish and disconnected rehearsal are not yet complete.
