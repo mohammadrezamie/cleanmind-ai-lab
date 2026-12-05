@@ -320,3 +320,38 @@ test("live robot uses the shared detailed mesh and retains Python motion",async(
   await fit(page);
   await page.screenshot({path:testInfo.outputPath("guided-detailed-live-vacuum.png"),animations:"disabled"});
 });
+
+
+test("scaled classroom uses the full logical WebGL surface instead of double scaling",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  async function fills(selector:string){
+    const surface=page.locator(selector);
+    const canvas=surface.locator("canvas");
+    await expect(canvas).toBeVisible();
+    await expect.poll(async()=>canvas.evaluate(el=>{
+      const c=el as HTMLCanvasElement;
+      const parent=c.parentElement!;
+      // A 1920 logical-pixel slide is already transformed once by the outer
+      // deck. Canvas CSS dimensions must still fill its untransformed host.
+      return Math.max(Math.abs(c.offsetWidth-parent.clientWidth),
+                      Math.abs(c.offsetHeight-parent.clientHeight));
+    })).toBeLessThanOrEqual(2);
+    await fit(page);
+  }
+  await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-robot-rendered","true");
+  await fills(".robot-reveal");
+  await page.screenshot({path:testInfo.outputPath("framing-opening-720p.png"),animations:"disabled"});
+  await jump(page,/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  await lab.getByLabel("Live room").selectOption("iranian-home");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
+  await expect(lab.locator("canvas")).toHaveAttribute("data-home-floor-rendered","true");
+  for(const viewport of [{width:1280,height:720},{width:1440,height:900},{width:1920,height:1080}]){
+    await page.setViewportSize(viewport);
+    await fills(".final-lab-visual");
+    await page.screenshot({path:testInfo.outputPath("framing-home-"+viewport.width+".png"),animations:"disabled"});
+  }
+});
