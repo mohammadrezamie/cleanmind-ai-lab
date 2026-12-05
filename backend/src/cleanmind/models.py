@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 
 
 @dataclass(frozen=True, slots=True)
@@ -12,6 +13,10 @@ class Pose:
     x: float
     y: float
     heading: float
+
+    def __post_init__(self) -> None:
+        if not all(math.isfinite(value) for value in (self.x, self.y, self.heading)):
+            raise ValueError("pose values must be finite")
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,6 +29,13 @@ class RectObstacle:
     width: float
     height: float
     label: str = "Obstacle"
+
+    def __post_init__(self) -> None:
+        values = (self.x, self.y, self.width, self.height)
+        if not all(math.isfinite(value) for value in values):
+            raise ValueError("obstacle geometry must be finite")
+        if self.width <= 0.0 or self.height <= 0.0:
+            raise ValueError("obstacle width and height must be positive")
 
     @property
     def left(self) -> float:
@@ -50,6 +62,10 @@ class Dock:
     y: float
     heading: float = 0.0
 
+    def __post_init__(self) -> None:
+        if not all(math.isfinite(value) for value in (self.x, self.y, self.heading)):
+            raise ValueError("dock values must be finite")
+
 
 @dataclass(frozen=True, slots=True)
 class World:
@@ -59,6 +75,19 @@ class World:
     height: float
     obstacles: tuple[RectObstacle, ...]
     dock: Dock
+
+    def __post_init__(self) -> None:
+        if not math.isfinite(self.width) or not math.isfinite(self.height):
+            raise ValueError("world dimensions must be finite")
+        if self.width <= 0.0 or self.height <= 0.0:
+            raise ValueError("world dimensions must be positive")
+        for obstacle in self.obstacles:
+            if obstacle.x < 0.0 or obstacle.y < 0.0:
+                raise ValueError("obstacles must be inside the room")
+            if obstacle.right > self.width or obstacle.top > self.height:
+                raise ValueError("obstacles must be inside the room")
+        if not (0.0 <= self.dock.x <= self.width and 0.0 <= self.dock.y <= self.height):
+            raise ValueError("dock must be inside the room")
 
 
 @dataclass(frozen=True, slots=True)
