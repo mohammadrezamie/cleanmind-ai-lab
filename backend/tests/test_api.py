@@ -321,7 +321,7 @@ def test_range_telemetry_reports_actual_sensor_configuration() -> None:
 
 
 def test_dispose_session_is_idempotent_and_releases_sequence_state() -> None:
-    from cleanmind.api import SESSIONS, SEQUENCES
+    from cleanmind.api import SEQUENCES, SESSIONS
 
     created = client.post("/api/sessions", json={"room_layout": "apartment"}).json()
     sid = created["session_id"]
@@ -338,7 +338,7 @@ def test_dispose_session_is_idempotent_and_releases_sequence_state() -> None:
 
 
 def test_repeated_create_dispose_does_not_accumulate_engines() -> None:
-    from cleanmind.api import SESSIONS, SEQUENCES
+    from cleanmind.api import SEQUENCES, SESSIONS
 
     engines, sequences = set(SESSIONS), set(SEQUENCES)
     for index in range(24):
