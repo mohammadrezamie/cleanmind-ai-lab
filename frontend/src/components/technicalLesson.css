@@ -1,0 +1,13 @@
+/* Projector-oriented evidence hierarchy; equations and source stay LTR. */
+.guided-deck .math-example {border-inline-start-color:var(--cm-muted);background:#ffffff05;}
+.guided-deck .math-example small[lang=fa],
+.guided-deck .math-live small[lang=fa] {font:600 19px/1.45 "Vazirmatn Variable",Tahoma,sans-serif;display:block;text-align:right;}
+.guided-deck .math-example small[lang=fa] {color:var(--cm-muted);}
+.guided-deck .math-live {border-inline-start:0;border-left:3px solid #6cc9b5;background:#6cc9b50c;}
+.guided-deck .math-live small[lang=fa] {color:#b6e4da;}
+.guided-deck .math-live p {direction:ltr;text-align:left;}
+.guided-deck .technical-source-note {background:#a8c9ff0a;padding:8px 12px;}
+.technical-source-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.technical-source-heading strong {color:var(--cm-accent);}
+.technical-source-heading bdi {font:600 .85em var(--mono);color:var(--cm-accent);white-space:nowrap;}
+.technical-source-note p {margin:3px 0 0;}

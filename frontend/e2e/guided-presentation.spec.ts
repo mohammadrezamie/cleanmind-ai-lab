@@ -80,6 +80,12 @@ test("guided A-star runs actual Python, then reveals paired math and source",asy
   await expect(code).toHaveCSS("direction","ltr");
   await expect(code).toHaveCSS("text-align","left");
   await expect(code.locator("[data-highlight=true]")).toHaveCount(1);
+  const related=page.getByLabel("Related Python explanation");
+  await expect(related).toContainText("پیوند رابطه به کد");
+  const highlightedNumber=await code.locator("[data-highlight=true] .ide-line-number").textContent();
+  await expect(related.getByLabel("Related source line")).toHaveText("Ln "+highlightedNumber);
+  await expect(page.getByLabel("Illustrative worked example")).toContainText("داده فرضی");
+  await expect(page.getByLabel("Measured Python values")).toContainText("اندازه‌گیری واقعی Python");
   await fit(page);
   await next(page).click();
   await expect(page.getByLabel("Mathematical formula")).toContainText("h(n)");
