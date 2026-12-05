@@ -36,6 +36,9 @@ jobs:
       - name: Run unit tests
         run: pytest
 
+      - name: Run Ruff static checks
+        run: ruff check src tests
+
       - name: Compile Python sources
         run: python -m compileall -q src tests
 
