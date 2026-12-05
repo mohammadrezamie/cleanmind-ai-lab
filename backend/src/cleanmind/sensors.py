@@ -21,10 +21,10 @@ class RangeSensorConfig:
     def __post_init__(self) -> None:
         if self.beam_count < 4:
             raise ValueError("beam_count must be at least 4")
-        if self.max_range_m <= 0.0:
-            raise ValueError("max_range_m must be positive")
-        if self.noise_std_m < 0.0:
-            raise ValueError("noise_std_m cannot be negative")
+        if not math.isfinite(self.max_range_m) or self.max_range_m <= 0.0:
+            raise ValueError("max_range_m must be finite and positive")
+        if not math.isfinite(self.noise_std_m) or self.noise_std_m < 0.0:
+            raise ValueError("noise_std_m must be finite and non-negative")
 
 
 class RangeSensor:
