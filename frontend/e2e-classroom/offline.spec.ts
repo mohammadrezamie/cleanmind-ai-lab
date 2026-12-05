@@ -56,3 +56,56 @@ test("prepared production deck uses only local resources and real Python",async 
   expect(external).toEqual([]);
   expect(failed).toEqual([]);
 });
+
+
+test("default guided classroom advances real Python demonstrations without external resources",async({page},testInfo)=>{
+  const external:string[]=[];
+  const errors:string[]=[];
+  await page.route("**/*",async route=>{
+    const url=new URL(route.request().url());
+    if(["http:","https:"].includes(url.protocol)&&url.origin!=="http://127.0.0.1:8010"){
+      external.push(url.href);
+      await route.abort();
+    }else await route.continue();
+  });
+  page.on("pageerror",error=>errors.push(error.message));
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  const next=page.getByRole("button",{name:"بعدی",exact:true});
+  await expect(page.locator(".guided-deck")).toBeVisible();
+  await expect(page.getByRole("navigation",{name:"Presentation chapters"})).toBeHidden();
+  await expect(page.locator(".robot-reveal canvas")).toBeVisible();
+  await page.screenshot({path:testInfo.outputPath("guided-production-opening.png"),animations:"disabled"});
+  await page.getByRole("button",{name:"Open chapter overview"}).click();
+  await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name:/A\* Search/}).click();
+  await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
+  await expect(page.getByLabel("Lesson telemetry")).toContainText("Route: found");
+  const started=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="start");
+  await next.click();
+  expect((await started).ok()).toBe(true);
+  await expect.poll(async()=>Number(await page.locator(".lesson-tick b").textContent())).toBeGreaterThan(0);
+  const paused=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="pause");
+  await next.click();
+  const response=await paused;
+  expect(response.ok()).toBe(true);
+  const snapshot=await response.json();
+  expect(snapshot.running).toBe(false);
+  await expect(page.locator(".lesson-tick b")).toHaveText(String(snapshot.tick));
+  await expect(page.getByLabel("Mathematical formula")).toContainText("f(n)");
+  const code=page.getByLabel("Actual Python source");
+  await expect(code).toContainText("def astar");
+  await expect(code.locator("[data-highlight=true]")).toHaveCount(1);
+  await expect(code).toHaveCSS("direction","ltr");
+  await expect(code).toHaveCSS("text-align","left");
+  await expect(page.getByRole("button",{name:"Copy Python source"})).toBeHidden();
+  await page.screenshot({path:testInfo.outputPath("guided-production-math-source.png"),animations:"disabled"});
+  await page.keyboard.press("PageDown");
+  await expect(page.getByLabel("Mathematical formula")).toContainText("h(n)");
+  await expect(page.locator(".lesson-tick b")).toHaveText(String(snapshot.tick));
+  const stage=page.locator(".guided-deck > .deck-stage");
+  await expect.poll(()=>stage.evaluate(el=>Math.max(el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth))).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(()=>window.scrollY)).toBe(0);
+  expect(external).toEqual([]);
+  expect(errors).toEqual([]);
+});
