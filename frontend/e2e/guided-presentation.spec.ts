@@ -94,11 +94,11 @@ test("guided A-star runs actual Python, then reveals paired math and source",asy
 // Exercise every internal step, not just the first view of each chapter.
 // Each chapter gets its own test budget and a fresh browser session.
 const auditChapters=[
-  ["Opening",1],["Presentation roadmap",1],["Real-world evolution",4],["Robot anatomy",6],["Perception",3],
+  ["Opening",1],["Presentation roadmap",1],["Real-world evolution",4],["Robot anatomy",6],["Perception",3],["Sensor evolution",4],
   ["Occupancy Grid Mapping",5],["Localization and SLAM",3],["Reactive Navigation",5],
   ["Coverage Path Planning",5],["A* Search",5],["Dynamic Window Approach",6],
   ["Battery-Aware Mission Planning",6],["Integrated Autonomous Mission",5],
-  ["Algorithm evolution",1],["Route planning tournament",4],["Algorithm Battle",3],["Future of embodied AI",3],["Conclusion",1],["Final live simulation",1],["References",3]
+  ["Algorithm evolution",1],["Route planning tournament",4],["Algorithm Battle",3],["Future of embodied AI",3],["Conclusion",1],["Final live simulation",1],["References",4]
 ] as const;
 for(const [name,count] of auditChapters){
   test("guided fit across all steps: "+name,async({page},testInfo)=>{
@@ -157,12 +157,12 @@ test("future chapter separates real products from conceptual AI and closes the c
   await expect(page.getByRole("main",{name:"Final live simulation"})).toBeVisible();
   await next(page).click();
   await expect(page.getByRole("main",{name:"References"})).toBeVisible();
-  for(let n=0;n<3;n++){
+  for(let n=0;n<4;n++){
     await expect(page.getByLabel("Bibliography entries").locator("li")).toHaveCount(5);
     await expect(page.getByLabel("Bibliography entries")).toHaveCSS("direction","ltr");
     await fit(page);
     await page.screenshot({path:testInfo.outputPath("guided-references-"+(n+1)+".png"),animations:"disabled"});
-    if(n<2)await next(page).click();
+    if(n<3)await next(page).click();
   }
   await expect(page.getByRole("main",{name:"References"})).toBeVisible();
   await expect(next(page)).toBeDisabled();
@@ -274,4 +274,26 @@ test("route tournament replays actual Python expansions and handles blocked goal
   await expect(arena.getByLabel("Comparison conclusion")).toContainText("هر دو روش نبود مسیر را تشخیص دادند");
   await expect(arena.getByLabel("Computed route")).toHaveCount(0);
   await fit(page);
+});
+
+test("sensor atlas distinguishes commercial sensors, actual Python sensing and future research",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await jump(page,/Sensor evolution/);
+  const atlas=page.getByRole("main",{name:"Sensor evolution"});
+  await expect(atlas.getByRole("heading",{name:"نسل‌های اولیه"})).toBeVisible();
+  await expect(atlas.getByLabel("Simulation boundary")).toContainText("پیاده‌سازی نشده‌اند");
+  await next(page).click();
+  await expect(atlas.getByRole("heading",{name:"LiDAR / range"})).toBeVisible();
+  await expect(atlas.getByLabel("Simulation boundary")).toContainText("فاصله‌سنج دوبعدی");
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-sensor-atlas.png"),animations:"disabled"});
+  await next(page).click();
+  await expect(atlas.getByRole("heading",{name:"Piezo dust"})).toBeVisible();
+  await next(page).click();
+  await expect(atlas.getByLabel("Simulation boundary")).toContainText("موتور فعلی اجرا نمی‌شود");
+  await fit(page);
+  await next(page).click();
+  await expect(page.getByRole("main",{name:/Occupancy Grid Mapping/i})).toBeVisible();
 });

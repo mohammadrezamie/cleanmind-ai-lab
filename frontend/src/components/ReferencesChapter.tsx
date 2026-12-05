@@ -22,6 +22,13 @@ const groups = [
     ["R14","Roborock","Saros Z70","https://global.roborock.com/pages/roborock-saros-z70"],
     ["R15","Google DeepMind","Gemini Robotics: Vision-language-action and embodied reasoning","https://deepmind.google/models/gemini-robotics/"],
   ]},
+  { title:"حسگرها و ادراک ربات", subtitle:"شواهد تاریخی، فناوری تجاری و مسیر پژوهش", entries:[
+    ["R16","iRobot (2002)","Roomba Intelligent FloorVac introduction","https://media.irobot.com/2002-09-18-iRobot-Introduces-Roomba-Intelligent-FloorVac-The-First-Automatic-Floor-Cleaner-In-The-U-S"],
+    ["R17","Roborock (2021)","How Does a Robot Vacuum Work?","https://newsroom.roborock.com/gl/news/how-does-a-robot-vacuum-work"],
+    ["R18","Roborock (2022)","Understanding How Robot Vacuums Navigate","https://newsroom.roborock.com/us/news/understanding-how-robot-vacuums-navigate-and-how-it-significantly-impacts-your-cleaning-experience-"],
+    ["R19","Dyson","360 Vis Nav: vision and piezo dust sensing","https://www.dyson.com/vacuum-cleaners/robot/360-vis-nav"],
+    ["R20","Sensors (2026)","Sensing the Action: Sensor Modalities and Multi-Modal Fusion in VLA","https://doi.org/10.3390/s26113541"],
+  ]},
 ] as const;
 
 export default function ReferencesChapter({guidedStep}:{guidedStep?:number}={}){

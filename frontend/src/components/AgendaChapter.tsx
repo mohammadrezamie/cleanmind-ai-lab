@@ -1,4 +1,4 @@
-import { presenterRoles, speakerMinutes } from "../storyboard";
+import { presenterRoles, speakerMinutes, totalMinutes } from "../storyboard";
 
 const topics = [
   ["مقدمه و اهمیت موضوع","تاریخچه و سیر تحول","محصولات واقعی امروز"],
@@ -16,6 +16,6 @@ export default function AgendaChapter(){
         <ul>{items.map(item=><li key={item}>{item}</li>)}</ul>
       </section>)}
     </div>
-    <p className="agenda-foot">۳۰ دقیقه · سه بخش پیوسته · آزمایش‌های واقعی پایتون</p>
+    <p className="agenda-foot">{totalMinutes.toLocaleString("fa-IR")} دقیقه · سه بخش پیوسته · آزمایش‌های واقعی پایتون</p>
   </main>;
 }
