@@ -2,7 +2,7 @@
 
 ## Scope and source of truth
 
-Work only in this repository. Read README.md, docs/PROJECT_SPEC.md, docs/ARCHITECTURE.md, docs/ALGORITHMS.md, docs/PRESENTATION_PLAN.md, docs/PRESENTATION_EXPERIENCE.md, docs/ROADMAP.md and docs/AGENT_HANDOFF.md before implementing. Owner requirements override generic skill suggestions. Other repositories are read-only unless the owner explicitly requests a separate change.
+Work only in this repository. Start with the current [documentation index](docs/README.md) and [agent handoff](docs/AGENT_HANDOFF.md). Read README.md, docs/PROJECT_SPEC.md, docs/ARCHITECTURE.md, docs/ALGORITHMS.md, docs/PRESENTATION_PLAN.md, docs/PRESENTATION_EXPERIENCE.md, docs/ROADMAP.md and docs/AGENT_HANDOFF.md before implementing. Owner requirements override generic skill suggestions. Other repositories are read-only unless the owner explicitly requests a separate change.
 
 Robot control and all showcased intelligence algorithms must be implemented in Python. Other layers are technology-agnostic. UI must present actual Python execution and measured data, not duplicated decision logic or fabricated results. Preserve local-first classroom operation and the 25–30 minute presentation. Repository documentation and development records are English; UI can be bilingual.
 
@@ -63,3 +63,7 @@ The approved assignment is design and simulation of a smart vacuum cleaner. [FIN
 ## Technology-neutral project policy (owner clarification)
 
 [docs/TECHNOLOGY_POLICY.md](docs/TECHNOLOGY_POLICY.md) is authoritative: only the robot intelligence, actual algorithms and movement controller are required to be Python. All other technologies, reusable code and assets are permitted subject to license, provenance, offline reliability, maintainability and scientific consistency. Avoid forced technology migrations or artificial visual-only motion. Use real Python state and source, not a second fake implementation. Preserve the final lab before references and fixed RTL slides/LTR code.
+
+## Repository organization
+
+Track cleanup in issue #55. Prefer canonical documents and a concise current handoff over accumulating active-branch instructions. Historical checkpoint records belong in docs/history; preserve original licenses and links. Stage file moves separately from runtime refactors and verify all affected imports, links and exact-head checks. Do not use archived branch names as current instructions.
