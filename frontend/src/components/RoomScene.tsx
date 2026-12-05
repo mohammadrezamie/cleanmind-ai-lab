@@ -248,6 +248,8 @@ function RobotViewCamera({snapshot}:{snapshot:SimulationSnapshot}){
     camera.lookAt(pose.x+dx*2,height,pose.y+dz*2);
     camera.updateMatrixWorld();
     gl.domElement.dataset.robotViewPose=[pose.x,pose.y,pose.heading].join(",");
+    const direction=camera.getWorldDirection(new Vector3());
+    gl.domElement.dataset.robotViewCamera=[...camera.position.toArray(),...direction.toArray()].map(n=>n.toFixed(6)).join(",");
     invalidate();
   },[camera,invalidate,gl,pose.x,pose.y,pose.heading,radius]);
   return null;

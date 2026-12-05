@@ -526,11 +526,28 @@ test("live console reflects Python measurements and robot POV follows the same s
   await expect(lab.locator("canvas")).toHaveAttribute("data-robot-view-pose",[pose.x,pose.y,pose.heading].join(","));
   await expect(lab.getByLabel("Live simulation tick")).toHaveText(String(state.tick));
   await page.screenshot({path:testInfo.outputPath("guided-robot-pov.png"),animations:"disabled"});
+  // Verify a fresh Python step while the virtual camera is active, rather
+  // than only comparing the pose that was present on entering the view.
+  const nextStep=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="single_step");
+  await lab.getByLabel("Step live run").click();
+  const updated=await (await nextStep).json();
+  const p=updated.robot.pose,r=updated.robot.radius_m;
+  expect(updated.tick).toBe(state.tick+1);
+  await expect(lab.locator("canvas")).toHaveAttribute("data-robot-view-pose",[p.x,p.y,p.heading].join(","));
+  await expect.poll(async()=>{
+    const raw=await lab.locator("canvas").getAttribute("data-robot-view-camera");
+    if(!raw)return Infinity;
+    const values=raw.split(",").map(Number);
+    const dx=Math.cos(p.heading),dz=Math.sin(p.heading);
+    const expected=[p.x+dx*r*.8,r*.82,p.y+dz*r*.8,dx,0,dz];
+    return values.length===6?Math.max(...values.map((n,i)=>Math.abs(n-expected[i]))):Infinity;
+  }).toBeLessThan(0.00001);
+  await expect(console.getByLabel("Sensor console tick")).toHaveText(String(updated.tick));
   await lab.getByLabel("Toggle sensor console").click();
   await expect(console).toHaveCount(0);
   await lab.getByRole("button",{name:"3D",exact:true}).click();
   await expect(lab.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
-  await expect(lab.getByLabel("Live simulation tick")).toHaveText(String(state.tick));
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText(String(updated.tick));
   await fit(page);
 });
 
@@ -558,5 +575,44 @@ test("perception console uses configured scale and selected Python beam",async({
   await fit(page);
   await page.screenshot({path:testInfo.outputPath("guided-calibrated-perception-console.png"),animations:"disabled"});
   await page.keyboard.press("Escape");
+  await fit(page);
+});
+
+
+test("native fullscreen exit restores the slide without discarding the Python session",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  test.skip(!(await page.evaluate(()=>document.fullscreenEnabled)),"Native fullscreen unavailable in this browser");
+  await jump(page,/Final live simulation/);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await lab.getByLabel("Step live run").click();
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
+  const focus=page.getByRole("button",{name:"Toggle simulation fullscreen"});
+  const root=page.locator(".presentation-root");
+  await focus.click();
+  await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true);
+  await expect(focus).toBeEnabled();
+  await expect(root).toHaveAttribute("data-simulation-focus","true");
+  await page.screenshot({path:testInfo.outputPath("guided-native-fullscreen.png"),animations:"disabled"});
+  await page.evaluate(()=>document.exitFullscreen());
+  await expect(root).toHaveAttribute("data-simulation-focus","false");
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
+
+  // If the user already entered deck fullscreen, leave that mode alone
+  // when closing simulation focus using its own button.
+  await page.getByRole("button",{name:"Toggle fullscreen",exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true);
+  await focus.click();
+  await expect(root).toHaveAttribute("data-simulation-focus","true");
+  await focus.click();
+  await expect(root).toHaveAttribute("data-simulation-focus","false");
+  expect(await page.evaluate(()=>!!document.fullscreenElement)).toBe(true);
+  await focus.click();
+  await expect(root).toHaveAttribute("data-simulation-focus","true");
+  await page.evaluate(()=>document.exitFullscreen());
+  await expect(root).toHaveAttribute("data-simulation-focus","false");
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
   await fit(page);
 });

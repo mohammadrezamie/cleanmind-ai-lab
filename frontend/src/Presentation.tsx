@@ -55,6 +55,10 @@ export default function Presentation() {
   const [fullscreenError, setFullscreenError] = useState("");
   const [simulationFocus,setSimulationFocus]=useState(false);
   const focusOwnsFullscreen=useRef(false);
+  const focusActive=useRef(false);
+  const focusNativeSeen=useRef(false);
+  const focusTransition=useRef(false);
+  const [focusBusy,setFocusBusy]=useState(false);
   const root = useRef<HTMLDivElement>(null);
   const chapterFooter = useRef<HTMLElement>(null);
   const chapterNav = useRef<HTMLElement>(null);
@@ -65,15 +69,49 @@ export default function Presentation() {
   const stepCount = guided ? stepsFor(chapter) : 1;
   const canFocus=(current.id==="final-lab"||current.id==="route-tournament"||current.id==="battle"||current.id==="perception"&&(!guided||step<2)||!!lesson&&(!guided||step<2));
   useEffect(()=>{
-    const changed=()=>{if(!document.fullscreenElement&&focusOwnsFullscreen.current){focusOwnsFullscreen.current=false;setSimulationFocus(false);}};
+    const changed=()=>{
+      if(document.fullscreenElement){if(focusActive.current)focusNativeSeen.current=true;return;}
+      if(focusActive.current&&focusNativeSeen.current){
+        focusActive.current=false;
+        focusNativeSeen.current=false;
+        focusOwnsFullscreen.current=false;
+        setSimulationFocus(false);
+      }
+    };
     document.addEventListener("fullscreenchange",changed);
     return ()=>document.removeEventListener("fullscreenchange",changed);
   },[]);
   async function toggleSimulationFocus(){
-    if(simulationFocus){setSimulationFocus(false);if(focusOwnsFullscreen.current&&document.fullscreenElement){focusOwnsFullscreen.current=false;await document.exitFullscreen().catch(()=>undefined);}return;}
-    setSimulationFocus(true);
-    if(!document.fullscreenElement&&document.documentElement.requestFullscreen){
-      try{await document.documentElement.requestFullscreen();focusOwnsFullscreen.current=true;}catch{/* In-deck focus remains available when native fullscreen is denied. */}
+    if(focusTransition.current)return;
+    focusTransition.current=true;
+    setFocusBusy(true);
+    try{
+      if(focusActive.current){
+        const owned=focusOwnsFullscreen.current;
+        focusActive.current=false;
+        focusNativeSeen.current=false;
+        focusOwnsFullscreen.current=false;
+        setSimulationFocus(false);
+        if(owned&&document.fullscreenElement)await document.exitFullscreen().catch(()=>undefined);
+        return;
+      }
+      focusActive.current=true;
+      focusNativeSeen.current=!!document.fullscreenElement;
+      focusOwnsFullscreen.current=false;
+      setSimulationFocus(true);
+      if(!document.fullscreenElement&&document.documentElement.requestFullscreen){
+        focusOwnsFullscreen.current=true;
+        try{
+          await document.documentElement.requestFullscreen();
+          if(focusActive.current&&document.fullscreenElement)focusNativeSeen.current=true;
+        }catch{
+          // In-deck focus remains available when native fullscreen is denied.
+          focusOwnsFullscreen.current=false;
+        }
+      }
+    }finally{
+      focusTransition.current=false;
+      setFocusBusy(false);
     }
   }
   useEffect(() => {
@@ -175,7 +213,7 @@ export default function Presentation() {
     <header className="deck-header">
       <button className="deck-brand" lang="en" dir="ltr" onClick={() => go(0)} aria-label="Return to opening"><Box size={21} /> CLEANMIND <span>AI LAB</span></button>
       <span className="deck-course">هوش مصنوعی و تحول دیجیتال</span>
-      <div className="deck-header-actions">{canFocus&&<button className="deck-button simulation-focus-toggle" aria-label="Toggle simulation fullscreen" aria-pressed={simulationFocus} onClick={()=>void toggleSimulationFocus()}><Maximize size={17}/>{simulationFocus?"خروج از شبیه‌سازی تمام‌صفحه":"شبیه‌سازی تمام‌صفحه"}</button>}<button className="deck-button" onClick={()=>overview.current?.showModal()} aria-label="Open chapter overview">فهرست فصل‌ها</button><TechnicalGlossary /><button className="deck-button" onClick={() => void fullscreen()} aria-label="Toggle fullscreen"><Maximize size={17} /> تمام‌صفحه</button></div>
+      <div className="deck-header-actions">{canFocus&&<button className="deck-button simulation-focus-toggle" aria-label="Toggle simulation fullscreen" aria-pressed={simulationFocus} disabled={focusBusy} onClick={()=>void toggleSimulationFocus()}><Maximize size={17}/>{simulationFocus?"خروج از شبیه‌سازی تمام‌صفحه":"شبیه‌سازی تمام‌صفحه"}</button>}<button className="deck-button" onClick={()=>overview.current?.showModal()} aria-label="Open chapter overview">فهرست فصل‌ها</button><TechnicalGlossary /><button className="deck-button" onClick={() => void fullscreen()} aria-label="Toggle fullscreen"><Maximize size={17} /> تمام‌صفحه</button></div>
     </header>
     {fullscreenError && <p role="status" className="deck-notice">{fullscreenError}</p>}
     <dialog className="deck-overview" ref={overview} aria-label="Chapter overview" onKeyDown={event=>{event.stopPropagation();if(event.key==="Escape"){event.preventDefault();overview.current?.close();}}}>
