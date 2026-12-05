@@ -242,8 +242,8 @@ function RoomContent({ snapshot, selectedBeam }: { snapshot: SimulationSnapshot;
       <OrbitControls
         makeDefault
         target={[world.width_m / 2, 0, world.height_m / 2]}
-        minDistance={5}
-        maxDistance={16}
+        minDistance={4}
+        maxDistance={24}
         maxPolarAngle={Math.PI / 2.08}
       />
     </>
@@ -306,7 +306,7 @@ export default function RoomScene({ snapshot, selectedBeam }: RoomSceneProps) {
         onClick={()=>{setLost(false);setView(mode);}}>{mode==="orbit"?"3D":mode==="top"?"Top":"2D"}</button>)}
     </div>
     {view==="plan" || lost ? <RoomFallback snapshot={snapshot} selectedBeam={selectedBeam} manual={!lost}/> :
-    <RoomBoundary key={view} fallback={fallback}><Canvas fallback={fallback}
+    <RoomBoundary key={view} fallback={fallback}><Canvas fallback={fallback} resize={{offsetSize:true}}
       shadows
       frameloop="demand"
       dpr={[1, 1.5]}
