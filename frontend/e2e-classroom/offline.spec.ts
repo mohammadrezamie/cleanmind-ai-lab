@@ -16,6 +16,7 @@ test("prepared production deck uses only local resources and real Python",async 
   await page.goto("/?view=inspect");
   await expect(page.getByRole("heading",{name:"Intelligence in motion."})).toBeVisible();
   await expect(page.locator(".robot-reveal canvas")).toBeVisible();
+  await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-robot-rendered","true");
   const fonts=await page.evaluate(async()=>{
     const [fa,en,code]=await Promise.all([document.fonts.load('400 18px "Vazirmatn Variable"',"ارائه‌دهندگان"),document.fonts.load('800 48px "Manrope Variable"',"Intelligence"),document.fonts.load('400 16px "JetBrains Mono Variable"',"def astar")]);
     return [fa.length,en.length,code.length];
@@ -76,6 +77,7 @@ test("default guided classroom advances real Python demonstrations without exter
   await expect(page.locator(".guided-deck")).toBeVisible();
   await expect(page.getByRole("navigation",{name:"Presentation chapters"})).toBeHidden();
   await expect(page.locator(".robot-reveal canvas")).toBeVisible();
+  await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-robot-rendered","true");
   await page.screenshot({path:testInfo.outputPath("guided-production-opening.png"),animations:"disabled"});
   await page.getByRole("button",{name:"Open chapter overview"}).click();
   await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name:/A\* Search/}).click();
