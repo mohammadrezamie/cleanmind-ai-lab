@@ -58,3 +58,39 @@ def iranian_home_world() -> World:
         ),
         dock=Dock(x=0.7, y=0.7, heading=0.0),
     )
+
+
+def apartment_world() -> World:
+    """A distinct four-room apartment with an offset double-notched perimeter.
+
+    A central hallway connects four rooms through separate 1.1 m openings.
+    All furniture and partition footprints are physical rectangles in metres.
+    """
+    return World(
+        width=10.0,
+        height=8.0,
+        obstacles=(
+            RectObstacle("outside-floor", 0.0, 6.3, 1.6, 1.7, "Exterior void"),
+            RectObstacle("outside-floor-right", 8.4, 5.8, 1.6, 2.2, "Exterior void"),
+            RectObstacle("wall-partition-west-1", 4.0, 0.0, 0.14, 1.3, "Wall"),
+            RectObstacle("wall-partition-west-2", 4.0, 2.4, 0.14, 2.3, "Wall"),
+            RectObstacle("wall-partition-west-3", 4.0, 5.8, 0.14, 2.2, "Wall"),
+            RectObstacle("wall-partition-east-1", 5.85, 0.0, 0.14, 1.5, "Wall"),
+            RectObstacle("wall-partition-east-2", 5.85, 2.6, 0.14, 2.1, "Wall"),
+            RectObstacle("wall-partition-east-3", 5.85, 5.8, 0.14, 2.2, "Wall"),
+            RectObstacle("wall-partition-living", 0.0, 3.75, 4.0, 0.14, "Wall"),
+            RectObstacle("wall-partition-bedroom", 5.99, 3.75, 4.01, 0.14, "Wall"),
+            RectObstacle("living-sofa", 1.9, 0.25, 1.8, 0.75, "Sofa"),
+            RectObstacle("coffee-table", 1.6, 2.2, 1.0, 0.55, "Coffee table"),
+            RectObstacle("tv-console", 0.3, 3.1, 1.5, 0.45, "TV and console"),
+            RectObstacle("kitchen-counter", 0.15, 4.0, 0.65, 1.9, "Kitchen counter"),
+            RectObstacle("dining-table", 1.45, 4.55, 1.15, 0.75, "Dining table"),
+            RectObstacle("dining-chair-left", 0.95, 4.7, 0.42, 0.44, "Dining chair"),
+            RectObstacle("dining-chair-upper", 1.8, 4.05, 0.45, 0.40, "Dining chair"),
+            RectObstacle("bed-main", 7.6, 0.35, 1.65, 2.0, "Double bed"),
+            RectObstacle("wardrobe-main", 9.35, 2.7, 0.55, 0.85, "Wardrobe"),
+            RectObstacle("bed-guest", 7.05, 5.5, 1.1, 2.0, "Guest bed"),
+            RectObstacle("wardrobe-guest", 6.1, 7.15, 0.65, 0.65, "Wardrobe"),
+        ),
+        dock=Dock(x=0.7, y=0.7, heading=0.0),
+    )
