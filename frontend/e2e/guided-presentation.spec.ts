@@ -396,6 +396,10 @@ test("complete apartment uses actual Python plan and rendered nonrectangular flo
   await fit(page);
   await expect(lab.locator("canvas")).toHaveAttribute("data-room-finishes-rendered","true");
   await expect(lab.locator("canvas")).toHaveAttribute("data-home-rug-rendered","true");
+  const width=payload.snapshot.world.width_m,depth=payload.snapshot.world.height_m;
+  await expect(lab.locator("canvas")).toHaveAttribute("data-home-shadow-target",[width/2,0,depth/2].join(","));
+  const extent=Number(await lab.locator("canvas").getAttribute("data-home-shadow-extent"));
+  expect(extent).toBeCloseTo(Math.hypot(width,depth)/2+2);
   await page.screenshot({path:testInfo.outputPath("guided-apartment-3d.png"),animations:"disabled"});
   expect(payload.snapshot.world.obstacles.map((o:{id:string})=>o.id)).toEqual(expect.arrayContaining(["bath-shower","wc-toilet","bath-basin","wc-basin"]));
   await lab.getByRole("button",{name:"2D",exact:true}).click();
