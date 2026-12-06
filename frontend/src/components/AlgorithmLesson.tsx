@@ -2,6 +2,7 @@ import PersianText from "./PersianText";
 import { useEffect, useRef, useState } from "react";
 import RoomScene from "./RoomScene";
 import PythonEditor from "./PythonEditor";
+import AstarSearchEvidence from "./AstarSearchEvidence";
 import MathExplorer, { formulaNote } from "./MathExplorer";
 import "./technicalLesson.css";
 import { connectSessionStream, createSession, disposeSession, fetchAlgorithmSource, sendCommand } from "../api";
@@ -112,7 +113,7 @@ export default function AlgorithmLesson({ lesson, number, guidedStep }: { lesson
             {lesson.id === "integrated-mission" ? <>Mission: {snapshot.battery_mission.phase} · Route: {snapshot.navigation.status} · Local: {snapshot.local_supervisor.mode}</> :
              lesson.id === "battery-mission" ? <>Mission: {snapshot.battery_mission.phase} · Consumed: {snapshot.metrics.energy_used_percent.toFixed(3)} pp · Charged: {snapshot.battery_mission.charged_percent.toFixed(2)} pp</> :
              lesson.id === "occupancy-grid" ? <>Scans: {snapshot.occupancy.scan_count} · Unknown: {snapshot.occupancy.counts.unknown} · Free: {snapshot.occupancy.counts.free} · Occupied: {snapshot.occupancy.counts.occupied}</> :
-             lesson.id === "astar" ? <>Route: {snapshot.navigation.status} · Expanded: {snapshot.navigation.explored.length} · Cost: {snapshot.navigation.cost_m?.toFixed(2) ?? "—"} m</> :
+             lesson.id === "astar" ? guided ? <AstarSearchEvidence snapshot={snapshot}/> : <>Route: {snapshot.navigation.status} · Expanded: {snapshot.navigation.explored.length} · Cost: {snapshot.navigation.cost_m?.toFixed(2) ?? "—"} m</> :
              lesson.id === "systematic-coverage" ? <>Targets: {snapshot.coverage_mission.targets_selected} · Remaining at plan: {snapshot.coverage_mission.remaining_at_plan}</> :
              lesson.id === "dwa" ? <>Status: {snapshot.local_planner.status} · Candidates: {decision?.candidates.length ?? 0} · Rejected: {decision?.candidates.filter(c => c.score === null).length ?? 0}{winner && <> · v: {winner.linear.toFixed(2)} m/s · score: {winner.score?.toFixed(2)}</>}</> :
              <>v: {snapshot.robot.linear_velocity_mps.toFixed(2)} m/s · ω: {snapshot.robot.angular_velocity_rps.toFixed(2)} rad/s</>}
