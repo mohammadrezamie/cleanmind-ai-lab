@@ -13,3 +13,8 @@
 .dwa-evidence p{margin:0;font-size:18px;line-height:1.5}
 .dwa-evidence .dwa-evidence-winner{font:17px/1.5 var(--mono);text-align:left;color:#b6e4da}
 .dwa-evidence small{font-size:15px;color:var(--cm-muted)}
+
+/* Preserve projector readability while reserving space for the evidence panel.
+   Only the guided DWA map phase is affected; math/source and other maps retain their size. */
+.guided-deck .algorithm-lesson[aria-label="Dynamic Window Approach"]:has(.dwa-evidence) .lesson-map{max-height:300px;}
+.guided-deck .dwa-evidence{gap:6px;padding-block:9px;}
