@@ -22,6 +22,11 @@ test("final apartment A-star uses an actual automatically selected Python goal",
   await expect(lab.getByLabel("Algorithm live state")).toContainText("Route: found");
   await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
   await expect.poll(()=>lab.evaluate(el=>Math.max(el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth))).toBeLessThanOrEqual(1);
+  // Connected telemetry does not establish that the 3D scene has rendered.
+  const canvas=lab.locator("canvas");
+  await expect(canvas).toHaveAttribute("data-home-floor-rendered","true");
+  await expect(canvas).toHaveAttribute("data-live-vacuum-rendered","true");
+  await expect(canvas).toHaveAttribute("data-room-finishes-rendered","true");
   await page.screenshot({path:testInfo.outputPath("guided-apartment-astar-auto-goal.png"),animations:"disabled"});
   await lab.getByLabel("Step live run").click();
   await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");

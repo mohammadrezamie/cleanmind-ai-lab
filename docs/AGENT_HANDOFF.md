@@ -2,34 +2,32 @@
 
 ## Integrated baseline
 
-- Main inspected: [fca3136](https://github.com/mohammadrezamie/cleanmind-ai-lab/commit/fca3136d4c0d483f2a3d20881dbad5309713e54a). This is an integration checkpoint, not a stable release.
-- Latest fully verified combined main before the two latest merges: [b5475b52](https://github.com/mohammadrezamie/cleanmind-ai-lab/commit/b5475b52f108d3aad75b93049418ee4ec5d6b116). All five workflows succeeded: [Python](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47574046509), [frontend](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47574046507), [browser](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47574046555), [launcher](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47574046613), [portable](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47574046513).
-- All five PR checks succeeded on each exact head of #66 (`0d1abf8`) and #68 (`4dee68b0`); both merged. Combined main checks on `fca3136` were still in progress at inspection. Verify actual current GitHub state before release.
+- Main inspected: [5f6f857](https://github.com/mohammadrezamie/cleanmind-ai-lab/commit/5f6f8573ead388db9ec1fafc08eab3bd6f571082), after #54 mission-state integration. All five main checks passed: [Python](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47612049758), [frontend](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47612049761), [browser](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47612049721), [launcher](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47612049753), [portable](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47612049803). This is not a stable classroom release.
 - 21 core chapters, two appendix views, approximately 31 planned minutes (not rehearsed). Final live lab follows conclusion and precedes references. Persian narrative RTL, source and math LTR.
 - Default final lab: complete apartment, integrated controller, 100% initial battery. Sensor console and virtual POV are distinct from perception inputs.
 
 ## Completed organization and quality work
 
-- #56–#58 reorganized repository documentation; applicable checks passed, portable workflow not triggered for documentation-only changes.
-- #59 isolated furniture, rug and architecture components. #60 separated simulation configuration while retaining the engine behavior. #61–#62 revised conclusion and mathematical/code evidence. #63–#64 enriched conceptual robot anatomy and centered home lighting. #65 separated sanitary fixtures. #67 fitted the camera to the actual floor polygon. All five exact-head workflows passed on each of #59–#65 and #67 before merging.
-- #66 fixed lab algorithm selector text and available scene height; #68 extracted and refined kitchen cabinetry. All five exact-head workflows passed on their reconciled heads before merging.
+- #56–#58 reorganized repository documentation. #59 separated scene furniture, rug and architecture. #60 separated simulation configuration. #61–#62 revised conclusion and mathematical/code evidence. #63–#68 improved robot anatomy, lighting, interior details and room framing.
+- #72 merged DWA teaching evidence. #54 merged measured mission progress and Persian mission status. Current main checks are linked above.
 
-## Active work and next actions
+## Active integration and next actions
 
-- [PR #69](https://github.com/mohammadrezamie/cleanmind-ai-lab/pull/69): Persian guided anatomy narrative. Original head `75cec583` failed frontend compilation due to an unclosed JSX expression. Corrected in `516c912`; Python and push frontend build observed successful, remaining exact-head PR checks pending. Do not merge until all five pass and mergeability is confirmed.
-- Visual QA: actual #62 artifact [15953783334](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47571663687/artifacts/15953783334) and #67 artifact [15955691098](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47573260493/artifacts/15955691098) were reviewed. Camera framing improved modestly; the model remains stylized, with substantial room for improvement. Review new #66/#68 and corrected #69 screenshots before claiming visual acceptance.
-- Next: verify current main and #69; inspect current screenshot evidence; then prioritize opening choreography, scientific visual explanations, robot/camera presentation, and classroom delivery. Keep open autonomy work (#54) separate; inspect its current state before touching overlapping code.
+- [PR #78](https://github.com/mohammadrezamie/cleanmind-ai-lab/pull/78) consolidates #73–#76 onto current main, retaining #72 and #54. Do not separately merge those older PRs. Close them as superseded only after the combined candidate merges.
+- Candidate `ed0f2d7` passed Python, frontend, launcher, portable and all 69 development browser tests. Production offline browser suite had one pass and one failure because its guided A-star assertion still used the old English telemetry selector. The corrective commit updates only the guided assertion to the authoritative route status; manual mode is unchanged. Fresh exact-head checks required.
+- Actual browser artifact [15972276313](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47612439726/artifacts/15972276313) was visually reviewed: A-star search, occupancy and DWA panels are present; baseline 3D room looks small and labels remain small for projection. Apartment A-star shows Route: found and goal (10, 7), but the screenshot was taken with an empty 3D canvas. Corrective screenshot test now waits for actual floor, robot and finish render markers. This is a capture-readiness check, not proof of the cause or a fix for a runtime rendering defect. Inspect the new artifact; investigate rendering if still blank.
+- Next: verify all five combined-head checks; visually inspect actual screenshots; merge #78 only when green; close superseded branches' PRs; then prioritize projector legibility, robot assembly gaps, improved home/robot geometry, and scientifically grounded coverage and battery lesson evidence.
 
 ## Authority and release gates
 
 Read [documentation index](README.md), [product contract](PROJECT_SPEC.md), [architecture](ARCHITECTURE.md), [technology policy](TECHNOLOGY_POLICY.md), [canonical presentation structure](FINAL_PRESENTATION_STRUCTURE.md), [final lab order](FINAL_LIVE_SIMULATION.md) and [excellence roadmap](PRESENTATION_EXCELLENCE_ROADMAP.md). The latest canonical narrative overrides earlier storyboard timing/order. Maintain real Python execution, actual source, deterministic experiments, English repository documentation and Persian-first UI.
 
-- [#4](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/4): complete autonomy verification, including moving-obstacle behavior, unknown-space exploration and limitations.
+- [#4](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/4): complete autonomy verification.
 - [#30](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/30): visual, scientific, recovery and physical offline classroom acceptance.
 - [#55](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/55): repository organization and quality reset.
 
-No stable release claim. Known-pose occupancy mapping is not full SLAM. Virtual POV is not an RGB autonomy input. A physical disconnected laptop/projector rehearsal, owner approval and spoken scenario remain outstanding. See [session lifecycle](simulation/SESSION_LIFECYCLE.md) for abrupt-disconnect limitations.
+Known-pose occupancy mapping is not full SLAM. Virtual POV is not an RGB autonomy input. A physical disconnected laptop/projector rehearsal, owner approval and spoken scenario remain outstanding. See [session lifecycle](simulation/SESSION_LIFECYCLE.md) for abrupt-disconnect limitations.
 
 ## Historical records
 
-[Archived handoff](history/AGENT_HANDOFF_2026-12-05.md) preserves earlier checkpoint details. Treat it as chronology, never as current action instructions. Use the actual GitHub head and PR state before implementing.
+[Archived handoff](history/AGENT_HANDOFF_2026-12-05.md) preserves earlier checkpoint details. The previous handoff is available in Git history at [ed0f2d7](https://github.com/mohammadrezamie/cleanmind-ai-lab/blob/ed0f2d718420b853d7ef71e16593974132114db9/docs/AGENT_HANDOFF.md). Use actual GitHub state before implementing.
