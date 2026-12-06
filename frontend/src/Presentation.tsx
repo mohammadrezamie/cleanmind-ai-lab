@@ -206,7 +206,7 @@ export default function Presentation() {
       setFullscreenError("");
       if (document.fullscreenElement) await document.exitFullscreen();
       else await (guided ? document.documentElement : root.current)?.requestFullscreen();
-    } catch { setFullscreenError("Fullscreen unavailable in this browser. Use the browser's fullscreen control."); }
+    } catch { setFullscreenError("تمام‌صفحه در دسترس نیست؛ از گزینهٔ تمام‌صفحهٔ مرورگر استفاده کنید."); }
   }
 
   const activePart = guided && current.id === "anatomy" ? parts[step].id : selected;
@@ -214,10 +214,12 @@ export default function Presentation() {
   return <div className={"presentation-root"+(guided?" guided-deck":"")} style={guided?{transform:`translate(-50%, -50%) scale(${scale})`}:undefined} data-slide-step={step+1} data-simulation-focus={simulationFocus?"true":"false"} lang="fa" dir="rtl" ref={root}>
     <header className="deck-header">
       <button className="deck-brand" lang="en" dir="ltr" onClick={() => go(0)} aria-label="Return to opening"><Box size={21} /> CLEANMIND <span>AI LAB</span></button>
-      <span className="deck-course">هوش مصنوعی و تحول دیجیتال</span>
+      {guided&&fullscreenError
+        ? <span role="status" className="deck-course">{fullscreenError}</span>
+        : <span className="deck-course">هوش مصنوعی و تحول دیجیتال</span>}
       <div className="deck-header-actions">{canFocus&&<button className="deck-button simulation-focus-toggle" aria-label="Toggle simulation fullscreen" aria-pressed={simulationFocus} disabled={focusBusy} onClick={()=>void toggleSimulationFocus()}><Maximize size={17}/>{simulationFocus?"خروج از شبیه‌سازی تمام‌صفحه":"شبیه‌سازی تمام‌صفحه"}</button>}<button className="deck-button" onClick={()=>overview.current?.showModal()} aria-label="Open chapter overview">فهرست فصل‌ها</button><TechnicalGlossary /><button className="deck-button" onClick={() => void fullscreen()} aria-label="Toggle fullscreen"><Maximize size={17} /> تمام‌صفحه</button></div>
     </header>
-    {fullscreenError && <p role="status" className="deck-notice">{fullscreenError}</p>}
+    {!guided&&fullscreenError&&<p role="status" className="deck-notice">{fullscreenError}</p>}
     <dialog className="deck-overview" ref={overview} aria-label="Chapter overview" onKeyDown={event=>{event.stopPropagation();if(event.key==="Escape"){event.preventDefault();overview.current?.close();}}}>
       <div className="overview-heading"><div><p className="deck-kicker">PRESENTATION MAP</p><h2>{coreCount.toLocaleString("fa-IR")} فصل · {totalMinutes.toLocaleString("fa-IR")} دقیقه</h2></div><button className="deck-button" onClick={()=>overview.current?.close()}>بستن</button></div>
       {[0,1,2,null].map(speaker=><section key={speaker??"appendix"}><h3 lang={speaker===null?"en":"fa"} dir={speaker===null?"ltr":"rtl"}>{speaker===null?"Appendix":presenterRoles[speaker]}{speaker!==null&&" · "+chapters.filter(c=>c.speaker===speaker).reduce((sum,c)=>sum+c.minutes,0).toLocaleString("fa-IR")+" دقیقه"}</h3>
