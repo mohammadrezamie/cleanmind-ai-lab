@@ -28,7 +28,7 @@ from cleanmind.hybrid import supervise_waypoint
 from cleanmind.mapping import OccupancyGrid
 from cleanmind.models import Pose, RangeReading, World
 from cleanmind.motion import integrate
-from cleanmind.navigation import traversable_cells, waypoint_command
+from cleanmind.navigation import choose_demo_goal, traversable_cells, waypoint_command
 from cleanmind.planning import astar
 from cleanmind.sensors import RangeSensor
 from cleanmind.simulation_config import SimulationConfig, create_baseline_config
@@ -133,6 +133,8 @@ class SimulationEngine:
             return self.reset()
         elif command == "navigate":
             self.plan_navigation(payload.get("target"))
+        elif command == "navigate_auto":
+            self.plan_demo_navigation()
         elif command == "dwa":
             self.plan_local(payload.get("target"))
         elif command in ("battery_mission", "integrated_mission"):
@@ -204,7 +206,8 @@ class SimulationEngine:
         elif self._local_goal is not None:
             linear, angular = self._local_command(dt_s)
             obstacle_ahead = False
-        elif self._goal is None and not self._coverage_mode:
+        elif (self._goal is None and not self._coverage_mode
+              and self._plan_status != "no_reachable_goal"):
             linear, angular, obstacle_ahead = self._baseline_command(self._latest_readings)
         else:
             linear, angular = self._navigation_command(dt_s)
@@ -319,6 +322,17 @@ class SimulationEngine:
         self._clear_local()
         self._coverage_mode = False
         self._set_route(goal, traversable_cells(self._occupancy, self.config.robot_radius_m))
+
+    def plan_demo_navigation(self) -> None:
+        """Choose an explicitly automatic classroom goal from known safe space."""
+        safe = traversable_cells(self._occupancy, self.config.robot_radius_m)
+        start = self._occupancy.cell_at(self._pose.x, self._pose.y)
+        goal = choose_demo_goal(safe, start, (10, 5))
+        if goal is not None:
+            self.plan_navigation(goal)
+            return
+        self.apply_command("baseline")
+        self._stop_navigation("no_reachable_goal")
 
     def _clear_local(self) -> None:
         self._local_goal = None
@@ -638,7 +652,8 @@ class SimulationEngine:
                 "battery_mission" if self._mission_phase != "idle" else
                 "dwa_local" if self._local_goal is not None else
                 "systematic_coverage" if self._coverage_mode else
-                "astar_navigation" if self._goal is not None else "baseline_reactive_avoidance"
+                "astar_navigation" if self._goal is not None
+                or self._plan_status == "no_reachable_goal" else "baseline_reactive_avoidance"
             ),
             "local_supervisor": {
                 "enabled": self._integrated,

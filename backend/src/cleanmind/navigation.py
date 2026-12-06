@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections import deque
 
 from cleanmind.mapping import Cell, OccupancyGrid
 from cleanmind.models import Pose
@@ -38,6 +39,33 @@ def traversable_cells(grid: OccupancyGrid, radius_m: float) -> set[Cell]:
         and clearance <= (y + 0.5) * r <= grid.height_m - clearance
         and all((x + dx, y + dy) in free for dx, dy in offsets)
     }
+
+
+def choose_demo_goal(safe: set[Cell], start: Cell, preferred: Cell) -> Cell | None:
+    """Choose a non-start cell in the known four-connected safe component.
+
+    Prefer proximity to the illustrative target; ties use shortest graph
+    distance then cell coordinates. No ground-truth geometry is consulted.
+    """
+    if start not in safe:
+        return None
+    distances = {start: 0}
+    queue = deque([start])
+    while queue:
+        x, y = queue.popleft()
+        for cell in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if cell in safe and cell not in distances:
+                distances[cell] = distances[(x, y)] + 1
+                queue.append(cell)
+    return min(
+        (cell for cell in distances if cell != start),
+        key=lambda cell: (
+            abs(cell[0] - preferred[0]) + abs(cell[1] - preferred[1]),
+            distances[cell],
+            cell,
+        ),
+        default=None,
+    )
 
 
 def waypoint_command(

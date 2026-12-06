@@ -28,7 +28,9 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
         const created=await createSession(7,initialBattery,room==="moving",room==="iranian-home"||room==="apartment"?room:"baseline");
         id=created.session_id;
         if(disposed){void disposeSession(id).catch(()=>undefined);return;}
-        const prepared=await sendCommand(id,lesson.prepare,{target:[10,5]});
+        const prepared=lesson.id==="astar"
+          ? await sendCommand(id,"navigate_auto")
+          : await sendCommand(id,lesson.prepare,{target:[10,5]});
         if(disposed)return;
         accept(prepared);setSession(id);
         socket=connectSessionStream(id,next=>{if(!disposed)accept(next);},()=>{if(!disposed)setConnected(false);});
@@ -61,7 +63,7 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
       <section className="final-lab-inspector">
         <p className="final-lab-status" role="status">{connected?"PYTHON CONNECTED":"CONNECTING…"}</p>
         <h2 lang="en" dir="ltr">{lesson.title}</h2>
-        <p><PersianText text={lesson.takeaway}/></p>
+        <p>{lesson.id==="astar" ? <span lang="fa" aria-label="Automatic demo goal"><PersianText text="مقصد آموزشی خودکار از نقشه سنسوری انتخاب می‌شود."/> {snapshot?.navigation.goal&&<bdi dir="ltr">({snapshot.navigation.goal.join(", ")})</bdi>}</span> : <PersianText text={lesson.takeaway}/>}</p>
         <div className="final-lab-transport">
           <button className="deck-primary" aria-label="Toggle live run" disabled={!connected||busy} onClick={()=>void control(snapshot?.running?"pause":"start")}>{snapshot?.running?"توقف":"شروع"}</button>
           <button className="deck-button" aria-label="Step live run" disabled={!connected||busy||snapshot?.running} onClick={()=>void control("single_step")}>یک گام</button>
