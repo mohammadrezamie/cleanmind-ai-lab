@@ -38,6 +38,6 @@ test("inspect retains detailed mathematical explanation",async({page})=>{
   await page.goto("/?view=inspect");
   await page.getByRole("navigation",{name:"Presentation chapters"}).getByRole("button",{name:"Coverage Path Planning",exact:true}).click();
   await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
-  await page.getByRole("button",{name:"Math",exact:true}).click();
+  await page.getByRole("button",{name:"Mathematics",exact:true}).click();
   await expect(page.locator(".math-explanation")).toContainText("مجموعه سلول‌های امن متصل به موقعیت ربات با حرکت چهارجهته");
 });
