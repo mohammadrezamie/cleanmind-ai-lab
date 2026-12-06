@@ -33,7 +33,6 @@ from cleanmind.planning import astar
 from cleanmind.sensors import RangeSensor
 from cleanmind.simulation_config import SimulationConfig, create_baseline_config
 
-
 MAP_REOBSERVATION_LIMIT_S = 6.0
 
 
