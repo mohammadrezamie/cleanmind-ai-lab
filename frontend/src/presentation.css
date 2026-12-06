@@ -522,3 +522,9 @@ body:has(.guided-deck) {background:#070c16;}
 .guided-deck[data-simulation-focus="true"] .route-arenas .route-run svg{max-height:490px;}
 .guided-deck[data-simulation-focus="true"] .route-heading h1[lang=fa]{font-size:42px;}
 .guided-deck[data-simulation-focus="true"] .route-stage{gap:12px;}
+
+/* Final classroom lab: retain the full algorithm name and use available stage height. */
+.final-lab-selectors label {min-width:0;max-width:100%;}
+.final-lab-selectors select[aria-label="Live algorithm"] {direction:ltr;text-align:left;width:340px;max-width:100%;}
+.guided-deck .final-lab-selectors select[aria-label="Live algorithm"] {width:440px;max-width:440px;}
+.guided-deck .final-lab-visual {height:auto;min-height:0;align-self:stretch;}
