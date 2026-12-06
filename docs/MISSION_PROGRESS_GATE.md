@@ -5,3 +5,7 @@ The classroom default (#53) passed the full build and browser gate, including 10
 ## Reconciled integration checkpoint
 
 The old browser run 47566428257 passed 62 tests but failed the motion assertion: distance was zero after ten ticks. Initial stop-turn-drive rotation is a plausible explanation, not a proven root cause. The reconciled test retains the ten-tick minimum and additionally waits, with a bounded 30-second timeout, for measured translation above 0.01 m, then checks the authoritative pause response. It must still fail if real translation never occurs. The three-layout engine regression is preserved, including growth of cleaned cells and collision checks. Main `120dc8e` visual review also found the final-lab A* fixed target produced invalid_endpoint in the apartment. That distinct planning issue needs a layout-aware known-safe target strategy; this PR does not change planning or silently substitute a goal. Fresh combined CI is required.
+
+## Moving-cart clearance interruption
+
+When the current inferred cell loses clearance during integrated cleaning with the moving cart, the robot holds its pose for at most six simulated seconds while ordinary sensor observations refresh the map. A newly verified safe current cell permits a fresh coverage plan; the robot does not move on the replan step. Persistent uncertainty still stops the mission. This behavior does not relax clearance, change low-battery return checks, or establish full-house completion.

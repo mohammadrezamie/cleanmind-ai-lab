@@ -8,7 +8,7 @@ import PersianText from "./PersianText";
 type RoomChoice = "static" | "moving" | "iranian-home" | "apartment";
 
 const missionPhases:Record<string,string>={idle:"آماده",cleaning:"نظافت",returning:"بازگشت به شارژر",charging:"شارژ",complete:"پایان ناحیه شناخته‌شده",blocked:"توقف ایمن"};
-const missionReasons:Record<string,string>={known_region_exhausted:"فضای آزاد شناخته‌شده باقی نمانده",map_unavailable:"نقشه امن کافی نیست",collision_guard:"محافظ برخورد فعال شد",battery_empty:"باتری خالی است",dock_unreachable:"مسیر امن شارژر پیدا نشد",insufficient_reserve:"انرژی کافی برای بازگشت نیست",map_changed:"نقشه تغییر کرد",no_path:"مسیر امن پیدا نشد"};
+const missionReasons:Record<string,string>={known_region_exhausted:"فضای آزاد شناخته‌شده باقی نمانده",waiting_for_map:"مکث برای بررسی دوبارهٔ نقشه",map_unavailable:"نقشه امن کافی نیست",collision_guard:"محافظ برخورد فعال شد",battery_empty:"باتری خالی است",dock_unreachable:"مسیر امن شارژر پیدا نشد",insufficient_reserve:"انرژی کافی برای بازگشت نیست",map_changed:"نقشه تغییر کرد",no_path:"مسیر امن پیدا نشد"};
 
 function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
   const [snapshot,setSnapshot]=useState<SimulationSnapshot|null>(null);

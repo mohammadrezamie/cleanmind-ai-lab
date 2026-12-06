@@ -34,6 +34,9 @@ from cleanmind.sensors import RangeSensor
 from cleanmind.simulation_config import SimulationConfig, create_baseline_config
 
 
+MAP_REOBSERVATION_LIMIT_S = 6.0
+
+
 class SimulationEngine:
     """A fixed-step simulation engine independent of any web framework."""
 
@@ -74,6 +77,7 @@ class SimulationEngine:
         self._consecutive_recovery = 0
         self._mission_phase = "idle"
         self._mission_reason = ""
+        self._map_reobservation_s = 0.0
         self._return_estimate: float | None = None
         self._charged_percent = 0.0
         self._charge_cycles = 0
@@ -404,6 +408,7 @@ class SimulationEngine:
             self._mission_stop(decision)
             return
         self._mission_phase = "returning"
+        self._mission_reason = ""
         self._add_event("return_to_dock", {"estimated_energy": self._return_estimate})
 
     def _refresh_return_estimate(self) -> None:
@@ -426,6 +431,9 @@ class SimulationEngine:
         if self._mission_phase == "cleaning" and self._battery_percent <= LOW_BATTERY:
             self._begin_return()
             return 0.0, 0.0
+        if self._mission_reason == "waiting_for_map":
+            self._reobserve_coverage_map(dt)
+            return 0.0, 0.0
         route_before = self._route
         command = self._navigation_command(dt)
         if self._mission_phase == "returning" and self._route is not route_before:
@@ -444,9 +452,22 @@ class SimulationEngine:
                 self._add_event("dock_arrived", {})
             else:
                 self._mission_stop("dock_position_mismatch")
-        elif self._plan_status != "found":
+        elif self._plan_status not in ("found", "waiting_for_map"):
             self._check_mission_stop()
         return command
+
+    def _reobserve_coverage_map(self, dt: float) -> None:
+        # Keep the robot still; the ordinary end-of-step sensor pass continues
+        # updating the same conservative occupancy grid while the cart moves.
+        safe = traversable_cells(self._occupancy, self.config.robot_radius_m)
+        if self._occupancy.cell_at(self._pose.x, self._pose.y) in safe:
+            self._mission_reason = ""
+            self._plan_coverage(safe)
+            self._check_mission_stop()
+            return
+        self._map_reobservation_s += dt
+        if self._map_reobservation_s + 1e-9 >= MAP_REOBSERVATION_LIMIT_S:
+            self._mission_stop("map_unavailable")
 
     def _set_route(self, goal: tuple[int, int], safe: set[tuple[int, int]]) -> None:
         self._goal = goal
@@ -496,6 +517,17 @@ class SimulationEngine:
             return 0.0, 0.0
         safe = traversable_cells(self._occupancy, self.config.robot_radius_m)
         current = self._occupancy.cell_at(self._pose.x, self._pose.y)
+        if (current not in safe and self._coverage_mode and self._integrated
+                and self._mission_phase == "cleaning" and self.config.moving_cart):
+            self._coverage_replans += 1
+            self._goal = None
+            self._route = ()
+            self._route_index = 0
+            self._search = None
+            self._plan_status = self._mission_reason = "waiting_for_map"
+            self._map_reobservation_s = 0.0
+            self._add_event("map_reobservation_started", {})
+            return 0.0, 0.0
         if current not in safe or not set(self._route[self._route_index:]) <= safe:
             if self._coverage_mode:
                 self._coverage_replans += 1

@@ -75,3 +75,56 @@ def test_insufficient_return_reserve_never_starts_motion() -> None:
     after = engine.step(0.1)
     assert after["robot"]["pose"] == state["robot"]["pose"]
     assert not after["running"]
+
+
+def _moving_cart_mission_wait():
+    config = create_baseline_config()
+    engine = SimulationEngine(replace(
+        config, moving_cart=True, initial_battery_percent=19,
+        sensor=replace(config.sensor, beam_count=180),
+    ))
+    engine.apply_command("integrated_mission")
+    engine.start()
+    for _ in range(330):
+        state = engine.step(0.1)
+        if state["battery_mission"]["reason"] == "waiting_for_map":
+            return engine, state
+        if not state["running"]:
+            pytest.fail(f"Mission stopped before re-observing: {state['battery_mission']['reason']}")
+    pytest.fail("The moving cart never interrupted the coverage map.")
+
+
+def test_integrated_mission_waits_in_place_then_replans_after_fresh_scan() -> None:
+    engine, hold = _moving_cart_mission_wait()
+    assert hold["running"]
+    assert hold["robot"]["linear_velocity_mps"] == 0
+    assert hold["battery_mission"]["charge_cycles"] == 1
+    for _ in range(60):
+        resumed = engine.step(0.1)
+        assert resumed["robot"]["pose"] == hold["robot"]["pose"]
+        assert resumed["coverage"]["cleaned_cells"] == hold["coverage"]["cleaned_cells"]
+        assert resumed["metrics"]["blocked_motion_events"] == 0
+        if resumed["battery_mission"]["reason"] != "waiting_for_map":
+            break
+    assert resumed["battery_mission"]["phase"] == "cleaning"
+    assert resumed["battery_mission"]["reason"] == ""
+    assert resumed["navigation"]["status"] == "found"
+    for _ in range(90):
+        state = engine.step(0.1)
+    assert state["metrics"]["blocked_motion_events"] == 0
+    assert state["running"]
+    assert len(state["coverage"]["cleaned_cells"]) > len(hold["coverage"]["cleaned_cells"])
+
+
+def test_integrated_mission_never_moves_when_clearance_stays_unknown(monkeypatch) -> None:
+    engine, hold = _moving_cart_mission_wait()
+    monkeypatch.setattr("cleanmind.simulation.traversable_cells", lambda *_: set())
+    for _ in range(65):
+        stopped = engine.step(0.1)
+        assert stopped["robot"]["pose"] == hold["robot"]["pose"]
+        if not stopped["running"]:
+            break
+    assert not stopped["running"]
+    assert stopped["battery_mission"]["phase"] == "blocked"
+    assert stopped["battery_mission"]["reason"] == "map_unavailable"
+    assert 58 <= stopped["tick"] - hold["tick"] <= 60
