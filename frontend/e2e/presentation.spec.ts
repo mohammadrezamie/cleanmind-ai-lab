@@ -22,7 +22,7 @@ test("reduced motion, component selection and slide navigation", async ({ page }
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByRole("heading", { name: "فهرست مطالب" })).toBeVisible();
   await page.keyboard.press("ArrowLeft");
-  await expect(page.getByRole("heading", { name: "From cleaning to intelligence." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "از نظافت تا هوش مصنوعی." })).toBeVisible();
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByRole("heading", { name: "Inside the machine." })).toBeVisible();
   await page.getByRole("button", { name: "Battery", exact: true }).click();

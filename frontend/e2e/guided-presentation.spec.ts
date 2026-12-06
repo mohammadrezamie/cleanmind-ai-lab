@@ -47,15 +47,15 @@ test("guided Next and Previous reveal content before changing slides",async({pag
   await next(page).click();
   await next(page).click();
   const step=page.getByLabel("Slide step");
-  await expect(step).toHaveText("1 / 4");
+  await expect(step).toHaveText("1 / 8");
   await expect(page.getByRole("heading",{name:"iRobot Roomba"})).toBeVisible();
   await next(page).click();
-  await expect(step).toHaveText("2 / 4");
+  await expect(step).toHaveText("2 / 8");
   await expect(page.getByRole("heading",{name:"Roborock Q5 Pro"})).toBeVisible();
   await page.keyboard.press("ArrowRight");
-  await expect(step).toHaveText("1 / 4");
-  for(let n=0;n<3;n++)await next(page).click();
-  await expect(step).toHaveText("4 / 4");
+  await expect(step).toHaveText("1 / 8");
+  for(let n=0;n<7;n++)await next(page).click();
+  await expect(step).toHaveText("8 / 8");
   await fit(page);
   await next(page).click();
   await expect(page.getByRole("main",{name:"Robot anatomy"})).toBeVisible();
@@ -64,7 +64,7 @@ test("guided Next and Previous reveal content before changing slides",async({pag
   await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-reveal-fov","27");
   await page.screenshot({path:testInfo.outputPath("guided-anatomy.png"),animations:"disabled"});
   await previous(page).click();
-  await expect(step).toHaveText("4 / 4");
+  await expect(step).toHaveText("8 / 8");
 });
 test("guided A-star runs actual Python, then reveals paired math and source",async({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
@@ -104,7 +104,7 @@ test("guided A-star runs actual Python, then reveals paired math and source",asy
 // Exercise every internal step, not just the first view of each chapter.
 // Each chapter gets its own test budget and a fresh browser session.
 const auditChapters=[
-  ["Opening",1],["Presentation roadmap",1],["Real-world evolution",4],["Robot anatomy",6],["Perception",3],["Sensor evolution",4],
+  ["Opening",1],["Presentation roadmap",1],["Real-world evolution",8],["Robot anatomy",6],["Perception",3],["Sensor evolution",4],
   ["Occupancy Grid Mapping",5],["Localization and SLAM",3],["Reactive Navigation",5],
   ["Coverage Path Planning",5],["A* Search",5],["Dynamic Window Approach",6],
   ["Battery-Aware Mission Planning",6],["Integrated Autonomous Mission",5],

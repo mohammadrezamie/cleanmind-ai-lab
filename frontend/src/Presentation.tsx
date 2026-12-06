@@ -9,7 +9,7 @@ import AlgorithmLesson from "./components/AlgorithmLesson";
 import { formulaCount } from "./components/MathExplorer";
 import AlgorithmBattle from "./components/AlgorithmBattle";
 import RouteTournament from "./components/RouteTournament";
-import IndustryChapter from "./components/IndustryChapter";
+import IndustryChapter, { industryStepCount } from "./components/IndustryChapter";
 import PerceptionChapter from "./components/PerceptionChapter";
 import SensorAtlas from "./components/SensorAtlas";
 import LocalizationChapter from "./components/LocalizationChapter";
@@ -32,7 +32,7 @@ function stepsFor(index: number) {
   if (id === "route-tournament") return 4;
   if (id === "sensor-atlas" || id === "references") return 4;
   if (id === "anatomy") return parts.length;
-  if (id === "industry") return 4;
+  if (id === "industry") return industryStepCount;
   if (id === "localization" || id === "perception" || id === "battle" || id === "future") return 3;
   const count = formulaCount(id);
   return count ? count + 2 : 1;
