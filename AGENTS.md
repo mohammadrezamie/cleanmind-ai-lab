@@ -67,3 +67,7 @@ The approved assignment is design and simulation of a smart vacuum cleaner. [FIN
 ## Repository organization
 
 Track cleanup in issue #55. Prefer canonical documents and a concise current handoff over accumulating active-branch instructions. Historical checkpoint records belong in docs/history; preserve original licenses and links. Stage file moves separately from runtime refactors and verify all affected imports, links and exact-head checks. Do not use archived branch names as current instructions.
+
+## Owner classroom review — controlling revision
+
+Read [OWNER_CLASSROOM_REVIEW_2026-12-06.md](docs/OWNER_CLASSROOM_REVIEW_2026-12-06.md) before further presentation work. It supersedes earlier projected timing/role labels, chapter numbering and mandatory detailed teaching sequence. Project only audience-facing content; keep timing private. Preserve the anatomy, actual Python experiments, competitions and final lab. Follow its prioritized checklist and record evidence for each item.
