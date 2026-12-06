@@ -32,6 +32,9 @@ test("guided Next and Previous reveal content before changing slides",async({pag
   await page.setViewportSize({width:1280,height:720});
   await page.goto("/");
   await fit(page);
+  await expect(page.getByRole("main",{name:"Opening"}).getByRole("heading",{level:1})).toContainText("هوش");
+  await expect(page.getByRole("main",{name:"Opening"}).getByRole("heading",{level:1})).toHaveAttribute("lang","fa");
+  await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-reveal-fov","20");
   await expect(page.getByRole("button",{name:"Explode",exact:true})).toBeHidden();
   await next(page).click();
   await expect(page.getByRole("main",{name:"Presentation roadmap"})).toBeVisible();
@@ -58,6 +61,7 @@ test("guided Next and Previous reveal content before changing slides",async({pag
   await expect(page.getByRole("main",{name:"Robot anatomy"})).toBeVisible();
   await expect(page.getByLabel("Slide step")).toContainText("1 /");
   await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-robot-rendered","true");
+  await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-reveal-fov","27");
   await page.screenshot({path:testInfo.outputPath("guided-anatomy.png"),animations:"disabled"});
   await previous(page).click();
   await expect(step).toHaveText("4 / 4");
@@ -384,6 +388,17 @@ test("complete apartment uses actual Python plan and rendered nonrectangular flo
   const lab=page.getByRole("main",{name:"Final live simulation"});
   const payload=await (await created).json();
   await expect(lab.getByLabel("Live room")).toHaveValue("apartment");
+  const algorithm=lab.getByLabel("Live algorithm");
+  await expect(algorithm).toHaveCSS("direction","ltr");
+  await expect.poll(()=>algorithm.evaluate((el:HTMLSelectElement)=>{
+    const style=getComputedStyle(el);
+    const context=document.createElement("canvas").getContext("2d");
+    if(!context)return -1;
+    context.font=style.font;
+    const longest=Math.max(...Array.from(el.options,option=>context.measureText(option.text).width));
+    // Reserve room for the native dropdown indicator as well as CSS padding.
+    return el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-24-longest;
+  })).toBeGreaterThanOrEqual(0);
   expect(payload.snapshot.robot.battery_percent).toBe(100);
   expect(payload.snapshot.world.floor_outline).toHaveLength(8);
   expect(payload.snapshot.world.obstacles).toHaveLength(29);
@@ -408,6 +423,9 @@ test("complete apartment uses actual Python plan and rendered nonrectangular flo
     const bounds=(await lab.locator("canvas").getAttribute("data-room-fit-projection")??"").split(",").map(Number);
     return bounds.length===2&&bounds.every(value=>Number.isFinite(value)&&value<=.98)&&Math.max(...bounds)>=.80;
   }).toBe(true);
+  const layout=await lab.locator(".final-lab-layout").boundingBox();
+  const visual=await lab.getByLabel("Live robot simulation").boundingBox();
+  expect(Math.abs(layout!.height-visual!.height)).toBeLessThanOrEqual(2);
   await page.screenshot({path:testInfo.outputPath("guided-apartment-3d.png"),animations:"disabled"});
   expect(payload.snapshot.world.obstacles.map((o:{id:string})=>o.id)).toEqual(expect.arrayContaining(["bath-shower","wc-toilet","bath-basin","wc-basin"]));
   await lab.getByRole("button",{name:"2D",exact:true}).click();
@@ -685,6 +703,7 @@ test("replacing live experiments releases the previous Python engine",async({pag
 
 
 test("final lab defaults to a full-charge apartment and retains the low-battery experiment",async({page},testInfo)=>{
+  test.setTimeout(75_000);
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
   await page.goto("/");
@@ -698,9 +717,17 @@ test("final lab defaults to a full-charge apartment and retains the low-battery 
   expect(initial.room_layout).toBe("apartment");
   expect(initial.robot.battery_percent).toBe(100);
   expect(initial.battery_mission.phase).toBe("cleaning");
+  await expect(lab.getByLabel("Algorithm live state")).toContainText("نظافت");
   await lab.getByLabel("Toggle live run").click();
   await expect.poll(async()=>Number(await lab.getByLabel("Live simulation tick").textContent()),{timeout:20000}).toBeGreaterThanOrEqual(10);
+  // A stop-turn-drive controller can spend its first ticks rotating in place.
+  // Wait for measured translation, not simply more elapsed ticks.
+  await expect.poll(async()=>parseFloat(await lab.getByLabel("Live measured distance").textContent()??""),{timeout:30000}).toBeGreaterThan(0.01);
+  const paused=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="pause");
   await lab.getByLabel("Toggle live run").click();
+  const stopped=await (await paused).json();
+  expect(stopped.metrics.distance_travelled_m).toBeGreaterThan(0.01);
+  expect(stopped.tick).toBeGreaterThanOrEqual(10);
   await expect(lab.getByLabel("Toggle live run")).toHaveText("شروع");
   await fit(page);
   await page.screenshot({path:testInfo.outputPath("guided-default-full-charge-apartment.png"),animations:"disabled"});

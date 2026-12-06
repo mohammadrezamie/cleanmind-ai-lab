@@ -1,0 +1,13 @@
+.occupancy-evidence{display:grid;gap:8px;padding:12px 14px;border:1px solid #a8c9ff36;border-radius:8px;background:#a8c9ff08;color:var(--cm-text);text-align:right;font-family:"Vazirmatn Variable",Tahoma,sans-serif;direction:rtl}
+.occupancy-evidence-heading{display:flex;align-items:center;gap:8px;font-size:19px}
+.occupancy-evidence-heading strong{margin-inline-end:auto}
+.occupancy-evidence-heading bdi,.occupancy-evidence-foot bdi{font:17px var(--mono);color:var(--cm-muted)}
+.occupancy-evidence-bar{display:flex;height:12px;overflow:hidden;border-radius:4px;outline:1px solid #ffffff26}
+.occupancy-evidence-bar span{display:block}
+.occupancy-evidence-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.occupancy-evidence-counts>div{display:grid;grid-template-columns:12px 1fr;align-items:center;gap:4px 6px}
+.occupancy-evidence-counts i{width:12px;height:12px;border:1px solid #ffffff40;border-radius:2px}
+.occupancy-evidence-counts span{font-size:17px;color:var(--cm-text-soft)}
+.occupancy-evidence-counts bdi{grid-column:2;font:700 29px/1.15 var(--mono)}
+.occupancy-evidence-foot{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.occupancy-evidence-foot small{font-size:15px;line-height:1.55;color:var(--cm-muted)}

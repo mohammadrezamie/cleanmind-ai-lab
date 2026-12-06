@@ -38,6 +38,10 @@ Detailed teaching and experiment notes live in [algorithms/](algorithms/). The c
 | [ROUTE_PLANNING_TOURNAMENT](algorithms/ROUTE_PLANNING_TOURNAMENT.md) | Route search experiment |
 | [ROUTE_TOURNAMENT_ARENA](algorithms/ROUTE_TOURNAMENT_ARENA.md) | Arena design |
 | [SENSOR_ATLAS](algorithms/SENSOR_ATLAS.md) | Sensor evolution and scope |
+| [ASTAR_SEARCH_EVIDENCE](algorithms/ASTAR_SEARCH_EVIDENCE.md) | Actual Python search evidence |
+| [OCCUPANCY_MAP_EVIDENCE](algorithms/OCCUPANCY_MAP_EVIDENCE.md) | Inferred map classification and scan evidence |
+| [COVERAGE_VERIFICATION_CONTRACT](algorithms/COVERAGE_VERIFICATION_CONTRACT.md) | Exhaustive finite-grid checks |
+| [LAYOUT_AWARE_DEMO_GOAL](algorithms/LAYOUT_AWARE_DEMO_GOAL.md) | Sensor-derived classroom navigation goal |
 
 ## Simulation and environments
 
@@ -49,6 +53,7 @@ Implementation notes are grouped in [simulation/](simulation/). Older issue comm
 | [IRANIAN_HOME_SCENARIO](simulation/IRANIAN_HOME_SCENARIO.md) | L-shaped home |
 | [ARCHITECTURAL_FINISHES](simulation/ARCHITECTURAL_FINISHES.md) | Materials and finishes |
 | [INTERIOR_DETAILING](simulation/INTERIOR_DETAILING.md) | Furniture and details |
+| [KITCHEN_FURNITURE_DETAIL](simulation/KITCHEN_FURNITURE_DETAIL.md) | Dimension-aware kitchen cabinetry |
 | [LIVE_SENSOR_CONSOLE](simulation/LIVE_SENSOR_CONSOLE.md) | Telemetry and virtual POV |
 | [SIMULATION_FULLSCREEN](simulation/SIMULATION_FULLSCREEN.md) | Focused simulation controls |
 | [NATIVE_FULLSCREEN_AND_POV_QA](simulation/NATIVE_FULLSCREEN_AND_POV_QA.md) | Fullscreen and camera QA |
