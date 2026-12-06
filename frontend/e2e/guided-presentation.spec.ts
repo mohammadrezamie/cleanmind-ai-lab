@@ -39,7 +39,7 @@ test("guided Next and Previous reveal content before changing slides",async({pag
   await next(page).click();
   await expect(page.getByRole("main",{name:"Presentation roadmap"})).toBeVisible();
   await expect(page.getByRole("heading",{name:"فهرست مطالب",exact:true})).toBeVisible();
-  await expect(page.getByLabel("Three presenter sections").locator("section")).toHaveCount(3);
+  await expect(page.getByLabel("Presentation topics").locator("section")).toHaveCount(3);
   await fit(page);
   await page.screenshot({path:testInfo.outputPath("guided-agenda.png"),animations:"disabled"});
   await previous(page).click();
@@ -108,7 +108,7 @@ const auditChapters=[
   ["Occupancy Grid Mapping",5],["Localization and SLAM",3],["Reactive Navigation",5],
   ["Coverage Path Planning",5],["A* Search",5],["Dynamic Window Approach",6],
   ["Battery-Aware Mission Planning",6],["Integrated Autonomous Mission",5],
-  ["Algorithm evolution",1],["Route planning tournament",4],["Algorithm Battle",3],["Future of embodied AI",3],["Conclusion",1],["Final live simulation",1],["References",4]
+  ["Algorithm evolution",1],["Route planning tournament",4],["Algorithm Battle",3],["Future of embodied AI",3],["Conclusion",1],["Final live simulation",1],["References",4],["Thank you",1]
 ] as const;
 for(const [name,count] of auditChapters){
   test("guided fit across all steps: "+name,async({page},testInfo)=>{
@@ -126,6 +126,7 @@ for(const [name,count] of auditChapters){
     if(name==="Perception")await expect(page.getByLabel("Measured range reading")).toBeVisible();
     for(let n=0;n<count;n++){
       await expect(page.getByLabel("Slide step")).toHaveText((n+1)+" / "+count);
+      await expect(stage.locator("a[href]")).toHaveCount(0);
       if(name==="Perception")await expect(page.getByLabel("Measured range reading")).toBeVisible();
       if(name==="Route planning tournament")await expect(page.getByRole("main",{name}).getByRole("status")).toHaveText("PYTHON RESULTS READY");
       if(name==="Algorithm Battle"&&n===2){
@@ -188,7 +189,11 @@ test("future chapter separates real products from conceptual AI and closes the c
     if(n<3)await next(page).click();
   }
   await expect(page.getByRole("main",{name:"References"})).toBeVisible();
+  await next(page).click();
+  await expect(page.getByRole("main",{name:"Thank you"})).toBeVisible();
   await expect(next(page)).toBeDisabled();
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-thank-you.png"),animations:"disabled"});
 });
 
 test("final simulation selects real controllers and leaves directly for references",async({page},testInfo)=>{
