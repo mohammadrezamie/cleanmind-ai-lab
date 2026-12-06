@@ -22,6 +22,7 @@ import FinalLiveLab from "./components/FinalLiveLab";
 import AlgorithmEvolutionChapter from "./components/AlgorithmEvolutionChapter";
 import ConclusionChapter from "./components/ConclusionChapter";
 import "./presentation.css";
+import "./components/guidedOpening.css";
 import GuidedAnatomyNarrative from "./components/GuidedAnatomyNarrative";
 
 const chapters = storyboard;
@@ -222,10 +223,10 @@ export default function Presentation() {
       {[0,1,2,null].map(speaker=><section key={speaker??"appendix"}><h3 lang={speaker===null?"en":"fa"} dir={speaker===null?"ltr":"rtl"}>{speaker===null?"Appendix":presenterRoles[speaker]}{speaker!==null&&" · "+chapters.filter(c=>c.speaker===speaker).reduce((sum,c)=>sum+c.minutes,0).toLocaleString("fa-IR")+" دقیقه"}</h3>
         <div className="overview-chapters">{chapters.map((c,i)=>c.speaker===speaker&&<button key={c.id} aria-current={i===chapter?"step":undefined} onClick={()=>{overview.current?.close();go(i);}}><span>{i<coreCount?String(i+1).padStart(2,"0"):"A"+(i-coreCount+1)}</span><bdi lang="en" dir="ltr">{c.name}</bdi><small>{c.minutes?c.minutes.toLocaleString("fa-IR")+" دقیقه":"اختیاری"}</small></button>)}</div></section>)}
     </dialog>
-    {current.id === "opening" || current.id === "anatomy" ? <main key={current.id} className="deck-stage reveal-stage" aria-label={current.name}>
+    {current.id === "opening" || current.id === "anatomy" ? <main key={current.id} className={"deck-stage reveal-stage"+(current.id==="opening"?" opening-stage":"")} aria-label={current.name}>
       <div className="reveal-copy">
         <p className="deck-kicker">{String(chapter + 1).padStart(2,"0")} / {chapter === 0 ? "THE INTELLIGENCE INSIDE" : "THE ROBOT ANATOMY"}</p>
-        {guided && current.id==="anatomy" ? <h1 className="guided-anatomy-title" lang="fa" dir="rtl">کالبدشناسی<br/><em>ربات هوشمند</em></h1> : <h1 lang="en" dir="ltr">{chapter === 0 ? <>Intelligence<br/>in <em>motion.</em></> : <>Inside the<br/><em>machine.</em></>}</h1>}
+        {guided && current.id==="opening" ? <h1 className="guided-opening-title" lang="fa" dir="rtl">هوش<br/><em>در حرکت.</em></h1> : guided && current.id==="anatomy" ? <h1 className="guided-anatomy-title" lang="fa" dir="rtl">کالبدشناسی<br/><em>ربات هوشمند</em></h1> : <h1 lang="en" dir="ltr">{chapter === 0 ? <>Intelligence<br/>in <em>motion.</em></> : <>Inside the<br/><em>machine.</em></>}</h1>}
         <p dir="rtl" lang="fa" className="deck-fa"><PersianText text={chapter === 0 ? "طراحی و شبیه‌سازی جاروبرقی هوشمند" : "از سنسورها تا تصمیم‌گیری و حرکت"}/></p>
         {chapter === 0 ? <>
           <p className="deck-lead" lang="fa" dir="rtl">یک ربات، هزاران تصمیم؛ از دریافت اطلاعات سنسورها تا مسیریابی و نظافت خودکار با الگوریتم‌های واقعی <bdi lang="en" dir="ltr">Python</bdi>.</p>
