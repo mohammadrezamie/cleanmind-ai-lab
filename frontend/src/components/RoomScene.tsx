@@ -1,6 +1,6 @@
-import { Component, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Canvas, useThree } from "@react-three/fiber";
-import { Object3D, Vector3, type InstancedMesh } from "three";
+import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { MOUSE, Object3D, Vector3, type InstancedMesh } from "three";
 import "./homeScene.css";
 import LiveVacuum from "./LiveVacuum";
 import SensorConsole from "./SensorConsole";
@@ -82,6 +82,17 @@ function RobotViewCamera({snapshot}:{snapshot:SimulationSnapshot}){
     invalidate();
   },[camera,invalidate,gl,pose.x,pose.y,pose.heading,radius]);
   return null;
+}
+
+/** User-owned overview camera; live Python frames must not reset its orbit. */
+function RoomOrbit({width,height}:{width:number;height:number}){
+  const target=useMemo<[number,number,number]>(()=>[width/2,0,height/2],[width,height]);
+  useFrame(({camera,gl})=>{
+    gl.domElement.dataset.roomOrbitCamera=camera.position.toArray().map(n=>n.toFixed(5)).join(",");
+  });
+  return <OrbitControls makeDefault target={target} minDistance={2} maxDistance={Math.max(24,Math.hypot(width,height)*3)}
+    maxPolarAngle={Math.PI/2.08} enableRotate enableZoom enablePan={false} enableDamping={false}
+    mouseButtons={{LEFT:MOUSE.ROTATE,MIDDLE:MOUSE.DOLLY,RIGHT:MOUSE.ROTATE}}/>;
 }
 
 function RoomContent({ snapshot, selectedBeam, robotView=false, fitView }: { snapshot: SimulationSnapshot; selectedBeam?: number; robotView?:boolean; fitView?:"orbit"|"top" }) {
@@ -180,13 +191,7 @@ function RoomContent({ snapshot, selectedBeam, robotView=false, fitView }: { sna
         pose.y + Math.sin(pose.heading + reading.angle_rad) * reading.distance_m
       ]]} color="#fff4b0" lineWidth={4} />}
       <LiveVacuum snapshot={snapshot} />
-      <OrbitControls
-        makeDefault
-        target={[world.width_m / 2, 0, world.height_m / 2]}
-        minDistance={4}
-        maxDistance={24}
-        maxPolarAngle={Math.PI / 2.08}
-      /></>}
+      <RoomOrbit width={world.width_m} height={world.height_m}/></>}
       {fitView&&!robotView&&<FitRoomCamera world={world} top={fitView==="top"} layout={snapshot.room_layout}/>}
       {robotView&&<RobotViewCamera snapshot={snapshot}/>}
     </>
@@ -237,15 +242,19 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry }: RoomSce
   const [view,setView]=useState<"orbit"|"top"|"plan"|"robot">("orbit");
   const [consoleOpen,setConsoleOpen]=useState(telemetry==="default");
   const [lost,setLost]=useState(false);
+  const width=snapshot?.world.width_m??8,height=snapshot?.world.height_m??6,layout=snapshot?.room_layout;
+  const camera=useMemo(()=>{
+    const position:[number,number,number]=view==="top"
+      ?[width/2,Math.max(width,height)*1.6,height/2+.001]
+      :layout==="apartment"?[14,15,-9]:layout==="iranian-home"?[10.1,10.2,-5.6]:[9.6,10.4,11.3];
+    return {position,fov:view==="robot"?72:42,near:view==="robot"?.025:.1,far:80};
+  },[view,width,height,layout]);
   if (!snapshot) {
     return <div className="scene-loading">Preparing the Python simulation…</div>;
   }
 
   const fallback=<RoomFallback snapshot={snapshot} selectedBeam={selectedBeam}/>;
-  const w=snapshot.world;
-  const cameraPosition: [number,number,number] = view==="top"
-    ? [w.width_m/2,Math.max(w.width_m,w.height_m)*1.6,w.height_m/2+.001]
-    : snapshot.room_layout==="apartment" ? [14,15,-9] : snapshot.room_layout==="iranian-home" ? [10.1,10.2,-5.6] : [9.6,10.4,11.3];
+
   const docked=telemetry==="default"&&consoleOpen;
   return <div className={"room-surface"+(docked?" room-docked-console":"")} dir="ltr">
     <div className="room-viewport">
@@ -260,12 +269,13 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry }: RoomSce
       shadows
       frameloop="demand"
       dpr={[1, 1.5]}
-      camera={{ position: cameraPosition, fov: view==="robot"?72:42, near: view==="robot"?.025:.1, far: 80 }}
+      camera={camera}
       gl={{ antialias: true, powerPreference: "high-performance" }}
     >
       <ContextGuard onLost={()=>setLost(true)}/>
       <RoomContent snapshot={snapshot} selectedBeam={selectedBeam} robotView={view==="robot"} fitView={telemetry==="default"&&(view==="orbit"||view==="top")?view:undefined}/>
     </Canvas></RoomBoundary>}
+    {view==="orbit"&&!lost&&<span className="room-orbit-hint" lang="fa" dir="rtl">کشیدن موس: چرخش · اسکرول: زوم</span>}
     {view==="robot"&&!lost&&<div className="robot-pov-note" aria-label="Virtual camera notice">نمای مجازی ربات · بدون حسگر تصویر</div>}
     {!docked&&telemetry&&consoleOpen&&<SensorConsole snapshot={snapshot} selectedBeam={selectedBeam}/>}
     </div>
