@@ -225,7 +225,7 @@ export default function Presentation() {
     {current.id === "opening" || current.id === "anatomy" ? <main key={current.id} className="deck-stage reveal-stage" aria-label={current.name}>
       <div className="reveal-copy">
         <p className="deck-kicker">{String(chapter + 1).padStart(2,"0")} / {chapter === 0 ? "THE INTELLIGENCE INSIDE" : "THE ROBOT ANATOMY"}</p>
-        {guided && current.id==="anatomy" ? <h1 className="guided-anatomy-title" lang="fa" dir="rtl">کالبدشناسی<br/><em>ربات هوشمند</em></h1> : <h1 lang="en" dir="ltr">{chapter === 0 ? <>Intelligence<br/>in <em>motion.</em></> : <>Inside the<br/><em>machine.</em></>}</h1>
+        {guided && current.id==="anatomy" ? <h1 className="guided-anatomy-title" lang="fa" dir="rtl">کالبدشناسی<br/><em>ربات هوشمند</em></h1> : <h1 lang="en" dir="ltr">{chapter === 0 ? <>Intelligence<br/>in <em>motion.</em></> : <>Inside the<br/><em>machine.</em></>}</h1>}
         <p dir="rtl" lang="fa" className="deck-fa"><PersianText text={chapter === 0 ? "طراحی و شبیه‌سازی جاروبرقی هوشمند" : "از سنسورها تا تصمیم‌گیری و حرکت"}/></p>
         {chapter === 0 ? <>
           <p className="deck-lead" lang="fa" dir="rtl">یک ربات، هزاران تصمیم؛ از دریافت اطلاعات سنسورها تا مسیریابی و نظافت خودکار با الگوریتم‌های واقعی <bdi lang="en" dir="ltr">Python</bdi>.</p>
