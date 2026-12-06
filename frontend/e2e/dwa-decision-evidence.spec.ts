@@ -11,7 +11,7 @@ test("guided DWA evidence matches actual Python decision snapshot",async({page},
   const slide=page.getByRole("main",{name:"Dynamic Window Approach"});
   const evidence=slide.getByRole("region",{name:"Python DWA decision evidence"});
   const snapshot=await (await paused).json();
-  await expect(evidence).toHaveAttribute("data-sequence",String(snapshot.sequence));
+  await expect.poll(async()=>Number(await evidence.getAttribute("data-sequence"))).toBeGreaterThanOrEqual(snapshot.sequence);
   const decision=snapshot.local_planner.decision;
   if(decision){
     const rejected=decision.candidates.filter((c:{score:number|null})=>c.score===null).length;

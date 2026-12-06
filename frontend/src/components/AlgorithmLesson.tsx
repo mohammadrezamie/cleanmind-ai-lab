@@ -4,6 +4,8 @@ import RoomScene from "./RoomScene";
 import PythonEditor from "./PythonEditor";
 import MathExplorer, { formulaNote } from "./MathExplorer";
 import DwaDecisionEvidence from "./DwaDecisionEvidence";
+import AstarSearchEvidence from "./AstarSearchEvidence";
+import OccupancyMapEvidence from "./OccupancyMapEvidence";
 import "./technicalLesson.css";
 import { connectSessionStream, createSession, disposeSession, fetchAlgorithmSource, sendCommand } from "../api";
 import type { AlgorithmSource, SimulationCommand, SimulationSnapshot } from "../types";
@@ -11,7 +13,7 @@ import type { Lesson } from "../algorithmChapters";
 
 type Cell = [number, number];
 
-function MapView({ snapshot, target, onTarget }: { snapshot: SimulationSnapshot; target: Cell; onTarget: (cell: Cell) => void }) {
+function MapView({ snapshot, target, onTarget, showTarget = true }: { snapshot: SimulationSnapshot; target: Cell; onTarget: (cell: Cell) => void; showTarget?: boolean }) {
   const m = snapshot.occupancy;
   const colors = { unknown: "#34434d", free: "#247b74", occupied: "#f5a65b" };
   const path = snapshot.navigation.path.map(([x, y]) => (x + .5) + "," + (m.rows - y - .5)).join(" ");
@@ -23,7 +25,7 @@ function MapView({ snapshot, target, onTarget }: { snapshot: SimulationSnapshot;
       {snapshot.navigation.explored.map(([x,y]) => <rect key={x+":"+y} x={x} y={m.rows-y-1} width={1} height={1} fill="#60a5fa" opacity={.6}/>)}
       {snapshot.navigation.frontier.map(([x,y]) => <rect key={x+":"+y} x={x} y={m.rows-y-1} width={1} height={1} fill="#a78bfa" opacity={.55}/>)}
       {path && <polyline points={path} fill="none" stroke="#fff4b0" strokeWidth={.35}/>}
-      <rect x={target[0]+.05} y={m.rows-target[1]-.95} width={.9} height={.9} fill="none" stroke="white" strokeWidth={.12}/>
+      {showTarget && <rect x={target[0]+.05} y={m.rows-target[1]-.95} width={.9} height={.9} fill="none" stroke="white" strokeWidth={.12}/>}
       <circle cx={snapshot.robot.pose.x/m.resolution_m} cy={m.rows-snapshot.robot.pose.y/m.resolution_m} r={.65} fill="white"/>
     </g>
   </svg>;
@@ -107,9 +109,9 @@ export default function AlgorithmLesson({ lesson, number, guidedStep }: { lesson
         {tab === "map" ? <>
           {selectable && <div className="lesson-target"><label>Column<input aria-label="Lesson target column" type="number" min={0} max={(snapshot?.occupancy.columns ?? 1)-1} value={target[0]} onChange={e=>setTarget([Math.max(0,Math.min((snapshot?.occupancy.columns ?? 1)-1,Math.trunc(Number(e.target.value)||0))),target[1]])}/></label>
             <label>Row<input aria-label="Lesson target row" type="number" min={0} max={(snapshot?.occupancy.rows ?? 1)-1} value={target[1]} onChange={e=>setTarget([target[0],Math.max(0,Math.min((snapshot?.occupancy.rows ?? 1)-1,Math.trunc(Number(e.target.value)||0)))])}/></label></div>}
-          {snapshot && <MapView snapshot={snapshot} target={target} onTarget={cell => { if (selectable && !guided) setTarget(cell); }}/>}
-          <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"خاکستری: ناشناخته · سبز: آزاد · نارنجی: مانع · آبی و بنفش: وضعیت جست‌وجو · زرد: مسیر"}/></p>
-          {snapshot && (guided && lesson.id==="dwa" ? <DwaDecisionEvidence snapshot={snapshot}/> : <div className="lesson-result" aria-label="Lesson telemetry">
+          {snapshot && <MapView snapshot={snapshot} target={target} showTarget={!guided || lesson.id!=="occupancy-grid"} onTarget={cell => { if (selectable && !guided) setTarget(cell); }}/>}
+          <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={guided && lesson.id==="occupancy-grid" ? "نقشه استنباط‌شده از سنسورها با موقعیت معلوم ربات" : "خاکستری: ناشناخته · سبز: آزاد · نارنجی: مانع · آبی و بنفش: وضعیت جست‌وجو · زرد: مسیر"}/></p>
+          {snapshot && (guided && lesson.id==="astar" ? <AstarSearchEvidence snapshot={snapshot}/> : guided && lesson.id==="occupancy-grid" ? <OccupancyMapEvidence snapshot={snapshot}/> : guided && lesson.id==="dwa" ? <DwaDecisionEvidence snapshot={snapshot}/> : <div className="lesson-result" aria-label="Lesson telemetry">
             {lesson.id === "integrated-mission" ? <>Mission: {snapshot.battery_mission.phase} · Route: {snapshot.navigation.status} · Local: {snapshot.local_supervisor.mode}</> :
              lesson.id === "battery-mission" ? <>Mission: {snapshot.battery_mission.phase} · Consumed: {snapshot.metrics.energy_used_percent.toFixed(3)} pp · Charged: {snapshot.battery_mission.charged_percent.toFixed(2)} pp</> :
              lesson.id === "occupancy-grid" ? <>Scans: {snapshot.occupancy.scan_count} · Unknown: {snapshot.occupancy.counts.unknown} · Free: {snapshot.occupancy.counts.free} · Occupied: {snapshot.occupancy.counts.occupied}</> :

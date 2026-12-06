@@ -1,0 +1,11 @@
+.astar-evidence{display:grid;gap:8px;padding:12px 14px;border:1px solid #a8c9ff36;border-radius:8px;background:#a8c9ff08;color:var(--cm-text);text-align:right;font-family:"Vazirmatn Variable",Tahoma,sans-serif;direction:rtl}
+.astar-evidence-heading,.astar-evidence-status{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:19px}
+.astar-evidence-heading bdi,.astar-evidence-status bdi{font:17px var(--mono);color:var(--cm-muted)}
+.astar-evidence-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.astar-evidence-counts>div{display:grid;gap:3px;border-inline-start:2px solid currentColor;padding-inline-start:10px}
+.astar-evidence-counts bdi{font:700 29px/1.15 var(--mono)}
+.astar-evidence-counts span{font-size:17px;color:var(--cm-text-soft)}
+.astar-evidence [data-kind=expanded]{color:#60a5fa}
+.astar-evidence [data-kind=frontier]{color:#a78bfa}
+.astar-evidence [data-kind=route]{color:#fff4b0}
+.astar-evidence small{font-size:15px;line-height:1.55;color:var(--cm-muted)}
