@@ -39,7 +39,7 @@ export default function ReferencesChapter({guidedStep}:{guidedStep?:number}={}){
     <h1 lang="fa">منابع و مراجع</h1>
     <div className="reference-heading"><h2>{group.title}</h2><p>{group.subtitle}</p></div>
     {guidedStep===undefined&&<div className="future-tabs">{groups.map((g,i)=><button className="deck-button" key={g.title} aria-pressed={i===index} onClick={()=>setManual(i)}>{g.title}</button>)}</div>}
-    <ol className="reference-list" dir="ltr" lang="en" aria-label="Bibliography entries">{group.entries.map(([id,author,title,url])=><li key={id}><bdi>{id}</bdi><div><strong>{author}</strong><a href={url} target="_blank" rel="noreferrer">{title}</a></div></li>)}</ol>
-    <p className="reference-note">عنوان و اطلاعات منابع آفلاین در دسترس است؛ بازکردن لینک‌ها اختیاری و نیازمند اینترنت است.</p>
+    <ol className="reference-list" dir="ltr" lang="en" aria-label="Bibliography entries">{group.entries.map(([id,author,title,url])=><li key={id}><bdi>{id}</bdi><div><strong>{author}</strong>{guidedStep===undefined?<a href={url} target="_blank" rel="noreferrer">{title}</a>:<span className="reference-title">{title}</span>}</div></li>)}</ol>
+    {guidedStep===undefined&&<p className="reference-note">عنوان و اطلاعات منابع آفلاین در دسترس است؛ بازکردن لینک‌ها اختیاری و نیازمند اینترنت است.</p>}
   </main>;
 }

@@ -29,7 +29,7 @@ export default function IndustryChapter({guidedStep}:{guidedStep?:number} = {}){
           <p className="deck-kicker">{item.label}</p><h2>{item.name}</h2>
           <p lang="fa" dir="rtl"><PersianText text={item.fact}/></p>
           {!item.flow&&guidedStep===undefined&&<h3>Connection to CleanMind</h3>}<p lang="fa" dir="rtl"><PersianText text={item.connection}/></p>
-          <a href={item.url} target="_blank" rel="noreferrer">{item.source} ↗</a>
+          {guidedStep===undefined&&<a href={item.url} target="_blank" rel="noreferrer">{item.source} ↗</a>}
         </article>
       </section>
       <section>{item.flow?<div className="industry-ai-flow" lang="fa" dir="rtl" aria-label="Conceptual learning technology pipeline">{item.flow.map((label,i)=><div className="industry-ai-step" key={label}><bdi dir="ltr">0{i+1}</bdi><strong><bdi>{label}</bdi></strong></div>)}<small>نمای مفهومی · نه معماری اختصاصی محصول</small></div>:<><div className="industry-model"><RobotReveal guided={guidedStep!==undefined} progress={0.75} selected={item.part}/></div><p className="lesson-detail" lang="fa" dir="rtl">مدل سه‌بعدی مفهومی؛ نه محصول واقعی.</p></>}</section>

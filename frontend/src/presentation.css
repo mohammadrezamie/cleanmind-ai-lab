@@ -539,3 +539,6 @@ body:has(.guided-deck) {background:#070c16;}
 .closing-stage h1 em{color:var(--cm-accent);font-style:normal;}
 .closing-stage p:not(.deck-kicker){font-size:clamp(20px,2.4vw,36px);color:var(--cm-muted);}
 .guided-deck .closing-stage{height:100%;min-height:0;}
+
+.reference-list .reference-title{font-size:19px;color:#c5d5d9;overflow-wrap:anywhere;}
+.guided-deck .reference-list .reference-title{font-size:23px;}

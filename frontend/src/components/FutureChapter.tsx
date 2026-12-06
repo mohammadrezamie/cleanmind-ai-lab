@@ -32,8 +32,8 @@ export default function FutureChapter({guidedStep}:{guidedStep?:number}={}){
       {item.items.map(([title,detail],i)=><section key={title} className="future-node"><bdi dir="ltr">0{i+1}</bdi><h2>{title}</h2><p><PersianText text={detail}/></p></section>)}
     </div>
     <p className="future-limit"><PersianText text={index===0?"نمونه‌های سازندگان؛ نه آزمون مستقل.":index===1?"موتور فعلی: هوش مصنوعی کلاسیک؛ بدون مدل آموزش‌دیده، شبکه عصبی یا مدل زبانی.":"یادگیری، جایگزین کنترل ایمنی نیست."}/></p>
-    <div className="future-sources" dir="ltr" lang="en" aria-label="Future research references">
+    {guidedStep===undefined&&<div className="future-sources" dir="ltr" lang="en" aria-label="Future research references">
       {index===0?<><a href="https://news.samsung.com/global/editorial-the-evolving-era-of-home-appliances-meets-ai-and-software" target="_blank" rel="noreferrer">Samsung</a><a href="https://global.roborock.com/pages/roborock-saros-z70" target="_blank" rel="noreferrer">Roborock</a></>:<a href="https://deepmind.google/blog/gemini-robotics-brings-ai-into-the-physical-world/" target="_blank" rel="noreferrer">Google DeepMind · Gemini Robotics</a>}
-    </div>
+    </div>}
   </main>;
 }
