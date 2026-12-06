@@ -24,6 +24,9 @@ function readings(id:string,s:SimulationSnapshot):Reading[]{
 /** Read-only projection of the current Python snapshot. pp = percentage points. */
 export default function GuidedMathEvidence({id,snapshot}:{id:string;snapshot:SimulationSnapshot}){
   return <dl className="guided-math-readings" dir="rtl" lang="fa" data-tick={snapshot.tick} data-sequence={snapshot.sequence}>
-    {readings(id,snapshot).map(r=><div key={r.label}><dt>{r.label}</dt><dd><bdi>{r.value}{r.unit?" "+r.unit:""}</bdi></dd></div>)}
+    {readings(id,snapshot).map(r=>{
+      const persian=/\p{Script=Arabic}/u.test(r.value);
+      return <div key={r.label}><dt>{r.label}</dt><dd><bdi lang={persian?"fa":undefined} dir={persian?"rtl":undefined}>{r.value}{r.unit?" "+r.unit:""}</bdi></dd></div>;
+    })}
   </dl>;
 }

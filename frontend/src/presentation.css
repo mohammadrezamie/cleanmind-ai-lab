@@ -430,6 +430,7 @@ body:has(.guided-deck) {margin:0;overflow:hidden;background:#080e12;}
 .final-lab-metrics dt{color:#c5d5d9;font-size:18px;}
 .final-lab-metrics dd{direction:ltr;text-align:right;font-size:30px;font-weight:700;margin:3px 0;color:var(--cm-accent);}
 .final-lab-inspector .final-lab-tick,.final-lab-inspector .final-lab-detail{font-family:var(--mono);font-size:16px;overflow-wrap:anywhere;}
+.final-lab-inspector .final-lab-detail[dir="rtl"]{font-family:"Vazirmatn Variable",Tahoma,sans-serif;letter-spacing:normal;}
 .final-lab-visual{position:relative;height:clamp(400px,65vh,680px);min-width:0;border:1px solid #819a9d60;border-radius:12px;overflow:hidden;background:var(--cm-inset);}
 .final-lab-visual .room-surface{height:100%;min-height:0;}
 .final-lab-map{position:absolute;bottom:15px;left:15px;width:28%;border:1px solid #819a9d;background:#101b23;pointer-events:none;}
