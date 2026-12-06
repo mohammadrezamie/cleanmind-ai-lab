@@ -7,6 +7,9 @@ import PersianText from "./PersianText";
 
 type RoomChoice = "static" | "moving" | "iranian-home" | "apartment";
 
+const missionPhases:Record<string,string>={idle:"آماده",cleaning:"نظافت",returning:"بازگشت به شارژر",charging:"شارژ",complete:"پایان ناحیه شناخته‌شده",blocked:"توقف ایمن"};
+const missionReasons:Record<string,string>={known_region_exhausted:"فضای آزاد شناخته‌شده باقی نمانده",map_unavailable:"نقشه امن کافی نیست",collision_guard:"محافظ برخورد فعال شد",battery_empty:"باتری خالی است",dock_unreachable:"مسیر امن شارژر پیدا نشد",insufficient_reserve:"انرژی کافی برای بازگشت نیست",map_changed:"نقشه تغییر کرد",no_path:"مسیر امن پیدا نشد"};
+
 function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
   const [snapshot,setSnapshot]=useState<SimulationSnapshot|null>(null);
   const [session,setSession]=useState<string|null>(null);
@@ -55,6 +58,8 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
   const metrics=snapshot?.metrics;
   const decision=snapshot?.local_planner.decision;
   const phase=snapshot?.battery_mission.phase;
+  const reason=snapshot?.battery_mission.reason;
+  const isMission=lesson.id==="battery-mission"||lesson.id==="integrated-mission";
   const map=snapshot?.occupancy;
   return <>
     <div className="final-lab-layout">
@@ -69,11 +74,11 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
         <dl className="final-lab-metrics" aria-label="Live measured metrics">
           <div><dt>پوشش</dt><dd>{metrics?metrics.coverage_percent.toFixed(1)+"%":"—"}</dd></div>
           <div><dt>باتری</dt><dd>{metrics?metrics.battery_percent.toFixed(1)+"%":"—"}</dd></div>
-          <div><dt>مسافت</dt><dd>{metrics?metrics.distance_travelled_m.toFixed(2)+" m":"—"}</dd></div>
+          <div><dt>مسافت</dt><dd aria-label="Live measured distance">{metrics?metrics.distance_travelled_m.toFixed(2)+" m":"—"}</dd></div>
           <div><dt>زمان شبیه‌سازی</dt><dd>{metrics?metrics.elapsed_time_s.toFixed(1)+" s":"—"}</dd></div>
         </dl>
         <p className="final-lab-tick" dir="ltr">Tick <b aria-label="Live simulation tick">{snapshot?.tick??"—"}</b> · <span aria-label="Live controller">{snapshot?.active_behaviour??"—"}</span></p>
-        {snapshot&&<p className="final-lab-detail" dir="ltr" aria-label="Algorithm live state">{lesson.id==="occupancy-grid"?`Scans: ${map?.scan_count} · Unknown: ${map?.counts.unknown} · Free: ${map?.counts.free}`:lesson.id==="dwa"?`Candidates: ${decision?.candidates.length??0} · ${snapshot.local_planner.status}`:lesson.id==="battery-mission"||lesson.id==="integrated-mission"?`Mission: ${phase} · Charges: ${snapshot.battery_mission.charge_cycles}`:lesson.id==="astar"?`Route: ${snapshot.navigation.status} · Expanded: ${snapshot.navigation.explored.length}`:`Guards: ${metrics?.blocked_motion_events} · v: ${snapshot.robot.linear_velocity_mps.toFixed(2)} m/s`}</p>}
+        {snapshot&&<p className="final-lab-detail" dir={isMission?"rtl":"ltr"} aria-label="Algorithm live state">{lesson.id==="occupancy-grid"?`Scans: ${map?.scan_count} · Unknown: ${map?.counts.unknown} · Free: ${map?.counts.free}`:lesson.id==="dwa"?`Candidates: ${decision?.candidates.length??0} · ${snapshot.local_planner.status}`:isMission?`${missionPhases[phase??""]??phase??"—"} · دفعات شارژ: ${snapshot.battery_mission.charge_cycles}${reason?" · "+(missionReasons[reason]??reason):""}`:lesson.id==="astar"?`Route: ${snapshot.navigation.status} · Expanded: ${snapshot.navigation.explored.length}`:`Guards: ${metrics?.blocked_motion_events} · v: ${snapshot.robot.linear_velocity_mps.toFixed(2)} m/s`}</p>}
         {snapshot?.room_layout==="iranian-home"&&<p className="final-lab-room-description">نشیمن و ناهارخوری L‌شکل · فرش قابل عبور</p>}
         {snapshot?.room_layout==="apartment"&&<p className="final-lab-room-description">دو اتاق خواب · حمام و سرویس جدا</p>}
         {error&&<p role="alert">{error}</p>}
