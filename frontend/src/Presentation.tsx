@@ -155,11 +155,12 @@ export default function Presentation() {
   }
 
   function advance() {
-    if (guided && step + 1 < stepCount) setStep(s => s + 1);
+    // A burst can queue more updates before React paints the next step.
+    if (guided && step + 1 < stepCount) setStep(s => Math.min(stepCount - 1, s + 1));
     else if (chapter !== coreCount - 1 && chapter < total - 1) go(chapter + 1);
   }
   function retreat() {
-    if (guided && step > 0) setStep(s => s - 1);
+    if (guided && step > 0) setStep(s => Math.max(0, s - 1));
     else if (chapter > 0) go(chapter - 1, guided ? stepsFor(chapter - 1) - 1 : 0);
   }
   useEffect(() => {
