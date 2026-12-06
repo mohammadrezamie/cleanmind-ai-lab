@@ -59,7 +59,7 @@ test("prepared production deck uses only local resources and real Python",async 
 });
 
 
-test("default guided classroom advances real Python demonstrations without external resources",async({page},testInfo)=>{
+test("detailed guided classroom advances real Python demonstrations without external resources",async({page},testInfo)=>{
   const external:string[]=[];
   const errors:string[]=[];
   await page.route("**/*",async route=>{
@@ -72,7 +72,7 @@ test("default guided classroom advances real Python demonstrations without exter
   page.on("pageerror",error=>errors.push(error.message));
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/");
+  await page.goto("/?view=study");
   const next=page.getByRole("button",{name:"بعدی",exact:true});
   await expect(page.locator(".guided-deck")).toBeVisible();
   await expect(page.getByRole("navigation",{name:"Presentation chapters"})).toBeHidden();
