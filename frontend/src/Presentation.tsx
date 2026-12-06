@@ -54,6 +54,7 @@ export default function Presentation() {
   const [progress, setProgress] = useState(0);
   const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches && new URLSearchParams(location.search).get("view") !== "lab");
   const [selected, setSelected] = useState<PartId>("lidar");
+  const [guidedReturn,setGuidedReturn]=useState<{chapter:number;step:number}|null>(null);
   const [fullscreenError, setFullscreenError] = useState("");
   const [simulationFocus,setSimulationFocus]=useState(false);
   const focusOwnsFullscreen=useRef(false);
@@ -65,6 +66,7 @@ export default function Presentation() {
   const chapterFooter = useRef<HTMLElement>(null);
   const chapterNav = useRef<HTMLElement>(null);
   const overview = useRef<HTMLDialogElement>(null);
+  const overviewButton=useRef<HTMLButtonElement>(null);
   const current = chapters[chapter];
   const lesson = lessons.find(item => item.id === current.id);
   const guided = new URLSearchParams(location.search).get("view") !== "inspect" && chapter < coreCount;
@@ -148,10 +150,19 @@ export default function Presentation() {
   function go(next: number, entryStep = 0) {
     const page = Math.max(0, Math.min(total - 1, next));
     if (page === chapter) { setStep(entryStep); return; }
+    // Track the core reveal once, not the intervening appendix navigation.
+    if(guided&&page>=coreCount)setGuidedReturn({chapter,step});
+    else if(page<coreCount)setGuidedReturn(null);
     setPlaying(false);
     setChapter(page);
     setStep(entryStep);
     setProgress(chapters[page].id === "anatomy" ? 1 : 0);
+  }
+
+  function returnToGuidedReveal(){
+    if(!guidedReturn)return;
+    go(guidedReturn.chapter,guidedReturn.step);
+    overviewButton.current?.focus({preventScroll:true});
   }
 
   function advance() {
@@ -215,7 +226,8 @@ export default function Presentation() {
     <header className="deck-header">
       <button className="deck-brand" lang="en" dir="ltr" onClick={() => go(0)} aria-label="Return to opening"><Box size={21} /> CLEANMIND <span>AI LAB</span></button>
       <span className="deck-course">هوش مصنوعی و تحول دیجیتال</span>
-      <div className="deck-header-actions">{canFocus&&<button className="deck-button simulation-focus-toggle" aria-label="Toggle simulation fullscreen" aria-pressed={simulationFocus} disabled={focusBusy} onClick={()=>void toggleSimulationFocus()}><Maximize size={17}/>{simulationFocus?"خروج از شبیه‌سازی تمام‌صفحه":"شبیه‌سازی تمام‌صفحه"}</button>}<button className="deck-button" onClick={()=>overview.current?.showModal()} aria-label="Open chapter overview">فهرست فصل‌ها</button><TechnicalGlossary /><button className="deck-button" onClick={() => void fullscreen()} aria-label="Toggle fullscreen"><Maximize size={17} /> تمام‌صفحه</button></div>
+      <div className="deck-header-actions">{chapter>=coreCount&&guidedReturn&&
+        <button className="deck-button" onClick={returnToGuidedReveal}>بازگشت به ارائه</button>}{canFocus&&<button className="deck-button simulation-focus-toggle" aria-label="Toggle simulation fullscreen" aria-pressed={simulationFocus} disabled={focusBusy} onClick={()=>void toggleSimulationFocus()}><Maximize size={17}/>{simulationFocus?"خروج از شبیه‌سازی تمام‌صفحه":"شبیه‌سازی تمام‌صفحه"}</button>}<button ref={overviewButton} className="deck-button" onClick={()=>overview.current?.showModal()} aria-label="Open chapter overview">فهرست فصل‌ها</button><TechnicalGlossary /><button className="deck-button" onClick={() => void fullscreen()} aria-label="Toggle fullscreen"><Maximize size={17} /> تمام‌صفحه</button></div>
     </header>
     {fullscreenError && <p role="status" className="deck-notice">{fullscreenError}</p>}
     <dialog className="deck-overview" ref={overview} aria-label="Chapter overview" onKeyDown={event=>{event.stopPropagation();if(event.key==="Escape"){event.preventDefault();overview.current?.close();}}}>
