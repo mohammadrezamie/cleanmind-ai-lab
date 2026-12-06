@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
-import asyncio
 import inspect
 import textwrap
+from asyncio import sleep
 from dataclasses import replace
 from typing import Literal
 from uuid import uuid4
+from weakref import WeakKeyDictionary
 
 from fastapi import FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from cleanmind.battery import battery_decision
 from cleanmind.benchmark import run_benchmark
@@ -32,6 +33,21 @@ app = FastAPI(
 SESSIONS: dict[str, SimulationEngine] = {}
 SEQUENCES: dict[str, int] = {}
 ACTIVE_STREAMS: set[str] = set()
+SIMULATION_STEP_S = 0.1
+PlaybackRate = Literal[0.5, 1, 2]
+# Lifetimes follow the engine even when an idle-session policy reaps its ID.
+PLAYBACK_RATES: WeakKeyDictionary[SimulationEngine, PlaybackRate] = WeakKeyDictionary()
+
+
+class PlaybackRequest(BaseModel):
+    rate: PlaybackRate
+
+    @field_validator("rate", mode="before")
+    @classmethod
+    def require_numeric_rate(cls, value: object) -> object:
+        if type(value) not in (int, float):
+            raise ValueError("Playback rate must be a supported number")
+        return value
 
 
 def ordered_snapshot(session_id: str, snapshot: dict) -> dict:
@@ -332,6 +348,19 @@ async def session_command(session_id: str, request: CommandRequest) -> dict[str,
     return ordered_snapshot(session_id, snapshot)
 
 
+@app.get("/api/sessions/{session_id}/playback")
+async def read_playback(session_id: str) -> dict[str, PlaybackRate]:
+    engine = get_engine(session_id)
+    return {"rate": PLAYBACK_RATES.get(engine, 1)}
+
+
+@app.put("/api/sessions/{session_id}/playback")
+async def change_playback(session_id: str, request: PlaybackRequest) -> dict[str, PlaybackRate]:
+    engine = get_engine(session_id)
+    PLAYBACK_RATES[engine] = request.rate
+    return {"rate": request.rate}
+
+
 @app.websocket("/api/sessions/{session_id}/stream")
 async def session_stream(websocket: WebSocket, session_id: str) -> None:
     """Stream snapshots produced by the Python engine to the browser."""
@@ -348,12 +377,13 @@ async def session_stream(websocket: WebSocket, session_id: str) -> None:
     try:
         await websocket.accept()
         while SESSIONS.get(session_id) is engine:
-            if engine.snapshot()["running"]:
-                snapshot = engine.step(0.1)
-            else:
-                snapshot = engine.snapshot()
+            snapshot = engine.snapshot()
+            if snapshot["running"]:
+                snapshot = engine.step(SIMULATION_STEP_S)
             await websocket.send_json(ordered_snapshot(session_id, snapshot))
-            await asyncio.sleep(0.1)
+            # Only the wait changes. Avoid catch-up bursts or a different physics step.
+            rate = PLAYBACK_RATES.get(engine, 1) if snapshot["running"] else 1
+            await sleep(SIMULATION_STEP_S / rate)
         await websocket.close(code=1000)
     except WebSocketDisconnect:
         return

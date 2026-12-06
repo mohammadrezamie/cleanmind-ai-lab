@@ -35,6 +35,17 @@ export async function sendCommand(
   return response.json() as Promise<SimulationSnapshot>;
 }
 
+export type PlaybackRate = 0.5 | 1 | 2;
+export async function setSessionPlayback(sessionId: string, rate: PlaybackRate): Promise<PlaybackRate> {
+  const response = await fetch("/api/sessions/" + encodeURIComponent(sessionId) + "/playback", {
+    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rate })
+  });
+  if (!response.ok) throw new Error("Could not change simulation playback");
+  const actual = (await response.json()).rate;
+  if (actual !== rate) throw new Error("Python did not confirm the requested playback rate");
+  return actual;
+}
+
 export async function fetchAlgorithmSource(id = "baseline-reactive-avoidance"): Promise<AlgorithmSource> {
   const response = await fetch("/api/algorithms/" + encodeURIComponent(id) + "/source");
   if (!response.ok) throw new Error("Could not load the Python source");
