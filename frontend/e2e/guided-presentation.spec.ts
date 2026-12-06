@@ -703,6 +703,7 @@ test("replacing live experiments releases the previous Python engine",async({pag
 
 
 test("final lab defaults to a full-charge apartment and retains the low-battery experiment",async({page},testInfo)=>{
+  test.setTimeout(75_000);
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
   await page.goto("/");
@@ -716,9 +717,17 @@ test("final lab defaults to a full-charge apartment and retains the low-battery 
   expect(initial.room_layout).toBe("apartment");
   expect(initial.robot.battery_percent).toBe(100);
   expect(initial.battery_mission.phase).toBe("cleaning");
+  await expect(lab.getByLabel("Algorithm live state")).toContainText("نظافت");
   await lab.getByLabel("Toggle live run").click();
   await expect.poll(async()=>Number(await lab.getByLabel("Live simulation tick").textContent()),{timeout:20000}).toBeGreaterThanOrEqual(10);
+  // A stop-turn-drive controller can spend its first ticks rotating in place.
+  // Wait for measured translation, not simply more elapsed ticks.
+  await expect.poll(async()=>parseFloat(await lab.getByLabel("Live measured distance").textContent()??""),{timeout:30000}).toBeGreaterThan(0.01);
+  const paused=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="pause");
   await lab.getByLabel("Toggle live run").click();
+  const stopped=await (await paused).json();
+  expect(stopped.metrics.distance_travelled_m).toBeGreaterThan(0.01);
+  expect(stopped.tick).toBeGreaterThanOrEqual(10);
   await expect(lab.getByLabel("Toggle live run")).toHaveText("شروع");
   await fit(page);
   await page.screenshot({path:testInfo.outputPath("guided-default-full-charge-apartment.png"),animations:"disabled"});
