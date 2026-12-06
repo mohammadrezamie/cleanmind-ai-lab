@@ -110,7 +110,7 @@ class CommandRequest(BaseModel):
     """A supported command sent to one simulation session."""
 
     command: Literal[
-        "start", "resume", "pause", "reset", "single_step", "navigate", "baseline",
+        "start", "resume", "pause", "reset", "single_step", "navigate", "navigate_auto", "baseline",
         "coverage", "dwa", "moving_room", "static_room", "battery_mission", "integrated_mission"
     ]
     target: tuple[int, int] | None = None
