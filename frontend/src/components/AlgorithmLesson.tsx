@@ -127,7 +127,7 @@ export default function AlgorithmLesson({ lesson, number, guidedStep }: { lesson
         </>}
         {guided && tab==="math" && <div className="lesson-detail guided-code-note technical-source-note" lang="fa" dir="rtl" aria-label="Related Python explanation">
           <div className="technical-source-heading"><strong>پیوند رابطه به کد</strong>{source && matched>=0 && <bdi dir="ltr" aria-label="Related source line">Ln {source.line_start+matched}</bdi>}</div>
-          <p><PersianText text={matched>=0 ? note.detail : "خط مرتبط هنوز دریافت نشده یا تغییر کرده است؛ توضیح به خط نامعتبر متصل نمی‌شود."}/></p>
+          {matched<0 && <p>خط مرتبط هنوز دریافت نشده است.</p>}
         </div>}
         <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={lesson.limitation}/></p>
       </section>

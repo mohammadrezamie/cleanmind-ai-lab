@@ -17,6 +17,9 @@ test("guided coverage formula distinguishes measured coverage from planner targe
   const s=await (await pause).json() as SimulationSnapshot;
   expect(s.running).toBe(false);
   await expect(slide.getByRole("heading",{name:"مجموعه قابل‌دسترسی"})).toBeVisible();
+  await expect(slide.locator(".math-explanation")).toHaveText("R: سلول‌های امن متصل؛ S: پیموده‌شده؛ U: باقی‌مانده.");
+  await expect(slide.getByLabel("Illustrative worked example")).toBeVisible();
+  await expect(slide.getByLabel("Related source line")).toBeVisible();
   const readout=slide.locator(".guided-math-readings");
   await expect.poll(async()=>Number(await readout.getAttribute("data-sequence"))).toBeGreaterThanOrEqual(s.sequence);
   await expect(readout).toHaveAttribute("data-tick",String(s.tick));
@@ -29,4 +32,12 @@ test("guided coverage formula distinguishes measured coverage from planner targe
   await expect(slide.getByLabel("Actual Python source")).toHaveCSS("direction","ltr");
   await expect.poll(()=>slide.evaluate(el=>Math.max(el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth))).toBeLessThanOrEqual(1);
   await page.screenshot({path:testInfo.outputPath("guided-coverage-math-evidence.png"),animations:"disabled"});
+});
+
+test("inspect retains detailed mathematical explanation",async({page})=>{
+  await page.goto("/?view=inspect");
+  await page.getByRole("navigation",{name:"Presentation chapters"}).getByRole("button",{name:"Coverage Path Planning",exact:true}).click();
+  await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
+  await page.getByRole("button",{name:"Math",exact:true}).click();
+  await expect(page.locator(".math-explanation")).toContainText("مجموعه سلول‌های امن متصل به موقعیت ربات با حرکت چهارجهته");
 });

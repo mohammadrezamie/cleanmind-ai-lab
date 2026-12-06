@@ -19,3 +19,8 @@
 .guided-deck .guided-math-readings dt{font-size:17px;color:var(--cm-muted);line-height:1.35;}
 .guided-deck .guided-math-readings dd{margin:0;font:600 19px/1.35 var(--mono);color:var(--cm-text);overflow-wrap:anywhere;}
 .guided-deck .guided-math-readings bdi{unicode-bidi:isolate;}
+
+/* More space for the equation and real source; detailed prose stays in inspect. */
+.guided-deck .math-explorer .math-explanation{font-size:23px;line-height:1.55;margin:5px 0;}
+.guided-deck .guided-theory .math-formula{font-size:34px;padding:20px;line-height:1.45;}
+.guided-deck .guided-theory .technical-source-note{padding:9px 12px;}

@@ -1,0 +1,3 @@
+# Concise guided mathematical explanation
+
+All 23 guided formulas retain the original equations, examples, real Python measurements and source-line anchor. Each guided explanation is a single concise statement; the full explanation remains in inspect mode. The duplicated guided source prose is removed, with a short explicit missing-anchor warning retained. No Python logic, formula constants, measured values, or slide-step count changed. Slightly larger formula type; no clipping or scroll exemptions. Browser regression compares real coverage telemetry, the concise explanation, and full inspect text. Exact-head tests and actual screenshot review pending.
