@@ -10,9 +10,9 @@ export type Lesson = {
 export const lessons: readonly Lesson[] = [
   {
     id: "baseline-reactive-avoidance", title: "Reactive Navigation",
-    subtitle: "ربات بدون نقشه چگونه حرکت می‌کند؟",
-    takeaway: "فاصله جلوی ربات تعیین می‌کند که مستقیم حرکت کند یا به سمت فضای بازتر بچرخد.",
-    limitation: "این کنترلر مسیر سراسری یا برنامه نظافت ندارد و ممکن است مسیرهای تکراری طی کند.",
+    subtitle: "حرکت بدون نقشه",
+    takeaway: "فاصله کم → چرخش؛ فضای باز → حرکت.",
+    limitation: "بدون برنامه مسیر؛ احتمال تکرار.",
     prepare: "baseline",
     notes: [
       { anchor: "front_clearance = min(", title: "Sense", detail: "کمترین فاصله در محدوده جلوی ربات را از داده سنسورها استخراج می‌کند." },
@@ -22,9 +22,9 @@ export const lessons: readonly Lesson[] = [
   },
   {
     id: "occupancy-grid", title: "Occupancy Grid Mapping",
-    subtitle: "چطور یک اندازه‌گیری به نقشه تبدیل می‌شود؟",
-    takeaway: "پرتوهای سنسور شواهدی درباره فضای آزاد و موانع فراهم می‌کنند؛ هر اسکن باور ربات را به‌روزرسانی می‌کند.",
-    limitation: "موقعیت ربات در این آزمایش معلوم است؛ این نقشه‌سازی، SLAM کامل نیست.",
+    subtitle: "از اسکن تا نقشه",
+    takeaway: "هر اسکن، احتمال وجود مانع را اصلاح می‌کند.",
+    limitation: "موقعیت معلوم؛ نه SLAM کامل.",
     prepare: "baseline",
     notes: [
       { anchor: "free.update(", title: "Ray traversal", detail: "سلول‌هایی که پرتو پیش از برخورد از آن‌ها عبور کرده، به مجموعه شواهد فضای آزاد افزوده می‌شوند." },
@@ -34,9 +34,9 @@ export const lessons: readonly Lesson[] = [
   },
   {
     id: "systematic-coverage", title: "Coverage Path Planning",
-    subtitle: "کدام قسمت‌ها هنوز به نظافت نیاز دارند؟",
-    takeaway: "سلول‌های قابل‌دسترسی با جست‌وجوی همسایه‌ها پیدا می‌شوند؛ ربات هدف بعدی را به ترتیب رفت‌وبرگشتی انتخاب می‌کند.",
-    limitation: "پایان پوشش سلول‌های امن شناخته‌شده به‌معنی تمیز شدن تمام اتاق نیست.",
+    subtitle: "پوشش رفت‌وبرگشتی",
+    takeaway: "انتخاب هدف از سلول‌های آزاد و قابل‌دسترسی.",
+    limitation: "پایان ناحیه شناخته‌شده ≠ نظافت کامل.",
     prepare: "coverage",
     notes: [
       { anchor: "queue = deque([start])", title: "Reachability", detail: "صف جست‌وجو از موقعیت فعلی آغاز می‌شود تا فقط سلول‌های متصل و امن انتخاب شوند." },
@@ -46,9 +46,9 @@ export const lessons: readonly Lesson[] = [
   },
   {
     id: "astar", title: "A* Search",
-    subtitle: "کوتاه‌ترین مسیر قابل‌دسترسی چگونه پیدا می‌شود؟",
-    takeaway: "A* هزینه حرکت طی‌شده و تخمین هزینه تا مقصد را ترکیب می‌کند. مسیر نهایی از Python دریافت می‌شود.",
-    limitation: "حرکت فعلی روی همسایه‌های چهارجهته و فضای آزاد با حاشیه بدنه ربات انجام می‌شود.",
+    subtitle: "کوتاه‌ترین مسیر در نقشه",
+    takeaway: "A*: هزینه طی‌شده + تخمین تا هدف.",
+    limitation: "حرکت چهارجهته با حاشیه بدنه.",
     prepare: "navigate",
     notes: [
       { anchor: "def heuristic(", title: "h(n)", detail: "فاصله Manhattan برای حرکت چهارجهته و Octile برای حرکت قطری استفاده می‌شود." },
@@ -59,9 +59,9 @@ export const lessons: readonly Lesson[] = [
   },
   {
     id: "dwa", title: "Dynamic Window Approach",
-    subtitle: "ربات در هر لحظه با چه سرعتی حرکت کند؟",
-    takeaway: "DWA سرعت‌های قابل‌دستیابی را آزمایش می‌کند؛ مسیرهای ناامن رد می‌شوند و بهترین امتیاز، فرمان حرکت را مشخص می‌کند.",
-    limitation: "مدل پیش‌بینی فعلی نقاط سنسور را در افق کوتاه ثابت فرض می‌کند و رسیدن به هدف را تضمین نمی‌کند.",
+    subtitle: "انتخاب سرعت و جهت",
+    takeaway: "پیش‌بینی حرکت؛ رد گزینه‌های ناامن؛ انتخاب بهترین.",
+    limitation: "افق کوتاه؛ بدون تضمین رسیدن به هدف.",
     prepare: "dwa",
     notes: [
       { anchor: "v_low, v_high =", title: "Dynamic window", detail: "بازه سرعت قابل‌دستیابی بر اساس سرعت فعلی و محدودیت شتاب تعیین می‌شود." },
@@ -72,9 +72,9 @@ export const lessons: readonly Lesson[] = [
   },
   {
     id: "battery-mission", title: "Battery-Aware Mission Planning",
-    subtitle: "ربات چه زمانی باید نظافت را متوقف کند و به شارژر برگردد؟",
-    takeaway: "با کاهش باتری، مسیر ایستگاه شارژ از نقشه ربات محاسبه و انرژی لازم تخمین زده می‌شود. پس از شارژ، حافظه نظافت حفظ می‌شود.",
-    limitation: "نرخ شارژ برای نمایش کلاسی شتاب داده شده است؛ موقعیت ایستگاه معلوم است و اتصال فیزیکی و جهت‌گیری دقیق شارژر مدل نشده‌اند.",
+    subtitle: "بازگشت هوشمند به شارژر",
+    takeaway: "باتری کم → بازگشت → شارژ → ادامه نظافت.",
+    limitation: "شارژ شتاب‌یافته؛ ایستگاه معلوم، اتصال فیزیکی مدل نشده.",
     prepare: "battery_mission", initialBattery: 19,
     notes: [
       { anchor: "if battery <= 0:", title: "Empty battery", detail: "با پایان انرژی، حرکت متوقف می‌شود." },
@@ -85,9 +85,9 @@ export const lessons: readonly Lesson[] = [
   },
   {
     id: "integrated-mission", title: "Integrated Autonomous Mission",
-    subtitle: "از نقشه‌سازی تا نظافت، حرکت محلی و بازگشت به شارژر",
-    takeaway: "هدف نظافت و مسیر سراسری با الگوریتم‌های Python انتخاب می‌شوند؛ حرکت معمولی ابتدا بررسی می‌شود و در صورت رد شدن، DWA گزینه جایگزین را جست‌وجو می‌کند.",
-    limitation: "مدل سنسور، نقشه و شارژ آموزشی است. توقف یا مداخله محافظ شبیه‌ساز به معنی اجتناب مستقل از مانع نیست؛ موفقیت کامل در محیط متحرک تضمین نمی‌شود.",
+    subtitle: "از نقشه تا مأموریت نظافت",
+    takeaway: "مسیر سراسری + کنترل محلی + مدیریت انرژی.",
+    limitation: "مدل آموزشی؛ اجتناب مستقل از مانع متحرک تضمین نشده.",
     prepare: "integrated_mission", initialBattery: 19, movingCart: true,
     notes: [
       { anchor: "def in_known_space(", title: "Known-space constraint", detail: "نقاط پیش‌بینی‌شده باید داخل سلول‌های دارای حاشیه امن باشند." },
