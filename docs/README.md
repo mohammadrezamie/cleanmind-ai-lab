@@ -49,6 +49,7 @@ Implementation notes are grouped in [simulation/](simulation/). Older issue comm
 | [IRANIAN_HOME_SCENARIO](simulation/IRANIAN_HOME_SCENARIO.md) | L-shaped home |
 | [ARCHITECTURAL_FINISHES](simulation/ARCHITECTURAL_FINISHES.md) | Materials and finishes |
 | [INTERIOR_DETAILING](simulation/INTERIOR_DETAILING.md) | Furniture and details |
+| [KITCHEN_FURNITURE_DETAIL](simulation/KITCHEN_FURNITURE_DETAIL.md) | Dimension-aware kitchen cabinetry |
 | [LIVE_SENSOR_CONSOLE](simulation/LIVE_SENSOR_CONSOLE.md) | Telemetry and virtual POV |
 | [SIMULATION_FULLSCREEN](simulation/SIMULATION_FULLSCREEN.md) | Focused simulation controls |
 | [NATIVE_FULLSCREEN_AND_POV_QA](simulation/NATIVE_FULLSCREEN_AND_POV_QA.md) | Fullscreen and camera QA |
