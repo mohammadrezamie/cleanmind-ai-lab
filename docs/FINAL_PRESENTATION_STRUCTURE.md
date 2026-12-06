@@ -56,3 +56,7 @@ See [ALGORITHM_TOURNAMENT_AND_REFERENCES.md](algorithms/ALGORITHM_TOURNAMENT_AND
 ## Final interactive simulation clarification
 
 The approved assignment is design and simulation of a smart vacuum cleaner. [FINAL_LIVE_SIMULATION.md](FINAL_LIVE_SIMULATION.md) requires the full live simulation page after conclusion and immediately before bibliography, with manual selection/play/pause/step/reset and actual Python state. This supersedes previous references-before-closing order. Preserve the technical presenter role and planned 30-minute total. Additional Iranian-inspired environments, matched competitions and full visual quality remain open.
+
+## Superseding owner review (2026-12-06)
+
+[OWNER_CLASSROOM_REVIEW_2026-12-06.md](OWNER_CLASSROOM_REVIEW_2026-12-06.md) now controls the projected structure: no on-screen timing or presenter allocations, continuous slide numbers, no external links in the guided deck, one concise algorithm overview with optional detailed inspection, final lab before bibliography and a thank-you page after bibliography. Earlier topic inventories and pacing remain internal only. The previous long mandatory reveal sequence is not final acceptance.

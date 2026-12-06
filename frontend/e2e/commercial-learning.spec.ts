@@ -14,11 +14,17 @@ test("commercial learning examples distinguish manufacturer claims from the actu
     const p=products[i];
     await expect(slide.getByRole("heading",{name:p.name,exact:true})).toBeVisible();
     await expect(slide.getByLabel("Documented product capability")).toContainText(p.label);
-    await expect(slide.getByLabel("Documented product capability").getByRole("link")).toHaveAttribute("href",p.url);
+    await expect(slide.locator("a[href]")).toHaveCount(0);
     await expect(slide.getByLabel("Conceptual learning technology pipeline").locator(".industry-ai-step")).toHaveCount(3);
     await expect(slide.locator(".lesson-limit")).toContainText("مدل‌های یادگیری در موتور فعلی CleanMind اجرا نمی‌شوند");
     await expect.poll(()=>slide.evaluate(el=>Math.max(el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth))).toBeLessThanOrEqual(1);
     await page.screenshot({path:testInfo.outputPath("guided-commercial-learning-"+i+".png"),animations:"disabled"});
     if(i<products.length-1)await next.click();
+  }
+  await page.goto("/?view=inspect");
+  await page.getByRole("navigation",{name:"Presentation chapters"}).getByRole("button",{name:"Real-world evolution",exact:true}).click();
+  for(const p of products){
+    await page.getByRole("button",{name:p.name,exact:true}).click();
+    await expect(page.getByLabel("Documented product capability").getByRole("link")).toHaveAttribute("href",p.url);
   }
 });

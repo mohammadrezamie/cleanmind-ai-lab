@@ -120,6 +120,9 @@ test("default guided classroom advances real Python demonstrations without exter
   await page.screenshot({path:testInfo.outputPath("guided-production-final-lab.png"),animations:"disabled"});
   await next.click();
   await expect(page.getByRole("main",{name:"References"})).toBeVisible();
+  for(let i=0;i<4;i++)await next.click();
+  await expect(page.getByRole("main",{name:"Thank you"})).toBeVisible();
+  await expect(next).toBeDisabled();
   expect(external).toEqual([]);
   expect(errors).toEqual([]);
 });

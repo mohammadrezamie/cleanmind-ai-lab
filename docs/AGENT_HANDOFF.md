@@ -31,3 +31,7 @@ Known-pose occupancy mapping is not full SLAM. Virtual POV is not an RGB autonom
 ## Historical records
 
 [Archived handoff](history/AGENT_HANDOFF_2026-12-05.md) preserves earlier checkpoint details. The previous handoff is available in Git history at [ed0f2d7](https://github.com/mohammadrezamie/cleanmind-ai-lab/blob/ed0f2d718420b853d7ef71e16593974132114db9/docs/AGENT_HANDOFF.md). Use actual GitHub state before implementing.
+
+## Latest owner review — 2026-12-06
+
+Owner tested Windows preview `2c0d483`; commercial examples #82 merged as `5e834721`. Read [OWNER_CLASSROOM_REVIEW_2026-12-06.md](OWNER_CLASSROOM_REVIEW_2026-12-06.md) first; this supersedes older presentation instructions. Main verified package was shared separately; physical feedback is qualitative. Prioritize audience-facing cleanup and compact algorithm narrative, then source teaching, battery/mission/route issues and final lab speed/fullscreen, with actual performance/visual review. #87 concise math remains a separate candidate until verified and reconciled. No final release.
