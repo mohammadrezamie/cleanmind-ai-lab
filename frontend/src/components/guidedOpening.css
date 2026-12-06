@@ -1,0 +1,14 @@
+/* Guided opening only: preserve the manual inspection title and controls. */
+.guided-deck .opening-stage .guided-opening-title{
+  font-family:"Vazirmatn Variable",Tahoma,sans-serif;
+  font-size:clamp(72px,5.5vw,110px);
+  line-height:1.21;letter-spacing:normal;margin:0 0 24px;
+}
+.guided-deck .opening-stage .deck-fa{font-weight:600;line-height:1.5;color:var(--cm-text);}
+.guided-deck .opening-stage .deck-lead{max-width:none;line-height:1.75;}
+.guided-deck .opening-stage .deck-credits{border-top-color:#a8c9ff55;padding-top:20px;gap:22px;}
+.guided-deck .opening-stage .reveal-copy{padding-inline-start:8px;}
+.guided-deck .opening-stage .reveal-visual::before{
+  content:"";position:absolute;inset:10% 12%;pointer-events:none;
+  background:radial-gradient(ellipse,#a8c9ff16 0,transparent 68%);
+}

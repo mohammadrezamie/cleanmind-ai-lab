@@ -1,6 +1,6 @@
-import { Component, useMemo, type ReactNode } from "react";
-import { Vector2 } from "three";
-import { Canvas } from "@react-three/fiber";
+import { Component, useLayoutEffect, useMemo, type ReactNode } from "react";
+import { PerspectiveCamera, Vector2 } from "three";
+import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls, RoundedBox } from "@react-three/drei";
 import { robotFinish as finish } from "./robotDesign";
 
@@ -150,16 +150,33 @@ class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
+/** Continuously widen the guided camera during separation, without
+ * altering the user's orbit position or introducing another animation loop. */
+function RevealLens({guided,progress,selected}:{guided?:boolean;progress:number;selected:PartId|null}){
+  const {camera,gl,invalidate}=useThree();
+  useLayoutEffect(()=>{
+    if(!(camera instanceof PerspectiveCamera))return;
+    const t=Math.max(0,Math.min(1,progress/.36));
+    // Early widening reserves room for the expanding stack; selected anatomy
+    // stays at the established wide lens. Manual inspection stays at 31°.
+    const fov=guided?(selected?27:20+7*t):31;
+    if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();invalidate();}
+    gl.domElement.dataset.revealFov=String(fov);
+  },[camera,gl,invalidate,guided,progress,selected]);
+  return null;
+}
+
 export default function RobotReveal(props: RevealProps & { guided?: boolean }) {
   const fallback = <FlatFallback {...props} />;
   return <SceneBoundary fallback={fallback}>
-    <Canvas fallback={fallback} resize={{offsetSize:true}} camera={{ position: [6.8, 4.0, 8.5], fov: props.guided ? (props.selected || props.progress > .05 ? 27 : 20) : 31, near: 0.1, far: 60 }}
+    <Canvas fallback={fallback} resize={{offsetSize:true}} camera={{ position: [6.8, 4.0, 8.5], fov: props.guided ? 20 : 31, near: 0.1, far: 60 }}
       dpr={[1, 1.5]} frameloop="demand" gl={{ antialias: true, powerPreference: "high-performance" }}>
       <hemisphereLight args={["#d7e8ef","#28393d",1.3]} />
       <directionalLight position={[4, 7, 3]} color="#fff4e0" intensity={2.3} />
       <directionalLight position={[-5, 2, -3]} color="#91b9ff" intensity={1.5} />
       <directionalLight position={[0, 4, -6]} color="#edf8ff" intensity={1.2} />
       <mesh position={[0,-2.16,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[1.75,1.765,96]}/><meshBasicMaterial color="#91a9d8" transparent opacity={.38}/></mesh>
+      <RevealLens guided={props.guided} progress={props.progress} selected={props.selected}/>
       <Vacuum {...props} />
       <OrbitControls target={[0, 0.45, 0]} enablePan={false} minDistance={6.0} maxDistance={15} />
     </Canvas>

@@ -32,6 +32,9 @@ test("guided Next and Previous reveal content before changing slides",async({pag
   await page.setViewportSize({width:1280,height:720});
   await page.goto("/");
   await fit(page);
+  await expect(page.getByRole("main",{name:"Opening"}).getByRole("heading",{level:1})).toContainText("هوش");
+  await expect(page.getByRole("main",{name:"Opening"}).getByRole("heading",{level:1})).toHaveAttribute("lang","fa");
+  await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-reveal-fov","20");
   await expect(page.getByRole("button",{name:"Explode",exact:true})).toBeHidden();
   await next(page).click();
   await expect(page.getByRole("main",{name:"Presentation roadmap"})).toBeVisible();
@@ -58,6 +61,7 @@ test("guided Next and Previous reveal content before changing slides",async({pag
   await expect(page.getByRole("main",{name:"Robot anatomy"})).toBeVisible();
   await expect(page.getByLabel("Slide step")).toContainText("1 /");
   await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-robot-rendered","true");
+  await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-reveal-fov","27");
   await page.screenshot({path:testInfo.outputPath("guided-anatomy.png"),animations:"disabled"});
   await previous(page).click();
   await expect(step).toHaveText("4 / 4");
