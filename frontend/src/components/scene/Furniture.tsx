@@ -1,4 +1,5 @@
 import { RoundedBox } from "@react-three/drei";
+import { KitchenCounter } from "./KitchenCounter";
 import { isSanitaryFixture, SanitaryFixture } from "./SanitaryFixture";
 import type { SimulationSnapshot } from "../../types";
 
@@ -22,20 +23,7 @@ export function Furniture({obstacle:o}:{obstacle:Obstacle}) {
       <RoundedBox args={[w*.95,.095,d*.60]} radius={.035} smoothness={3} position={[0,.48,d*.155]} castShadow><meshStandardMaterial color={o.id==="bed-main"?"#637e83":"#b58d72"} roughness={.98}/></RoundedBox>
       <RoundedBox args={[w*.95,.035,d*.11]} radius={.012} smoothness={2} position={[0,.542,-d*.085]}><meshStandardMaterial color="#d4c6ad" roughness={.95}/></RoundedBox>
       {[-1,0,1].map(i=><mesh key={i} position={[w*.26*i,.53,d*.19]}><boxGeometry args={[.012,.006,d*.43]}/><meshStandardMaterial color="#f0e2c9" transparent opacity={.35}/></mesh>)}
-    </group>:o.id==="kitchen-counter"?<group>
-      <RoundedBox args={[w,.82,d]} radius={.025} smoothness={3} position={[0,.42,0]} castShadow><meshStandardMaterial color="#a98e6f" roughness={.82}/></RoundedBox>
-      <RoundedBox args={[w,.055,d]} radius={.015} smoothness={2} position={[0,.86,0]} castShadow><meshStandardMaterial color="#e0ded4" roughness={.49}/></RoundedBox>
-      {[-1,0,1].map(i=><group key={i} position={[w*.495,.42,i*d*.32]}>
-        <mesh><boxGeometry args={[.008,.70,d*.30]}/><meshStandardMaterial color="#b49d80" roughness={.84}/></mesh>
-        <mesh position={[.012,.28,0]}><boxGeometry args={[.014,.018,d*.12]}/><meshStandardMaterial color="#625b52" metalness={.55} roughness={.3}/></mesh>
-      </group>)}
-      <RoundedBox args={[w*.68,.022,d*.29]} radius={.015} smoothness={2} position={[0,.902,-d*.23]}><meshStandardMaterial color="#a6b0b3" metalness={.65} roughness={.28}/></RoundedBox>
-      <RoundedBox args={[w*.49,.009,d*.21]} radius={.008} smoothness={2} position={[0,.917,-d*.23]}><meshStandardMaterial color="#455661" metalness={.48} roughness={.3}/></RoundedBox>
-      <mesh position={[-w*.28,.98,-d*.23]}><cylinderGeometry args={[.015,.018,.17,12]}/><meshStandardMaterial color="#a7b3bd" metalness={.8} roughness={.24}/></mesh>
-      <mesh position={[-w*.18,1.065,-d*.23]}><boxGeometry args={[w*.23,.025,.025]}/><meshStandardMaterial color="#a7b3bd" metalness={.8} roughness={.24}/></mesh>
-      <RoundedBox args={[w*.70,.02,d*.29]} radius={.008} smoothness={2} position={[0,.90,d*.22]}><meshStandardMaterial color="#25303b" roughness={.30}/></RoundedBox>
-      {[-1,1].flatMap(x=>[-1,1].map(z=><mesh key={x+":"+z} position={[x*w*.16,.914,d*.22+z*d*.075]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[w*.10,w*.115,24]}/><meshStandardMaterial color="#a3aeb1" roughness={.5}/></mesh>))}
-    </group>:o.id.startsWith("wardrobe-")?<group>
+    </group>:o.id==="kitchen-counter"?<KitchenCounter width={w} depth={d}/>:o.id.startsWith("wardrobe-")?<group>
       <RoundedBox args={[w,1.4,d]} radius={.02} smoothness={3} position={[0,.71,0]} castShadow><meshStandardMaterial color="#9d8166" roughness={.78}/></RoundedBox>
       {[-1,1].map(side=><group key={side} position={[side*w*.25,.71,-d*.492]}>
         <mesh><boxGeometry args={[w*.47,1.30,.012]}/><meshStandardMaterial color="#b59a7d" roughness={.84}/></mesh>
