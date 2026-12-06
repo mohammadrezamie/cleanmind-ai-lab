@@ -251,10 +251,17 @@ test("studio scene switches between 3D and measured 2D without resetting Python"
   await page.setViewportSize({width:1440,height:900});
   await page.goto("/?view=inspect");
   await expect(page.locator(".robot-reveal canvas")).toBeVisible();
+  await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-robot-chassis-render-state","assembled");
+  await page.screenshot({path:testInfo.outputPath("studio-assembled-chassis.png"),animations:"disabled"});
   await page.getByRole("button",{name:"Explode",exact:true}).click();
   await expect(page.getByLabel("Assembly state")).toHaveText("Exploded");
   await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-robot-board-detail-rendered","true");
+  await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-robot-chassis-render-state","exploded");
   await page.screenshot({path:testInfo.outputPath("studio-exploded.png"),animations:"disabled"});
+  await page.getByRole("button",{name:"Assemble",exact:true}).click();
+  await expect(page.getByLabel("Assembly state")).toHaveText("Assembled");
+  await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-robot-chassis-render-state","assembled");
+  await page.screenshot({path:testInfo.outputPath("studio-reassembled-chassis.png"),animations:"disabled"});
   await page.getByRole("navigation",{name:"Presentation chapters"}).getByRole("button",{name:"A* Search",exact:true}).click();
   await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
   await expect(page.locator(".lesson-scene canvas")).toBeVisible();
