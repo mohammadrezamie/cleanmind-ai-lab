@@ -6,6 +6,9 @@ import RoomScene from "./RoomScene";
 import PersianText from "./PersianText";
 
 type RoomChoice = "static" | "moving" | "iranian-home" | "apartment";
+type Connection = "connecting" | "connected" | "reconnecting" | "disconnected";
+const retryDelays = [350, 900] as const;
+const firstSnapshotTimeout = 5_000;
 
 const missionPhases:Record<string,string>={idle:"آماده",cleaning:"نظافت",returning:"بازگشت به شارژر",charging:"شارژ",complete:"پایان ناحیه شناخته‌شده",blocked:"توقف ایمن"};
 const missionReasons:Record<string,string>={known_region_exhausted:"فضای آزاد شناخته‌شده باقی نمانده",map_unavailable:"نقشه امن کافی نیست",collision_guard:"محافظ برخورد فعال شد",battery_empty:"باتری خالی است",dock_unreachable:"مسیر امن شارژر پیدا نشد",insufficient_reserve:"انرژی کافی برای بازگشت نیست",map_changed:"نقشه تغییر کرد",no_path:"مسیر امن پیدا نشد"};
@@ -13,17 +16,70 @@ const missionReasons:Record<string,string>={known_region_exhausted:"فضای آ�
 function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
   const [snapshot,setSnapshot]=useState<SimulationSnapshot|null>(null);
   const [session,setSession]=useState<string|null>(null);
-  const [connected,setConnected]=useState(false);
+  const [connection,setConnection]=useState<Connection>("connecting");
+  const connected=connection==="connected";
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const lock=useRef(false);
   const alive=useRef(false);
+  const retryStream=useRef<(() => void)|null>(null);
   const accept=(next:SimulationSnapshot)=>setSnapshot(previous=>!previous||next.sequence>previous.sequence?next:previous);
   useEffect(()=>{
     let disposed=false;
     let id:string|null=null;
     let socket:WebSocket|null=null;
+    let retryTimer:number|undefined;
+    let firstSnapshotTimer:number|undefined;
+    let failures=0;
     alive.current=true;
+
+    function dropSocket(){
+      window.clearTimeout(firstSnapshotTimer);
+      const closing=socket;
+      socket=null;
+      if(!closing)return;
+      closing.onclose=closing.onerror=closing.onmessage=null;
+      closing.close();
+    }
+
+    function streamLost(){
+      dropSocket();
+      if(disposed)return;
+      const delay=retryDelays[failures++];
+      if(delay===undefined){
+        setConnection("disconnected");
+        return;
+      }
+      setConnection("reconnecting");
+      retryTimer=window.setTimeout(openStream,delay);
+    }
+
+    function openStream(){
+      retryTimer=undefined;
+      if(disposed||!id)return;
+      try{
+        const current=connectSessionStream(id,next=>{
+          if(disposed||socket!==current)return;
+          window.clearTimeout(firstSnapshotTimer);
+          failures=0;
+          accept(next);
+          setConnection("connected");
+        },()=>{if(!disposed&&socket===current)streamLost();});
+        socket=current;
+        current.onclose=()=>{if(!disposed&&socket===current)streamLost();};
+        firstSnapshotTimer=window.setTimeout(()=>{
+          if(!disposed&&socket===current)streamLost();
+        },firstSnapshotTimeout);
+      }catch{streamLost();}
+    }
+
+    retryStream.current=()=>{
+      if(disposed||!id||socket||retryTimer!==undefined)return;
+      failures=0;
+      setConnection("reconnecting");
+      openStream();
+    };
+
     async function prepare(){
       try{
         // The dedicated battery lesson still starts low; the final integrated demo starts with a full charge.
@@ -36,14 +92,20 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
           : await sendCommand(id,lesson.prepare,{target:[10,5]});
         if(disposed)return;
         accept(prepared);setSession(id);
-        socket=connectSessionStream(id,next=>{if(!disposed)accept(next);},()=>{if(!disposed)setConnected(false);});
-        socket.onopen=()=>{if(!disposed)setConnected(true);};
-        socket.onclose=()=>{if(!disposed)setConnected(false);};
-      }catch(reason){if(id)void disposeSession(id).catch(()=>undefined);if(!disposed)setError(reason instanceof Error?reason.message:"Python session failed");}
+        openStream();
+      }catch(reason){
+        if(id)void disposeSession(id).catch(()=>undefined);
+        if(!disposed){
+          setConnection("disconnected");
+          setError(reason instanceof Error?reason.message:"Python session failed");
+        }
+      }
     }
     void prepare();
     return ()=>{
-      disposed=true;alive.current=false;socket?.close();
+      disposed=true;alive.current=false;retryStream.current=null;
+      window.clearTimeout(retryTimer);
+      dropSocket();
       if(id)void disposeSession(id).catch(()=>undefined);
     };
   },[lesson,room]);
@@ -66,12 +128,18 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
   return <>
     <div className="final-lab-layout">
       <section className="final-lab-inspector">
-        <p className="final-lab-status" role="status">{connected?"PYTHON CONNECTED":"CONNECTING…"}</p>
+        <p className="final-lab-status" role="status">
+          {connected?<span lang="en">PYTHON CONNECTED</span>:
+            <span lang="fa" dir="rtl">{connection==="disconnected"?"ارتباط قطع شد · آخرین وضعیت":
+              connection==="reconnecting"?"تلاش برای اتصال دوباره…":"در حال اتصال…"}</span>}
+        </p>
         <h2 lang="en" dir="ltr">{lesson.title}</h2>
         <p>{lesson.id==="astar" ? <span lang="fa" aria-label="Automatic demo goal"><PersianText text="مقصد آموزشی خودکار از نقشه سنسوری انتخاب می‌شود."/> {snapshot?.navigation.goal&&<bdi dir="ltr">({snapshot.navigation.goal.join(", ")})</bdi>}</span> : <PersianText text={lesson.takeaway}/>}</p>
         <div className="final-lab-transport">
           <button className="deck-primary" aria-label="Toggle live run" disabled={!connected||busy} onClick={()=>void control(snapshot?.running?"pause":"start")}>{snapshot?.running?"توقف":"شروع"}</button>
           <button className="deck-button" aria-label="Step live run" disabled={!connected||busy||snapshot?.running} onClick={()=>void control("single_step")}>یک گام</button>
+          {connection==="disconnected"&&session&&
+            <button className="deck-button" aria-label="Retry live connection" onClick={()=>retryStream.current?.()}>اتصال دوباره</button>}
         </div>
         <dl className="final-lab-metrics" aria-label="Live measured metrics">
           <div><dt>پوشش</dt><dd>{metrics?metrics.coverage_percent.toFixed(1)+"%":"—"}</dd></div>
