@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import RoomScene from "./RoomScene";
 import PythonEditor from "./PythonEditor";
 import MathExplorer, { formulaNote } from "./MathExplorer";
+import DwaDecisionEvidence from "./DwaDecisionEvidence";
 import "./technicalLesson.css";
 import { connectSessionStream, createSession, disposeSession, fetchAlgorithmSource, sendCommand } from "../api";
 import type { AlgorithmSource, SimulationCommand, SimulationSnapshot } from "../types";
@@ -108,7 +109,7 @@ export default function AlgorithmLesson({ lesson, number, guidedStep }: { lesson
             <label>Row<input aria-label="Lesson target row" type="number" min={0} max={(snapshot?.occupancy.rows ?? 1)-1} value={target[1]} onChange={e=>setTarget([target[0],Math.max(0,Math.min((snapshot?.occupancy.rows ?? 1)-1,Math.trunc(Number(e.target.value)||0)))])}/></label></div>}
           {snapshot && <MapView snapshot={snapshot} target={target} onTarget={cell => { if (selectable && !guided) setTarget(cell); }}/>}
           <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={"خاکستری: ناشناخته · سبز: آزاد · نارنجی: مانع · آبی و بنفش: وضعیت جست‌وجو · زرد: مسیر"}/></p>
-          {snapshot && <div className="lesson-result" aria-label="Lesson telemetry">
+          {snapshot && (guided && lesson.id==="dwa" ? <DwaDecisionEvidence snapshot={snapshot}/> : <div className="lesson-result" aria-label="Lesson telemetry">
             {lesson.id === "integrated-mission" ? <>Mission: {snapshot.battery_mission.phase} · Route: {snapshot.navigation.status} · Local: {snapshot.local_supervisor.mode}</> :
              lesson.id === "battery-mission" ? <>Mission: {snapshot.battery_mission.phase} · Consumed: {snapshot.metrics.energy_used_percent.toFixed(3)} pp · Charged: {snapshot.battery_mission.charged_percent.toFixed(2)} pp</> :
              lesson.id === "occupancy-grid" ? <>Scans: {snapshot.occupancy.scan_count} · Unknown: {snapshot.occupancy.counts.unknown} · Free: {snapshot.occupancy.counts.free} · Occupied: {snapshot.occupancy.counts.occupied}</> :
@@ -116,7 +117,7 @@ export default function AlgorithmLesson({ lesson, number, guidedStep }: { lesson
              lesson.id === "systematic-coverage" ? <>Targets: {snapshot.coverage_mission.targets_selected} · Remaining at plan: {snapshot.coverage_mission.remaining_at_plan}</> :
              lesson.id === "dwa" ? <>Status: {snapshot.local_planner.status} · Candidates: {decision?.candidates.length ?? 0} · Rejected: {decision?.candidates.filter(c => c.score === null).length ?? 0}{winner && <> · v: {winner.linear.toFixed(2)} m/s · score: {winner.score?.toFixed(2)}</>}</> :
              <>v: {snapshot.robot.linear_velocity_mps.toFixed(2)} m/s · ω: {snapshot.robot.angular_velocity_rps.toFixed(2)} rad/s</>}
-          </div>}
+          </div>)}
         </> : tab === "math" ? <MathExplorer id={lesson.id} snapshot={snapshot} index={guided ? guidedFormula : formulaIndex} guided={guided} onSelect={setFormulaIndex} onSource={note => { setNoteIndex(note); setTab("source"); }} /> : <>
           <div className="lesson-notes" aria-label="Code explanation steps">{lesson.notes.map((item, i) => <button key={item.anchor} className="deck-button" aria-pressed={noteIndex === i} onClick={() => setNoteIndex(i)}>{i+1}. {item.title}</button>)}</div>
           <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={matched >= 0 ? note.detail : "این بخش از کد تغییر کرده یا هنوز دریافت نشده است؛ توضیح به خطی نامعتبر متصل نمی‌شود."}/></p>
