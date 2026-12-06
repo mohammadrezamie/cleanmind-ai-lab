@@ -213,7 +213,7 @@ function RoomFallback({snapshot,selectedBeam,manual=false}: {snapshot:Simulation
       <circle cx={pose.x} cy={pose.y} r={snapshot.robot.radius_m} fill="#eef0e9"/>
       <line x1={pose.x} y1={pose.y} x2={pose.x+Math.cos(pose.heading)*snapshot.robot.radius_m} y2={pose.y+Math.sin(pose.heading)*snapshot.robot.radius_m} stroke="#102722" strokeWidth={.04}/>
     </svg>
-    <small>{manual ? "Plan view · actual Python state" : "2D fallback · actual Python state · WebGL unavailable"}</small>
+    <small lang="fa" dir="rtl">{manual ? "نمای دوبعدی شبیه‌سازی زنده" : "نمای سه‌بعدی در دسترس نیست؛ آزمایش را می‌توانید در نمای دوبعدی ادامه بدهید."}</small>
   </div>;
 }
 
