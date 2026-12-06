@@ -11,7 +11,6 @@ from itertools import product
 from cleanmind.coverage import choose_coverage_target, swept_at_pose
 from cleanmind.models import Pose
 
-
 GRID = tuple(product(range(3), repeat=2))
 
 
