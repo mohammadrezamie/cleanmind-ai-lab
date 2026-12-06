@@ -155,8 +155,11 @@ test("future chapter separates real products from conceptual AI and closes the c
   await jump(page,/Future of embodied AI/);
   await expect(page.getByRole("heading",{name:"ربات‌های امروز",exact:true})).toBeVisible();
   await next(page).click();
-  await expect(page.getByRole("heading",{name:"ربات‌های فردا",exact:true})).toBeVisible();
-  await expect(page.locator(".future-limit")).toContainText("هیچ مدل زبانی در موتور فعلی اجرا نمی‌شود");
+  await expect(page.getByRole("heading",{name:"مسیر توسعه CleanMind",exact:true})).toBeVisible();
+  await expect(page.locator(".future-limit")).toContainText("بدون مدل آموزش‌دیده، شبکه عصبی یا مدل زبانی");
+  await expect(page.getByRole("heading",{name:"یادگیری ماشین",exact:true})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"یادگیری عمیق",exact:true})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"یادگیری تقویتی",exact:true})).toBeVisible();
   await fit(page);
   await page.screenshot({path:testInfo.outputPath("guided-future-architecture.png"),animations:"disabled"});
   await next(page).click();
