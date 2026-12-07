@@ -21,12 +21,13 @@ export async function disposeSession(sessionId: string): Promise<void> {
 export async function sendCommand(
   sessionId: string,
   command: SimulationCommand,
-  options: { seed?: number; dt_s?: number; target?: [number, number] } = {}
+  options: { seed?: number; dt_s?: number; target?: [number, number] } = {},
+  signal?: AbortSignal
 ): Promise<SimulationSnapshot> {
   const response = await fetch("/api/sessions/" + sessionId + "/commands", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ command, ...options })
+    body: JSON.stringify({ command, ...options }), signal
   });
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));

@@ -6,6 +6,7 @@ import RoomScene from "./RoomScene";
 import PersianText from "./PersianText";
 
 type RoomChoice = "static" | "moving" | "iranian-home" | "apartment";
+const LIVE_COMMAND_DEADLINE_MS = 8_000;
 
 const missionPhases:Record<string,string>={idle:"آماده",cleaning:"نظافت",returning:"بازگشت به شارژر",charging:"شارژ",complete:"پایان ناحیه شناخته‌شده",blocked:"توقف ایمن"};
 const missionReasons:Record<string,string>={known_region_exhausted:"فضای آزاد شناخته‌شده باقی نمانده",map_unavailable:"نقشه امن کافی نیست",collision_guard:"محافظ برخورد فعال شد",battery_empty:"باتری خالی است",dock_unreachable:"مسیر امن شارژر پیدا نشد",insufficient_reserve:"انرژی کافی برای بازگشت نیست",map_changed:"نقشه تغییر کرد",no_path:"مسیر امن پیدا نشد"};
@@ -17,6 +18,7 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const lock=useRef(false);
+  const commandWait=useRef<AbortController|null>(null);
   const alive=useRef(false);
   const accept=(next:SimulationSnapshot)=>setSnapshot(previous=>!previous||next.sequence>previous.sequence?next:previous);
   useEffect(()=>{
@@ -43,19 +45,36 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
     }
     void prepare();
     return ()=>{
-      disposed=true;alive.current=false;socket?.close();
+      disposed=true;alive.current=false;commandWait.current?.abort();socket?.close();
       if(id)void disposeSession(id).catch(()=>undefined);
     };
   },[lesson,room]);
   async function control(command:SimulationCommand){
     if(!session||!connected||lock.current)return;
+    const abort=new AbortController();
+    commandWait.current=abort;
+    let timedOut=false;
+    const deadline=window.setTimeout(()=>{
+      timedOut=true;
+      abort.abort();
+    },LIVE_COMMAND_DEADLINE_MS);
     lock.current=true;setBusy(true);setError("");
     try{
-      const next=await sendCommand(session,command);
-      if(alive.current)accept(next);
-      else await disposeSession(session).catch(()=>undefined);
-    }catch(reason){if(alive.current)setError(reason instanceof Error?reason.message:"Command failed");}
-    finally{lock.current=false;if(alive.current)setBusy(false);}
+      const next=await sendCommand(session,command,{},abort.signal);
+      if(alive.current&&!abort.signal.aborted)accept(next);
+    }catch(reason){
+      if(alive.current){
+        // A missing acknowledgement is not proof the Python command failed.
+        // Leave the live stream as the source of truth and never repeat a step.
+        if(timedOut)setError("پاسخ فرمان نرسید؛ ممکن است اجرا شده باشد. وضعیت زنده را بررسی کنید.");
+        else if(!abort.signal.aborted)setError(reason instanceof Error?reason.message:"Command failed");
+      }
+    }finally{
+      window.clearTimeout(deadline);
+      if(commandWait.current===abort)commandWait.current=null;
+      lock.current=false;
+      if(alive.current)setBusy(false);
+    }
   }
   const metrics=snapshot?.metrics;
   const decision=snapshot?.local_planner.decision;
