@@ -109,3 +109,12 @@ See [HISTORY_MEDIA_AND_FUTURE_AI.md](research/HISTORY_MEDIA_AND_FUTURE_AI.md) fo
 ## Latest owner clarification — lightweight expanded deck
 
 [MINIMAL_CINEMATIC_STORYBOARD.md](MINIMAL_CINEMATIC_STORYBOARD.md) is the proposed replacement page-level blueprint: 42 focused core pages / 30 minutes plus optional Q&A/lab, split explanation, execution, code and measured comparisons. Preserve the verified 14-chapter runtime until incremental replacement passes. The 16-page proposal is superseded as a design target. Eight narrative sections and 7/11/12-minute planned speaker groups; no claim of implementation or rehearsed timing. Start with a shared-session A* concept/arena/code slice, then expand. Real robot behavior and evidence override decorative effects.
+
+### Projected LiDAR in the final lab
+
+The guided lab enlarges the docked sensor labels and live numbers without
+shrinking the room or changing the inspection overlay. The production browser
+gate checks effective type size and panel fit at 720p and 1080p, including the
+720p 2D fallback, and compares displayed range and beam counts with the same
+Python simulation step. This is a screen-size check, not a physical projector
+or classroom seating-distance test.
