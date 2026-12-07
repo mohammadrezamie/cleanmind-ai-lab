@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { lessons, type Lesson } from "../algorithmChapters";
-import { createSession, connectSessionStream, disposeSession, sendCommand } from "../api";
+import { createSession, connectSessionStream, disposeSession, sendCommand, setSessionPlayback, type PlaybackRate } from "../api";
 import type { SimulationSnapshot, SimulationCommand } from "../types";
 import RoomScene from "./RoomScene";
 import PersianText from "./PersianText";
+import SimulationFocusControl from "./SimulationFocusControl";
 
 type RoomChoice = "static" | "moving" | "iranian-home" | "apartment";
 
@@ -15,6 +16,7 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
   const [session,setSession]=useState<string|null>(null);
   const [connected,setConnected]=useState(false);
   const [busy,setBusy]=useState(false);
+  const [playback,setPlayback]=useState<PlaybackRate>(1);
   const [error,setError]=useState("");
   const lock=useRef(false);
   const alive=useRef(false);
@@ -57,6 +59,15 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
     }catch(reason){if(alive.current)setError(reason instanceof Error?reason.message:"Command failed");}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   }
+  async function changePlayback(rate:PlaybackRate){
+    if(!session||!connected||lock.current||rate===playback)return;
+    lock.current=true;setBusy(true);setError("");
+    try{
+      const actual=await setSessionPlayback(session,rate);
+      if(alive.current)setPlayback(actual);
+    }catch{if(alive.current)setError("سرعت نمایش تغییر نکرد. دوباره تلاش کنید.");}
+    finally{lock.current=false;if(alive.current)setBusy(false);}
+  }
   const metrics=snapshot?.metrics;
   const decision=snapshot?.local_planner.decision;
   const phase=snapshot?.battery_mission.phase;
@@ -72,6 +83,13 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
         <div className="final-lab-transport">
           <button className="deck-primary" aria-label="Toggle live run" disabled={!connected||busy} onClick={()=>void control(snapshot?.running?"pause":"start")}>{snapshot?.running?"توقف":"شروع"}</button>
           <button className="deck-button" aria-label="Step live run" disabled={!connected||busy||snapshot?.running} onClick={()=>void control("single_step")}>یک گام</button>
+          <label className="final-lab-playback" title="سرعت نمایش؛ حرکت فیزیکی ربات تغییر نمی‌کند">
+            <span>سرعت نمایش</span>
+            <select aria-label="Simulation playback speed" dir="ltr" value={playback} disabled={!connected||busy}
+              onChange={event=>void changePlayback(Number(event.target.value) as PlaybackRate)}>
+              <option value={0.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option>
+            </select>
+          </label>
         </div>
         <dl className="final-lab-metrics" aria-label="Live measured metrics">
           <div><dt>پوشش</dt><dd>{metrics?metrics.coverage_percent.toFixed(1)+"%":"—"}</dd></div>
@@ -86,6 +104,7 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
         {error&&<p role="alert">{error}</p>}
       </section>
       <section className="final-lab-visual" aria-label="Live robot simulation">
+        <SimulationFocusControl />
         <RoomScene snapshot={snapshot} telemetry="default"/>
         {lesson.id==="occupancy-grid"&&map&&<svg className="final-lab-map" viewBox={`0 0 ${map.columns} ${map.rows}`} role="img" aria-label="Live inferred occupancy map">
           {map.states.map((state,i)=><rect key={i} x={i%map.columns} y={Math.floor(i/map.columns)} width={1} height={1} fill={state==="free"?"#247b74":state==="occupied"?"#f5a65b":"#263440"}/>)}
