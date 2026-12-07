@@ -1,6 +1,7 @@
 """Verify the apartment is connected at physical robot clearance."""
 
 import math
+from dataclasses import replace
 
 import pytest
 
@@ -56,3 +57,37 @@ def test_apartment_zones_are_architectural_metadata() -> None:
     assert zones["living"].finish == "wood"
     state = SimulationEngine(create_baseline_config("apartment"), seed=7).snapshot()
     assert {zone["room_id"] for zone in state["world"]["zones"]} == set(zones)
+
+
+@pytest.mark.parametrize("layout", ["baseline", "iranian-home", "apartment"])
+def test_full_charge_integrated_mission_moves_and_cleans(layout: str) -> None:
+    """Check actual motion and new cleaned cells, not merely advancing ticks."""
+    config = create_baseline_config(layout)
+    config = replace(config, sensor=replace(config.sensor, beam_count=180),
+                     initial_battery_percent=100.0)
+    engine = SimulationEngine(config, seed=7)
+    initial = engine.apply_command("integrated_mission")
+    assert initial["battery_mission"]["phase"] == "cleaning"
+    engine.start()
+    state = initial
+    previous_cleaned = initial["coverage"]["cleaned_cell_count"]
+    for _ in range(180):
+        state = engine.step(0.1)
+        pose = state["robot"]["pose"]
+        assert not pose_collides(pose["x"], pose["y"], config.robot_radius_m, config.world)
+        assert state["coverage"]["cleaned_cell_count"] >= previous_cleaned
+        previous_cleaned = state["coverage"]["cleaned_cell_count"]
+        assert 0 <= state["robot"]["battery_percent"] <= 100
+        if not state["running"]:
+            break
+
+    print(f"MISSION {layout}: ticks={state['tick']} "
+          f"distance={state['metrics']['distance_travelled_m']}m "
+          f"coverage={state['metrics']['coverage_percent']}% "
+          f"phase={state['battery_mission']['phase']} "
+          f"reason={state['battery_mission']['reason']} "
+          f"guard={state['metrics']['blocked_motion_events']}")
+    assert state["metrics"]["distance_travelled_m"] > 0.05
+    assert state["coverage"]["cleaned_cell_count"] > initial["coverage"]["cleaned_cell_count"]
+    assert state["metrics"]["blocked_motion_events"] == 0
+    assert state["battery_mission"]["phase"] != "blocked"

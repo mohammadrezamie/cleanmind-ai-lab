@@ -1,0 +1,20 @@
+.dwa-evidence{display:grid;gap:8px;padding:12px 14px;border:1px solid #a8c9ff36;border-radius:8px;background:#a8c9ff08;color:var(--cm-text)}
+.dwa-evidence-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:20px}
+.dwa-evidence-heading bdi{font:17px var(--mono);color:var(--cm-muted)}
+.dwa-evidence-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dwa-evidence-counts>div{display:grid;gap:2px;border-inline-start:2px solid currentColor;padding-inline-start:10px}
+.dwa-evidence-counts bdi{font:700 29px var(--mono);line-height:1.15}
+.dwa-evidence-counts span{font-size:17px;color:var(--cm-text-soft)}
+.dwa-evidence [data-kind=rejected]{color:#f5a65b}
+.dwa-evidence [data-kind=accepted]{color:#93b9ec}
+.dwa-evidence [data-kind=selected]{color:#85e0b3}
+.dwa-evidence-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#ffffff0b}
+.dwa-evidence-bar>span{display:block;background:currentColor}
+.dwa-evidence p{margin:0;font-size:18px;line-height:1.5}
+.dwa-evidence .dwa-evidence-winner{font:17px/1.5 var(--mono);text-align:left;color:#b6e4da}
+.dwa-evidence small{font-size:15px;color:var(--cm-muted)}
+
+/* Preserve projector readability while reserving space for the evidence panel.
+   Only the guided DWA map phase is affected; math/source and other maps retain their size. */
+.guided-deck .algorithm-lesson[aria-label="Dynamic Window Approach"]:has(.dwa-evidence) .lesson-map{max-height:300px;}
+.guided-deck .dwa-evidence{gap:6px;padding-block:9px;}

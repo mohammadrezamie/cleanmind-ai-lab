@@ -76,7 +76,7 @@ A paired Python experiment contrasts the reactive baseline and integrated missio
 
 ## Industry and perception chapters
 
-Three new development views present sourced commercial examples, a real seeded Python range-sensor experiment, and conceptual mapping/localization/SLAM distinctions. See PRODUCT_RESEARCH.md. Perception is bounded replay at 0–30 steps, with 24/90/180 beams and selectable Gaussian noise standard deviation, not an optical camera simulator. Reset returns to step zero; changing settings replays from the initial pose. A selected actual beam is highlighted in 3D. The original sensor source is served by the API. Localization remains a conceptual slide and is not an implemented pose estimator. The first three views retain their intermediate order to avoid disrupting parallel keyboard work; final ordering and closing remain pending.
+Three new development views present sourced commercial examples, a real seeded Python range-sensor experiment, and conceptual mapping/localization/SLAM distinctions. See research/PRODUCT_RESEARCH.md. Perception is bounded replay at 0–30 steps, with 24/90/180 beams and selectable Gaussian noise standard deviation, not an optical camera simulator. Reset returns to step zero; changing settings replays from the initial pose. A selected actual beam is highlighted in 3D. The original sensor source is served by the API. Localization remains a conceptual slide and is not an implemented pose estimator. The first three views retain their intermediate order to avoid disrupting parallel keyboard work; final ordering and closing remain pending.
 
 ## Canonical presentation order
 
@@ -104,7 +104,7 @@ The next implementation is governed by [PRESENTATION_EXCELLENCE_ROADMAP.md](PRES
 
 ## Proposed revised scope — history, real media and future AI
 
-See [HISTORY_MEDIA_AND_FUTURE_AI.md](HISTORY_MEDIA_AND_FUTURE_AI.md) for the proposed 16 core chapters, 30-minute timing and licensed real media candidates. Retain the current 14-slide baseline until the revised storyboard is implemented and tested. New chapter requirements: dedicated historical timeline and a future AI/embodied robotics chapter distinguishing verified commercial features, research, and conceptual architecture.
+See [HISTORY_MEDIA_AND_FUTURE_AI.md](research/HISTORY_MEDIA_AND_FUTURE_AI.md) for the proposed 16 core chapters, 30-minute timing and licensed real media candidates. Retain the current 14-slide baseline until the revised storyboard is implemented and tested. New chapter requirements: dedicated historical timeline and a future AI/embodied robotics chapter distinguishing verified commercial features, research, and conceptual architecture.
 
 ## Latest owner clarification — lightweight expanded deck
 

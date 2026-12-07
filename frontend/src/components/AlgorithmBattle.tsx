@@ -41,6 +41,9 @@ function RunPanel({ snapshot, index, resultsOnly = false, guidedReplay = false }
   </section>;
 }
 
+const BENCHMARK_DEADLINE_MS = 15_000;
+const benchmarkTimeout = "Python benchmark timed out";
+
 export default function AlgorithmBattle({guidedStep}:{guidedStep?:number} = {}) {
   const [duration, setDuration] = useState(20);
   const [moving, setMoving] = useState(false);
@@ -51,7 +54,11 @@ export default function AlgorithmBattle({guidedStep}:{guidedStep?:number} = {}) 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const request = useRef<AbortController | null>(null);
-  useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => () => {
+    const abandoned = request.current;
+    request.current = null;
+    abandoned?.abort();
+  }, []);
   useEffect(() => {
     if (!playing || !result) return;
     if (index >= result.frames.length - 1) {setPlaying(false);return;}
@@ -64,6 +71,13 @@ export default function AlgorithmBattle({guidedStep}:{guidedStep?:number} = {}) 
     const controller = new AbortController();
     request.current = controller;
     setBusy(true);setError("");setPlaying(false);
+    const deadline = window.setTimeout(() => {
+      if (request.current !== controller) return;
+      request.current = null;
+      controller.abort();
+      setBusy(false);
+      setError(benchmarkTimeout);
+    }, BENCHMARK_DEADLINE_MS);
     try {
       const next = await runBenchmark({duration_s:duration,moving_cart:moving,initial_battery_percent:battery},controller.signal);
       if (!controller.signal.aborted) {
@@ -74,8 +88,11 @@ export default function AlgorithmBattle({guidedStep}:{guidedStep?:number} = {}) 
     } catch (reason) {
       if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Benchmark failed");
     } finally {
-      if (request.current === controller) request.current = null;
-      if (!controller.signal.aborted) setBusy(false);
+      window.clearTimeout(deadline);
+      if (request.current === controller) {
+        request.current = null;
+        if (!controller.signal.aborted) setBusy(false);
+      }
     }
   }
   const started = useRef(false);
@@ -105,7 +122,8 @@ export default function AlgorithmBattle({guidedStep}:{guidedStep?:number} = {}) 
     {busy && <p role="status" lang="fa" dir="rtl">در حال اجرای مقایسه…{result && " نتیجهٔ اجرای قبلی نمایش داده می‌شود."}</p>}
     {error && <>
       <p role="alert" lang="fa" dir="rtl">
-        {guidedStep === undefined ? <bdi lang="en" dir="ltr">{error}.</bdi> : "مقایسه انجام نشد."}
+        {guidedStep === undefined ? <bdi lang="en" dir="ltr">{error}.</bdi>
+          : error === benchmarkTimeout ? "زمان دریافت نتیجهٔ مقایسه تمام شد." : "مقایسه انجام نشد."}
         {result && " نتیجهٔ اجرای قبلی نمایش داده می‌شود."}
       </p>
       {guidedStep !== undefined && !result && <button type="button" className="deck-primary"

@@ -82,7 +82,7 @@ test("default guided classroom advances real Python demonstrations without exter
   await page.getByRole("button",{name:"Open chapter overview"}).click();
   await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name:/A\* Search/}).click();
   await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
-  await expect(page.getByLabel("Lesson telemetry")).toContainText("Route: found");
+  await expect(page.getByLabel("A-star route status")).toHaveAttribute("data-status","found");
   const started=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="start");
   await next.click();
   expect((await started).ok()).toBe(true);
@@ -120,6 +120,9 @@ test("default guided classroom advances real Python demonstrations without exter
   await page.screenshot({path:testInfo.outputPath("guided-production-final-lab.png"),animations:"disabled"});
   await next.click();
   await expect(page.getByRole("main",{name:"References"})).toBeVisible();
+  for(let i=0;i<4;i++)await next.click();
+  await expect(page.getByRole("main",{name:"Thank you"})).toBeVisible();
+  await expect(next).toBeDisabled();
   expect(external).toEqual([]);
   expect(errors).toEqual([]);
 });

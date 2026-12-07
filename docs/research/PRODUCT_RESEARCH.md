@@ -18,3 +18,16 @@ H. Durrant-Whyte and T. Bailey, "Simultaneous localization and mapping: part I,"
 ## Historical and future research extension
 
 See [HISTORY_MEDIA_AND_FUTURE_AI.md](HISTORY_MEDIA_AND_FUTURE_AI.md) for source-verified milestones, real-media license candidates and contemporary AI/robotics examples. No candidate file is bundled yet; manufacturer descriptions do not establish use of particular proprietary models.
+
+## Commercial learning-model examples (accessed 2026-12-06)
+
+| Product | Manufacturer-supported learning technology | Source |
+|---|---|---|
+| Roborock S7 MaxV | ReactiveAI 2.0 combines structured-light 3D sensing with an NPU executing proprietary machine-learning algorithms. | [Roborock · official technology](https://global.roborock.com/pages/roborock-s7-maxv) |
+| Samsung Bespoke Jet Bot Combo AI | Camera and deep neural network (DNN) for object recognition. | [Samsung · official launch](https://news.samsung.com/global/samsung-introduces-latest-home-appliance-lineup-featuring-enhanced-connectivity-and-ai-capabilities-at-the-welcome-to-bespoke-ai-global-launch-event) |
+| Dreame Aqua10 Ultra Roller | Manufacturer describes NVIDIA Isaac Sim and reinforcement-learning training for dynamic obstacle avoidance; no claim of online learning on the device. | [Dreame · official product](https://global.dreametech.com/products/aqua10-ultra-roller-complete) |
+| Roborock Saros Z70 | AI object recognition, SmartPlan adaptation from environmental data and usage history, and OmniGrip arm for supported objects. Model architecture not disclosed. | [Roborock · official launch](https://newsroom.roborock.com/gl/news/roborock-saros-z70-world-s-first-robotic-home-assistant-with-omnigrip-launched-at-ces-2025) |
+
+These are manufacturer claims, not independent benchmarks. The teaching diagrams are conceptual input/learning/use summaries, not reverse-engineered proprietary architectures. No ML/DL/RL model executes in current CleanMind. No external images, libraries, or runtime requests are added. Four additional guided reveals retain the existing four examples and 3.5-minute planned chapter allocation; pacing remains unrehearsed.
+
+Integration checkpoint: original #82 browser run 47615200962 passed 69 tests and failed only the stale English title assertion. Reconciled onto main 42ea645 after #81, retaining the concise future slide and mouse-orbit regression. Fresh exact-head checks required.

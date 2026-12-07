@@ -1,0 +1,36 @@
+import {expect,test} from "@playwright/test";
+
+test("audience sees only continuous slide numbers, not rehearsal metadata",async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  const number=page.getByLabel("Slide number");
+  const next=page.getByRole("button",{name:"بعدی",exact:true});
+  await expect(number).toHaveAttribute("data-slide-number","1");
+  await next.click();
+  const agenda=page.getByRole("main",{name:"Presentation roadmap"});
+  await expect(agenda).not.toContainText(/دقیقه|ارائه‌دهنده|زمان پیشنهادی/);
+  await expect(number).toHaveAttribute("data-slide-number","2");
+  await page.screenshot({path:testInfo.outputPath("guided-audience-agenda.png"),animations:"disabled"});
+  await page.getByRole("button",{name:"Open chapter overview"}).click();
+  const dialog=page.getByRole("dialog",{name:"Chapter overview"});
+  await expect(dialog).not.toContainText(/دقیقه|ارائه‌دهنده|فصل/);
+  const ranges=await dialog.locator("[data-first-slide]").evaluateAll(els=>els.map(el=>[Number(el.getAttribute("data-first-slide")),Number(el.getAttribute("data-last-slide"))]));
+  expect(ranges).toHaveLength(22);
+  expect(ranges[0][0]).toBe(1);
+  for(let i=1;i<ranges.length;i++)expect(ranges[i][0]).toBe(ranges[i-1][1]+1);
+  await page.screenshot({path:testInfo.outputPath("guided-audience-slide-overview.png"),animations:"disabled"});
+  const product=dialog.getByRole("button",{name:"Real-world evolution",exact:true});
+  const first=Number(await product.getAttribute("data-first-slide"));
+  await product.click();
+  await expect(number).toHaveAttribute("data-slide-number",String(first));
+  await next.click();
+  await expect(number).toHaveAttribute("data-slide-number",String(first+1));
+  await page.getByRole("button",{name:"قبلی",exact:true}).click();
+  await expect(number).toHaveAttribute("data-slide-number",String(first));
+  await page.getByRole("button",{name:"Open chapter overview"}).click();
+  await dialog.getByRole("button",{name:"Thank you",exact:true}).click();
+  await expect(page.getByRole("main",{name:"Thank you"})).toBeVisible();
+  await expect(number).toHaveAttribute("data-slide-number",String(ranges.at(-1)![1]));
+  await expect(next).toBeDisabled();
+});

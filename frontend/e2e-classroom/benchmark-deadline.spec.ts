@@ -1,0 +1,65 @@
+import {expect, test} from "@playwright/test";
+
+test("a hung classroom benchmark times out without losing the last measured replay", async ({page, baseURL}) => {
+  const origin = new URL(baseURL!).origin;
+  const external: string[] = [], errors: string[] = [];
+  await page.route("**/*", route => {
+    const url = new URL(route.request().url());
+    if (!["http:", "https:"].includes(url.protocol) || url.origin === origin) return route.continue();
+    external.push(url.href);
+    return route.abort();
+  });
+  page.on("pageerror", error => errors.push(error.message));
+  await page.clock.install();
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/?view=inspect");
+  await page.getByRole("navigation",{name:"Presentation chapters"})
+    .getByRole("button",{name:"Algorithm Battle",exact:true}).click();
+  const battle = page.getByRole("main",{name:"Algorithm Battle"});
+  const run = battle.getByRole("button",{name:"Run comparison",exact:true});
+  const duration = battle.getByLabel("Benchmark duration");
+  const protocol = battle.getByLabel("Benchmark protocol");
+  const clock = battle.getByLabel("Comparison clock");
+  const delta = battle.getByLabel("Coverage difference");
+  await duration.selectOption("5");
+  await run.click();
+  await expect(protocol).toContainText("5 s budget");
+  await battle.getByRole("button",{name:"Final results",exact:true}).click();
+  await expect(clock).toHaveText("5 / 5 s");
+  const previous = await delta.textContent();
+
+  let release = () => {}, resolveHeld = () => {};
+  const waitForRelease = new Promise<void>(resolve => { release = resolve; });
+  const held = new Promise<void>(resolve => { resolveHeld = resolve; });
+  let attemptedLateDelivery = false;
+  await page.route("**/api/benchmark", async route => {
+    const response = await route.fetch();
+    expect((await response.json()).duration_s).toBe(10);
+    resolveHeld();
+    await waitForRelease;
+    try{await route.fulfill({response});}catch{/* The browser cancelled this request. */}
+    attemptedLateDelivery = true;
+  },{times:1});
+  await duration.selectOption("10");
+  await run.click();
+  try{
+    await held;
+    await expect(battle.getByRole("status").filter({hasText:"نتیجهٔ اجرای قبلی نمایش داده می‌شود"})).toBeVisible();
+    await expect(battle.getByRole("alert")).toHaveCount(0);
+    await page.clock.fastForward(16_000);
+    await expect(battle.getByRole("alert")).toContainText("Python benchmark timed out", {timeout:4_000});
+    await expect(protocol).toContainText("5 s budget");
+    await expect(clock).toHaveText("5 / 5 s");
+    await expect(delta).toHaveText(previous ?? "");
+    await duration.selectOption("20");
+    await run.click();
+    await expect(protocol).toContainText("20 s budget");
+    await expect(clock).toHaveText("0 / 20 s");
+    await expect(battle.getByRole("alert")).toHaveCount(0);
+  }finally{release();}
+  await expect.poll(()=>attemptedLateDelivery).toBe(true);
+  await expect(protocol).toContainText("20 s budget");
+  expect(external).toEqual([]);
+  expect(errors).toEqual([]);
+});

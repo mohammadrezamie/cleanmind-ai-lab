@@ -45,7 +45,7 @@ export type SimulationSnapshot = {
     angular_velocity_rps: number;
     battery_percent: number;
   };
-  sensors: { range: RangeReading[] };
+  sensors: { range: RangeReading[]; range_config?: {beam_count:number;max_range_m:number;noise_std_m:number} };
   local_supervisor: { enabled: boolean; mode: string; recovery_ticks: number };
   battery_mission: {
     phase: string; reason: string; low_threshold: number; charge_target: number;
@@ -120,7 +120,7 @@ export type AlgorithmSource = {
   explanation: string;
 };
 
-export type SimulationCommand = "start" | "resume" | "pause" | "reset" | "single_step" | "navigate" | "baseline" | "coverage" | "dwa" | "moving_room" | "static_room" | "battery_mission" | "integrated_mission";
+export type SimulationCommand = "start" | "resume" | "pause" | "reset" | "single_step" | "navigate" | "navigate_auto" | "baseline" | "coverage" | "dwa" | "moving_room" | "static_room" | "battery_mission" | "integrated_mission";
 
 export type BenchmarkResult = {
   seed: number; duration_s: number; dt_s: number; sample_interval_s: number;

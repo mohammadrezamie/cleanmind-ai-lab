@@ -1,0 +1,5 @@
+# Native fullscreen and moving virtual camera verification
+
+The simulation focus now tracks native fullscreen ownership separately from the active focus state. A browser-native exit restores the normal slide even if the presentation was already fullscreen before focus began. Closing the focus button preserves pre-existing presentation fullscreen. Serialized transitions prevent duplicate fullscreen requests; denied native requests retain the in-deck fallback. The simulation remains mounted.
+
+An additional native browser test checks entry, external exit, pre-existing fullscreen preservation and Python tick continuity. It explicitly skips if the browser reports native fullscreen unavailable; fallback tests remain. This is not yet a physical projector test. The virtual camera test now advances a genuine Python step while in POV and checks the actual Three.js camera position and direction vector against the new snapshot, plus telemetry/tick continuity. Diagnostic camera data is read from the camera itself. No RGB sensor or controller changes. Stacked on interior candidate #50; exact-head tests pending.
