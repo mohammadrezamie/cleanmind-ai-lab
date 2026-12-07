@@ -66,3 +66,40 @@ test("final lab has one nearby fullscreen control and returns to the same experi
   expect(external).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test("a presenter-owned orbit and zoom are not reset by fullscreen reframing",async({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await page.evaluate(()=>Object.defineProperty(document.documentElement,"requestFullscreen",
+    {value:()=>Promise.reject(new Error("denied")),configurable:true}));
+  await page.getByRole("button",{name:"Open chapter overview"}).click();
+  await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name:"Final live simulation",exact:true}).click();
+  const visual=page.getByRole("region",{name:"Live robot simulation"});
+  const canvas=visual.locator("canvas");
+  const camera=()=>canvas.getAttribute("data-room-orbit-camera");
+  await expect(canvas).toHaveAttribute("data-room-orbit-camera",/^-?\d/);
+  const original=await camera();
+  const before=(await canvas.boundingBox())!;
+  const x=before.x+before.width*.54,y=before.y+before.height*.54;
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(x+65,y+20,{steps:10});
+  await page.mouse.up();
+  await expect.poll(camera).not.toBe(original);
+  const rotated=await camera();
+  await page.mouse.wheel(0,-160);
+  await expect.poll(camera).not.toBe(rotated);
+  const zoomed=await camera();
+  const focus=visual.getByRole("button",{name:"Toggle simulation fullscreen"});
+  await focus.click();
+  await expect(focus).toHaveAttribute("aria-pressed","true");
+  await expect.poll(async()=>Math.abs((await canvas.boundingBox())!.width-before.width)).toBeGreaterThan(15);
+  await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  await expect.poll(camera,{timeout:3500}).toBe(zoomed);
+  await focus.click();
+  await expect(focus).toHaveAttribute("aria-pressed","false");
+  await expect.poll(async()=>Math.abs((await canvas.boundingBox())!.width-before.width)).toBeLessThan(2);
+  await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  await expect.poll(camera,{timeout:3500}).toBe(zoomed);
+});

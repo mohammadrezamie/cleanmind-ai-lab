@@ -85,18 +85,22 @@ function RobotViewCamera({snapshot}:{snapshot:SimulationSnapshot}){
 }
 
 /** User-owned overview camera; live Python frames must not reset its orbit. */
-function RoomOrbit({width,height}:{width:number;height:number}){
+function RoomOrbit({width,height,onManualChange}:{width:number;height:number;onManualChange:()=>void}){
+  const gesture=useRef(false);
   const target=useMemo<[number,number,number]>(()=>[width/2,0,height/2],[width,height]);
   useFrame(({camera,gl})=>{
     gl.domElement.dataset.roomOrbitCamera=camera.position.toArray().map(n=>n.toFixed(5)).join(",");
   });
   return <OrbitControls makeDefault target={target} minDistance={2} maxDistance={Math.max(24,Math.hypot(width,height)*3)}
     maxPolarAngle={Math.PI/2.08} enableRotate enableZoom enablePan={false} enableDamping={false}
+    onStart={()=>{gesture.current=true;}} onEnd={()=>{gesture.current=false;}}
+    onChange={()=>{if(gesture.current)onManualChange();}}
     mouseButtons={{LEFT:MOUSE.ROTATE,MIDDLE:MOUSE.DOLLY,RIGHT:MOUSE.ROTATE}}/>;
 }
 
 function RoomContent({ snapshot, selectedBeam, robotView=false, fitView }: { snapshot: SimulationSnapshot; selectedBeam?: number; robotView?:boolean; fitView?:"orbit"|"top" }) {
   const world = snapshot.world;
+  const manualOrbit=useRef(false);
   const resolution = snapshot.coverage.resolution_m;
   const reading = selectedBeam === undefined ? undefined : snapshot.sensors.range[selectedBeam];
   const pose = snapshot.robot.pose;
@@ -191,8 +195,8 @@ function RoomContent({ snapshot, selectedBeam, robotView=false, fitView }: { sna
         pose.y + Math.sin(pose.heading + reading.angle_rad) * reading.distance_m
       ]]} color="#fff4b0" lineWidth={4} />}
       <LiveVacuum snapshot={snapshot} />
-      <RoomOrbit width={world.width_m} height={world.height_m}/></>}
-      {fitView&&!robotView&&<FitRoomCamera world={world} top={fitView==="top"} layout={snapshot.room_layout}/>}
+      <RoomOrbit width={world.width_m} height={world.height_m} onManualChange={()=>{manualOrbit.current=true;}}/></>}
+      {fitView&&!robotView&&<FitRoomCamera world={world} top={fitView==="top"} layout={snapshot.room_layout} manualOrbit={manualOrbit}/>}
       {robotView&&<RobotViewCamera snapshot={snapshot}/>}
     </>
   );
