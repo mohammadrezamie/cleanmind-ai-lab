@@ -17,6 +17,7 @@ type RoomSceneProps = {
   snapshot: SimulationSnapshot | null;
   selectedBeam?: number;
   telemetry?: "default" | "optional";
+  fitOverview?: boolean;
 };
 
 function SensorRays({ snapshot }: { snapshot: SimulationSnapshot }) {
@@ -238,7 +239,7 @@ function ContextGuard({onLost}:{onLost:()=>void}) {
   return null;
 }
 
-export default function RoomScene({ snapshot, selectedBeam, telemetry }: RoomSceneProps) {
+export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOverview=false }: RoomSceneProps) {
   const [view,setView]=useState<"orbit"|"top"|"plan"|"robot">("orbit");
   const [consoleOpen,setConsoleOpen]=useState(telemetry==="default");
   const [lost,setLost]=useState(false);
@@ -273,7 +274,7 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry }: RoomSce
       gl={{ antialias: true, powerPreference: "high-performance" }}
     >
       <ContextGuard onLost={()=>setLost(true)}/>
-      <RoomContent snapshot={snapshot} selectedBeam={selectedBeam} robotView={view==="robot"} fitView={telemetry==="default"&&(view==="orbit"||view==="top")?view:undefined}/>
+      <RoomContent snapshot={snapshot} selectedBeam={selectedBeam} robotView={view==="robot"} fitView={(telemetry==="default"||fitOverview)&&(view==="orbit"||view==="top")?view:undefined}/>
     </Canvas></RoomBoundary>}
     {view==="orbit"&&!lost&&<span className="room-orbit-hint" lang="fa" dir="rtl">کشیدن موس: چرخش · اسکرول: زوم</span>}
     {view==="robot"&&!lost&&<div className="robot-pov-note" aria-label="Virtual camera notice">نمای مجازی ربات · بدون حسگر تصویر</div>}
