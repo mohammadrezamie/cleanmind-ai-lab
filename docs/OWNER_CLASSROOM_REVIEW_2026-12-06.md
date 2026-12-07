@@ -4,11 +4,11 @@ Scope: feedback from the owner's actual Windows portable preview (commercial-lea
 
 ## P0 — Audience-facing presentation
 
-- [ ] Remove presenter labels, speaker allocation, minutes per presenter/topic, proposed duration and production/planning language from the projected agenda and slide-navigation dialog. Timing and speaker allocation remain internal.
-- [ ] Replace competing chapter/step counts with one continuous visible slide number. The overview lists entries in actual presentation order with numbered slide ranges, no role grouping or minutes; direct navigation is predictable. Next/Previous advance/reverse the visible pages. Keep RTL navigation (Next left, Previous right). Recheck map/camera handedness separately; the owner's impression of reversed directions is a reported observation, not a confirmed geometric bug.
-- [ ] Remove all external links from audience-facing content slides. Bibliography should display clean citation titles/authors, not browsing controls. URLs and full references remain in repository documentation and the explicit inspection experience. Do not lose attribution or invent facts. No outbound network requests in offline presentation.
-- [ ] End with a dedicated minimal thank-you page after references. Preserve the final lab before references.
-- [ ] Redesign repeated algorithm sequence into one concise overview of what each method does (one slide, distinct purpose and visual), with demonstrations and compact authentic Python excerpts only where they help. Avoid repeating nearly identical 3D scenes, dense equations and multiple mandatory theoretical reveals. Detailed material belongs in inspection/appendix, not the normal lecture. Keep full scientific content available and the actual Python execution intact. Aim for a realistic 25–30-minute rehearsal, not hours of exposition.
+- [x] Remove presenter labels, speaker allocation, minutes per presenter/topic, proposed duration and production/planning language from the projected agenda and slide-navigation dialog. Timing and speaker allocation remain internal.
+- [x] Replace competing chapter/step counts with one continuous visible slide number. The overview lists entries in actual presentation order with numbered slide ranges, no role grouping or minutes; direct navigation is predictable. Next/Previous advance/reverse the visible pages. Keep RTL navigation (Next left, Previous right). Recheck map/camera handedness separately; the owner's impression of reversed directions is a reported observation, not a confirmed geometric bug.
+- [x] Remove all external links from audience-facing content slides. Bibliography should display clean citation titles/authors, not browsing controls. URLs and full references remain in repository documentation and the explicit inspection experience. Do not lose attribution or invent facts. No outbound network requests in offline presentation.
+- [x] End with a dedicated minimal thank-you page after references. Preserve the final lab before references.
+- [x] Redesign repeated algorithm sequence into one concise overview of what each method does (one slide, distinct purpose and visual), with demonstrations and compact authentic Python excerpts only where they help. Avoid repeating nearly identical 3D scenes, dense equations and multiple mandatory theoretical reveals. Detailed material belongs in inspection/appendix, not the normal lecture. Keep full scientific content available and the actual Python execution intact. Aim for a realistic 25–30-minute rehearsal, not hours of exposition.
 
 ## P1 — Educational storytelling and demonstrations
 
@@ -36,3 +36,9 @@ Scope: feedback from the owner's actual Windows portable preview (commercial-lea
 - [ ] All exact-head applicable CI, production offline test, physical Windows/projector rehearsal and owner approval.
 
 This brief records the full feedback and remains open until specific implementation and evidence are linked. The first PR addresses presentation chrome/navigation/closing only; the scientific, animation and lab changes are separate follow-ups. No stable release claim.
+
+## Verified implementation checkpoint
+
+- #88 merged `171b685` after all five checks: audience metadata, continuous numbering, link-free projected content and closing. The separate map-coordinate review remains open.
+- #89 merged `dc35c3d` after all five exact-head push workflows on `5402e55`; actual artifact 16008036965 includes the reviewed seven-method overview at 1280×720. The compact path has 45 physical pages before the guide addition; rehearsal and further compression remain necessary. Detailed lessons are accessible via local study/inspect.
+- #105 candidate adds the simulation visual guide; do not check off its acceptance until CI and screenshot review complete. Remaining P1 technical and visual gates are unchanged.

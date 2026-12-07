@@ -39,6 +39,7 @@ Detailed teaching and experiment notes live in [algorithms/](algorithms/). The c
 | [ROUTE_PLANNING_TOURNAMENT](algorithms/ROUTE_PLANNING_TOURNAMENT.md) | Route search experiment |
 | [ROUTE_TOURNAMENT_ARENA](algorithms/ROUTE_TOURNAMENT_ARENA.md) | Arena design |
 | [SENSOR_ATLAS](algorithms/SENSOR_ATLAS.md) | Sensor evolution and scope |
+| [COMPACT_CLASSROOM_PATH](algorithms/COMPACT_CLASSROOM_PATH.md) | Concise audience path and detailed study mode |
 | [ASTAR_SEARCH_EVIDENCE](algorithms/ASTAR_SEARCH_EVIDENCE.md) | Actual Python search evidence |
 | [OCCUPANCY_MAP_EVIDENCE](algorithms/OCCUPANCY_MAP_EVIDENCE.md) | Inferred map classification and scan evidence |
 | [COVERAGE_VERIFICATION_CONTRACT](algorithms/COVERAGE_VERIFICATION_CONTRACT.md) | Exhaustive finite-grid checks |
@@ -58,6 +59,7 @@ Implementation notes are grouped in [simulation/](simulation/). Older issue comm
 | [LIVE_SENSOR_CONSOLE](simulation/LIVE_SENSOR_CONSOLE.md) | Telemetry and virtual POV |
 | [SIMULATION_FULLSCREEN](simulation/SIMULATION_FULLSCREEN.md) | Focused simulation controls |
 | [NATIVE_FULLSCREEN_AND_POV_QA](simulation/NATIVE_FULLSCREEN_AND_POV_QA.md) | Fullscreen and camera QA |
+| [SIMULATION_VISUAL_GUIDE](simulation/SIMULATION_VISUAL_GUIDE.md) | Compact visual guide to actual simulation state |
 | [SIMULATION_WORKSPACE](simulation/SIMULATION_WORKSPACE.md) | Simulation workspace |
 | [SESSION_LIFECYCLE](simulation/SESSION_LIFECYCLE.md) | Session cleanup and ownership |
 | [CLASSROOM_DEMO_DEFAULTS](simulation/CLASSROOM_DEMO_DEFAULTS.md) | Final lab initial state |
