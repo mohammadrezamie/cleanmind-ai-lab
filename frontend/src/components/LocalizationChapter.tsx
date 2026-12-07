@@ -19,6 +19,6 @@ export default function LocalizationChapter({guidedStep}:{guidedStep?:number} = 
    <section><h2>{topic.name}</h2><p className="lesson-takeaway" lang="fa" dir="rtl"><PersianText text={topic.description}/></p><div className="math-formula" dir="ltr">{topic.formula}</div><p className="lesson-result">{topic.status}</p><p lang="fa" dir="rtl" className="lesson-detail"><PersianText text={"نمادها: x موقعیت و جهت ربات، m نقشه، z مشاهدات سنسورها و u فرمان‌های حرکت. این روابط صورت‌بندی مفهومی احتمالاتی‌اند، نه خروجی یک تخمین‌گر اجراشده."}/></p></section>
   </div>
   <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={"در CleanMind موقعیت از موتور شبیه‌ساز دریافت می‌شود. این فرض با SLAM واقعی متفاوت است؛ هیچ دقت موقعیت‌یابی یا کاهش خطای ساختگی نمایش داده نمی‌شود."}/></p>
-  <a className="lesson-detail" href="https://doi.org/10.1109/MRA.2006.1638022" target="_blank" rel="noreferrer">Durrant-Whyte & Bailey · IEEE Robotics & Automation Magazine, 2006 ↗</a>
+  {guidedStep===undefined&&<a className="lesson-detail" href="https://doi.org/10.1109/MRA.2006.1638022" target="_blank" rel="noreferrer">Durrant-Whyte & Bailey · IEEE Robotics & Automation Magazine, 2006 ↗</a>}
  </main>;
 }

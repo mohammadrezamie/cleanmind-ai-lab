@@ -39,7 +39,7 @@ test("guided Next and Previous reveal content before changing slides",async({pag
   await next(page).click();
   await expect(page.getByRole("main",{name:"Presentation roadmap"})).toBeVisible();
   await expect(page.getByRole("heading",{name:"فهرست مطالب",exact:true})).toBeVisible();
-  await expect(page.getByLabel("Three presenter sections").locator("section")).toHaveCount(3);
+  await expect(page.getByLabel("Presentation topics").locator("section")).toHaveCount(3);
   await fit(page);
   await page.screenshot({path:testInfo.outputPath("guided-agenda.png"),animations:"disabled"});
   await previous(page).click();
@@ -47,15 +47,15 @@ test("guided Next and Previous reveal content before changing slides",async({pag
   await next(page).click();
   await next(page).click();
   const step=page.getByLabel("Slide step");
-  await expect(step).toHaveText("1 / 4");
+  await expect(step).toHaveText("1 / 8");
   await expect(page.getByRole("heading",{name:"iRobot Roomba"})).toBeVisible();
   await next(page).click();
-  await expect(step).toHaveText("2 / 4");
+  await expect(step).toHaveText("2 / 8");
   await expect(page.getByRole("heading",{name:"Roborock Q5 Pro"})).toBeVisible();
   await page.keyboard.press("ArrowRight");
-  await expect(step).toHaveText("1 / 4");
-  for(let n=0;n<3;n++)await next(page).click();
-  await expect(step).toHaveText("4 / 4");
+  await expect(step).toHaveText("1 / 8");
+  for(let n=0;n<7;n++)await next(page).click();
+  await expect(step).toHaveText("8 / 8");
   await fit(page);
   await next(page).click();
   await expect(page.getByRole("main",{name:"Robot anatomy"})).toBeVisible();
@@ -64,7 +64,7 @@ test("guided Next and Previous reveal content before changing slides",async({pag
   await expect(page.locator(".robot-reveal canvas")).toHaveAttribute("data-reveal-fov","27");
   await page.screenshot({path:testInfo.outputPath("guided-anatomy.png"),animations:"disabled"});
   await previous(page).click();
-  await expect(step).toHaveText("4 / 4");
+  await expect(step).toHaveText("8 / 8");
 });
 test("guided A-star runs actual Python, then reveals paired math and source",async({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
@@ -104,11 +104,11 @@ test("guided A-star runs actual Python, then reveals paired math and source",asy
 // Exercise every internal step, not just the first view of each chapter.
 // Each chapter gets its own test budget and a fresh browser session.
 const auditChapters=[
-  ["Opening",1],["Presentation roadmap",1],["Real-world evolution",4],["Robot anatomy",6],["Perception",3],["Sensor evolution",4],
+  ["Opening",1],["Presentation roadmap",1],["Real-world evolution",8],["Robot anatomy",6],["Perception",3],["Sensor evolution",4],
   ["Occupancy Grid Mapping",5],["Localization and SLAM",3],["Reactive Navigation",5],
   ["Coverage Path Planning",5],["A* Search",5],["Dynamic Window Approach",6],
   ["Battery-Aware Mission Planning",6],["Integrated Autonomous Mission",5],
-  ["Algorithm evolution",1],["Route planning tournament",4],["Algorithm Battle",3],["Future of embodied AI",3],["Conclusion",1],["Final live simulation",1],["References",4]
+  ["Algorithm evolution",1],["Route planning tournament",4],["Algorithm Battle",3],["Future of embodied AI",3],["Conclusion",1],["Final live simulation",1],["References",4],["Thank you",1]
 ] as const;
 for(const [name,count] of auditChapters){
   test("guided fit across all steps: "+name,async({page},testInfo)=>{
@@ -126,6 +126,7 @@ for(const [name,count] of auditChapters){
     if(name==="Perception")await expect(page.getByLabel("Measured range reading")).toBeVisible();
     for(let n=0;n<count;n++){
       await expect(page.getByLabel("Slide step")).toHaveText((n+1)+" / "+count);
+      await expect(stage.locator("a[href]")).toHaveCount(0);
       if(name==="Perception")await expect(page.getByLabel("Measured range reading")).toBeVisible();
       if(name==="Route planning tournament")await expect(page.getByRole("main",{name}).getByRole("status")).toHaveText("PYTHON RESULTS READY");
       if(name==="Algorithm Battle"&&n===2){
@@ -155,8 +156,11 @@ test("future chapter separates real products from conceptual AI and closes the c
   await jump(page,/Future of embodied AI/);
   await expect(page.getByRole("heading",{name:"ربات‌های امروز",exact:true})).toBeVisible();
   await next(page).click();
-  await expect(page.getByRole("heading",{name:"ربات‌های فردا",exact:true})).toBeVisible();
-  await expect(page.locator(".future-limit")).toContainText("هیچ مدل زبانی در موتور فعلی اجرا نمی‌شود");
+  await expect(page.getByRole("heading",{name:"مسیر توسعه CleanMind",exact:true})).toBeVisible();
+  await expect(page.locator(".future-limit")).toContainText("بدون مدل آموزش‌دیده، شبکه عصبی یا مدل زبانی");
+  await expect(page.getByRole("heading",{name:"یادگیری ماشین",exact:true})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"یادگیری عمیق",exact:true})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"یادگیری تقویتی",exact:true})).toBeVisible();
   await fit(page);
   await page.screenshot({path:testInfo.outputPath("guided-future-architecture.png"),animations:"disabled"});
   await next(page).click();
@@ -185,7 +189,11 @@ test("future chapter separates real products from conceptual AI and closes the c
     if(n<3)await next(page).click();
   }
   await expect(page.getByRole("main",{name:"References"})).toBeVisible();
+  await next(page).click();
+  await expect(page.getByRole("main",{name:"Thank you"})).toBeVisible();
   await expect(next(page)).toBeDisabled();
+  await fit(page);
+  await page.screenshot({path:testInfo.outputPath("guided-thank-you.png"),animations:"disabled"});
 });
 
 test("final simulation selects real controllers and leaves directly for references",async({page},testInfo)=>{

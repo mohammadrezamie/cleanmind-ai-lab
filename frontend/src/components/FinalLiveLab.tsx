@@ -8,7 +8,7 @@ import PersianText from "./PersianText";
 type RoomChoice = "static" | "moving" | "iranian-home" | "apartment";
 type Connection = "connecting" | "connected" | "reconnecting" | "disconnected";
 const retryDelays = [350, 900] as const;
-const firstSnapshotTimeout = 5_000;
+const snapshotTimeout = 5_000;
 
 const missionPhases:Record<string,string>={idle:"آماده",cleaning:"نظافت",returning:"بازگشت به شارژر",charging:"شارژ",complete:"پایان ناحیه شناخته‌شده",blocked:"توقف ایمن"};
 const missionReasons:Record<string,string>={known_region_exhausted:"فضای آزاد شناخته‌شده باقی نمانده",map_unavailable:"نقشه امن کافی نیست",collision_guard:"محافظ برخورد فعال شد",battery_empty:"باتری خالی است",dock_unreachable:"مسیر امن شارژر پیدا نشد",insufficient_reserve:"انرژی کافی برای بازگشت نیست",map_changed:"نقشه تغییر کرد",no_path:"مسیر امن پیدا نشد"};
@@ -29,12 +29,12 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
     let id:string|null=null;
     let socket:WebSocket|null=null;
     let retryTimer:number|undefined;
-    let firstSnapshotTimer:number|undefined;
+    let snapshotTimer:number|undefined;
     let failures=0;
     alive.current=true;
 
     function dropSocket(){
-      window.clearTimeout(firstSnapshotTimer);
+      window.clearTimeout(snapshotTimer);
       const closing=socket;
       socket=null;
       if(!closing)return;
@@ -58,18 +58,24 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
       retryTimer=undefined;
       if(disposed||!id)return;
       try{
+        // An open socket does not prove that Python is still sending state.
+        // Paused sessions stream snapshots too, so require a fresh frame.
+        function expectSnapshot() {
+          window.clearTimeout(snapshotTimer);
+          snapshotTimer=window.setTimeout(()=>{
+            if(!disposed&&socket===current)streamLost();
+          },snapshotTimeout);
+        }
         const current=connectSessionStream(id,next=>{
           if(disposed||socket!==current)return;
-          window.clearTimeout(firstSnapshotTimer);
+          expectSnapshot();
           failures=0;
           accept(next);
           setConnection("connected");
         },()=>{if(!disposed&&socket===current)streamLost();});
         socket=current;
         current.onclose=()=>{if(!disposed&&socket===current)streamLost();};
-        firstSnapshotTimer=window.setTimeout(()=>{
-          if(!disposed&&socket===current)streamLost();
-        },firstSnapshotTimeout);
+        expectSnapshot();
       }catch{streamLost();}
     }
 

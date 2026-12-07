@@ -31,7 +31,7 @@ function MapView({ snapshot, target, onTarget, showTarget = true }: { snapshot: 
   </svg>;
 }
 
-export default function AlgorithmLesson({ lesson, number, guidedStep }: { lesson: Lesson; number: number; guidedStep?: number }) {
+export default function AlgorithmLesson({ lesson, guidedStep }: { lesson: Lesson; number: number; guidedStep?: number }) {
   const [snapshot, setSnapshot] = useState<SimulationSnapshot | null>(null);
   const [source, setSource] = useState<AlgorithmSource | null>(null);
   const [session, setSession] = useState<string | null>(null);
@@ -98,7 +98,7 @@ export default function AlgorithmLesson({ lesson, number, guidedStep }: { lesson
   const selectable = lesson.prepare === "navigate" || lesson.prepare === "dwa";
   return <main className={"deck-stage algorithm-lesson"+(guided&&tab==="math"?" guided-theory":"")+(guided&&(lesson.id==="battery-mission"||lesson.id==="integrated-mission")?" guided-mission":"")} aria-label={lesson.title}>
     <header className="lesson-heading">
-      <div><p className="deck-kicker">{String(number).padStart(2,"0")} / LIVE PYTHON EXPERIMENT</p><h1 lang="en" dir="ltr">{lesson.title}</h1></div>
+      <div><p className="deck-kicker">LIVE PYTHON EXPERIMENT</p><h1 lang="en" dir="ltr">{lesson.title}</h1></div>
       <span className="lesson-engine" role="status">{connected ? "PYTHON CONNECTED" : "CONNECTING…"}</span>
     </header>
     <p className="lesson-subtitle" lang="fa" dir="rtl"><PersianText text={lesson.subtitle}/></p>

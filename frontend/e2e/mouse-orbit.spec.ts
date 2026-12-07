@@ -1,0 +1,32 @@
+import {expect,test} from "@playwright/test";
+
+test("mouse orbit and zoom stay under presenter control during live Python snapshots",async({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await page.getByRole("button",{name:"Open chapter overview"}).click();
+  await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name:/Final live simulation/}).click();
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  const canvas=lab.locator(".room-viewport canvas");
+  await expect(canvas).toHaveAttribute("data-live-vacuum-rendered","true");
+  await expect(canvas).toHaveAttribute("data-room-orbit-camera",/^-?\d/);
+  const position=()=>canvas.getAttribute("data-room-orbit-camera");
+  const before=await position();
+  const bounds=await canvas.boundingBox();
+  if(!bounds)throw new Error("Missing 3D canvas");
+  const x=bounds.x+bounds.width*.55,y=bounds.y+bounds.height*.55;
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(x+70,y+25,{steps:10});
+  await page.mouse.up();
+  await expect.poll(position).not.toBe(before);
+  const rotated=await position();
+  await page.mouse.wheel(0,-160);
+  await expect.poll(position).not.toBe(rotated);
+  const zoomed=await position();
+  await lab.getByLabel("Toggle live run").click();
+  await expect.poll(async()=>Number(await lab.getByLabel("Live simulation tick").textContent()),{timeout:20000}).toBeGreaterThan(5);
+  await expect.poll(position).toBe(zoomed);
+  await lab.getByLabel("Toggle live run").click();
+});

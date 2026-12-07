@@ -8,4 +8,8 @@ Do not claim real-time joint SLAM, MCL, or proprietary vacuum controller. The Di
 
 ## Local stream recovery
 
-The final lab keeps the most recent real Python snapshot if its local stream drops. While it reconnects, run and step controls are unavailable. It retries the same session twice; if the stream remains unavailable, the presenter can retry or explicitly reset for a new session. The controls only re-enable after a real snapshot arrives. Reconnect does not replay a command or change the selected room/algorithm. Leaving the lab cancels pending stream work and disposes of the Python session. This does not restore state if the Python process itself restarts.
+The final lab keeps the most recent real Python snapshot if its local stream drops or sends no snapshots for five seconds. The readout is the last received state, not evidence that the hardware or simulator stopped. While it reconnects, run and step controls are unavailable. It retries the same session twice; if the stream remains unavailable, the presenter can retry or explicitly reset for a new session. The controls only re-enable after a real snapshot arrives. Reconnect does not replay a command or change the selected room/algorithm. Leaving the lab cancels pending stream work and disposes of the Python session. This does not restore state if the Python process itself restarts.
+
+## Owner review follow-up
+
+The owner particularly approved the selectable final lab and requested further visual improvements, adjustable simulation playback speed and a nearby fullscreen/clear exit control. See [OWNER_CLASSROOM_REVIEW_2026-12-06.md](OWNER_CLASSROOM_REVIEW_2026-12-06.md). The final lab remains before references, followed by a dedicated thank-you page. All speed changes must preserve real Python fixed-step physics and metrics.

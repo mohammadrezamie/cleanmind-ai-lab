@@ -16,6 +16,7 @@ Start with the product contract, canonical presentation structure and current ha
 
 | Document | Purpose |
 | --- | --- |
+| [OWNER_CLASSROOM_REVIEW_2026-12-06](OWNER_CLASSROOM_REVIEW_2026-12-06.md) | Controlling owner review and remaining classroom acceptance |
 | [FINAL_PRESENTATION_STRUCTURE](FINAL_PRESENTATION_STRUCTURE.md) | Canonical narrative and presenter roles |
 | [FINAL_LIVE_SIMULATION](FINAL_LIVE_SIMULATION.md) | Final live lab placement and behavior |
 | [PRESENTATION_EXCELLENCE_ROADMAP](PRESENTATION_EXCELLENCE_ROADMAP.md) | Visual and classroom acceptance |

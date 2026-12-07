@@ -58,3 +58,50 @@ test("persistent final-lab stream loss offers bounded retry without resetting th
   await lab.getByLabel("Step live run").click();
   await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
 });
+
+test("a silent final-lab stream freezes controls and resumes from the same Python session", async ({ page }) => {
+  const attempts: string[] = [];
+  let silence = false;
+  let framesWhileSilent = 0;
+  let releaseReconnect = () => {};
+  const waitForReconnect = new Promise<void>(resolve => { releaseReconnect = resolve; });
+  let creates = 0, steps = 0;
+
+  page.on("request", request => {
+    const path = new URL(request.url()).pathname;
+    if (request.method() === "POST" && path === "/api/sessions") creates++;
+    if (request.method() === "POST" && path.endsWith("/commands") && request.postDataJSON().command === "single_step") steps++;
+  });
+  await page.routeWebSocket(streamPath, async client => {
+    attempts.push(client.url());
+    const attempt = attempts.length;
+    const server = client.connectToServer();
+    server.onMessage(async message => {
+      if (attempt === 1 && silence) {framesWhileSilent++;return;}
+      if (attempt > 1) await waitForReconnect;
+      client.send(message);
+    });
+  });
+  await page.emulateMedia({reducedMotion:"reduce"});
+  const lab = await openFinalLab(page);
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  const button = lab.getByLabel("Step live run");
+  const tick = lab.getByLabel("Live simulation tick");
+  await button.click();
+  await expect(tick).toHaveText("1");
+  silence = true;
+  try {
+    await expect.poll(() => framesWhileSilent).toBeGreaterThan(0);
+    await expect(lab.getByRole("status")).toContainText("تلاش برای اتصال دوباره", {timeout:8_000});
+    await expect(button).toBeDisabled();
+    await expect(tick).toHaveText("1");
+    await expect.poll(() => attempts.length).toBe(2);
+  } finally {releaseReconnect();}
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await expect(tick).toHaveText("1");
+  expect(creates).toBe(1);
+  expect([...new Set(attempts)]).toHaveLength(1);
+  await button.click();
+  await expect(tick).toHaveText("2");
+  expect(steps).toBe(2);
+});

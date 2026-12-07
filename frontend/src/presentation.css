@@ -528,3 +528,17 @@ body:has(.guided-deck) {background:#070c16;}
 .final-lab-selectors select[aria-label="Live algorithm"] {direction:ltr;text-align:left;width:340px;max-width:100%;}
 .guided-deck .final-lab-selectors select[aria-label="Live algorithm"] {width:440px;max-width:440px;}
 .guided-deck .final-lab-visual {height:auto;min-height:0;align-self:stretch;}
+
+/* Audience-facing pagination and closing. Internal reveal state stays accessible, not projected. */
+.guided-deck .guided-step-count{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.guided-deck .deck-footer .chapter-count{font:500 22px/1.5 "Vazirmatn Variable",Tahoma,sans-serif;}
+.slide-overview-grid{margin-bottom:20px;}
+.slide-overview-grid button>span{min-width:50px;text-align:center;}
+.closing-stage{display:grid;place-items:center;text-align:center;min-height:360px;}
+.closing-stage h1{font-size:clamp(54px,7vw,114px);line-height:1.35;margin:16px 0;}
+.closing-stage h1 em{color:var(--cm-accent);font-style:normal;}
+.closing-stage p:not(.deck-kicker){font-size:clamp(20px,2.4vw,36px);color:var(--cm-muted);}
+.guided-deck .closing-stage{height:100%;min-height:0;}
+
+.reference-list .reference-title{font-size:19px;color:#c5d5d9;overflow-wrap:anywhere;}
+.guided-deck .reference-list .reference-title{font-size:23px;}

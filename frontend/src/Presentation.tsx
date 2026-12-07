@@ -9,12 +9,12 @@ import AlgorithmLesson from "./components/AlgorithmLesson";
 import { formulaCount } from "./components/MathExplorer";
 import AlgorithmBattle from "./components/AlgorithmBattle";
 import RouteTournament from "./components/RouteTournament";
-import IndustryChapter from "./components/IndustryChapter";
+import IndustryChapter, { industryStepCount } from "./components/IndustryChapter";
 import PerceptionChapter from "./components/PerceptionChapter";
 import SensorAtlas from "./components/SensorAtlas";
 import LocalizationChapter from "./components/LocalizationChapter";
 import { lessons } from "./algorithmChapters";
-import { storyboard, coreCount, totalMinutes, presenterRoles } from "./storyboard";
+import { storyboard, coreCount } from "./storyboard";
 import AgendaChapter from "./components/AgendaChapter";
 import FutureChapter from "./components/FutureChapter";
 import ReferencesChapter from "./components/ReferencesChapter";
@@ -32,11 +32,23 @@ function stepsFor(index: number) {
   if (id === "route-tournament") return 4;
   if (id === "sensor-atlas" || id === "references") return 4;
   if (id === "anatomy") return parts.length;
-  if (id === "industry") return 4;
+  if (id === "industry") return industryStepCount;
   if (id === "localization" || id === "perception" || id === "battle" || id === "future") return 3;
   const count = formulaCount(id);
   return count ? count + 2 : 1;
 }
+// A single visible page index; internal chapter/reveal keys are implementation details.
+const coreSlideStarts = chapters.slice(0,coreCount).map((_,i)=>1+chapters.slice(0,i).reduce((sum,__,j)=>sum+stepsFor(j),0));
+const coreSlideCount = chapters.slice(0,coreCount).reduce((sum,_,i)=>sum+stepsFor(i),0);
+const slideTitles:Record<string,string>={
+  opening:"عنوان ارائه",agenda:"فهرست مطالب",industry:"تاریخچه و محصولات واقعی",anatomy:"کالبدشناسی ربات",
+  perception:"ادراک و حسگرها","sensor-atlas":"تکامل حسگرها","occupancy-grid":"نقشه‌سازی",
+  localization:"موقعیت‌یابی و SLAM","baseline-reactive-avoidance":"حرکت واکنشی","systematic-coverage":"پوشش نظافت",
+  astar:"مسیریابی A*","dwa":"کنترل محلی DWA","battery-mission":"بازگشت به شارژر","integrated-mission":"مأموریت خودمختار",
+  evolution:"تکامل الگوریتم‌ها","route-tournament":"رقابت مسیریابی",battle:"رقابت نظافت",future:"آینده هوش مصنوعی",
+  conclusion:"جمع‌بندی","final-lab":"آزمایشگاه زنده",references:"منابع و مراجع",closing:"سپاسگزاری",pipeline:"چرخه هوشمندی",lab:"آزمایشگاه تخصصی"
+};
+const faNumber=(value:number)=>value.toLocaleString("fa-IR",{useGrouping:false});
 const ease = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 
 export function revealAt(seconds: number) {
@@ -67,7 +79,10 @@ export default function Presentation() {
   const overview = useRef<HTMLDialogElement>(null);
   const current = chapters[chapter];
   const lesson = lessons.find(item => item.id === current.id);
-  const guided = new URLSearchParams(location.search).get("view") !== "inspect" && chapter < coreCount;
+  const inspection = new URLSearchParams(location.search).get("view") === "inspect";
+  const guided = !inspection && chapter < coreCount;
+  const currentSlide = inspection ? chapter+1 : (coreSlideStarts[chapter]??0)+step;
+  const visibleSlideCount = inspection ? coreCount : coreSlideCount;
   const stepCount = guided ? stepsFor(chapter) : 1;
   const canFocus=(current.id==="final-lab"||current.id==="route-tournament"||current.id==="battle"||current.id==="perception"&&(!guided||step<2)||!!lesson&&(!guided||step<2));
   useEffect(()=>{
@@ -215,17 +230,23 @@ export default function Presentation() {
     <header className="deck-header">
       <button className="deck-brand" lang="en" dir="ltr" onClick={() => go(0)} aria-label="Return to opening"><Box size={21} /> CLEANMIND <span>AI LAB</span></button>
       <span className="deck-course">هوش مصنوعی و تحول دیجیتال</span>
-      <div className="deck-header-actions">{canFocus&&<button className="deck-button simulation-focus-toggle" aria-label="Toggle simulation fullscreen" aria-pressed={simulationFocus} disabled={focusBusy} onClick={()=>void toggleSimulationFocus()}><Maximize size={17}/>{simulationFocus?"خروج از شبیه‌سازی تمام‌صفحه":"شبیه‌سازی تمام‌صفحه"}</button>}<button className="deck-button" onClick={()=>overview.current?.showModal()} aria-label="Open chapter overview">فهرست فصل‌ها</button><TechnicalGlossary /><button className="deck-button" onClick={() => void fullscreen()} aria-label="Toggle fullscreen"><Maximize size={17} /> تمام‌صفحه</button></div>
+      <div className="deck-header-actions">{canFocus&&<button className="deck-button simulation-focus-toggle" aria-label="Toggle simulation fullscreen" aria-pressed={simulationFocus} disabled={focusBusy} onClick={()=>void toggleSimulationFocus()}><Maximize size={17}/>{simulationFocus?"خروج از شبیه‌سازی تمام‌صفحه":"شبیه‌سازی تمام‌صفحه"}</button>}<button className="deck-button" onClick={()=>overview.current?.showModal()} aria-label="Open chapter overview">فهرست اسلایدها</button><TechnicalGlossary /><button className="deck-button" onClick={() => void fullscreen()} aria-label="Toggle fullscreen"><Maximize size={17} /> تمام‌صفحه</button></div>
     </header>
     {fullscreenError && <p role="status" className="deck-notice">{fullscreenError}</p>}
     <dialog className="deck-overview" ref={overview} aria-label="Chapter overview" onKeyDown={event=>{event.stopPropagation();if(event.key==="Escape"){event.preventDefault();overview.current?.close();}}}>
-      <div className="overview-heading"><div><p className="deck-kicker">PRESENTATION MAP</p><h2>{coreCount.toLocaleString("fa-IR")} فصل · {totalMinutes.toLocaleString("fa-IR")} دقیقه</h2></div><button className="deck-button" onClick={()=>overview.current?.close()}>بستن</button></div>
-      {[0,1,2,null].map(speaker=><section key={speaker??"appendix"}><h3 lang={speaker===null?"en":"fa"} dir={speaker===null?"ltr":"rtl"}>{speaker===null?"Appendix":presenterRoles[speaker]}{speaker!==null&&" · "+chapters.filter(c=>c.speaker===speaker).reduce((sum,c)=>sum+c.minutes,0).toLocaleString("fa-IR")+" دقیقه"}</h3>
-        <div className="overview-chapters">{chapters.map((c,i)=>c.speaker===speaker&&<button key={c.id} aria-current={i===chapter?"step":undefined} onClick={()=>{overview.current?.close();go(i);}}><span>{i<coreCount?String(i+1).padStart(2,"0"):"A"+(i-coreCount+1)}</span><bdi lang="en" dir="ltr">{c.name}</bdi><small>{c.minutes?c.minutes.toLocaleString("fa-IR")+" دقیقه":"اختیاری"}</small></button>)}</div></section>)}
+      <div className="overview-heading"><h2>فهرست اسلایدها</h2><button className="deck-button" onClick={()=>overview.current?.close()}>بستن</button></div>
+      <div className="overview-chapters slide-overview-grid">
+        {chapters.slice(0,coreCount).map((c,i)=>{
+          const first=inspection?i+1:coreSlideStarts[i];
+          const last=inspection?first:first+stepsFor(i)-1;
+          return <button key={c.id} aria-label={c.name} aria-current={i===chapter?"step":undefined} data-first-slide={first} data-last-slide={last} onClick={()=>{overview.current?.close();go(i);}}><span>{first===last?faNumber(first):faNumber(first)+"–"+faNumber(last)}</span><bdi dir="auto">{slideTitles[c.id]??c.name}</bdi></button>;
+        })}
+      </div>
+      <section><h3>ضمیمه</h3><div className="overview-chapters">{chapters.slice(coreCount).map((c,i)=><button key={c.id} aria-label={c.name} onClick={()=>{overview.current?.close();go(coreCount+i);}}><span>A{i+1}</span><bdi dir="auto">{slideTitles[c.id]??c.name}</bdi></button>)}</div></section>
     </dialog>
     {current.id === "opening" || current.id === "anatomy" ? <main key={current.id} className={"deck-stage reveal-stage"+(current.id==="opening"?" opening-stage":"")} aria-label={current.name}>
       <div className="reveal-copy">
-        <p className="deck-kicker">{String(chapter + 1).padStart(2,"0")} / {chapter === 0 ? "THE INTELLIGENCE INSIDE" : "THE ROBOT ANATOMY"}</p>
+        <p className="deck-kicker">{chapter === 0 ? "THE INTELLIGENCE INSIDE" : "THE ROBOT ANATOMY"}</p>
         {guided && current.id==="opening" ? <h1 className="guided-opening-title" lang="fa" dir="rtl">هوش<br/><em>در حرکت.</em></h1> : guided && current.id==="anatomy" ? <h1 className="guided-anatomy-title" lang="fa" dir="rtl">کالبدشناسی<br/><em>ربات هوشمند</em></h1> : <h1 lang="en" dir="ltr">{chapter === 0 ? <>Intelligence<br/>in <em>motion.</em></> : <>Inside the<br/><em>machine.</em></>}</h1>}
         <p dir="rtl" lang="fa" className="deck-fa"><PersianText text={chapter === 0 ? "طراحی و شبیه‌سازی جاروبرقی هوشمند" : "از سنسورها تا تصمیم‌گیری و حرکت"}/></p>
         {chapter === 0 ? <>
@@ -261,12 +282,12 @@ export default function Presentation() {
       <div className="loop-diagram">{["Sense", "Map", "Plan", "Act"].map((item, index) => <div key={item}><span>0{index + 1}</span><strong>{item}</strong><p lang="fa" dir="rtl"><PersianText text={["دریافت فاصله از سنسورها", "تخمین وضعیت سلول‌های نقشه", "انتخاب مسیر و ناحیه نظافت", "ارسال فرمان حرکت"][index]}/></p></div>)}</div>
       <p className="deck-lead" lang="fa" dir="rtl">در آزمایشگاه، الگوریتم‌های واقعی <bdi lang="en" dir="ltr">Python</bdi> را جداگانه یا در مأموریت ترکیبی اجرا می‌کنیم؛ موفقیت در همه محیط‌ها تضمین نمی‌شود.</p>
       <button className="deck-primary" onClick={() => go(total - 1)}><FlaskConical size={20}/> آزمایشگاه کامل <ArrowLeft size={19}/></button>
-    </main> : current.id === "industry" ? <IndustryChapter guidedStep={guided?step:undefined} /> : current.id === "perception" ? <PerceptionChapter guidedStep={guided?step:undefined} /> : current.id === "sensor-atlas" ? <SensorAtlas guidedStep={guided?step:undefined} /> : current.id === "localization" ? <LocalizationChapter guidedStep={guided?step:undefined} /> : lesson ? <AlgorithmLesson key={lesson.id} lesson={lesson} number={chapter + 1} guidedStep={guided?step:undefined} /> : current.id === "evolution" ? <AlgorithmEvolutionChapter /> : current.id === "final-lab" ? <FinalLiveLab /> : current.id === "references" ? <ReferencesChapter guidedStep={guided?step:undefined} /> : current.id === "route-tournament" ? <RouteTournament guidedStep={guided?step:undefined} immersive={simulationFocus} /> : current.id === "battle" ? <AlgorithmBattle guidedStep={guided?step:undefined} /> : current.id === "future" ? <FutureChapter guidedStep={guided?step:undefined} /> : current.id === "conclusion" ? <ConclusionChapter guided={guided} onLab={()=>go(chapters.findIndex(c=>c.id==="final-lab"))} /> : <main className="deck-lab"><p className="deck-notice" lang="fa" dir="rtl"><PersianText text="آزمایشگاه Python؛ بازگشت به اسلایدها این جلسه آزمایش را پایان می‌دهد."/></p><App /></main>}
+    </main> : current.id === "industry" ? <IndustryChapter guidedStep={guided?step:undefined} /> : current.id === "perception" ? <PerceptionChapter guidedStep={guided?step:undefined} /> : current.id === "sensor-atlas" ? <SensorAtlas guidedStep={guided?step:undefined} /> : current.id === "localization" ? <LocalizationChapter guidedStep={guided?step:undefined} /> : lesson ? <AlgorithmLesson key={lesson.id} lesson={lesson} number={currentSlide} guidedStep={guided?step:undefined} /> : current.id === "evolution" ? <AlgorithmEvolutionChapter guided={guided}/> : current.id === "final-lab" ? <FinalLiveLab /> : current.id === "references" ? <ReferencesChapter guidedStep={guided?step:undefined} /> : current.id === "closing" ? <main className="deck-stage closing-stage" aria-label="Thank you"><div lang="fa" dir="rtl"><p className="deck-kicker">CLEANMIND AI LAB</p><h1>از توجه شما<br/><em>سپاسگزاریم.</em></h1><p>پرسش و پاسخ</p></div></main> : current.id === "route-tournament" ? <RouteTournament guidedStep={guided?step:undefined} immersive={simulationFocus} /> : current.id === "battle" ? <AlgorithmBattle guidedStep={guided?step:undefined} /> : current.id === "future" ? <FutureChapter guidedStep={guided?step:undefined} /> : current.id === "conclusion" ? <ConclusionChapter guided={guided} onLab={()=>go(chapters.findIndex(c=>c.id==="final-lab"))} /> : <main className="deck-lab"><p className="deck-notice" lang="fa" dir="rtl"><PersianText text="آزمایشگاه Python؛ بازگشت به اسلایدها این جلسه آزمایش را پایان می‌دهد."/></p><App /></main>}
     <footer className="deck-footer" ref={chapterFooter}>
       <button className="deck-button" disabled={chapter === 0 && step === 0} onClick={retreat}><ArrowRight size={17}/> قبلی</button>
       <nav ref={chapterNav} aria-label="Presentation chapters">{chapters.map((c, i) => <button key={c.id} title={c.name} aria-label={c.name} aria-current={chapter === i ? "step" : undefined} className={i>=coreCount?"appendix-tab":""} onClick={() => go(i)}>{i<coreCount?(i+1).toLocaleString("fa-IR",{minimumIntegerDigits:2,useGrouping:false}):"A"+(i-coreCount+1)}</button>)}</nav>
       {guided && <span className="guided-step-count" aria-label="Slide step">{step+1} / {stepCount}</span>}
-      <span className="chapter-count">{chapter<coreCount?(chapter+1).toLocaleString("fa-IR")+" از "+coreCount.toLocaleString("fa-IR"):"ضمیمه"}</span>
+      <span className="chapter-count" aria-label="Slide number" data-slide-number={chapter<coreCount?currentSlide:undefined}>{chapter<coreCount?"اسلاید "+faNumber(currentSlide)+" از "+faNumber(visibleSlideCount):"ضمیمه"}</span>
       <button className="deck-button" disabled={(chapter === total - 1 || chapter === coreCount - 1) && step+1 >= stepCount} onClick={advance}>بعدی <ArrowLeft size={17}/></button>
     </footer>
   </div>;

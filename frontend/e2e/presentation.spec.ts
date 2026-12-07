@@ -22,7 +22,7 @@ test("reduced motion, component selection and slide navigation", async ({ page }
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByRole("heading", { name: "فهرست مطالب" })).toBeVisible();
   await page.keyboard.press("ArrowLeft");
-  await expect(page.getByRole("heading", { name: "From cleaning to intelligence." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "از نظافت تا هوش مصنوعی." })).toBeVisible();
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByRole("heading", { name: "Inside the machine." })).toBeVisible();
   await page.getByRole("button", { name: "Battery", exact: true }).click();
@@ -224,25 +224,27 @@ test("canonical storyboard, overview and conclusion separate optional appendix",
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.goto("/?view=inspect");
   const nav=page.getByRole("navigation",{name:"Presentation chapters"});
-  const names=["Opening","Presentation roadmap","Real-world evolution","Robot anatomy","Perception","Sensor evolution","Occupancy Grid Mapping","Localization and SLAM","Reactive Navigation","Coverage Path Planning","A* Search","Dynamic Window Approach","Battery-Aware Mission Planning","Integrated Autonomous Mission","Algorithm evolution","Route planning tournament","Algorithm Battle","Future of embodied AI","Conclusion","Final live simulation","References","Intelligence loop","Live laboratory"];
+  const names=["Opening","Presentation roadmap","Real-world evolution","Robot anatomy","Perception","Sensor evolution","Occupancy Grid Mapping","Localization and SLAM","Reactive Navigation","Coverage Path Planning","A* Search","Dynamic Window Approach","Battery-Aware Mission Planning","Integrated Autonomous Mission","Algorithm evolution","Route planning tournament","Algorithm Battle","Future of embodied AI","Conclusion","Final live simulation","References","Thank you","Intelligence loop","Live laboratory"];
   await expect(nav.getByRole("button")).toHaveCount(names.length);
   for (let i=0;i<names.length;i++) await expect(nav.getByRole("button").nth(i)).toHaveAttribute("aria-label",names[i]);
   await page.getByRole("button",{name:"Open chapter overview"}).click();
   const dialog=page.getByRole("dialog",{name:"Chapter overview"});
-  await expect(dialog.getByRole("heading",{name:"۲۱ فصل · ۳۱ دقیقه"})).toBeVisible();
-  await expect(dialog.getByRole("heading",{name:"مقدمه و تاریخچه · ۶ دقیقه"})).toBeVisible();
-  await expect(dialog.getByRole("heading",{name:"بخش تخصصی و آزمایش‌ها · ۱۹ دقیقه"})).toBeVisible();
-  await expect(dialog.getByRole("heading",{name:"آینده و جمع‌بندی · ۶ دقیقه"})).toBeVisible();
+  await expect(dialog.getByRole("heading",{name:"فهرست اسلایدها"})).toBeVisible();
+  await expect(dialog).not.toContainText("دقیقه");
+  await expect(dialog).not.toContainText("ارائه‌دهنده");
+  await expect(dialog.locator("[data-first-slide]")).toHaveCount(22);
   await dialog.getByRole("button",{name:/Conclusion/}).click();
   await expect(page.getByRole("heading",{name:/فراتر از حرکت/})).toBeVisible();
   await page.getByRole("button",{name:"ورود به شبیه‌سازی نهایی"}).click();
   await expect(page.getByRole("main",{name:"Final live simulation"})).toBeVisible();
   await page.getByRole("button",{name:"بعدی",exact:true}).click();
   await expect(page.getByRole("main",{name:"References"})).toBeVisible();
+  await page.getByRole("button",{name:"بعدی",exact:true}).click();
+  await expect(page.getByRole("main",{name:"Thank you"})).toBeVisible();
   await expect(page.getByRole("button",{name:"بعدی",exact:true})).toBeDisabled();
-  await nav.getByRole("button",{name:"References",exact:true}).focus();
+  await nav.getByRole("button",{name:"Thank you",exact:true}).focus();
   await page.keyboard.press("ArrowLeft");
-  await expect(nav.getByRole("button",{name:"References",exact:true})).toHaveAttribute("aria-current","step");
+  await expect(nav.getByRole("button",{name:"Thank you",exact:true})).toHaveAttribute("aria-current","step");
 });
 
 
