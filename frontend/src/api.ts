@@ -46,8 +46,8 @@ export async function setSessionPlayback(sessionId: string, rate: PlaybackRate):
   return actual;
 }
 
-export async function fetchAlgorithmSource(id = "baseline-reactive-avoidance"): Promise<AlgorithmSource> {
-  const response = await fetch("/api/algorithms/" + encodeURIComponent(id) + "/source");
+export async function fetchAlgorithmSource(id = "baseline-reactive-avoidance", signal?:AbortSignal): Promise<AlgorithmSource> {
+  const response = await fetch("/api/algorithms/" + encodeURIComponent(id) + "/source", {signal});
   if (!response.ok) throw new Error("Could not load the Python source");
   return response.json() as Promise<AlgorithmSource>;
 }
