@@ -58,6 +58,7 @@ Implementation notes are grouped in [simulation/](simulation/). Older issue comm
 | [LIVE_SENSOR_CONSOLE](simulation/LIVE_SENSOR_CONSOLE.md) | Telemetry and virtual POV |
 | [SIMULATION_FULLSCREEN](simulation/SIMULATION_FULLSCREEN.md) | Focused simulation controls |
 | [NATIVE_FULLSCREEN_AND_POV_QA](simulation/NATIVE_FULLSCREEN_AND_POV_QA.md) | Fullscreen and camera QA |
+| [SIMULATION_VISUAL_GUIDE](simulation/SIMULATION_VISUAL_GUIDE.md) | Compact visual guide to actual simulation state |
 | [SIMULATION_WORKSPACE](simulation/SIMULATION_WORKSPACE.md) | Simulation workspace |
 | [SESSION_LIFECYCLE](simulation/SESSION_LIFECYCLE.md) | Session cleanup and ownership |
 | [CLASSROOM_DEMO_DEFAULTS](simulation/CLASSROOM_DEMO_DEFAULTS.md) | Final lab initial state |
