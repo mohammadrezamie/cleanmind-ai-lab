@@ -3,7 +3,7 @@ import {expect,test} from "@playwright/test";
 test("guided A-star evidence matches actual Python search result",async({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/");
+  await page.goto("/?view=study");
   const paused=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="pause");
   await page.getByRole("button",{name:"Open chapter overview"}).click();
   await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name:/A\* Search/}).click();

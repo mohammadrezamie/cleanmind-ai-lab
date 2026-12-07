@@ -30,7 +30,7 @@ async function fit(page:Page){
 test("guided Next and Previous reveal content before changing slides",async({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/");
+  await page.goto("/?view=study");
   await fit(page);
   await expect(page.getByRole("main",{name:"Opening"}).getByRole("heading",{level:1})).toContainText("هوش");
   await expect(page.getByRole("main",{name:"Opening"}).getByRole("heading",{level:1})).toHaveAttribute("lang","fa");
@@ -69,7 +69,7 @@ test("guided Next and Previous reveal content before changing slides",async({pag
 test("guided A-star runs actual Python, then reveals paired math and source",async({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1440,height:900});
-  await page.goto("/");
+  await page.goto("/?view=study");
   await jump(page,/A\* Search/);
   await expect(page.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
   await expect(page.getByLabel("Slide step")).toHaveText("1 / 5");
@@ -115,7 +115,7 @@ for(const [name,count] of auditChapters){
     test.setTimeout(120_000);
     await page.emulateMedia({reducedMotion:"reduce"});
     await page.setViewportSize({width:1280,height:720});
-    await page.goto("/");
+    await page.goto("/?view=study");
     if(name!=="Opening"){
       await page.getByRole("button",{name:"Open chapter overview"}).click();
       await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name:new RegExp(name.replace("*","\\*"))}).click();
@@ -152,7 +152,7 @@ for(const [name,count] of auditChapters){
 test("future chapter separates real products from conceptual AI and closes the core deck",async({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/");
+  await page.goto("/?view=study");
   await jump(page,/Future of embodied AI/);
   await expect(page.getByRole("heading",{name:"ربات‌های امروز",exact:true})).toBeVisible();
   await next(page).click();
@@ -199,7 +199,7 @@ test("future chapter separates real products from conceptual AI and closes the c
 test("final simulation selects real controllers and leaves directly for references",async({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/");
+  await page.goto("/?view=study");
   await jump(page,/Final live simulation/);
   const lab=page.getByRole("main",{name:"Final live simulation"});
   await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
@@ -234,7 +234,7 @@ test("final simulation selects real controllers and leaves directly for referenc
 test("classroom identity retains readable contrast and semantic color separation",async({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/");
+  await page.goto("/?view=study");
   const tokens=await page.locator(".presentation-root").evaluate(el=>{
     const css=getComputedStyle(el);
     return Object.fromEntries(["--cm-bg","--cm-text","--cm-muted","--cm-accent","--cm-on-accent","--cm-panel","--cm-warm-text"].map(key=>[key,css.getPropertyValue(key).trim()]));
@@ -258,7 +258,7 @@ test("classroom identity retains readable contrast and semantic color separation
 test("Iranian living room renders actual Python furniture and a traversable carpet",async({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/");
+  await page.goto("/?view=study");
   await jump(page,/Final live simulation/);
   const lab=page.getByRole("main",{name:"Final live simulation"});
   const created=page.waitForResponse(r=>r.url().endsWith("/api/sessions")&&r.request().method()==="POST"&&r.request().postDataJSON().room_layout==="iranian-home");
@@ -285,7 +285,7 @@ test("Iranian living room renders actual Python furniture and a traversable carp
 test("route tournament replays actual Python expansions and handles blocked goal",async({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/");
+  await page.goto("/?view=study");
   const response=page.waitForResponse(r=>r.url().endsWith("/api/route-comparison")&&r.request().method()==="POST");
   await jump(page,/Route planning tournament/);
   const data=await (await response).json();
@@ -310,7 +310,7 @@ test("route tournament replays actual Python expansions and handles blocked goal
 test("sensor atlas distinguishes commercial sensors, actual Python sensing and future research",async({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/");
+  await page.goto("/?view=study");
   await jump(page,/Sensor evolution/);
   const atlas=page.getByRole("main",{name:"Sensor evolution"});
   await expect(atlas.getByRole("heading",{name:"نسل‌های اولیه"})).toBeVisible();
@@ -332,7 +332,7 @@ test("sensor atlas distinguishes commercial sensors, actual Python sensing and f
 test("live robot uses the shared detailed mesh and retains Python motion",async({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/");
+  await page.goto("/?view=study");
   await jump(page,/Final live simulation/);
   const lab=page.getByRole("main",{name:"Final live simulation"});
   await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
@@ -356,7 +356,7 @@ test("live robot uses the shared detailed mesh and retains Python motion",async(
 test("scaled classroom uses the full logical WebGL surface instead of double scaling",async({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/");
+  await page.goto("/?view=study");
   async function fills(selector:string){
     const surface=page.locator(selector);
     const canvas=surface.locator("canvas");
@@ -390,7 +390,7 @@ test("scaled classroom uses the full logical WebGL surface instead of double sca
 test("complete apartment uses actual Python plan and rendered nonrectangular floor",async({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/");
+  await page.goto("/?view=study");
   const created=page.waitForResponse(r=>r.url().endsWith("/api/sessions")&&r.request().method()==="POST"&&r.request().postDataJSON().room_layout==="apartment");
   await jump(page,/Final live simulation/);
   const lab=page.getByRole("main",{name:"Final live simulation"});
@@ -448,7 +448,7 @@ test("complete apartment uses actual Python plan and rendered nonrectangular flo
 test("simulation fullscreen preserves the live session, restores the slide and supports escape",async({page})=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/");
+  await page.goto("/?view=study");
   // Exercise the fallback too: a browser may deny native fullscreen.
   await page.evaluate(()=>{Object.defineProperty(document.documentElement,"requestFullscreen",{value:()=>Promise.reject(new Error("denied")),configurable:true});});
   await jump(page,/Final live simulation/);
@@ -481,7 +481,7 @@ test("immersive simulation controls remain usable and fit the guided canvas",asy
   test.setTimeout(180_000);
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/");
+  await page.goto("/?view=study");
   await page.evaluate(()=>{Object.defineProperty(document.documentElement,"requestFullscreen",{value:()=>Promise.reject(new Error("denied")),configurable:true});});
   const toggle=page.getByRole("button",{name:"Toggle simulation fullscreen"});
   async function enter(chapter:RegExp){
@@ -544,7 +544,7 @@ test("immersive simulation controls remain usable and fit the guided canvas",asy
 test("live console reflects Python measurements and robot POV follows the same session",async({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/");
+  await page.goto("/?view=study");
   await jump(page,/Final live simulation/);
   const lab=page.getByRole("main",{name:"Final live simulation"});
   await lab.getByLabel("Live room").selectOption("apartment");
@@ -613,7 +613,7 @@ test("live console reflects Python measurements and robot POV follows the same s
 test("perception console uses configured scale and selected Python beam",async({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/");
+  await page.goto("/?view=study");
   await page.evaluate(()=>{Object.defineProperty(document.documentElement,"requestFullscreen",{value:()=>Promise.reject(new Error("denied")),configurable:true});});
   await jump(page,/Perception/);
   await page.getByRole("button",{name:"Toggle simulation fullscreen"}).click();
@@ -640,7 +640,7 @@ test("perception console uses configured scale and selected Python beam",async({
 test("native fullscreen exit restores the slide without discarding the Python session",async({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/");
+  await page.goto("/?view=study");
   test.skip(!(await page.evaluate(()=>document.fullscreenEnabled)),"Native fullscreen unavailable in this browser");
   await jump(page,/Final live simulation/);
   const lab=page.getByRole("main",{name:"Final live simulation"});
@@ -679,7 +679,7 @@ test("native fullscreen exit restores the slide without discarding the Python se
 test("replacing live experiments releases the previous Python engine",async({page})=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/");
+  await page.goto("/?view=study");
   const created=()=>page.waitForResponse(r=>r.url().endsWith("/api/sessions")&&r.request().method()==="POST"&&r.status()===201);
   const first=created();
   await jump(page,/Final live simulation/);
@@ -714,7 +714,7 @@ test("final lab defaults to a full-charge apartment and retains the low-battery 
   test.setTimeout(75_000);
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/");
+  await page.goto("/?view=study");
   const prepared=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="integrated_mission");
   await jump(page,/Final live simulation/);
   const lab=page.getByRole("main",{name:"Final live simulation"});

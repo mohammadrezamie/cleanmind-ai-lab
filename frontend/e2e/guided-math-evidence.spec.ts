@@ -4,7 +4,7 @@ import type {SimulationSnapshot} from "../src/types";
 test("guided coverage formula distinguishes measured coverage from planner targets",async({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/");
+  await page.goto("/?view=study");
   await page.getByRole("button",{name:"Open chapter overview"}).click();
   await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name:/Coverage Path Planning/}).click();
   const slide=page.getByRole("main",{name:"Coverage Path Planning"});

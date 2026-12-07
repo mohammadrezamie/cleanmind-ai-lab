@@ -21,7 +21,7 @@ test("guided DWA evidence matches actual Python decision snapshots",async({page}
       if(frames.size>128)frames.delete(frames.keys().next().value!);
     });
   });
-  await page.goto("/");
+  await page.goto("/?view=study");
   const paused=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="pause");
   await page.getByRole("button",{name:"Open chapter overview"}).click();
   await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name:/Dynamic Window Approach/}).click();
