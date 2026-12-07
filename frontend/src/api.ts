@@ -1,10 +1,10 @@
 import type { PerceptionResult, BenchmarkResult, AlgorithmSource, SessionCreated, SimulationCommand, SimulationSnapshot } from "./types";
 
-export async function createSession(seed = 7, initialBattery = 100, movingCart = false, roomLayout: "baseline" | "iranian-home" | "apartment" = "baseline"): Promise<SessionCreated> {
+export async function createSession(seed = 7, initialBattery = 100, movingCart = false, roomLayout: "baseline" | "iranian-home" | "apartment" = "baseline", startPose?: "battery-lesson"): Promise<SessionCreated> {
   const response = await fetch("/api/sessions", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ seed, beam_count: 180, initial_battery_percent: initialBattery, moving_cart: movingCart, room_layout: roomLayout })
+    body: JSON.stringify({ seed, beam_count: 180, initial_battery_percent: initialBattery, moving_cart: movingCart, room_layout: roomLayout, start_pose: startPose })
   });
   if (!response.ok) throw new Error("Could not create a Python simulation session");
   return response.json() as Promise<SessionCreated>;
