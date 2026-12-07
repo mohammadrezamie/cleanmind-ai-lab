@@ -13,7 +13,7 @@ export default function LocalizationChapter({guidedStep}:{guidedStep?:number} = 
   <div className="localization-grid">
    <div className="localization-diagram" role="img" aria-label="Conceptual estimation dependencies">
     <div className={index===0?"known":"estimated"}>Pose <strong>x</strong><small>{index===0?"Known":"Estimate"}</small></div>
-    <div className="observation-node">Sensor observations <strong>z</strong><small>and controls u</small></div>
+    <div className="observation-node">Sensor observations <strong>z</strong><small>{index===0?"Input":"and controls u"}</small></div>
     <div className={index===1?"known":"estimated"}>Map <strong>m</strong><small>{index===1?"Known":"Estimate"}</small></div>
    </div>
    <section><h2>{topic.name}</h2><p className="lesson-takeaway" lang="fa" dir="rtl"><PersianText text={topic.description}/></p><div className="math-formula" dir="ltr">{topic.formula}</div><p className="lesson-result">{topic.status}</p><p lang="fa" dir="rtl" className="lesson-detail"><PersianText text={"نمادها: x موقعیت و جهت ربات، m نقشه، z مشاهدات سنسورها و u فرمان‌های حرکت. این روابط صورت‌بندی مفهومی احتمالاتی‌اند، نه خروجی یک تخمین‌گر اجراشده."}/></p></section>

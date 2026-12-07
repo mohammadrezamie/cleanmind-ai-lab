@@ -370,6 +370,8 @@ body:has(.guided-deck) {margin:0;overflow:hidden;background:#080e12;}
 .guided-deck .localization-grid > section {grid-column:1;grid-row:1;}
 .guided-deck .localization-grid > .localization-diagram {grid-column:2;grid-row:1;}
 .guided-deck .localization-grid .lesson-takeaway {font-size:28px;}
+/* Keep the known/estimated state readable without depending on border color. */
+.guided-deck .localization-diagram small {font-size:22px;font-weight:650;}
 
 /* Agenda and future: three calm, readable narrative columns, not controls. */
 .agenda-stage,.future-stage {display:flex;flex-direction:column;justify-content:center;gap:26px;}
