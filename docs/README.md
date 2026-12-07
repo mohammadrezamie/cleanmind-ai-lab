@@ -41,6 +41,7 @@ Detailed teaching and experiment notes live in [algorithms/](algorithms/). The c
 | [SENSOR_ATLAS](algorithms/SENSOR_ATLAS.md) | Sensor evolution and scope |
 | [ASTAR_SEARCH_EVIDENCE](algorithms/ASTAR_SEARCH_EVIDENCE.md) | Actual Python search evidence |
 | [OCCUPANCY_MAP_EVIDENCE](algorithms/OCCUPANCY_MAP_EVIDENCE.md) | Inferred map classification and scan evidence |
+| [MAPPING_SOURCE_GUIDE](algorithms/MAPPING_SOURCE_GUIDE.md) | Guided real Python mapping source and recovery |
 | [COVERAGE_VERIFICATION_CONTRACT](algorithms/COVERAGE_VERIFICATION_CONTRACT.md) | Exhaustive finite-grid checks |
 | [LAYOUT_AWARE_DEMO_GOAL](algorithms/LAYOUT_AWARE_DEMO_GOAL.md) | Sensor-derived classroom navigation goal |
 
