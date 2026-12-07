@@ -40,3 +40,10 @@ Owner tested Windows preview `2c0d483`; commercial examples #82 merged as `5e834
 ## Compact deck integration checkpoint — 2026-12-07
 
 Main `dc35c3d` includes #89's compact algorithm overview. Older classroom candidates #91–#104 were still reported not mergeable at inspection. #105 is a separate active simulation-guide candidate; do not overwrite its work. [#106](https://github.com/mohammadrezamie/cleanmind-ai-lab/pull/106) carries #94's map orientation fix and both regression cases onto compact main; all three existing file blobs matched the original base and the corrected blobs were preserved. Fresh exact-head CI and actual visual review are required; the older results are not integrated evidence. Direct local clone was unavailable. Retain #94 until #106 is verified and merged. Next reconcile playback, simulation fullscreen and battery return individually, then test the combined candidate and package. No stable release or physical rehearsal claim.
+
+
+## Combined final-lab candidate
+
+The map integration #106 (`8e7ca40`) passed all five hosted workflows: browser 47909826295, frontend 47909826333, Python 47909826358, Windows launcher 47909826209, Windows portable 47909826473. Actual screenshots are retained in artifact 16101615520, Windows review package in artifact 16098924534. Physical rehearsal and visual inspection remain pending.
+
+Branch `integration/final-lab-playback-focus` starts at that tested map commit. It integrates #92 fixed-step playback (0.5x/1x/2x) and #93 in-frame fullscreen with camera preservation. The four #92 existing files and two independent #93 camera files were verified unchanged against their original base; the shared FinalLiveLab and changed Presentation files were reconciled using exact unique anchors, preserving compact navigation. Original tests and documentation are included. Require fresh exact-head integrated CI and screenshots; prior isolated green checks do not prove combined behavior. Keep the original PRs until the combined candidate is verified and merged. No stable release claim.
