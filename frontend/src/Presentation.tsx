@@ -1,4 +1,5 @@
 import PersianText from "./components/PersianText";
+import { SimulationFocusContext } from "./components/SimulationFocusContext";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Maximize, RotateCcw, Box, FlaskConical } from "lucide-react";
 import App from "./App";
@@ -232,11 +233,12 @@ export default function Presentation() {
 
   const activePart = guided && current.id === "anatomy" ? parts[step].id : selected;
   const part = parts.find(p => p.id === activePart)!;
-  return <div className={"presentation-root"+(guided?" guided-deck":"")} style={guided?{transform:`translate(-50%, -50%) scale(${scale})`}:undefined} data-slide-step={step+1} data-simulation-focus={simulationFocus?"true":"false"} lang="fa" dir="rtl" ref={root}>
+  return <SimulationFocusContext.Provider value={{active:simulationFocus,busy:focusBusy,toggle:toggleSimulationFocus}}>
+  <div className={"presentation-root"+(guided?" guided-deck":"")} style={guided?{transform:`translate(-50%, -50%) scale(${scale})`}:undefined} data-slide-step={step+1} data-simulation-focus={simulationFocus?"true":"false"} lang="fa" dir="rtl" ref={root}>
     <header className="deck-header">
       <button className="deck-brand" lang="en" dir="ltr" onClick={() => go(0)} aria-label="Return to opening"><Box size={21} /> CLEANMIND <span>AI LAB</span></button>
       <span className="deck-course">هوش مصنوعی و تحول دیجیتال</span>
-      <div className="deck-header-actions">{canFocus&&<button className="deck-button simulation-focus-toggle" aria-label="Toggle simulation fullscreen" aria-pressed={simulationFocus} disabled={focusBusy} onClick={()=>void toggleSimulationFocus()}><Maximize size={17}/>{simulationFocus?"خروج از شبیه‌سازی تمام‌صفحه":"شبیه‌سازی تمام‌صفحه"}</button>}<button className="deck-button" onClick={()=>overview.current?.showModal()} aria-label="Open chapter overview">فهرست اسلایدها</button><TechnicalGlossary /><button className="deck-button" onClick={() => void fullscreen()} aria-label="Toggle fullscreen"><Maximize size={17} /> تمام‌صفحه</button></div>
+      <div className="deck-header-actions">{canFocus&&current.id!=="final-lab"&&<button className="deck-button simulation-focus-toggle" aria-label="Toggle simulation fullscreen" aria-pressed={simulationFocus} disabled={focusBusy} onClick={()=>void toggleSimulationFocus()}><Maximize size={17}/>{simulationFocus?"خروج از شبیه‌سازی تمام‌صفحه":"شبیه‌سازی تمام‌صفحه"}</button>}<button className="deck-button" onClick={()=>overview.current?.showModal()} aria-label="Open chapter overview">فهرست اسلایدها</button><TechnicalGlossary /><button className="deck-button" onClick={() => void fullscreen()} aria-label="Toggle fullscreen"><Maximize size={17} /> تمام‌صفحه</button></div>
     </header>
     {fullscreenError && <p role="status" className="deck-notice">{fullscreenError}</p>}
     <dialog className="deck-overview" ref={overview} aria-label="Chapter overview" onKeyDown={event=>{event.stopPropagation();if(event.key==="Escape"){event.preventDefault();overview.current?.close();}}}>
@@ -296,5 +298,5 @@ export default function Presentation() {
       <span className="chapter-count" aria-label="Slide number" data-slide-number={chapter<coreCount?currentSlide:undefined}>{chapter<coreCount?"اسلاید "+faNumber(currentSlide)+" از "+faNumber(visibleSlideCount):"ضمیمه"}</span>
       <button className="deck-button" disabled={(chapter === total - 1 || chapter === coreCount - 1) && step+1 >= stepCount} onClick={advance}>بعدی <ArrowLeft size={17}/></button>
     </footer>
-  </div>;
+  </div></SimulationFocusContext.Provider>;
 }
