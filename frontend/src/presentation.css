@@ -293,7 +293,7 @@ body:has(.guided-deck) {margin:0;overflow:hidden;background:#080e12;}
 .guided-deck .part-description {font-size:30px;}
 .guided-deck .part-description p {font-size:28px;line-height:1.7;}
 .guided-deck :is(.reveal-controls,.part-list,.reveal-copy>.deck-primary,.industry-tabs,.lesson-tabs,.lesson-notes,.lesson-target,.room-view-controls,.ide-actions,.battle-settings,.perception-slider,.math-select) {display:none;}
-.guided-deck .lesson-toolbar>button,.guided-deck .perception-inspector>button {display:none;}
+.guided-deck .lesson-toolbar>button {display:none;}
 .guided-deck .lesson-toolbar {margin:8px 0;min-height:22px;}
 .guided-deck .lesson-tick {font-size:18px;}
 .guided-deck .lesson-subtitle {font-size:28px;line-height:1.45;margin:0 0 20px;}
