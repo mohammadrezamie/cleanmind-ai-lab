@@ -357,6 +357,10 @@ body:has(.guided-deck) {margin:0;overflow:hidden;background:#080e12;}
 .guided-deck .guided-perception-source .python-editor .ide-scroll {height:465px;}
 .guided-deck .perception-stage .perception-readout {padding:8px 0;gap:4px;}
 .guided-deck .perception-stage .math-formula {padding:14px 18px;}
+.sensor-source-status {border:1px solid #ffffff2a;border-radius:12px;padding:18px;background:var(--cm-panel);}
+.sensor-source-status p {margin:0 0 12px;color:var(--cm-text);line-height:1.55;}
+.guided-deck .sensor-source-status p {font-size:23px;}
+
 .guided-deck .battle-stage .battle-playback {margin:6px 0;}
 .guided-deck .battle-stage .battle-protocol {margin:6px 0;}
 .guided-deck .battle-stage:not(.guided-battle-results) .battle-scene {height:300px;}

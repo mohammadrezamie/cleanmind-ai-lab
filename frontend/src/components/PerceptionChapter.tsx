@@ -13,6 +13,8 @@ export default function PerceptionChapter({guidedStep}:{guidedStep?:number} = {}
   const [result,setResult]=useState<PerceptionResult|null>(null);
   const [error,setError]=useState("");
   const [source,setSource]=useState<AlgorithmSource|null>(null);
+  const [sourceStatus,setSourceStatus]=useState<"loading"|"ready"|"unavailable">("loading");
+  const [sourceRequest,setSourceRequest]=useState(0);
   const [manualCode,setShowCode]=useState(false);
   const showCode=guidedStep===undefined?manualCode:guidedStep===2;
   useEffect(()=>{
@@ -28,10 +30,20 @@ export default function PerceptionChapter({guidedStep}:{guidedStep?:number} = {}
     return ()=>controller.abort();
   },[beams,noise,steps]);
   useEffect(()=>{
-    let disposed=false;
-    fetchAlgorithmSource("range-sensor").then(data=>{if(!disposed)setSource(data);}).catch(()=>undefined);
-    return ()=>{disposed=true;};
-  },[]);
+    const controller=new AbortController();
+    fetchAlgorithmSource("range-sensor",controller.signal).then(data=>{
+      if(controller.signal.aborted)return;
+      if(data?.id!=="range-sensor"||data.language!=="python"||typeof data.path!=="string"||!data.path.endsWith(".py")
+        ||typeof data.code!=="string"||!data.code.trim()||!Number.isSafeInteger(data.line_start)||data.line_start<1
+        ||!Number.isSafeInteger(data.line_end)||data.line_end<data.line_start)throw new Error("Invalid sensor source");
+      setSource(data);setSourceStatus("ready");
+    }).catch(()=>{if(!controller.signal.aborted)setSourceStatus("unavailable");});
+    return ()=>controller.abort();
+  },[sourceRequest]);
+  function retrySource(){
+    if(sourceStatus!=="unavailable")return;
+    setSourceStatus("loading");setSourceRequest(n=>n+1);
+  }
   const snapshot=result?.snapshot;
   const reading=snapshot?.sensors.range[selected];
   return <main className={"deck-stage perception-stage"+(guidedStep===2?" guided-perception-source":"")} aria-label="Perception experiment">
@@ -54,8 +66,15 @@ export default function PerceptionChapter({guidedStep}:{guidedStep?:number} = {}
         <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"این سنسور دوبعدی ایده‌آل است، نه مدل کامل LiDAR تجاری؛ [[hit=false]] لزوماً به معنی رسیدن به حداکثر برد نیست، زیرا مرز اتاق نیز می‌تواند پرتو را محدود کند.":"مدل دوبعدی ساده‌شده؛ [[hit=false]] ممکن است نشان‌دهنده مرز اتاق باشد."}/></p>
       </section>
       <section>
-        {showCode ? <PythonEditor source={source} label="Actual range sensor source" guided={guidedStep!==undefined}/> : <div className="lesson-scene"><RoomScene snapshot={snapshot??null} selectedBeam={selected} telemetry="optional"/></div>}
-        <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"نمای سه‌بعدی محیط واقعی شبیه‌ساز است؛ پرتو زرد، اندازه‌گیری انتخاب‌شده است. سایر پرتوها برای خوانایی نمونه‌برداری نمایشی شده‌اند.":showCode?"سورس واقعی سنسور در Python.":"پرتو زرد: اندازه‌گیری انتخاب‌شده؛ سایر پرتوها به‌صورت نمونه نمایش داده می‌شوند."}/></p>
+        {showCode ? (sourceStatus==="ready" ?
+          <PythonEditor source={source} label="Actual range sensor source" guided={guidedStep!==undefined}/> :
+          <section aria-label="دریافت کد سنسور" className="sensor-source-status" lang="fa" dir="rtl">
+            {sourceStatus==="unavailable"?<>
+              <p role="alert">کد سنسور در دسترس نیست. اندازه‌گیری فعلی هنوز نمایش داده می‌شود.</p>
+              <button type="button" className="deck-button" onClick={retrySource}>دریافت دوبارهٔ کد Python</button>
+            </>:<p role="status">در حال دریافت کد سنسور از برنامهٔ محلی…</p>}
+          </section>) : <div className="lesson-scene"><RoomScene snapshot={snapshot??null} selectedBeam={selected} telemetry="optional"/></div>}
+        <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"نمای سه‌بعدی محیط واقعی شبیه‌ساز است؛ پرتو زرد، اندازه‌گیری انتخاب‌شده است. سایر پرتوها برای خوانایی نمونه‌برداری نمایشی شده‌اند.":showCode?(sourceStatus==="ready"?"سورس واقعی سنسور در Python.":"اندازه‌گیری و دریافت کد از هم جدا هستند."):"پرتو زرد: اندازه‌گیری انتخاب‌شده؛ سایر پرتوها به‌صورت نمونه نمایش داده می‌شوند."}/></p>
         <div className="lesson-toolbar"><button className="deck-button" disabled={!result||steps>=30} onClick={()=>setSteps(n=>n+1)}>Step</button><button className="deck-button" onClick={()=>{setSteps(0);setSelected(0);}}>Reset</button><span aria-label="Perception tick">Tick {snapshot?.tick??"—"}</span></div>
       </section>
     </div>
