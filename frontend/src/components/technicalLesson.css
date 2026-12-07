@@ -19,3 +19,10 @@
 .guided-deck .guided-math-readings dt{font-size:17px;color:var(--cm-muted);line-height:1.35;}
 .guided-deck .guided-math-readings dd{margin:0;font:600 19px/1.35 var(--mono);color:var(--cm-text);overflow-wrap:anywhere;}
 .guided-deck .guided-math-readings bdi{unicode-bidi:isolate;}
+
+.lesson-controls {display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.mapping-source-guide {display:grid;gap:10px;}
+.mapping-source-steps {display:flex;flex-wrap:wrap;gap:8px;}
+.mapping-source-steps button[aria-pressed=true] {border-color:var(--cm-accent);background:var(--cm-accent-tint);}
+.guided-deck .guided-mapping-source :is(.lesson-subtitle,.lesson-takeaway,.lesson-metrics) {display:none;}
+.guided-deck .guided-mapping-source .python-editor .ide-scroll {height:465px;}
