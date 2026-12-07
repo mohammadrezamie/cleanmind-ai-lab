@@ -18,6 +18,7 @@ from cleanmind.coverage import choose_coverage_target
 from cleanmind.dwa import dynamic_window
 from cleanmind.hybrid import supervise_waypoint
 from cleanmind.mapping import OccupancyGrid
+from cleanmind.models import Pose
 from cleanmind.planning import astar, dijkstra
 from cleanmind.route_benchmark import RouteScenario, run_route_comparison
 from cleanmind.sensors import RangeSensor
@@ -49,6 +50,7 @@ class CreateSessionRequest(BaseModel):
     initial_battery_percent: float = Field(default=100.0, ge=0.0, le=100.0)
     moving_cart: bool = False
     room_layout: Literal["baseline", "iranian-home", "apartment"] = "baseline"
+    start_pose: Literal["battery-lesson"] | None = None
 
 
 class BenchmarkRequest(BaseModel):
@@ -285,7 +287,12 @@ async def create_session(request: CreateSessionRequest) -> dict[str, object]:
     session_id = str(uuid4())
     if request.room_layout != "baseline" and request.moving_cart:
         raise HTTPException(status_code=422, detail="Moving cart is only supported in the baseline room")
+    if request.start_pose == "battery-lesson" and (request.room_layout != "baseline" or request.moving_cart):
+        raise HTTPException(status_code=422, detail="Battery lesson start requires the static baseline room")
     config = create_baseline_config(request.room_layout)
+    if request.start_pose == "battery-lesson":
+        # The lesson uses a verified reachable interior pose, not a docked robot.
+        config = replace(config, initial_pose=Pose(2.1, 1.9, 0.0))
     config = replace(
         config, sensor=replace(config.sensor, beam_count=request.beam_count),
         initial_battery_percent=request.initial_battery_percent, moving_cart=request.moving_cart,

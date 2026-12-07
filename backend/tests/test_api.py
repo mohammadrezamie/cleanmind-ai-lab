@@ -346,3 +346,25 @@ def test_repeated_create_dispose_does_not_accumulate_engines() -> None:
         assert client.delete("/api/sessions/" + created["session_id"]).status_code == 204
     assert set(SESSIONS) == engines
     assert set(SEQUENCES) == sequences
+
+
+def test_battery_lesson_starts_inside_the_static_room_only() -> None:
+    usual = client.post("/api/sessions", json={}).json()
+    assert usual["snapshot"]["robot"]["pose"] == {"x": 1.3, "y": 1.1, "heading": 0.0}
+    assert client.delete("/api/sessions/" + usual["session_id"]).status_code == 204
+
+    options = {"start_pose": "battery-lesson", "beam_count": 180, "initial_battery_percent": 19}
+    created = client.post("/api/sessions", json=options)
+    assert created.status_code == 201
+    lesson = created.json()
+    assert lesson["snapshot"]["robot"]["pose"] == {"x": 2.1, "y": 1.9, "heading": 0.0}
+    try:
+        prepared = client.post("/api/sessions/" + lesson["session_id"] + "/commands",
+                               json={"command": "battery_mission"}).json()
+        assert prepared["battery_mission"]["phase"] == "returning"
+        assert prepared["navigation"]["status"] == "found"
+        assert prepared["robot"]["battery_percent"] == 19
+    finally:
+        assert client.delete("/api/sessions/" + lesson["session_id"]).status_code == 204
+    for incompatible in ({"room_layout": "apartment"}, {"moving_cart": True}):
+        assert client.post("/api/sessions", json={**options, **incompatible}).status_code == 422
