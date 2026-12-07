@@ -6,6 +6,7 @@ import RoomScene from "./RoomScene";
 import PersianText from "./PersianText";
 
 type RoomChoice = "static" | "moving" | "iranian-home" | "apartment";
+const startupTimeout = 8_000;
 
 const missionPhases:Record<string,string>={idle:"آماده",cleaning:"نظافت",returning:"بازگشت به شارژر",charging:"شارژ",complete:"پایان ناحیه شناخته‌شده",blocked:"توقف ایمن"};
 const missionReasons:Record<string,string>={known_region_exhausted:"فضای آزاد شناخته‌شده باقی نمانده",map_unavailable:"نقشه امن کافی نیست",collision_guard:"محافظ برخورد فعال شد",battery_empty:"باتری خالی است",dock_unreachable:"مسیر امن شارژر پیدا نشد",insufficient_reserve:"انرژی کافی برای بازگشت نیست",map_changed:"نقشه تغییر کرد",no_path:"مسیر امن پیدا نشد"};
@@ -22,6 +23,7 @@ function LiveRun({lesson,room,restart}:{lesson:Lesson;room:RoomChoice;restart:()
   const accept=(next:SimulationSnapshot)=>setSnapshot(previous=>!previous||next.sequence>previous.sequence?next:previous);
   useEffect(()=>{
     let disposed=false;
+    let startupAbandoned=false;
     let id:string|null=null;
     let socket:WebSocket|null=null;
     let preparedSession=false;
@@ -31,31 +33,44 @@ function LiveRun({lesson,room,restart}:{lesson:Lesson;room:RoomChoice;restart:()
       if(released)void disposeSession(released).catch(()=>undefined);
     };
     alive.current=true;
+    function failStartup(){
+      if(disposed||startupAbandoned)return;
+      startupAbandoned=true;
+      releaseOwnedSession();
+      setStartupFailed(true);
+    }
+    const startupTimer=window.setTimeout(failStartup,startupTimeout);
     async function prepare(){
       try{
         // The dedicated battery lesson still starts low; the final integrated demo starts with a full charge.
         const initialBattery=lesson.id==="integrated-mission"?100:lesson.initialBattery??100;
         const created=await createSession(7,initialBattery,room==="moving",room==="iranian-home"||room==="apartment"?room:"baseline");
         id=created.session_id;
-        if(disposed){releaseOwnedSession();return;}
+        // Observe the response even after the UI deadline so a late-created
+        // session can be released without affecting a new attempt.
+        if(disposed||startupAbandoned){releaseOwnedSession();return;}
         const prepared=lesson.id==="astar"
           ? await sendCommand(id,"navigate_auto")
           : await sendCommand(id,lesson.prepare,{target:[10,5]});
-        if(disposed)return;
+        if(disposed||startupAbandoned)return;
         preparedSession=true;accept(prepared);setSession(id);
         socket=connectSessionStream(id,next=>{if(!disposed)accept(next);},()=>{if(!disposed)setConnected(false);});
         socket.onopen=()=>{if(!disposed)setConnected(true);};
         socket.onclose=()=>{if(!disposed)setConnected(false);};
       }catch(reason){
-        releaseOwnedSession();
-        if(disposed)return;
-        if(!preparedSession)setStartupFailed(true);
-        else setError(reason instanceof Error?reason.message:"Python session failed");
+        if(!preparedSession)failStartup();
+        else{
+          releaseOwnedSession();
+          if(!disposed)setError(reason instanceof Error?reason.message:"Python session failed");
+        }
+      }finally{
+        window.clearTimeout(startupTimer);
       }
     }
     void prepare();
     return ()=>{
       disposed=true;alive.current=false;socket?.close();
+      window.clearTimeout(startupTimer);
       releaseOwnedSession();
     };
   },[lesson,room]);
