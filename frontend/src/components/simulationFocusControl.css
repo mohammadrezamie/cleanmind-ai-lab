@@ -1,0 +1,2 @@
+.final-lab-visual>.final-lab-focus-toggle{position:absolute;inset-block-start:9px;inset-inline-end:9px;z-index:5;min-height:44px;background:var(--cm-panel);}
+.presentation-root[data-simulation-focus="true"]:has(.final-lab-stage) .deck-header{display:none;}
