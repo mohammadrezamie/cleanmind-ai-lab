@@ -16,7 +16,7 @@ test("audience sees only continuous slide numbers, not rehearsal metadata",async
   const dialog=page.getByRole("dialog",{name:"Chapter overview"});
   await expect(dialog).not.toContainText(/دقیقه|ارائه‌دهنده|فصل/);
   const ranges=await dialog.locator("[data-first-slide]").evaluateAll(els=>els.map(el=>[Number(el.getAttribute("data-first-slide")),Number(el.getAttribute("data-last-slide"))]));
-  expect(ranges).toHaveLength(16);
+  expect(ranges).toHaveLength(17);
   expect(ranges[0][0]).toBe(1);
   for(let i=1;i<ranges.length;i++)expect(ranges[i][0]).toBe(ranges[i-1][1]+1);
   await page.screenshot({path:testInfo.outputPath("guided-audience-slide-overview.png"),animations:"disabled"});
