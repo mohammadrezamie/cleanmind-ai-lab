@@ -4,6 +4,7 @@ import { createSession, connectSessionStream, disposeSession, sendCommand } from
 import type { SimulationSnapshot, SimulationCommand } from "../types";
 import RoomScene from "./RoomScene";
 import PersianText from "./PersianText";
+import SimulationFocusControl from "./SimulationFocusControl";
 
 type RoomChoice = "static" | "moving" | "iranian-home" | "apartment";
 
@@ -86,6 +87,7 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
         {error&&<p role="alert">{error}</p>}
       </section>
       <section className="final-lab-visual" aria-label="Live robot simulation">
+        <SimulationFocusControl />
         <RoomScene snapshot={snapshot} telemetry="default"/>
         {lesson.id==="occupancy-grid"&&map&&<svg className="final-lab-map" viewBox={`0 0 ${map.columns} ${map.rows}`} role="img" aria-label="Live inferred occupancy map">
           {map.states.map((state,i)=><rect key={i} x={i%map.columns} y={Math.floor(i/map.columns)} width={1} height={1} fill={state==="free"?"#247b74":state==="occupied"?"#f5a65b":"#263440"}/>)}
