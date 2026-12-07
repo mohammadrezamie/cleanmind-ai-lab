@@ -54,7 +54,10 @@ export default function AlgorithmLesson({ lesson, guidedStep }: { lesson: Lesson
     let id: string | null = null;
     async function init() {
       try {
-        const created = await createSession(7, lesson.initialBattery ?? 100, lesson.movingCart ?? false);
+        const created = await createSession(
+          7, lesson.initialBattery ?? 100, lesson.movingCart ?? false, "baseline",
+          lesson.id === "battery-mission" ? "battery-lesson" : undefined,
+        );
         id = created.session_id;
         if (disposed) { void disposeSession(id).catch(() => undefined); return; }
         const [code, state] = await Promise.all([
