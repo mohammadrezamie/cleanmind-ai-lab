@@ -16,17 +16,18 @@ type Cell = [number, number];
 function MapView({ snapshot, target, onTarget, showTarget = true }: { snapshot: SimulationSnapshot; target: Cell; onTarget: (cell: Cell) => void; showTarget?: boolean }) {
   const m = snapshot.occupancy;
   const colors = { unknown: "#34434d", free: "#247b74", occupied: "#f5a65b" };
-  const path = snapshot.navigation.path.map(([x, y]) => (x + .5) + "," + (m.rows - y - .5)).join(" ");
+  // Match RoomScene: +x is right and +y is down in the fixed floor-plan view.
+  const path = snapshot.navigation.path.map(([x, y]) => (x + .5) + "," + (y + .5)).join(" ");
   return <svg className="lesson-map" role="img" aria-label="Live inferred map" viewBox={`0 0 ${m.columns} ${m.rows}`}>
-    {m.states.map((state, i) => <rect key={i} x={i % m.columns} y={m.rows - 1 - Math.floor(i / m.columns)} width={1} height={1}
+    {m.states.map((state, i) => <rect key={i} x={i % m.columns} y={Math.floor(i / m.columns)} width={1} height={1}
       fill={colors[state]} onClick={() => onTarget([i % m.columns, Math.floor(i / m.columns)])} />)}
     <g pointerEvents="none">
-      {snapshot.coverage_mission.enabled && snapshot.coverage_mission.estimated_swept_cells.map(([x,y]) => <rect key={x+":"+y} x={x+.1} y={m.rows-y-.9} width={.8} height={.8} fill="#b5f5ca" opacity={.5}/>)}
-      {snapshot.navigation.explored.map(([x,y]) => <rect key={x+":"+y} x={x} y={m.rows-y-1} width={1} height={1} fill="#60a5fa" opacity={.6}/>)}
-      {snapshot.navigation.frontier.map(([x,y]) => <rect key={x+":"+y} x={x} y={m.rows-y-1} width={1} height={1} fill="#a78bfa" opacity={.55}/>)}
+      {snapshot.coverage_mission.enabled && snapshot.coverage_mission.estimated_swept_cells.map(([x,y]) => <rect key={x+":"+y} x={x+.1} y={y+.1} width={.8} height={.8} fill="#b5f5ca" opacity={.5}/>)}
+      {snapshot.navigation.explored.map(([x,y]) => <rect key={x+":"+y} x={x} y={y} width={1} height={1} fill="#60a5fa" opacity={.6}/>)}
+      {snapshot.navigation.frontier.map(([x,y]) => <rect key={x+":"+y} x={x} y={y} width={1} height={1} fill="#a78bfa" opacity={.55}/>)}
       {path && <polyline points={path} fill="none" stroke="#fff4b0" strokeWidth={.35}/>}
-      {showTarget && <rect x={target[0]+.05} y={m.rows-target[1]-.95} width={.9} height={.9} fill="none" stroke="white" strokeWidth={.12}/>}
-      <circle cx={snapshot.robot.pose.x/m.resolution_m} cy={m.rows-snapshot.robot.pose.y/m.resolution_m} r={.65} fill="white"/>
+      {showTarget && <rect x={target[0]+.05} y={target[1]+.05} width={.9} height={.9} fill="none" stroke="white" strokeWidth={.12}/>}
+      <circle cx={snapshot.robot.pose.x/m.resolution_m} cy={snapshot.robot.pose.y/m.resolution_m} r={.65} fill="white"/>
     </g>
   </svg>;
 }
