@@ -20,10 +20,19 @@ function CoverageChart({ result, index }: { result: BenchmarkResult; index: numb
   </svg>;
 }
 
-function RunPanel({ snapshot, index, resultsOnly = false, guidedReplay = false }: { snapshot: SimulationSnapshot; index: 0 | 1; resultsOnly?: boolean; guidedReplay?: boolean }) {
+function RunPanel({ snapshot, index, frameTime, timeBudget, resultsOnly = false, guidedReplay = false }: {
+  snapshot: SimulationSnapshot; index: 0 | 1; frameTime: number; timeBudget: number;
+  resultsOnly?: boolean; guidedReplay?: boolean;
+}) {
   const m = snapshot.metrics;
+  // The replay clock can continue after Python stops a controller, or reach
+  // its budget while the final recorded Python state is still running.
+  const outcome = snapshot.running
+    ? frameTime >= timeBudget ? "Time budget reached" : "Active in replay"
+    : snapshot.battery_mission.phase === "complete" ? "Known region complete"
+      : m.elapsed_time_s + 0.001 < frameTime ? "Stopped early" : "Stopped";
   return <section className="battle-run" aria-label={names[index]}>
-    <header><h2 style={{color:colors[index]}}>{names[index]}</h2><span>{snapshot.running ? "Active" : "Stopped"}</span></header>
+    <header><h2 style={{color:colors[index]}}>{names[index]}</h2><span role="note" aria-label="Controller outcome">{outcome}</span></header>
     {!resultsOnly && <div className="battle-scene"><RoomScene snapshot={snapshot}/></div>}
     <div className="battle-coverage"><span>Coverage</span><strong>{m.coverage_percent.toFixed(2)}%</strong></div>
     <div className="battle-track"><i style={{width:m.coverage_percent+"%",background:colors[index]}}/></div>
@@ -131,7 +140,7 @@ export default function AlgorithmBattle({guidedStep}:{guidedStep?:number} = {}) 
     </>}
     {result && frame && <>
       <p className="battle-protocol" aria-label="Benchmark protocol">Seed {result.seed} · {result.beam_count} beams · noise {result.noise_std_m} m · {result.scenario} · {result.initial_battery_percent}% initial · {result.duration_s} s budget</p>
-      <div className="battle-grid"><RunPanel snapshot={frame.snapshots[0]} index={0} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2}/><RunPanel snapshot={frame.snapshots[1]} index={1} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2}/></div>
+      <div className="battle-grid"><RunPanel snapshot={frame.snapshots[0]} index={0} frameTime={frame.time_s} timeBudget={result.duration_s} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2}/><RunPanel snapshot={frame.snapshots[1]} index={1} frameTime={frame.time_s} timeBudget={result.duration_s} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2}/></div>
       <div className="battle-playback">
         <button className="deck-button" onClick={()=>{if(index===result.frames.length-1)setIndex(0);setPlaying(!playing);}}>{playing?"Pause replay":"Play replay"}</button>
         <input type="range" dir="ltr" min="0" max={result.frames.length-1} step="1" value={index} aria-label="Comparison time" onChange={e=>{setPlaying(false);setIndex(Number(e.target.value));}}/>
@@ -143,6 +152,6 @@ export default function AlgorithmBattle({guidedStep}:{guidedStep?:number} = {}) 
         <div><h2>Coverage difference</h2><strong className="battle-delta" aria-label="Coverage difference">{(frame.snapshots[1].metrics.coverage_percent-frame.snapshots[0].metrics.coverage_percent).toFixed(2)} pp</strong><p lang="fa" dir="rtl" className="lesson-detail"><PersianText text={"اختلاف درصد پوشش کنترلر یکپارچه منهای کنترلر واکنشی. نتیجه ممکن است مثبت یا منفی باشد."}/></p></div>
       </div>}
     </>}
-    <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"این مقایسه محدود به یک اتاق و بودجه زمانی انتخاب‌شده است؛ وضعیت توقف حفظ می‌شود، مداخله محافظ شبیه‌ساز جداگانه ثبت می‌شود و حرکت مانع ممکن است به علت واکنش به هر ربات متفاوت شود. نتایج اثبات برتری عمومی نیستند.":"نتیجه محدود به همین اتاق و زمان آزمایش است؛ مداخله محافظ شبیه‌ساز معادل اجتناب مستقل نیست."}/></p>
+    <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"نتیجه محدود به همین اتاق و زمان آزمایش است؛ پایان زمان به معنی پایان نظافت یا برتری عمومی نیست. توقف و مداخلهٔ محافظ جداگانه ثبت می‌شوند؛ مانع ممکن است به هر ربات واکنش متفاوتی نشان دهد.":"نتیجه محدود به همین اتاق و زمان است؛ پایان زمان، پایان نظافت نیست. مداخلهٔ محافظ معادل اجتناب مستقل نیست."}/></p>
   </main>;
 }

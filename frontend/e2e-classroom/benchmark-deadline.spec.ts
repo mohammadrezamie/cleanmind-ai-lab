@@ -63,3 +63,48 @@ test("a hung classroom benchmark times out without losing the last measured repl
   expect(external).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test("the classroom benchmark distinguishes the time limit from a real early stop", async ({page,baseURL}) => {
+  const local=new URL(baseURL!).origin;
+  const external:string[] = [];
+  await page.route("**/*",route=>{
+    const url=new URL(route.request().url());
+    if(!["http:","https:"].includes(url.protocol)||url.origin===local)return route.continue();
+    external.push(url.href);
+    return route.abort();
+  });
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/?view=inspect");
+  await page.getByRole("navigation",{name:"Presentation chapters"})
+    .getByRole("button",{name:"Algorithm Battle",exact:true}).click();
+  const battle = page.getByRole("main",{name:"Algorithm Battle"});
+  const baseline = battle.getByRole("region",{name:"Reactive baseline"});
+  const integrated = battle.getByRole("region",{name:"Integrated mission"});
+  const compare = async (duration:string) => {
+    await battle.getByLabel("Benchmark duration").selectOption(duration);
+    const received = page.waitForResponse(r=>r.url().endsWith("/api/benchmark")&&r.ok());
+    await battle.getByRole("button",{name:"Run comparison",exact:true}).click();
+    const data=await (await received).json();
+    await expect(battle.getByLabel("Comparison clock")).toHaveText(`0 / ${duration} s`);
+    await battle.getByRole("button",{name:"Final results",exact:true}).click();
+    await expect(battle.getByLabel("Comparison clock")).toHaveText(`${duration} / ${duration} s`);
+    return data.frames.at(-1).snapshots;
+  };
+  const full = await compare("5");
+  expect(full.every((snapshot:{running:boolean})=>snapshot.running)).toBe(true);
+  await expect(baseline.getByLabel("Controller outcome")).toHaveText("Time budget reached");
+  await expect(integrated.getByLabel("Controller outcome")).toHaveText("Time budget reached");
+  await battle.getByLabel("Benchmark scenario").selectOption("moving");
+  await battle.getByLabel("Benchmark battery").selectOption("19");
+  const stopped = await compare("30");
+  expect(stopped[0].running).toBe(true);
+  expect(stopped[1].running).toBe(false);
+  expect(stopped[1].battery_mission.phase).toBe("blocked");
+  expect(stopped[1].battery_mission.reason).toBe("map_unavailable");
+  expect(stopped[1].metrics.elapsed_time_s).toBeLessThan(30);
+  await expect(baseline.getByLabel("Controller outcome")).toHaveText("Time budget reached");
+  await expect(integrated.getByLabel("Controller outcome")).toHaveText("Stopped early");
+  await expect(integrated).toContainText("map_unavailable");
+  expect(external).toEqual([]);
+});

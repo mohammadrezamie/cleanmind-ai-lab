@@ -347,6 +347,7 @@ body:has(.guided-deck) {margin:0;overflow:hidden;background:#080e12;}
 .guided-deck .battle-coverage strong,.guided-deck .battle-delta {font-size:40px;}
 .guided-deck .guided-battle-results .battle-chart {max-height:300px;}
 .guided-deck .guided-battle-results .battle-summary h2 {font-size:28px;}
+.guided-deck .battle-run header [aria-label="Controller outcome"] {font-size:20px;}
 .guided-deck .guided-battle-results .battle-metrics dt,.guided-deck .guided-battle-results .battle-metrics dd {font-size:21px;}
 .guided-deck .guided-battle-results .battle-metrics div {padding:12px;}
 .guided-deck .deck-overview {width:1050px;max-width:90vw;max-height:88dvh;}
