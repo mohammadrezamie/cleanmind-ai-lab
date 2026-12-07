@@ -18,10 +18,13 @@
 .simulation-guide-measured span,.simulation-guide-measured small{font-size:16px;color:var(--cm-muted);}
 .simulation-guide-measured p{margin:0;font-size:19px;}
 .simulation-guide-note{margin:0;color:var(--cm-muted);font-size:17px;}
+/* Keep the eight explanation blocks beside the room without growing the fixed deck frame. */
 .guided-deck .simulation-guide-stage{gap:20px;}
+.guided-deck .simulation-guide-layout{grid-template-columns:minmax(0,1.05fr) minmax(0,1.35fr);}
+.guided-deck .simulation-guide-legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;}
 .guided-deck .simulation-guide-key strong,.guided-deck .simulation-guide-controls strong{font-size:29px;}
 .guided-deck .simulation-guide-key span,.guided-deck .simulation-guide-controls span{font-size:23px;}
-.guided-deck .simulation-guide-key{padding:8px 0;}
+.guided-deck .simulation-guide-key,.guided-deck .simulation-guide-controls{padding:5px 0;}
 .guided-deck .simulation-guide-map{height:125px;width:205px;}
 .guided-deck .simulation-guide-measured strong{font-size:26px;}
 .guided-deck .simulation-guide-measured span,.guided-deck .simulation-guide-measured small{font-size:20px;}

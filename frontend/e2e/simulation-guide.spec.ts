@@ -22,9 +22,19 @@ test("simulation guide shows a real paused Python map and apartment before mappi
   await expect(slide.locator("canvas")).toHaveAttribute("data-home-floor-rendered","true");
   await expect(slide.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
   await expect(slide.locator("a[href]")).toHaveCount(0);
-  for(const [width,height] of [[1280,720],[1920,1080]]){
+  for(const [width,height] of [[1024,768],[1280,720],[1920,1080]]){
     await page.setViewportSize({width,height});
-    await expect.poll(()=>slide.evaluate(el=>Math.max(el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth))).toBeLessThanOrEqual(1);
+    await expect.poll(()=>slide.evaluate(el=>{
+      const stage=el.getBoundingClientRect();
+      const visual=el.querySelector(".simulation-guide-map-row")?.getBoundingClientRect();
+      const legend=el.querySelector(".simulation-guide-legend")?.getBoundingClientRect();
+      const room=el.querySelector(".simulation-guide-room")?.getBoundingClientRect();
+      const footer=document.querySelector(".deck-footer")?.getBoundingClientRect();
+      if(!visual||!legend||!room||!footer||room.height<125)return Infinity;
+      return Math.max(el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth,
+        Math.ceil(Math.max(visual.bottom,legend.bottom)-Math.min(stage.bottom,footer.top)));
+    }),{message:`Apartment, map and legend fit above the deck navigation at ${width} × ${height}`}).toBeLessThanOrEqual(1);
+    await page.screenshot({path:testInfo.outputPath(`guided-simulation-guide-${width}.png`),animations:"disabled"});
   }
   await page.setViewportSize({width:1280,height:720});
   await page.screenshot({path:testInfo.outputPath("guided-simulation-guide.png"),animations:"disabled"});
