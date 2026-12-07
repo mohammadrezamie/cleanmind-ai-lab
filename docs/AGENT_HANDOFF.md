@@ -35,3 +35,8 @@ Known-pose occupancy mapping is not full SLAM. Virtual POV is not an RGB autonom
 ## Latest owner review — 2026-12-06
 
 Owner tested Windows preview `2c0d483`; commercial examples #82 merged as `5e834721`. Read [OWNER_CLASSROOM_REVIEW_2026-12-06.md](OWNER_CLASSROOM_REVIEW_2026-12-06.md) first; this supersedes older presentation instructions. Main verified package was shared separately; physical feedback is qualitative. Prioritize audience-facing cleanup and compact algorithm narrative, then source teaching, battery/mission/route issues and final lab speed/fullscreen, with actual performance/visual review. #87 concise math remains a separate candidate until verified and reconciled. No final release.
+
+
+## Compact deck integration checkpoint — 2026-12-07
+
+Main `dc35c3d` includes #89's compact algorithm overview. Older classroom candidates #91–#104 were still reported not mergeable at inspection. #105 is a separate active simulation-guide candidate; do not overwrite its work. [#106](https://github.com/mohammadrezamie/cleanmind-ai-lab/pull/106) carries #94's map orientation fix and both regression cases onto compact main; all three existing file blobs matched the original base and the corrected blobs were preserved. Fresh exact-head CI and actual visual review are required; the older results are not integrated evidence. Direct local clone was unavailable. Retain #94 until #106 is verified and merged. Next reconcile playback, simulation fullscreen and battery return individually, then test the combined candidate and package. No stable release or physical rehearsal claim.
