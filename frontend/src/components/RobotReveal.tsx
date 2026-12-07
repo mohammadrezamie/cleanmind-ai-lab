@@ -1,4 +1,4 @@
-import { Component, useLayoutEffect, useMemo, type ReactNode } from "react";
+import { Component, useCallback, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { PerspectiveCamera, Vector2 } from "three";
 import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls, RoundedBox } from "@react-three/drei";
@@ -156,10 +156,17 @@ function Vacuum({ progress, selected }: RevealProps) {
   );
 }
 
-function FlatFallback({ progress }: RevealProps) {
-  return <div className="reveal-fallback" role="img" aria-label="Simplified vacuum component diagram">
-    {parts.map((part, i) => <div key={part.id} style={{ borderColor: part.color, transform: "translateY(" + ((i - 2.5) * progress * 5) + "px)" }}>{part.name}</div>)}
-    <small>2D fallback · WebGL unavailable</small>
+function FlatFallback({ progress, selected, guided }: RevealProps & { guided?: boolean }) {
+  const partName=parts.find(part=>part.id===selected)?.name;
+  return <div className="reveal-fallback" role="img" aria-label={"Simplified vacuum component diagram"+(partName?": "+partName:"")}
+    style={guided?{fontSize:26,gap:12}:undefined}>
+    {parts.map((part, i) => <div key={part.id} style={{
+      borderColor: part.color,
+      fontWeight: part.id===selected ? 800 : undefined,
+      boxShadow: part.id===selected ? "inset 0 0 0 2px "+part.color : undefined,
+      transform: "translateY(" + ((i - 2.5) * progress * 5) + "px)",
+    }}>{part.name}</div>)}
+    <small style={guided?{fontSize:20}:undefined}>2D fallback · WebGL unavailable</small>
   </div>;
 }
 
@@ -171,8 +178,13 @@ class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode
 
 /** Continuously widen the guided camera during separation, without
  * altering the user's orbit position or introducing another animation loop. */
-function RevealLens({guided,progress,selected}:{guided?:boolean;progress:number;selected:PartId|null}){
+function RevealLens({guided,progress,selected,onContextLoss}:{guided?:boolean;progress:number;selected:PartId|null;onContextLoss:()=>void}){
   const {camera,gl,invalidate}=useThree();
+  useLayoutEffect(()=>{
+    const canvas=gl.domElement;
+    canvas.addEventListener("webglcontextlost",onContextLoss);
+    return ()=>canvas.removeEventListener("webglcontextlost",onContextLoss);
+  },[gl,onContextLoss]);
   useLayoutEffect(()=>{
     if(!(camera instanceof PerspectiveCamera))return;
     const t=Math.max(0,Math.min(1,progress/.36));
@@ -186,7 +198,12 @@ function RevealLens({guided,progress,selected}:{guided?:boolean;progress:number;
 }
 
 export default function RobotReveal(props: RevealProps & { guided?: boolean }) {
+  const [contextLost,setContextLost]=useState(false);
+  const onContextLoss=useCallback(()=>setContextLost(true),[]);
   const fallback = <FlatFallback {...props} />;
+  // Keep the existing reveal and controls usable rather than waiting on a
+  // graphics context that may not be restored on the classroom computer.
+  if(contextLost)return fallback;
   return <SceneBoundary fallback={fallback}>
     <Canvas fallback={fallback} resize={{offsetSize:true}} camera={{ position: [6.8, 4.0, 8.5], fov: props.guided ? 20 : 31, near: 0.1, far: 60 }}
       dpr={[1, 1.5]} frameloop="demand" gl={{ antialias: true, powerPreference: "high-performance" }}>
@@ -195,7 +212,7 @@ export default function RobotReveal(props: RevealProps & { guided?: boolean }) {
       <directionalLight position={[-5, 2, -3]} color="#91b9ff" intensity={1.5} />
       <directionalLight position={[0, 4, -6]} color="#edf8ff" intensity={1.2} />
       <mesh position={[0,-2.16,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[1.75,1.765,96]}/><meshBasicMaterial color="#91a9d8" transparent opacity={.38}/></mesh>
-      <RevealLens guided={props.guided} progress={props.progress} selected={props.selected}/>
+      <RevealLens guided={props.guided} progress={props.progress} selected={props.selected} onContextLoss={onContextLoss}/>
       <Vacuum {...props} />
       <OrbitControls target={[0, 0.45, 0]} enablePan={false} minDistance={6.0} maxDistance={15} />
     </Canvas>
