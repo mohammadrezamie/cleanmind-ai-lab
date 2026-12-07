@@ -42,15 +42,16 @@
 .guided-deck .final-lab-inspector .final-lab-room-description{font-size:19px;}
 @media(max-width:850px){.presentation-root:not(.guided-deck) .room-docked-console{grid-template-columns:minmax(0,1fr) minmax(170px,36%);}.presentation-root:not(.guided-deck) .room-telemetry-dock{padding:3px;}.presentation-root:not(.guided-deck) .room-telemetry-dock .sensor-console{padding:3px;}.presentation-root:not(.guided-deck) .room-telemetry-dock .sensor-console-grid{grid-template-columns:1fr;}.presentation-root:not(.guided-deck) .room-telemetry-dock .sensor-console-grid svg{max-height:90px;}.presentation-root:not(.guided-deck) .room-telemetry-dock .sensor-console dl{grid-template-columns:1fr 1fr;}.presentation-root:not(.guided-deck) .room-telemetry-dock .sensor-console-events{display:none;}}
 
-/* In the dedicated console lane, favor projector-readable numbers and a
-   full-width scan instead of the tiny side-by-side overlay layout. */
+/* The guided deck is a 1920px canvas also scaled down to 720p. Keep the
+   primary labels and live numbers readable there, without changing the
+   review/inspection overlay or the size of the room viewport. */
 .guided-deck .room-telemetry-dock .sensor-console{padding:10px 12px;}
 .guided-deck .room-telemetry-dock .sensor-console-grid{grid-template-columns:1fr;gap:8px;}
 .guided-deck .room-telemetry-dock .sensor-console-grid svg{width:100%;height:174px;}
 .guided-deck .room-telemetry-dock .sensor-console dl{grid-template-columns:1fr 1fr;gap:8px 10px;}
-.guided-deck .room-telemetry-dock .sensor-console dt{font-size:14px;}
-.guided-deck .room-telemetry-dock .sensor-console dd{font-size:20px;line-height:1.15;}
-.guided-deck .room-telemetry-dock .sensor-console-heading strong{font-size:16px;}
+.guided-deck .room-telemetry-dock .sensor-console dt{font-size:19px;line-height:1.2;}
+.guided-deck .room-telemetry-dock .sensor-console dd{font-size:25px;line-height:1.15;}
+.guided-deck .room-telemetry-dock .sensor-console-heading strong{font-size:22px;}
 .guided-deck .room-telemetry-dock .sensor-console-heading span{font-size:13px;}
 .guided-deck .room-telemetry-dock .sensor-console-legend{font-size:12px;flex-wrap:wrap;gap:4px 10px;margin-top:8px;}
 .guided-deck .room-telemetry-dock .sensor-console-motion{font-size:13px;}

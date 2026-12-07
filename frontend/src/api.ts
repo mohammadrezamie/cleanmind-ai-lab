@@ -21,18 +21,30 @@ export async function disposeSession(sessionId: string): Promise<void> {
 export async function sendCommand(
   sessionId: string,
   command: SimulationCommand,
-  options: { seed?: number; dt_s?: number; target?: [number, number] } = {}
+  options: { seed?: number; dt_s?: number; target?: [number, number] } = {},
+  signal?: AbortSignal
 ): Promise<SimulationSnapshot> {
   const response = await fetch("/api/sessions/" + sessionId + "/commands", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ command, ...options })
+    body: JSON.stringify({ command, ...options }), signal
   });
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
     throw new Error(payload.detail || "Simulation command failed");
   }
   return response.json() as Promise<SimulationSnapshot>;
+}
+
+export type PlaybackRate = 0.5 | 1 | 2;
+export async function setSessionPlayback(sessionId: string, rate: PlaybackRate): Promise<PlaybackRate> {
+  const response = await fetch("/api/sessions/" + encodeURIComponent(sessionId) + "/playback", {
+    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rate })
+  });
+  if (!response.ok) throw new Error("Could not change simulation playback");
+  const actual = (await response.json()).rate;
+  if (actual !== rate) throw new Error("Python did not confirm the requested playback rate");
+  return actual;
 }
 
 export async function fetchAlgorithmSource(id = "baseline-reactive-avoidance"): Promise<AlgorithmSource> {

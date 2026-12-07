@@ -7,6 +7,7 @@ type SearchResult = {algorithm:"astar"|"dijkstra";status:"found"|"no_path"|"inva
 type Comparison = {scenario:Scenario;columns:number;rows:number;start:Cell;goal:Cell;blocked:Cell[];movement:"cardinal";cost_unit:"grid_cells";results:[SearchResult,SearchResult]};
 const names={astar:"A*",dijkstra:"Dijkstra"} as const;
 const colors={astar:"#7dd3fc",dijkstra:"#efbd7c"} as const;
+const ROUTE_COMPARISON_DEADLINE_MS = 8_000;
 
 function SearchGrid({data,result,index}:{data:Comparison;result:SearchResult;index:number}){
   const n=Math.min(index,result.expanded_count);
@@ -30,24 +31,34 @@ export default function RouteTournament({guidedStep,immersive=false}:{guidedStep
   const [manualScenario,setManualScenario]=useState<Scenario>("furnished");
   const scenario=guidedStep===3?"blocked":guidedStep===undefined?manualScenario:"furnished";
   const [data,setData]=useState<Comparison|null>(null);
-  const [error,setError]=useState("");
+  const [attempt,setAttempt]=useState(0);
+  const [failure,setFailure]=useState<{scenario:Scenario;attempt:number;reason:"timeout"|"unavailable"}|null>(null);
   const [index,setIndex]=useState(0);
   const [playing,setPlaying]=useState(false);
   const current=data?.scenario===scenario?data:null;
+  const unavailable=failure?.scenario===scenario&&failure.attempt===attempt;
   const max=current?Math.max(...current.results.map(r=>r.expanded_count)):0;
   useEffect(()=>{
     const abort=new AbortController();
-    setData(null);setError("");setPlaying(false);setIndex(0);
+    setData(null);setFailure(null);setPlaying(false);setIndex(0);
+    const deadline=window.setTimeout(()=>{
+      abort.abort();
+      setFailure({scenario,attempt,reason:"timeout"});
+    }, ROUTE_COMPARISON_DEADLINE_MS);
     void (async()=>{
       try{
         const response=await fetch("/api/route-comparison",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scenario}),signal:abort.signal});
         if(!response.ok)throw Error("Python comparison failed");
         const result:Comparison=await response.json();
+        if(result?.scenario!==scenario||!Array.isArray(result.results)||result.results.length!==2||
+          result.results[0]?.algorithm!=="astar"||result.results[1]?.algorithm!=="dijkstra")throw Error("Unexpected route comparison");
         if(!abort.signal.aborted)setData(result);
-      }catch(reason){if(!abort.signal.aborted)setError(reason instanceof Error?reason.message:"Python comparison failed");}
+      }catch{
+        if(!abort.signal.aborted)setFailure({scenario,attempt,reason:"unavailable"});
+      }finally{window.clearTimeout(deadline);}
     })();
-    return ()=>abort.abort();
-  },[scenario]);
+    return ()=>{window.clearTimeout(deadline);abort.abort();};
+  },[scenario,attempt]);
   useEffect(()=>{
     if(!current||guidedStep===undefined)return;
     setIndex(guidedStep>=2?max:0);
@@ -61,9 +72,12 @@ export default function RouteTournament({guidedStep,immersive=false}:{guidedStep
   },[playing,current,max,index]);
   const final=!!current&&index>=max;
   return <main className="deck-stage route-stage" aria-label="Route planning tournament">
-    <div className="route-heading"><div><p className="deck-kicker">MATCHED SEARCH / PYTHON</p><h1 lang="fa">رقابت مسیریابی</h1><p>شبکه یکسان، موانع یکسان، دو روش جست‌وجو</p></div><span className="route-engine" role="status">{current?"PYTHON RESULTS READY":"COMPUTING…"}</span></div>
+    <div className="route-heading"><div><p className="deck-kicker">MATCHED SEARCH / PYTHON</p><h1 lang="fa">رقابت مسیریابی</h1><p>شبکه یکسان، موانع یکسان، دو روش جست‌وجو</p></div><span className={"route-engine"+(unavailable?" route-engine-unavailable":"")} role="status">{current?"PYTHON RESULTS READY":unavailable?"نتایج پایتون در دسترس نیست":"COMPUTING…"}</span></div>
     {(guidedStep===undefined||immersive)&&<div className="route-controls">{guidedStep===undefined&&<select aria-label="Route scenario" value={scenario} onChange={e=>setManualScenario(e.target.value as Scenario)}><option value="furnished">موانع</option><option value="open">محیط باز</option><option value="blocked">مسیر مسدود</option></select>}<button aria-label="Toggle route replay" className="deck-primary" disabled={!current} onClick={()=>{if(index>=max)setIndex(0);setPlaying(!playing);}}>{playing?"توقف":"بازپخش"}</button><button aria-label="Show route results" className="deck-button" disabled={!current} onClick={()=>{setPlaying(false);setIndex(max);}}>نتایج</button></div>}
-    {error&&<p role="alert">{error}</p>}
+    {unavailable&&<div className="route-recovery">
+      <p role="alert">{failure?.reason==="timeout"?"زمان دریافت نتیجهٔ پایتون تمام شد. هنوز نتیجه‌ای برای مقایسه نداریم.":"محاسبهٔ این سناریو انجام نشد. هنوز نتیجه‌ای برای مقایسه نداریم."}</p>
+      <button type="button" aria-label="Retry route comparison" className="deck-primary" onClick={()=>setAttempt(value=>value+1)}>محاسبهٔ دوبارهٔ همین سناریو</button>
+    </div>}
     {current&&<><div className="route-arenas">{current.results.map(result=><SearchGrid key={result.algorithm} data={current} result={result} index={index}/>)}</div>
     <div className="route-legend"><span>■ مانع</span><span>■ سلول بررسی‌شده</span><span>● شروع / مقصد</span><span>━ مسیر نهایی</span><bdi dir="ltr" aria-label="Shared expansion index">{index} / {max}</bdi></div>
     <p className="route-result" aria-label="Comparison conclusion">{final?(current.results[0].cost===null&&current.results[1].cost===null?"هر دو روش نبود مسیر را تشخیص دادند.":`هزینه مسیر: ${current.results[0].cost??"—"} در برابر ${current.results[1].cost??"—"}؛ اختلاف تعداد بررسی گره‌ها: ${current.results[1].expanded_count-current.results[0].expanded_count}.`):"ترتیب واقعی بررسی گره‌ها در دو جست‌وجوی پایتون."}</p></>}
