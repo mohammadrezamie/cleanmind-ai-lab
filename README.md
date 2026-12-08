@@ -6,6 +6,17 @@ University course: Artificial Intelligence and Digital Transformation. A Persian
 
 > Development candidate, not a stable classroom release. The latest verified baseline passed automated checks; visual acceptance and a physical offline laptop/projector rehearsal remain open.
 
+## Open-source Python algorithms
+
+**[Browse every Python algorithm and its complete source code](PYTHON_ALGORITHMS.md)** — a public study index with implementation files, key functions, verification tests and commands for running the algorithms independently of the 3D presentation.
+
+| Source | Explore |
+| --- | --- |
+| [All 21 Python modules](backend/src/cleanmind/) | Complete simulator and robotics code |
+| [Algorithm source index](PYTHON_ALGORITHMS.md) | Mapping, A*, Dijkstra, coverage, DWA, obstacle avoidance, sensing and energy-aware missions |
+| [Python tests](backend/tests/) | Automated verification and reproducible experiments |
+| [MIT license](LICENSE) | Open-source reuse terms |
+
 ## Run the application
 
 | Method | Instructions |
