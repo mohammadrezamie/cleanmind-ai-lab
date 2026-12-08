@@ -38,6 +38,7 @@ Detailed teaching and experiment notes live in [algorithms/](algorithms/). The c
 | [ALGORITHM_TOURNAMENT_AND_REFERENCES](algorithms/ALGORITHM_TOURNAMENT_AND_REFERENCES.md) | Comparison and bibliography policy |
 | [ROUTE_PLANNING_TOURNAMENT](algorithms/ROUTE_PLANNING_TOURNAMENT.md) | Route search experiment |
 | [ROUTE_COMPARISON_RECOVERY](algorithms/ROUTE_COMPARISON_RECOVERY.md) | Bounded route comparison and same-arena retry |
+| [LIVE_COMMAND_RECOVERY](algorithms/LIVE_COMMAND_RECOVERY.md) | Bounded command acknowledgement without duplicate execution |
 | [ROUTE_TOURNAMENT_ARENA](algorithms/ROUTE_TOURNAMENT_ARENA.md) | Arena design |
 | [SENSOR_ATLAS](algorithms/SENSOR_ATLAS.md) | Sensor evolution and scope |
 | [ASTAR_SEARCH_EVIDENCE](algorithms/ASTAR_SEARCH_EVIDENCE.md) | Actual Python search evidence |
