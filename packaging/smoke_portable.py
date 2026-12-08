@@ -25,13 +25,17 @@ def request(path, payload=None):
 def main():
     archive = Path(sys.argv[1]).resolve()
     import shutil
-    with tempfile.TemporaryDirectory(prefix="CleanMind relocated ") as directory:
+    # Exercise the paths used on a Persian Windows desktop, not just ASCII CI paths.
+    localized = "\u0627\u0631\u0627\u0626\u0647"
+    with tempfile.TemporaryDirectory(prefix=f"CleanMind {localized} ") as directory:
         shutil.unpack_archive(archive, directory)
         exe = Path(directory) / "CleanMind" / "CleanMind.exe"
         env = dict(os.environ)
         env["PATH"] = str(Path(os.environ["SystemRoot"]) / "System32")
         env.pop("PYTHONPATH", None)
         env.pop("PYTHONHOME", None)
+        local_profile = Path(directory) / f"Classroom profile {localized}"
+        env["LOCALAPPDATA"] = str(local_profile)
         env["PIP_NO_INDEX"] = "1"
         env["npm_config_offline"] = "true"
         assert (exe.parent / "DIAGNOSE.cmd").is_file()
@@ -118,7 +122,7 @@ def main():
             failed = subprocess.run(
                 [str(exe), "--no-browser", "--port", str(occupied.getsockname()[1]),
                  "--log-file", str(failure_log)], cwd=directory, env=env,
-                capture_output=True, timeout=30,
+                capture_output=True, timeout=30, check=False,
             )
             assert failed.returncode != 0
             assert "CleanMind startup failed" in failure_log.read_text(encoding="utf-8")
@@ -132,9 +136,9 @@ def main():
             except OSError:
                 # Already unavailable: the launcher must still select a free port.
                 pass
-            auto_log = Path(directory) / "automatic-startup.log"
+            auto_log = local_profile / "CleanMind" / "Logs" / "startup.log"
             auto = subprocess.Popen(
-                [str(exe), "--no-browser", "--log-file", str(auto_log)],
+                [str(exe), "--no-browser"],
                 cwd=directory, env=env,
             )
             try:
@@ -159,7 +163,8 @@ def main():
                 else:
                     raise RuntimeError("Automatic fallback port health check timed out")
                 assert "Default port 8000 unavailable" in content
-                print("Default-port fallback and occupied-port diagnostics passed.")
+                assert not (exe.parent / "startup.log").exists()
+                print("Default-port fallback, occupied-port diagnostics and the localized default log passed.")
             finally:
                 auto.terminate()
                 auto.wait(timeout=20)
