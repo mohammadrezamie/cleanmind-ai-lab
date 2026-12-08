@@ -44,14 +44,15 @@
 
 /* In the dedicated console lane, favor projector-readable numbers and a
    full-width scan instead of the tiny side-by-side overlay layout. */
-.guided-deck .room-telemetry-dock .sensor-console{padding:10px 12px;}
+.guided-deck .room-telemetry-dock .sensor-console{padding:10px 12px;text-align:left;}
 .guided-deck .room-telemetry-dock .sensor-console-grid{grid-template-columns:1fr;gap:8px;}
 .guided-deck .room-telemetry-dock .sensor-console-grid svg{width:100%;height:174px;}
-.guided-deck .room-telemetry-dock .sensor-console dl{grid-template-columns:1fr 1fr;gap:8px 10px;}
-.guided-deck .room-telemetry-dock .sensor-console dt{font-size:14px;}
-.guided-deck .room-telemetry-dock .sensor-console dd{font-size:20px;line-height:1.15;}
-.guided-deck .room-telemetry-dock .sensor-console-heading strong{font-size:16px;}
-.guided-deck .room-telemetry-dock .sensor-console-heading span{font-size:13px;}
-.guided-deck .room-telemetry-dock .sensor-console-legend{font-size:12px;flex-wrap:wrap;gap:4px 10px;margin-top:8px;}
-.guided-deck .room-telemetry-dock .sensor-console-motion{font-size:13px;}
-.guided-deck .room-telemetry-dock .sensor-console small{font-size:12px;line-height:1.45;}
+.guided-deck .room-telemetry-dock .sensor-console dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;}
+.guided-deck .room-telemetry-dock .sensor-console dl>div{display:grid;grid-template-rows:1fr auto;}
+.guided-deck .room-telemetry-dock .sensor-console dt{font-size:20px;line-height:1.2;overflow-wrap:anywhere;}
+.guided-deck .room-telemetry-dock .sensor-console dd{font-size:28px;line-height:1.15;}
+.guided-deck .room-telemetry-dock .sensor-console-heading strong{font-size:22px;}
+.guided-deck .room-telemetry-dock .sensor-console-heading span{font-size:16px;white-space:nowrap;}
+.guided-deck .room-telemetry-dock .sensor-console-legend{font-size:15px;flex-wrap:wrap;gap:4px 10px;margin-top:8px;}
+.guided-deck .room-telemetry-dock .sensor-console-motion{font-size:16px;}
+.guided-deck .room-telemetry-dock .sensor-console small{font-size:15px;line-height:1.4;}

@@ -20,3 +20,7 @@ routes, targets and explored cells on the matching side when the presenter
 switches to the plan. Perspective orbit views remain freely rotatable; an
 orbit is not an orientation reference. This display convention does not
 change Python simulation coordinates, pose, collision sensing or planning.
+
+## Guided final-lab telemetry
+
+The full deck scales from a 1920 × 1080 layout; a logical 14 px sensor label appeared at roughly 7.5 rendered CSS pixels on a 1024 × 768 browser viewport. The dedicated console now uses larger labels and aligned values without widening the telemetry column or changing the room, sensor data, or camera controls. The focused browser gate measures fitted text and checks the full console and room canvas at 720p and XGA against a live Python step. A physical classroom projector and audience-distance rehearsal are still required.
