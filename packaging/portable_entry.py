@@ -12,6 +12,7 @@ import time
 import webbrowser
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
+from typing import TextIO
 
 LOG = logging.getLogger("cleanmind.launcher")
 
@@ -32,6 +33,21 @@ def configure_logging(override: Path | None) -> Path:
     return path
 
 
+def write_console(message: str, stream: TextIO | None) -> None:
+    """A redirected or legacy console must not decide whether the app runs."""
+    if stream is None:
+        return
+    try:
+        # Keep the full path in the UTF-8 diagnostic file. An older Windows
+        # code page can display escapes while preserving the usable local URL.
+        if stream.encoding:
+            message = message.encode(stream.encoding, "backslashreplace").decode(stream.encoding)
+        print(message, file=stream, flush=True)
+    except (OSError, ValueError):
+        # A detached or closed console should not block the server or dialog.
+        pass
+
+
 def notify(message: str, *, error: bool = True) -> None:
     """Show an actionable native Windows message even when the console closes."""
     if sys.platform == "win32":
@@ -42,7 +58,7 @@ def notify(message: str, *, error: bool = True) -> None:
             return
         except Exception:
             LOG.exception("Could not display Windows message")
-    print(message, file=sys.stderr, flush=True)
+    write_console(message, sys.stderr)
 
 
 def bind_listener(port: int | None) -> socket.socket:
@@ -100,7 +116,7 @@ def serve(args: argparse.Namespace, log_path: Path) -> None:
             http="h11", ws="websockets", log_config=None,
         ))
         LOG.info("Starting local presentation: %s", url)
-        print(f"CleanMind AI Lab: {url}\nStartup log: {log_path}\nKeep this window open. Ctrl+C to stop.", flush=True)
+        write_console(f"CleanMind AI Lab: {url}\nStartup log: {log_path}\nKeep this window open. Ctrl+C to stop.", sys.stdout)
 
         def open_when_ready() -> None:
             for _ in range(300):
@@ -146,7 +162,7 @@ def main() -> int:
         LOG.exception("CleanMind startup failed")
         location = str(log_path) if log_path else "Log initialization failed; use DIAGNOSE.cmd."
         message = f"CleanMind could not start.\n\n{exc}\n\nDiagnostic log:\n{location}\n\nExtract the complete ZIP and keep _internal beside CleanMind.exe."
-        print(message, file=sys.stderr, flush=True)
+        write_console(message, sys.stderr)
         if not args.no_browser:
             notify(message)
         return 1

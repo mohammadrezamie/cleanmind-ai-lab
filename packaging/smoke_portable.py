@@ -36,6 +36,8 @@ def main():
         env.pop("PYTHONHOME", None)
         local_profile = Path(directory) / f"Classroom profile {localized}"
         env["LOCALAPPDATA"] = str(local_profile)
+        # Do not let a UTF-8 runner mask an older redirected console.
+        env["PYTHONIOENCODING"] = "cp1252"
         env["PIP_NO_INDEX"] = "1"
         env["npm_config_offline"] = "true"
         assert (exe.parent / "DIAGNOSE.cmd").is_file()
@@ -56,7 +58,8 @@ def main():
             else:
                 raise RuntimeError("Portable health check timed out")
             assert log.is_file()
-            assert "http://127.0.0.1:8013" in log.read_text(encoding="utf-8")
+            log_text = log.read_text(encoding="utf-8")
+            assert "http://127.0.0.1:8013" in log_text and localized in log_text
             assert b"/assets/" in request("/")
             for name in ("baseline-reactive-avoidance", "occupancy-grid", "astar",
                          "systematic-coverage", "dwa", "battery-mission",
@@ -162,7 +165,7 @@ def main():
                     time.sleep(0.5)
                 else:
                     raise RuntimeError("Automatic fallback port health check timed out")
-                assert "Default port 8000 unavailable" in content
+                assert "Default port 8000 unavailable" in content and localized in content
                 assert not (exe.parent / "startup.log").exists()
                 print("Default-port fallback, occupied-port diagnostics and the localized default log passed.")
             finally:

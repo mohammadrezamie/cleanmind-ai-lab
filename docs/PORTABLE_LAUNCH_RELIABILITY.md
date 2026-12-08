@@ -11,3 +11,5 @@ Technology policy: only robot intelligence/algorithm code must be Python, as own
 ## Localized paths in Windows smoke
 
 The native portable smoke uses an extraction folder with spaces and Persian characters, and isolates the same characters in its simulated local profile. The explicit test still validates exact Python source, HTTP/WebSocket and port-failure diagnostics. The fallback test now omits the log override and requires the normal startup log under the simulated local profile, outside the unpacked application. This is diagnostic-mode automation, not an interactive launch or physical classroom sign-off.
+
+The localized smoke exposed a startup failure when a redirected Windows console used CP1252. Keep the loopback URL readable in that console, escape unsupported screen characters, and preserve the original Unicode path in the UTF-8 log. An unavailable console must not stop the local server. The Windows smoke deliberately selects CP1252 and checks the full path in the log so a UTF-8 runner cannot hide the failure.
