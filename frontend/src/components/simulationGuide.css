@@ -18,12 +18,20 @@
 .simulation-guide-measured span,.simulation-guide-measured small{font-size:16px;color:var(--cm-muted);}
 .simulation-guide-measured p{margin:0;font-size:19px;}
 .simulation-guide-note{margin:0;color:var(--cm-muted);font-size:17px;}
-.guided-deck .simulation-guide-stage{gap:20px;}
-.guided-deck .simulation-guide-key strong,.guided-deck .simulation-guide-controls strong{font-size:29px;}
-.guided-deck .simulation-guide-key span,.guided-deck .simulation-guide-controls span{font-size:23px;}
-.guided-deck .simulation-guide-key{padding:8px 0;}
-.guided-deck .simulation-guide-map{height:125px;width:205px;}
-.guided-deck .simulation-guide-measured strong{font-size:26px;}
-.guided-deck .simulation-guide-measured span,.guided-deck .simulation-guide-measured small{font-size:20px;}
-.guided-deck .simulation-guide-measured p{font-size:24px;}
-.guided-deck .simulation-guide-note{font-size:21px;}
+.guided-deck > .simulation-guide-stage{gap:14px;}
+.guided-deck > .simulation-guide-stage h1{flex:0 0 auto;font-size:58px;line-height:1.12;margin:0;}
+.guided-deck .simulation-guide-layout{flex:1 1 0;min-height:0;align-items:stretch;}
+.guided-deck .simulation-guide-legend{min-height:0;align-content:center;gap:6px;}
+.guided-deck .simulation-guide-key{padding:5px 0;}
+.guided-deck .simulation-guide-key div,.guided-deck .simulation-guide-controls{gap:2px;}
+.guided-deck .simulation-guide-key strong,.guided-deck .simulation-guide-controls strong{font-size:27px;line-height:1.25;}
+.guided-deck .simulation-guide-key span,.guided-deck .simulation-guide-controls span{font-size:22px;line-height:1.35;}
+.guided-deck .simulation-guide-controls{padding:4px 0;}
+.guided-deck .simulation-guide-visual{grid-template-rows:minmax(0,1fr) auto;gap:10px;}
+.guided-deck .simulation-guide-room{height:auto;min-height:0;}
+.guided-deck .simulation-guide-map-row{min-width:0;padding:10px;gap:14px;}
+.guided-deck .simulation-guide-map{height:116px;width:200px;}
+.guided-deck .simulation-guide-measured strong{font-size:25px;line-height:1.25;}
+.guided-deck .simulation-guide-measured span,.guided-deck .simulation-guide-measured small{font-size:20px;line-height:1.35;}
+.guided-deck .simulation-guide-measured p{font-size:23px;line-height:1.3;}
+.guided-deck .simulation-guide-note,.guided-deck .simulation-guide-stage>p[role=alert]{flex:0 0 auto;font-size:21px;line-height:1.3;margin:0;}
