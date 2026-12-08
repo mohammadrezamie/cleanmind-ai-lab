@@ -21,11 +21,18 @@ University course: Artificial Intelligence and Digital Transformation. A Persian
 
 | Method | Instructions |
 | --- | --- |
-| Windows portable candidate | Open the [Windows Portable Package run](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47566266028) for verified baseline `014c19e`, download its ZIP artifact if still available, extract the whole archive and launch `CleanMind.exe`. Keep `_internal` beside the EXE. GitHub sign-in may be required for artifacts. |
-| Prepared offline source tree | Run `scripts/prepare-classroom.ps1` once online, then `scripts/start-classroom.ps1` on the same laptop. Repeat preparation after code changes. |
+| Windows classroom rehearsal preview | [Download the verified Windows x64 preview](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47968262817/artifacts/16127750118) before going offline. GitHub sign-in is required. This temporary artifact expires on **December 22, 2026 at 02:09 UTC**. See the steps below; use the prepared-source option if it has expired. |
+| Prepared offline source tree | Get the [public source ZIP](https://github.com/mohammadrezamie/cleanmind-ai-lab/archive/refs/heads/main.zip) or clone the repository. With Python and Node installed, run `scripts/prepare-classroom.ps1` once online, then `scripts/start-classroom.ps1` on the same laptop. Repeat preparation after code changes. This builds the checked-out source, not the exact preview. |
 | Development | From repository root run `.\\scripts\\start-dev.ps1` in PowerShell; initial setup requires internet. See [backend](backend/README.md) and [frontend](frontend/README.md). |
 
-The portable package is unsigned and uses the installed default browser; no separate Python or Node installation is needed on the target machine. If port 8000 is occupied the launcher selects an available loopback port. If startup fails use `DIAGNOSE.cmd` and the log at `%LOCALAPPDATA%/CleanMind/Logs/startup.log`. See [portable instructions](packaging/PORTABLE_README.txt) and [launch reliability](docs/PORTABLE_LAUNCH_RELIABILITY.md).
+### Rehearse with the Windows preview
+
+1. Extract the downloaded artifact. It contains `CleanMind-Windows-x64.zip` and a SHA-256 checksum file.
+2. In that folder, run `Get-FileHash -LiteralPath .\CleanMind-Windows-x64.zip -Algorithm SHA256` in PowerShell. The hash must match `5321c3fe9ed0b211ee67c6f20d6b0345034b4e2b465ab3584d70fcdd47c6102c` (case does not matter). If it differs, do not run the package. A matching checksum checks file integrity, not the publisher's identity; this build is unsigned.
+3. Extract the entire inner ZIP. Open `CleanMind.exe` from the extracted `CleanMind` folder, keep `_internal` beside it, and leave the console open. An installed browser is required, but Python and Node are not.
+4. If the browser does not open, run `DIAGNOSE.cmd` in the same folder and open the local address it prints. If the host cannot start, review `%LOCALAPPDATA%/CleanMind/Logs/startup.log`. Do not disable Windows security. See the [portable instructions](packaging/PORTABLE_README.txt).
+
+This is an unsigned rehearsal build from [exact preview source `eadcfe1`](https://github.com/mohammadrezamie/cleanmind-ai-lab/tree/eadcfe159a9ffa43dae619b8290972c18e846d5d), not a build of current `main` or a stable release. The [exact Windows workflow](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47968262817) verified native startup; offline browser checks against the extracted package are separate from physical acceptance. Rehearse without internet on the actual classroom laptop and projector before relying on it.
 
 ## Explore
 
