@@ -7,14 +7,16 @@ import PersianText from "./PersianText";
 import SimulationFocusControl from "./SimulationFocusControl";
 
 type RoomChoice = "static" | "moving" | "iranian-home" | "apartment";
+const startupTimeout = 8_000;
 
 const missionPhases:Record<string,string>={idle:"آماده",cleaning:"نظافت",returning:"بازگشت به شارژر",charging:"شارژ",complete:"پایان ناحیه شناخته‌شده",blocked:"توقف ایمن"};
 const missionReasons:Record<string,string>={known_region_exhausted:"فضای آزاد شناخته‌شده باقی نمانده",map_unavailable:"نقشه امن کافی نیست",collision_guard:"محافظ برخورد فعال شد",battery_empty:"باتری خالی است",dock_unreachable:"مسیر امن شارژر پیدا نشد",insufficient_reserve:"انرژی کافی برای بازگشت نیست",map_changed:"نقشه تغییر کرد",no_path:"مسیر امن پیدا نشد"};
 
-function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
+function LiveRun({lesson,room,restart}:{lesson:Lesson;room:RoomChoice;restart:()=>void}){
   const [snapshot,setSnapshot]=useState<SimulationSnapshot|null>(null);
   const [session,setSession]=useState<string|null>(null);
   const [connected,setConnected]=useState(false);
+  const [startupFailed,setStartupFailed]=useState(false);
   const [busy,setBusy]=useState(false);
   const [playback,setPlayback]=useState<PlaybackRate>(1);
   const [error,setError]=useState("");
@@ -23,30 +25,55 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
   const accept=(next:SimulationSnapshot)=>setSnapshot(previous=>!previous||next.sequence>previous.sequence?next:previous);
   useEffect(()=>{
     let disposed=false;
+    let startupAbandoned=false;
     let id:string|null=null;
     let socket:WebSocket|null=null;
+    let preparedSession=false;
+    const releaseOwnedSession=()=>{
+      const released=id;
+      id=null;
+      if(released)void disposeSession(released).catch(()=>undefined);
+    };
     alive.current=true;
+    function failStartup(){
+      if(disposed||startupAbandoned)return;
+      startupAbandoned=true;
+      releaseOwnedSession();
+      setStartupFailed(true);
+    }
+    const startupTimer=window.setTimeout(failStartup,startupTimeout);
     async function prepare(){
       try{
         // The dedicated battery lesson still starts low; the final integrated demo starts with a full charge.
         const initialBattery=lesson.id==="integrated-mission"?100:lesson.initialBattery??100;
         const created=await createSession(7,initialBattery,room==="moving",room==="iranian-home"||room==="apartment"?room:"baseline");
         id=created.session_id;
-        if(disposed){void disposeSession(id).catch(()=>undefined);return;}
+        // Observe the response even after the UI deadline so a late-created
+        // session can be released without affecting a new attempt.
+        if(disposed||startupAbandoned){releaseOwnedSession();return;}
         const prepared=lesson.id==="astar"
           ? await sendCommand(id,"navigate_auto")
           : await sendCommand(id,lesson.prepare,{target:[10,5]});
-        if(disposed)return;
-        accept(prepared);setSession(id);
+        if(disposed||startupAbandoned)return;
+        preparedSession=true;accept(prepared);setSession(id);
         socket=connectSessionStream(id,next=>{if(!disposed)accept(next);},()=>{if(!disposed)setConnected(false);});
         socket.onopen=()=>{if(!disposed)setConnected(true);};
         socket.onclose=()=>{if(!disposed)setConnected(false);};
-      }catch(reason){if(id)void disposeSession(id).catch(()=>undefined);if(!disposed)setError(reason instanceof Error?reason.message:"Python session failed");}
+      }catch(reason){
+        if(!preparedSession)failStartup();
+        else{
+          releaseOwnedSession();
+          if(!disposed)setError(reason instanceof Error?reason.message:"Python session failed");
+        }
+      }finally{
+        window.clearTimeout(startupTimer);
+      }
     }
     void prepare();
     return ()=>{
       disposed=true;alive.current=false;socket?.close();
-      if(id)void disposeSession(id).catch(()=>undefined);
+      window.clearTimeout(startupTimer);
+      releaseOwnedSession();
     };
   },[lesson,room]);
   async function control(command:SimulationCommand){
@@ -77,7 +104,7 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
   return <>
     <div className="final-lab-layout">
       <section className="final-lab-inspector">
-        <p className="final-lab-status" role="status">{connected?"PYTHON CONNECTED":"CONNECTING…"}</p>
+        <p className="final-lab-status" role="status">{startupFailed?<span lang="fa" dir="rtl">آزمایش هنوز آغاز نشده است</span>:connected?"PYTHON CONNECTED":"CONNECTING…"}</p>
         <h2 lang="en" dir="ltr">{lesson.title}</h2>
         <p>{lesson.id==="astar" ? <span lang="fa" aria-label="Automatic demo goal"><PersianText text="مقصد آموزشی خودکار از نقشه سنسوری انتخاب می‌شود."/> {snapshot?.navigation.goal&&<bdi dir="ltr">({snapshot.navigation.goal.join(", ")})</bdi>}</span> : <PersianText text={lesson.takeaway}/>}</p>
         <div className="final-lab-transport">
@@ -101,6 +128,10 @@ function LiveRun({lesson,room}:{lesson:Lesson;room:RoomChoice}){
         {snapshot&&<p className="final-lab-detail" dir={isMission?"rtl":"ltr"} aria-label="Algorithm live state">{lesson.id==="occupancy-grid"?`Scans: ${map?.scan_count} · Unknown: ${map?.counts.unknown} · Free: ${map?.counts.free}`:lesson.id==="dwa"?`Candidates: ${decision?.candidates.length??0} · ${snapshot.local_planner.status}`:isMission?`${missionPhases[phase??""]??phase??"—"} · دفعات شارژ: ${snapshot.battery_mission.charge_cycles}${reason?" · "+(missionReasons[reason]??reason):""}`:lesson.id==="astar"?`Route: ${snapshot.navigation.status} · Expanded: ${snapshot.navigation.explored.length}`:`Guards: ${metrics?.blocked_motion_events} · v: ${snapshot.robot.linear_velocity_mps.toFixed(2)} m/s`}</p>}
         {snapshot?.room_layout==="iranian-home"&&<p className="final-lab-room-description">نشیمن و ناهارخوری L‌شکل · فرش قابل عبور</p>}
         {snapshot?.room_layout==="apartment"&&<p className="final-lab-room-description">دو اتاق خواب · حمام و سرویس جدا</p>}
+        {startupFailed&&<div className="final-lab-startup-error" lang="fa" dir="rtl">
+          <p role="alert">برنامهٔ محلی نتوانست آزمایش را آماده کند. محیط و الگوریتم انتخاب‌شده حفظ شده‌اند.</p>
+          <button type="button" className="deck-button" onClick={restart}>دوباره آزمایش را آغاز کن</button>
+        </div>}
         {error&&<p role="alert">{error}</p>}
       </section>
       <section className="final-lab-visual" aria-label="Live robot simulation">
@@ -119,13 +150,14 @@ export default function FinalLiveLab(){
   const [selected,setSelected]=useState("integrated-mission");
   const [room,setRoom]=useState<RoomChoice>("apartment");
   const [reset,setReset]=useState(0);
+  const restart=()=>setReset(value=>value+1);
   const lesson=lessons.find(item=>item.id===selected)!;
   return <main className="deck-stage final-lab-stage" aria-label="Final live simulation">
     <div className="final-lab-heading"><div><p className="deck-kicker">LIVE SIMULATION / PYTHON</p><h1 lang="fa">آزمایشگاه زنده جاروبرقی هوشمند</h1></div><div className="final-lab-selectors">
       <label>الگوریتم<select aria-label="Live algorithm" value={selected} onChange={event=>setSelected(event.target.value)}>{lessons.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
       <label>محیط<select aria-label="Live room" value={room} onChange={event=>setRoom(event.target.value as RoomChoice)}><option value="static">اتاق ثابت</option><option value="moving">مانع متحرک</option><option value="iranian-home">نشیمن ایرانی L‌شکل</option><option value="apartment">آپارتمان کامل</option></select></label>
-      <button className="deck-button" aria-label="Reset live experiment" onClick={()=>setReset(value=>value+1)}>بازنشانی</button>
+      <button className="deck-button" aria-label="Reset live experiment" onClick={restart}>بازنشانی</button>
     </div></div>
-    <LiveRun key={selected+":"+room+":"+reset} lesson={lesson} room={room}/>
+    <LiveRun key={selected+":"+room+":"+reset} lesson={lesson} room={room} restart={restart}/>
   </main>;
 }
