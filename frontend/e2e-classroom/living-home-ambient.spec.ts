@@ -1,5 +1,6 @@
 import {expect,test} from "@playwright/test";
 import type {SimulationSnapshot} from "../src/types";
+import {householdState} from "../src/components/scene/LivingHome";
 
 test("opt-in decorative household is paused by simulation time and never changes Python state",async({page,baseURL},info)=>{
   test.setTimeout(90000);
@@ -55,6 +56,10 @@ test("opt-in decorative household is paused by simulation time and never changes
   }
   await expect(canvas).not.toHaveAttribute("data-ambient-pet-position",start);
   expect(snapshot!.world.obstacles.every(o=>!o.id.startsWith("resident-")&&!o.id.startsWith("ambient-"))).toBe(true);
+  const expected=householdState(snapshot!,false).pet;
+  expect(expected).not.toBeNull();
+  const marker=[expected!.x.toFixed(5),expected!.z.toFixed(5)].join(",");
+  await expect(canvas).toHaveAttribute("data-ambient-pet-position",marker);
   const position=(await canvas.getAttribute("data-ambient-pet-position"))!.split(",").map(Number);
   for(const o of snapshot!.world.obstacles){
     const dx=Math.max(o.x-position[0],0,position[0]-o.x-o.width),dy=Math.max(o.y-position[1],0,position[1]-o.y-o.height);

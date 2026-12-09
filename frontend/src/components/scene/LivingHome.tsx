@@ -72,7 +72,7 @@ function ResidentModel({person,time}:{person:Resident;time:number}){
     {[-1,1].map(side=><group key={side}>
       <RoundedBox args={[.145,.145,.32]} radius={.04} smoothness={2} position={[side*.096,.067,.145]}><meshStandardMaterial color="#354553" roughness={.9}/></RoundedBox>
       <RoundedBox args={[.128,.30,.135]} radius={.04} smoothness={2} position={[side*.096,-.095,.27]}><meshStandardMaterial color="#354553" roughness={.9}/></RoundedBox>
-      <RoundedBox args={[.14,.085,.23]} radius={.028} smoothness={2} position={[side*.096,-.seat+.052,.32]}><meshStandardMaterial color="#27313a" roughness={.85}/></RoundedBox>
+      <RoundedBox args={[.14,.085,.23]} radius={.028} smoothness={2} position={[side*.096,-p.seat+.052,.32]}><meshStandardMaterial color="#27313a" roughness={.85}/></RoundedBox>
       <group position={[side*.195,.42,.015]} rotation={[.22+side*gesture,0,side*.18]}>
         <mesh position={[0,-.115,0]}><capsuleGeometry args={[.058,.16,4,10]}/><meshStandardMaterial color={p.shirt} roughness={.88}/></mesh>
         <group position={[0,-.23,0]} rotation={[-1.10,0,0]}>
