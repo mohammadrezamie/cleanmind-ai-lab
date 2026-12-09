@@ -6,6 +6,10 @@
 - 21 core chapters, two appendix views, approximately 31 planned minutes (not rehearsed). Final live lab follows conclusion and precedes references. Persian narrative RTL, source and math LTR.
 - Default final lab: complete apartment, integrated controller, 100% initial battery. Sensor console and virtual POV are distinct from perception inputs.
 
+## Classroom startup: validate the extracted entry files
+
+Before exposing the classroom API, the offline server checks that the built HTML points to a local module and that referenced scripts, stylesheets and module preloads are nonempty files in the package. A partially extracted or unbuilt presentation now fails before advertising the demo URL. Re-extract the full ZIP or rerun source preparation; the check does not attest asset authenticity or replace browser and physical rehearsal.
+
 ## Completed organization and quality work
 
 - #56–#58 reorganized repository documentation. #59 separated scene furniture, rug and architecture. #60 separated simulation configuration. #61–#62 revised conclusion and mathematical/code evidence. #63–#68 improved robot anatomy, lighting, interior details and room framing.
