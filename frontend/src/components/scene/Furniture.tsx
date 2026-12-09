@@ -29,7 +29,7 @@ function DiningChair({id,width,depth}:{id:string;width:number;depth:number}){
 
 // The full rectangular Python collision footprint remains visible at floor level.
 // Furniture detail is decorative, confined to that exact footprint.
-export function Furniture({obstacle:o}:{obstacle:Obstacle}) {
+export function Furniture({obstacle:o,tvActive=false}:{obstacle:Obstacle;tvActive?:boolean}) {
   const w=o.width,d=o.height;
   const cart=o.id==="moving-cart", sofa=o.id.toLowerCase().includes("sofa"),
     table=o.id.toLowerCase().includes("table"), chair=o.id.toLowerCase().includes("chair");
@@ -56,7 +56,7 @@ export function Furniture({obstacle:o}:{obstacle:Obstacle}) {
       {[-1,0,1].map(i=><mesh key={i} position={[i*w*.31,.26,-d*.505]}><boxGeometry args={[w*.29,.31,.012]}/><meshStandardMaterial color={i===0?"#3a302a":"#a27b50"}/></mesh>)}
       <mesh position={[0,.49,0]}><boxGeometry args={[w*.28,.04,d*.62]}/><meshStandardMaterial color="#252a31" metalness={.45}/></mesh>
       <mesh position={[0,.87,0]} castShadow onAfterRender={renderer=>{renderer.domElement.dataset.homeTvRendered="true";}}><boxGeometry args={[w*.88,.72,.07]}/><meshStandardMaterial color="#20252f" roughness={.23} metalness={.35}/></mesh>
-      <mesh position={[0,.87,-.039]}><boxGeometry args={[w*.84,.66,.008]}/><meshStandardMaterial color="#34445a" roughness={.25} metalness={.2}/></mesh>
+      <mesh position={[0,.87,-.039]} onAfterRender={r=>{r.domElement.dataset.homeTvState=tvActive?"ambient-on":"standby";}}><boxGeometry args={[w*.84,.66,.008]}/><meshStandardMaterial color={tvActive?"#627f93":"#34445a"} emissive={tvActive?"#426b83":"#000000"} emissiveIntensity={tvActive?.65:0} roughness={.25} metalness={.2}/></mesh>
     </group>:o.id.startsWith("dining-chair-")?<DiningChair id={o.id} width={w} depth={d}/>:sofa||chair?<group>
       <RoundedBox args={[w,.27,d]} radius={Math.min(.065,w/8,d/8)} smoothness={3} position={[0,.155,0]} castShadow receiveShadow><meshStandardMaterial color="#9d8c79" roughness={.94}/></RoundedBox>
       <RoundedBox args={[w,.43,d*.23]} radius={.04} smoothness={3} position={[0,.40,-d*.385]} castShadow><meshStandardMaterial color="#6c645d" roughness={.91}/></RoundedBox>
