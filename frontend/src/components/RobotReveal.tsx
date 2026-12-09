@@ -1,9 +1,9 @@
-import { Component, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PerspectiveCamera, Vector2 } from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, RoundedBox } from "@react-three/drei";
 import { robotFinish as finish } from "./robotDesign";
-import { CleaningPath, DriveDetails, DustSystem, EngineeringCallouts, focusLabels, Harness, IntakePlate, MainRoller } from "./RobotEngineering";
+import { CleaningPath, DemoSpin, DriveDetails, DustSystem, EngineeringCallouts, focusLabels, Harness, IntakePlate, MainRoller } from "./RobotEngineering";
 
 export const parts = [
   { id: "lidar", name: "LiDAR", fa: "سنجش فاصله و هندسه محیط", color: "#78d8c8" },
@@ -16,13 +16,27 @@ export const parts = [
 
 export type PartId = typeof parts[number]["id"];
 type EngineeringFocus = "bin" | "drive" | null;
-type RevealProps = { progress: number; selected: PartId | null; focus?:EngineeringFocus };
+type RevealProps = { progress: number; selected: PartId | null; focus?:EngineeringFocus; demoPlaying?:boolean };
 
 function Layer({ y, offset, progress, children, visible=true }: { y: number; offset: number; progress: number; children: ReactNode; visible?:boolean }) {
   return <group visible={visible} position={[0, y + offset * progress, 0]}>{children}</group>;
 }
 
-function Vacuum({ progress, selected, focus=null }: RevealProps) {
+function Vacuum({ progress, selected, focus=null, demoPlaying=false }: RevealProps) {
+  const demoTime=useRef(0);
+  const invalidate=useThree(state=>state.invalidate);
+  // Start only on explicit presenter action. Pause preserves the current
+  // pose; switching/closing the close-up returns all rotors to rest.
+  useLayoutEffect(()=>{demoTime.current=0;invalidate();},[focus,invalidate]);
+  useLayoutEffect(()=>{invalidate();},[demoPlaying,invalidate]);
+  useFrame(({gl},delta)=>{
+    if(focus&&demoPlaying){
+      demoTime.current+=Math.min(.05,Math.max(0,delta));
+      invalidate();
+    }
+    gl.domElement.dataset.robotDemoTime=demoTime.current.toFixed(5);
+    gl.domElement.dataset.robotDemoState=focus&&demoPlaying?"playing":"paused";
+  },-1);
   const accent = (id: PartId, normal: string) => selected === id ? finish.highlight : normal;
   const shellProfile = useMemo(() => [[0,-.17],[1.37,-.17],[1.44,-.15],[1.48,-.10],[1.48,.08],[1.46,.13],[1.41,.17],[0,.17]].map(([x,y])=>new Vector2(x,y)), []);
   // A hollow chassis wall joins the lower plate (top y=.035) to the
@@ -127,7 +141,7 @@ function Vacuum({ progress, selected, focus=null }: RevealProps) {
           {[0, 1, 2, 3].map(i => <mesh key={i} position={[-0.29 + i * 0.19, 0.12, 0]}><boxGeometry args={[0.035, 0.02, 0.84]} /><meshStandardMaterial color="#e2bf88" /></mesh>)}
         </group>
         <group position={[-0.15, -.22*progress, 0.72+.65*progress]}>
-          <DustSystem highlight={selected==="bin"}/>
+          <DustSystem highlight={selected==="bin"} clock={focus==="bin"?demoTime:undefined}/>
         </group>
       </Layer>
       <Layer y={-0.08} offset={-0.91} progress={progress} visible={focus!=="bin"}>
@@ -149,23 +163,26 @@ function Vacuum({ progress, selected, focus=null }: RevealProps) {
           </group>)}
           <mesh position={[0, side * 0.13, 0]}><cylinderGeometry args={[0.19, 0.19, 0.02, 32]} /><meshStandardMaterial color="#87989d" metalness={0.6} roughness={0.35} /></mesh>
         </group>)}
-        <MainRoller highlight={selected==="drive"}/>
+        <MainRoller highlight={selected==="drive"} clock={focus==="drive"?demoTime:undefined}/>
         <DriveDetails highlight={selected==="drive"}/>
       </Layer>
       <Layer y={-0.35} offset={-1.50} progress={progress} visible={focus!=="bin"}>
         <group position={[-0.91, 0, 0.78]}>
           <mesh onAfterRender={r=>{r.domElement.dataset.robotSideBrushRendered="true";}}><cylinderGeometry args={[0.12, 0.12, 0.065, 24]} /><meshStandardMaterial color="#82969c" /></mesh>
-          {[0, 1, 2].map(i => <group key={i} rotation={[0, i * Math.PI * 2 / 3, 0]}><mesh position={[0.23, 0, 0]}><boxGeometry args={[0.45, 0.035, 0.07]} /><meshStandardMaterial color="#afbdbe" /></mesh></group>)}
+          <DemoSpin clock={focus==="drive"?demoTime:undefined} axis="y" rate={3.2} marker="robotDemoSideBrushAngle">
+            {[0, 1, 2].map(i => <group key={i} rotation={[0, i * Math.PI * 2 / 3, 0]}><mesh position={[0.23, 0, 0]}><boxGeometry args={[0.45, 0.035, 0.07]} /><meshStandardMaterial color="#afbdbe" /></mesh></group>)}
+          </DemoSpin>
         </group>
       </Layer>
       {progress>.85&&(selected==="board"||selected==="battery")&&<Harness progress={progress}/>}
-      {progress>.85&&(selected==="bin"||selected==="drive")&&<CleaningPath progress={progress} focus={focus}/>}
+      {progress>.85&&(selected==="bin"||selected==="drive")&&<CleaningPath progress={progress} focus={focus} clock={focus?demoTime:undefined}/>}
       {focus&&<EngineeringCallouts part={focus} progress={progress}/>}
     </group>
   );
 }
 
-function FlatFallback({ progress, focus }: RevealProps) {
+function FlatFallback({ progress, focus, onVisible }: RevealProps & {onVisible:()=>void}) {
+  useEffect(()=>{onVisible();},[onVisible]);
   return <div className="reveal-fallback" role="img" aria-label="Simplified vacuum component diagram">
     {focus?focusLabels[focus].map((label,i)=><div key={label} lang="fa" dir="rtl">{i+1} · {label}</div>):parts.map((part, i) => <div key={part.id} style={{ borderColor: part.color, transform: "translateY(" + ((i - 2.5) * progress * 5) + "px)" }}>{part.name}</div>)}
     <small>2D fallback · WebGL unavailable</small>
@@ -213,14 +230,19 @@ function RevealLens({guided,progress,selected,focus}:{guided?:boolean;progress:n
 
 export default function RobotReveal(props: RevealProps & { guided?: boolean }) {
   const [requested,setRequested]=useState<EngineeringFocus>(null);
+  const [demoPlaying,setDemoPlaying]=useState(false);
+  const [webglReady,setWebglReady]=useState(false);
   const canFocus=(props.selected==="bin"||props.selected==="drive")&&props.progress>.85;
   const focus=canFocus&&requested===props.selected?requested:null;
   useLayoutEffect(()=>{setRequested(null);},[props.selected]);
   useLayoutEffect(()=>{if(!canFocus)setRequested(null);},[canFocus]);
-  const fallback = <FlatFallback {...props} focus={focus}/>;
+  useLayoutEffect(()=>{setDemoPlaying(false);},[focus]);
+  useLayoutEffect(()=>{if(!webglReady)setDemoPlaying(false);},[webglReady]);
+  const onFallback=useMemo(()=>()=>setWebglReady(false),[]);
+  const fallback = <FlatFallback {...props} focus={focus} onVisible={onFallback}/>;
   const target:[number,number,number]=focus==="bin"?[-.30,-.10,1.34]:focus==="drive"?[0,-1.25,.25]:[0,props.guided&&props.selected==="drive"?-.75:.45,0];
   return <div className="engineering-inspection"><SceneBoundary fallback={fallback}>
-    <Canvas fallback={fallback} resize={{offsetSize:true}} camera={{ position: [6.8, 4.0, 8.5], fov: props.guided ? 20 : 31, near: 0.1, far: 60 }}
+    <Canvas fallback={fallback} onCreated={()=>setWebglReady(true)} resize={{offsetSize:true}} camera={{ position: [6.8, 4.0, 8.5], fov: props.guided ? 20 : 31, near: 0.1, far: 60 }}
       dpr={[1, 1.5]} frameloop="demand" gl={{ antialias: true, powerPreference: "high-performance" }}>
       <hemisphereLight args={["#d7e8ef","#28393d",1.3]} />
       <directionalLight position={[4, 7, 3]} color="#fff4e0" intensity={2.3} />
@@ -228,11 +250,12 @@ export default function RobotReveal(props: RevealProps & { guided?: boolean }) {
       <directionalLight position={[0, 4, -6]} color="#edf8ff" intensity={1.2} />
       <mesh position={[0,-2.16,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[1.75,1.765,96]}/><meshBasicMaterial color="#91a9d8" transparent opacity={.38}/></mesh>
       <RevealLens guided={props.guided} progress={props.progress} selected={props.selected} focus={focus}/>
-      <Vacuum {...props} focus={focus}/>
+      <Vacuum {...props} focus={focus} demoPlaying={webglReady&&demoPlaying}/>
       <OrbitControls target={target} enablePan={false} minDistance={focus?3.5:6.0} maxDistance={15} />
     </Canvas>
   </SceneBoundary>
   {canFocus&&<button type="button" className="engineering-focus-toggle" lang="fa" dir="rtl" aria-label="Toggle engineering detail view" aria-pressed={!!focus} onClick={()=>setRequested(focus?null:props.selected as EngineeringFocus)}>{focus?"بازگشت به نمای انفجاری":"نمای نزدیک قطعات"}</button>}
+  {focus&&webglReady&&<button type="button" className="engineering-demo-toggle" lang="fa" dir="rtl" aria-label="Toggle conceptual cleaning animation" aria-pressed={demoPlaying} onClick={()=>setDemoPlaying(v=>!v)}>{demoPlaying?"توقف انیمیشن":"پخش انیمیشن آموزشی"}</button>}
   {focus&&<div className="engineering-focus-legend" lang="fa" dir="rtl" aria-label="Engineering component labels">{focusLabels[focus].map((label,i)=><span key={label}><b>{i+1}</b>{label}</span>)}</div>}
   </div>;
 }
