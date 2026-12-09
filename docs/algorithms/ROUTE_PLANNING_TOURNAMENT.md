@@ -9,3 +9,7 @@ The eventual projected arena should use two large matched grids, replay actual o
 Tests: existing independent Dijkstra oracle across 200 seeded grids extended to zero-heuristic search, deterministic arena validation (three scenarios), API isolation/validation, exact source and relocated portable smoke. Exact-head CI pending. No UI, screenshots or new competition release yet; integrate with the owner-approved deck after PR #31 merges. Preserve PR #31 and other branches. Track issue #30.
 
 The classroom view validates the shape and internal consistency of both Python results before showing a comparison. An incomplete result, mismatched cost or invalid grid leaves the current slide available for a read-only retry; it is not shown as a no-path result. The frontend does not recalculate either route.
+
+## Explicit classroom backup
+
+When the local Python comparison is unavailable, the presenter can deliberately select the recorded result for the current arena. It is visibly labeled as recorded, not live; nothing is shown automatically in place of a failed comparison. A new scenario or a live retry clears that selection. The fixture in `frontend/src/routeComparisonRecording.json` contains the exact deterministic Python response (paths, expansion order, costs, and arena geometry) for each of the three scenarios at its recorded source revision. The Python regression compares every field against a fresh run of the current algorithm. These remain search-cell measurements, not timings or physical robot results.

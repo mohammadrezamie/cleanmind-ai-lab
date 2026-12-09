@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./routeTournament.css";
+import routeRecording from "../routeComparisonRecording.json";
 
 import {isRouteComparison,type Comparison,type Scenario,type SearchResult} from "../routeComparison";
 
@@ -33,12 +34,23 @@ export default function RouteTournament({guidedStep,immersive=false}:{guidedStep
   const [failure,setFailure]=useState<{scenario:Scenario;attempt:number;reason:"timeout"|"unavailable"}|null>(null);
   const [index,setIndex]=useState(0);
   const [playing,setPlaying]=useState(false);
-  const current=data?.scenario===scenario?data:null;
+  const [recording,setRecording]=useState<{attempt:number;data:Comparison}|null>(null);
+  const statusRef=useRef<HTMLSpanElement>(null);
+  const live=data?.scenario===scenario?data:null;
   const unavailable=failure?.scenario===scenario&&failure.attempt===attempt;
+  const recorded=unavailable&&recording?.attempt===attempt&&recording.data.scenario===scenario?recording.data:null;
+  const current=live??recorded;
   const max=current?Math.max(...current.results.map(r=>r.expanded_count)):0;
+  function showRecording(){
+    const snapshot:unknown=routeRecording.comparisons[scenario];
+    if(unavailable&&isRouteComparison(snapshot,scenario))setRecording({attempt,data:snapshot});
+  }
+  useEffect(()=>{
+    if(recorded)statusRef.current?.focus();
+  },[recorded]);
   useEffect(()=>{
     const abort=new AbortController();
-    setData(null);setFailure(null);setPlaying(false);setIndex(0);
+    setData(null);setFailure(null);setRecording(null);setPlaying(false);setIndex(0);
     const deadline=window.setTimeout(()=>{
       abort.abort();
       setFailure({scenario,attempt,reason:"timeout"});
@@ -57,10 +69,12 @@ export default function RouteTournament({guidedStep,immersive=false}:{guidedStep
     return ()=>{window.clearTimeout(deadline);abort.abort();};
   },[scenario,attempt]);
   useEffect(()=>{
-    if(!current||guidedStep===undefined)return;
+    if(!current)return;
+    if(recorded){setIndex(max);setPlaying(false);return;}
+    if(guidedStep===undefined)return;
     setIndex(guidedStep>=2?max:0);
     setPlaying(guidedStep===1);
-  },[guidedStep,current,max]);
+  },[guidedStep,current,max,recorded]);
   useEffect(()=>{
     if(!playing||!current)return;
     if(index>=max){setPlaying(false);return;}
@@ -69,11 +83,19 @@ export default function RouteTournament({guidedStep,immersive=false}:{guidedStep
   },[playing,current,max,index]);
   const final=!!current&&index>=max;
   return <main className="deck-stage route-stage" aria-label="Route planning tournament">
-    <div className="route-heading"><div><p className="deck-kicker">MATCHED SEARCH / PYTHON</p><h1 lang="fa">رقابت مسیریابی</h1><p>شبکه یکسان، موانع یکسان، دو روش جست‌وجو</p></div><span className={"route-engine"+(unavailable?" route-engine-unavailable":"")} role="status">{current?"PYTHON RESULTS READY":unavailable?"نتایج پایتون در دسترس نیست":"COMPUTING…"}</span></div>
+    <div className="route-heading"><div><p className="deck-kicker">MATCHED SEARCH / PYTHON</p><h1 lang="fa">رقابت مسیریابی</h1><p>شبکه یکسان، موانع یکسان، دو روش جست‌وجو</p></div><div className="route-engine-actions">
+      <span ref={statusRef} tabIndex={recorded?-1:undefined}
+        className={"route-engine"+(unavailable?" route-engine-unavailable":"")} role="status">
+        {live?"PYTHON RESULTS READY":recorded?"نتیجهٔ ثبت‌شدهٔ پایتون · اجرای زنده نیست":unavailable?"نتایج پایتون در دسترس نیست":"COMPUTING…"}
+      </span>
+      {recorded&&<button type="button" aria-label="Retry route comparison" className="deck-button"
+        onClick={()=>setAttempt(value=>value+1)}>محاسبهٔ زنده</button>}
+    </div></div>
     {(guidedStep===undefined||immersive)&&<div className="route-controls">{guidedStep===undefined&&<select aria-label="Route scenario" value={scenario} onChange={e=>setManualScenario(e.target.value as Scenario)}><option value="furnished">موانع</option><option value="open">محیط باز</option><option value="blocked">مسیر مسدود</option></select>}<button aria-label="Toggle route replay" className="deck-primary" disabled={!current} onClick={()=>{if(index>=max)setIndex(0);setPlaying(!playing);}}>{playing?"توقف":"بازپخش"}</button><button aria-label="Show route results" className="deck-button" disabled={!current} onClick={()=>{setPlaying(false);setIndex(max);}}>نتایج</button></div>}
-    {unavailable&&<div className="route-recovery">
+    {unavailable&&!recorded&&<div className="route-recovery">
       <p role="alert">{failure?.reason==="timeout"?"زمان دریافت نتیجهٔ پایتون تمام شد. هنوز نتیجه‌ای برای مقایسه نداریم.":"محاسبهٔ این سناریو انجام نشد. هنوز نتیجه‌ای برای مقایسه نداریم."}</p>
       <button type="button" aria-label="Retry route comparison" className="deck-primary" onClick={()=>setAttempt(value=>value+1)}>محاسبهٔ دوبارهٔ همین سناریو</button>
+      <button type="button" aria-label="Show recorded comparison" className="deck-button" onClick={showRecording}>نمایش نتیجهٔ ثبت‌شده</button>
     </div>}
     {current&&<><div className="route-arenas">{current.results.map(result=><SearchGrid key={result.algorithm} data={current} result={result} index={index}/>)}</div>
     <div className="route-legend"><span>■ مانع</span><span>■ سلول بررسی‌شده</span><span>● شروع / مقصد</span><span>━ مسیر نهایی</span><bdi dir="ltr" aria-label="Shared expansion index">{index} / {max}</bdi></div>
