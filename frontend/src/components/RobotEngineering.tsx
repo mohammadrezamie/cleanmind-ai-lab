@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { CatmullRomCurve3, Path, Shape, Vector3 } from "three";
-import { Line, RoundedBox } from "@react-three/drei";
+import { Html, Line, RoundedBox } from "@react-three/drei";
 import { robotFinish as f } from "./robotDesign";
 
 /** Conceptual hardware only. Coordinates are normalized model units, not CAD
@@ -128,15 +128,46 @@ export function Harness({progress:p}:{progress:number}){
 }
 
 /** Dashed explanatory routes, not fluid dynamics or measured dust. */
-export function CleaningPath({progress:p}:{progress:number}){
+export function CleaningPath({progress:p,focus}:{progress:number;focus?:"bin"|"drive"|null}){
   const drive=-.08-.91*p, bin=.13-.40*p,z=.72+.65*p;
   return <group>
-    <Line points={[[-.91,-.35-1.50*p,.78],[-.63,drive-.31,.57],[0,drive-.20,.39],[-.25,bin-.13,z-.15],[-.25,bin+.07,z]]}
-      color="#e4b46c" lineWidth={2.5} dashed dashSize={.10} gapSize={.06}/>
-    <Line points={[[-.25,bin+.07,z],[.33,bin+.07,z],[.69,bin+.07,z],[.69,bin+.22,z+.10]]}
-      color="#80d6e5" lineWidth={2.5} dashed dashSize={.10} gapSize={.06}/>
-    <mesh position={[-.25,bin+.07,z]} onAfterRender={r=>{r.domElement.dataset.robotCleaningPathRendered="true";}}>
+    {focus!=="bin"&&<Line points={focus==="drive"?[[-.91,-.35-1.50*p,.78],[-.63,drive-.31,.57],[0,drive-.20,.39]]:[[-.91,-.35-1.50*p,.78],[-.63,drive-.31,.57],[0,drive-.20,.39],[-.25,bin-.13,z-.15],[-.25,bin+.07,z]]}
+      color="#e4b46c" lineWidth={2.5} dashed dashSize={.10} gapSize={.06}/>}
+    {focus==="bin"&&<Line points={[[-.25,bin-.13,z-.15],[-.25,bin+.07,z]]} color="#e4b46c" lineWidth={2.5} dashed dashSize={.10} gapSize={.06}/>}
+    {focus!=="drive"&&<Line points={[[-.25,bin+.07,z],[.33,bin+.07,z],[.69,bin+.07,z],[.69,bin+.22,z+.10]]}
+      color="#80d6e5" lineWidth={2.5} dashed dashSize={.10} gapSize={.06}/>}
+    <mesh position={focus==="drive"?[0,drive-.20,.39]:[-.25,bin+.07,z]} onAfterRender={r=>{r.domElement.dataset.robotCleaningPathRendered="true";}}>
       <sphereGeometry args={[.045,12,8]}/><meshBasicMaterial color="#e4b46c"/>
     </mesh>
   </group>;
+}
+
+
+export const focusLabels={
+  bin:["محفظه زباله","فیلتر","فن مکش"],
+  drive:["برس اصلی و دهانه","چرخ محرک","چرخ هرزگرد","برس کناری"],
+} as const;
+
+/** Numbered labels use the same local coordinates as the existing meshes.
+ * Leader endpoints remain attached while the presenter orbits the view. */
+export function EngineeringCallouts({part,progress:p}:{part:"bin"|"drive";progress:number}){
+  const y=.13-.40*p,z=.72+.65*p,drive=-.08-.91*p;
+  type Point=[number,number,number];
+  const anchors:{point:Point;label:Point}[]=part==="bin"?[
+    {point:[-.48,y+.19,z],label:[-.75,y+.48,z]},
+    {point:[.33,y+.14,z],label:[.30,y+.54,z-.12]},
+    {point:[.69,y+.16,z],label:[.99,y+.44,z]},
+  ]:[
+    {point:[0,drive-.38,.39],label:[-.10,drive-.68,.18]},
+    {point:[1.04,drive-.16,0],label:[1.30,drive-.38,-.16]},
+    {point:[0,drive-.28,1.02],label:[.24,drive-.43,1.28]},
+    {point:[-.91,-.35-1.50*p,.78],label:[-1.25,-.53-1.50*p,.85]},
+  ];
+  return <group>{anchors.map(({point,label},i)=><group key={i}>
+    <Line points={[point,label]} color="#f4d28c" lineWidth={1.4}/>
+    <mesh position={point}><sphereGeometry args={[.023,12,8]}/><meshBasicMaterial color="#f4d28c"/></mesh>
+    <Html position={label} center zIndexRange={[8,0]} style={{pointerEvents:"none"}}>
+      <span className="engineering-marker" data-engineering-marker={i+1} aria-hidden="true">{i+1}</span>
+    </Html>
+  </group>)}</group>;
 }
