@@ -222,7 +222,7 @@ function RoomFallback({snapshot,selectedBeam,manual=false}: {snapshot:Simulation
   const reading=selectedBeam===undefined?undefined:snapshot.sensors.range[selectedBeam];
   return <div className="room-fallback" aria-label="2D simulation fallback">
     <svg viewBox={`0 0 ${w.width_m} ${w.height_m}`} role="img" aria-label="Actual Python room state in two dimensions">
-      <polygon points={(w.floor_outline??[[0,0],[w.width_m,0],[w.width_m,w.height_m],[0,w.height_m]]).map(([x,y])=>x+","+y).join(" ")} fill="#655d51" stroke="#c2b9a9" strokeWidth={.05}/>
+      <polygon data-room-floor-outline="true" points={(w.floor_outline??[[0,0],[w.width_m,0],[w.width_m,w.height_m],[0,w.height_m]]).map(([x,y])=>x+","+y).join(" ")} fill="#655d51" stroke="#c2b9a9" strokeWidth={.05}/>
       {w.zones?.map(z=><rect key={z.room_id} data-room-zone={z.room_id} x={z.x} y={z.y} width={z.width} height={z.height} fill={finishColors[z.finish]}/>)}
       {(snapshot.room_layout==="iranian-home"||snapshot.room_layout==="apartment")&&<PlanRug apartment={snapshot.room_layout==="apartment"}/>}
       {snapshot.coverage.cleaned_cells.map(([x,y])=><rect key={x+":"+y} data-room-coverage="true" x={x*r} y={y*r} width={r} height={r} fill="#3ba68e" opacity={.45}/>)} 
