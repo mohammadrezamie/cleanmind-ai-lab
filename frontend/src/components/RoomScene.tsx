@@ -8,7 +8,7 @@ import "./sensorConsole.css";
 import { Grid, Line, OrbitControls } from "@react-three/drei";
 import type { RangeReading, SimulationSnapshot } from "../types";
 import { Furniture } from "./scene/Furniture";
-import { HomeRug } from "./scene/HomeRug";
+import { HomeRug, homeRugBounds, rugPalette } from "./scene/HomeRug";
 import { FitRoomCamera } from "./scene/FitRoomCamera";
 import { HomeLighting } from "./scene/HomeLighting";
 import { HomeArchitecture, finishColors, zoneNames } from "./scene/HomeArchitecture";
@@ -203,16 +203,29 @@ function RoomContent({ snapshot, selectedBeam, robotView=false, fitView }: { sna
   );
 }
 
+function PlanRug({apartment}:{apartment:boolean}){
+  const b=homeRugBounds(apartment);
+  const x=b.x,y=b.y,w=b.width,d=b.depth,cx=x+w/2,cy=y+d/2;
+  const diamond=(rx:number,ry:number)=>`${cx},${cy-ry} ${cx+rx},${cy} ${cx},${cy+ry} ${cx-rx},${cy}`;
+  return <g data-room-rug="true" aria-hidden="true">
+    <rect data-apartment-rug={apartment?"true":undefined} x={x} y={y} width={w} height={d} fill={rugPalette.field} stroke={rugPalette.ink} strokeWidth={.045}/>
+    <rect x={x+w*.06} y={y+d*.06} width={w*.88} height={d*.88} fill="none" stroke={rugPalette.border} strokeWidth={.045}/>
+    <polygon points={diamond(w*.25,d*.32)} fill={rugPalette.cream}/>
+    <polygon points={diamond(w*.22,d*.28)} fill={rugPalette.ink}/>
+    <polygon points={diamond(w*.15,d*.19)} fill={rugPalette.accent}/>
+    <polygon points={diamond(w*.065,d*.085)} fill={rugPalette.cream}/>
+  </g>;
+}
+
 function RoomFallback({snapshot,selectedBeam,manual=false}: {snapshot:SimulationSnapshot;selectedBeam?:number;manual?:boolean}) {
   const w=snapshot.world,pose=snapshot.robot.pose,r=snapshot.coverage.resolution_m;
   const reading=selectedBeam===undefined?undefined:snapshot.sensors.range[selectedBeam];
   return <div className="room-fallback" aria-label="2D simulation fallback">
     <svg viewBox={`0 0 ${w.width_m} ${w.height_m}`} role="img" aria-label="Actual Python room state in two dimensions">
       <polygon points={(w.floor_outline??[[0,0],[w.width_m,0],[w.width_m,w.height_m],[0,w.height_m]]).map(([x,y])=>x+","+y).join(" ")} fill="#655d51" stroke="#c2b9a9" strokeWidth={.05}/>
-      {snapshot.room_layout==="iranian-home"&&<rect x={2.32} y={1.47} width={2.8} height={2.1} fill="#753d38" stroke="#d4bb8e" strokeWidth={.04}/> }
-      {snapshot.room_layout==="apartment"&&<rect x={1.025} y={.845} width={2.65} height={1.75} fill="#753d38" stroke="#d4bb8e" strokeWidth={.04} data-apartment-rug="true"/>}
-      {w.zones?.map(z=><rect key={z.room_id} x={z.x} y={z.y} width={z.width} height={z.height} fill={finishColors[z.finish]}/>)}
-      {snapshot.coverage.cleaned_cells.map(([x,y])=><rect key={x+":"+y} x={x*r} y={y*r} width={r} height={r} fill="#3ba68e" opacity={.45}/>)}
+      {w.zones?.map(z=><rect key={z.room_id} data-room-zone={z.room_id} x={z.x} y={z.y} width={z.width} height={z.height} fill={finishColors[z.finish]}/>)}
+      {(snapshot.room_layout==="iranian-home"||snapshot.room_layout==="apartment")&&<PlanRug apartment={snapshot.room_layout==="apartment"}/>}
+      {snapshot.coverage.cleaned_cells.map(([x,y])=><rect key={x+":"+y} data-room-coverage="true" x={x*r} y={y*r} width={r} height={r} fill="#3ba68e" opacity={.45}/>)} 
       {w.obstacles.filter(o=>!o.id.startsWith("outside-floor")).map(o=><rect key={o.id} x={o.x} y={o.y} width={o.width} height={o.height} rx={.025} fill={o.id==="moving-cart"?"#d79459":"#819697"}/>)}
       {w.zones?.map(z=><text key={z.room_id} x={z.label_x} y={z.label_y} fontSize={z.room_id==="wc" ? .19 : .23} textAnchor="middle" fill="#243044" stroke="#f4eee5" strokeWidth={.025} paintOrder="stroke" direction="rtl" data-room-label={z.room_id}>{zoneNames[z.room_id]??z.room_id}</text>)}
       <circle cx={w.dock.x} cy={w.dock.y} r={.17} fill="#8dd9ca" />
