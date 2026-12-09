@@ -1,7 +1,7 @@
 import { useMemo, useRef } from "react";
-import { Vector2, type Group } from "three";
+import { MeshStandardMaterial, Vector2, type Group } from "three";
 import { RoundedBox } from "@react-three/drei";
-import { robotFinish as finish } from "./robotDesign";
+import { robotFinish as finish, robotSurface } from "./robotDesign";
 import { RobotLidTrim, RobotLidar } from "./RobotExterior";
 import type { SimulationSnapshot } from "../types";
 
@@ -20,17 +20,18 @@ export default function LiveVacuum({snapshot}:{snapshot:SimulationSnapshot}){
   const indicator=charging?"#85e0b3":low?"#efbd7c":finish.button;
   return <group ref={body} position={[pose.x,0,pose.y]} rotation={[0,-pose.heading,0]} scale={radius}>
     {/* Physical forward direction is +X. All exterior details are bounded by r. */}
-    <mesh castShadow receiveShadow onAfterRender={renderer=>{
+    <mesh castShadow receiveShadow onAfterRender={(renderer,_s,_c,_g,m)=>{
       renderer.domElement.dataset.liveVacuumRendered="true";
+      if(m instanceof MeshStandardMaterial)renderer.domElement.dataset.liveVacuumShellSurface=[m.metalness,m.roughness].join(",");
       if(body.current){
         const {position,rotation,scale}=body.current;
         renderer.domElement.dataset.liveVacuumTransform=[position.x,position.z,-rotation.y,scale.x].join(",");
       }
     }}>
-      <latheGeometry args={[profile,64]}/><meshStandardMaterial color={finish.shell} metalness={.25} roughness={.30}/>
+      <latheGeometry args={[profile,64]}/><meshStandardMaterial color={finish.shell} {...robotSurface.shell}/>
     </mesh>
     <mesh position={[0,.32,0]} castShadow>
-      <cylinderGeometry args={[1,1,.20,64]}/><meshStandardMaterial color={finish.bumper} roughness={.48}/>
+      <cylinderGeometry args={[1,1,.20,64]}/><meshStandardMaterial color={finish.bumper} {...robotSurface.bumper}/>
     </mesh>
     <mesh position={[0,.44,0]}>
       <cylinderGeometry args={[.992,.992,.027,64]}/><meshStandardMaterial color={finish.seam} metalness={.45} roughness={.48}/>
@@ -47,7 +48,7 @@ export default function LiveVacuum({snapshot}:{snapshot:SimulationSnapshot}){
       <sphereGeometry args={[.032,16,10]}/><meshStandardMaterial color={finish.lens} metalness={.25} roughness={.16}/>
     </mesh>)}
     {[-1,1].map(side=><group key={side} position={[-.05,.13,side*.65]} rotation={[Math.PI/2,0,0]}>
-      <mesh castShadow><cylinderGeometry args={[.22,.22,.19,24]}/><meshStandardMaterial color={finish.wheel} roughness={.94}/></mesh>
+      <mesh castShadow><cylinderGeometry args={[.22,.22,.19,24]}/><meshStandardMaterial color={finish.wheel} {...robotSurface.rubber}/></mesh>
       <mesh position={[0,.10,0]}><cylinderGeometry args={[.13,.13,.025,20]}/><meshStandardMaterial color={finish.metal} metalness={.4} roughness={.55}/></mesh>
     </group>)}
     {/* Compact underside details mirror the teaching model without duplicating
