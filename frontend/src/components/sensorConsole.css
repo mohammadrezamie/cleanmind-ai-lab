@@ -32,7 +32,7 @@
 .room-docked-console{display:grid;grid-template-columns:minmax(0,1fr) clamp(215px,29%,330px);min-width:0;min-height:0;}
 .room-telemetry-dock{display:flex;align-items:center;min-height:0;min-width:0;padding:8px;box-sizing:border-box;background:#101b2a;border-inline-start:1px solid #8ba9c461;}
 .room-telemetry-dock .sensor-console{position:static;width:100%;box-sizing:border-box;box-shadow:none;padding:9px;min-width:0;border:0;background:transparent;}
-.guided-deck .room-docked-console{grid-template-columns:minmax(0,1fr) clamp(280px,29%,360px);}
+.guided-deck .room-docked-console{grid-template-columns:minmax(0,1fr) clamp(350px,31%,380px);}
 .guided-deck .room-telemetry-dock .sensor-console{width:100%;padding:10px;}
 .guided-deck .room-telemetry-dock .sensor-console-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
 .guided-deck .room-telemetry-dock .sensor-console-heading strong{font-size:14px;}
@@ -46,12 +46,13 @@
    full-width scan instead of the tiny side-by-side overlay layout. */
 .guided-deck .room-telemetry-dock .sensor-console{padding:10px 12px;}
 .guided-deck .room-telemetry-dock .sensor-console-grid{grid-template-columns:1fr;gap:8px;}
-.guided-deck .room-telemetry-dock .sensor-console-grid svg{width:100%;height:174px;}
+.guided-deck .room-telemetry-dock .sensor-console-grid svg{width:100%;height:182px;}
+.guided-deck .room-telemetry-dock .sensor-console-grid svg text{font-size:13px;}
 .guided-deck .room-telemetry-dock .sensor-console dl{grid-template-columns:1fr 1fr;gap:8px 10px;}
-.guided-deck .room-telemetry-dock .sensor-console dt{font-size:14px;}
-.guided-deck .room-telemetry-dock .sensor-console dd{font-size:20px;line-height:1.15;}
-.guided-deck .room-telemetry-dock .sensor-console-heading strong{font-size:16px;}
-.guided-deck .room-telemetry-dock .sensor-console-heading span{font-size:13px;}
+.guided-deck .room-telemetry-dock .sensor-console dt{font-size:17px;}
+.guided-deck .room-telemetry-dock .sensor-console dd{font-size:27px;line-height:1.16;letter-spacing:-.02em;}
+.guided-deck .room-telemetry-dock .sensor-console-heading strong{font-size:19px;}
+.guided-deck .room-telemetry-dock .sensor-console-heading span{font-size:16px;}
 .guided-deck .room-telemetry-dock .sensor-console-legend{font-size:12px;flex-wrap:wrap;gap:4px 10px;margin-top:8px;}
 .guided-deck .room-telemetry-dock .sensor-console-motion{font-size:13px;}
 .guided-deck .room-telemetry-dock .sensor-console small{font-size:12px;line-height:1.45;}

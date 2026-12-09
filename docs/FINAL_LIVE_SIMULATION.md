@@ -13,3 +13,7 @@ The owner particularly approved the selectable final lab and requested further v
 ## Recovery when speed confirmation is delayed
 
 Playback changes affect only Python session cadence, not fixed-step physics. The control waits at most eight seconds for a write acknowledgement. If it is lost, the live transport unlocks, the speed stays unknown until Python confirms it, and the deck reads the session's current rate without resending the write. A failed read offers a read-only retry; it never resets or steps the experiment. Closing the lab cancels pending speed requests. Browser tests exercise real local Python with delayed and failed responses. Physical device rehearsal remains separate.
+
+### Classroom telemetry readability
+
+The guided final laboratory uses larger readings and labels in its separate sensor dock. The 3D or 2D room remains beside the console, not underneath it; the inspection view and simulation values are unchanged. Browser acceptance checks the five measured values on one line at 1280 × 720 and 1024 × 768 and verifies that stepping advances the actual Python sensor tick. This is a minimum rendered type-size and geometry check, not a substitute for reading the console on the classroom projector.
