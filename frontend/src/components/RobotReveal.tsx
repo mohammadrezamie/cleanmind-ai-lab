@@ -1,8 +1,8 @@
 import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { PerspectiveCamera, Vector2 } from "three";
+import { MeshStandardMaterial, PerspectiveCamera, Vector2 } from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, RoundedBox } from "@react-three/drei";
-import { robotFinish as finish } from "./robotDesign";
+import { robotFinish as finish, robotSurface } from "./robotDesign";
 import { CleaningPath, CutawayLathe, DemoSpin, DriveDetails, DustSystem, EngineeringCallouts, focusLabels, IntakePlate, MainRoller } from "./RobotEngineering";
 import { ControllerDetails, ElectronicsHarness, Terminal, targetPosition } from "./RobotElectronics";
 import { BatteryPack } from "./RobotPowertrain";
@@ -53,9 +53,9 @@ function Vacuum({ progress, selected, focus=null, demoPlaying=false, cutaway=fal
       </Layer>
       <Layer y={0.56} offset={1.30} progress={progress} visible={!focus}>
         {cutaway?<CutawayLathe profile={shellProfile} color={finish.shell} marker="robotCutawayShellSweep"/>:<>
-        <mesh castShadow>
+        <mesh castShadow onAfterRender={(r,_s,_c,_g,m)=>{if(m instanceof MeshStandardMaterial)r.domElement.dataset.robotShellSurface=[m.metalness,m.roughness].join(",");}}>
           <latheGeometry args={[shellProfile, 96]} />
-          <meshStandardMaterial color={accent("shell", finish.shell)} metalness={0.12} roughness={0.31} />
+          <meshStandardMaterial color={accent("shell", finish.shell)} {...robotSurface.shell} />
         </mesh>
         {/* The sensor pedestal stays with the lid during separation. */}
         <mesh position={[0,.196,0]} castShadow>
@@ -64,7 +64,7 @@ function Vacuum({ progress, selected, focus=null, demoPlaying=false, cutaway=fal
         </mesh>
         <mesh position={[0, -0.20, 0]}>
           <cylinderGeometry args={[1.49, 1.49, 0.075, 96]} />
-          <meshStandardMaterial color={finish.bumper} metalness={0.3} roughness={0.38} />
+          <meshStandardMaterial color={finish.bumper} {...robotSurface.bumper} />
         </mesh>
         <group position={[0,.17,0]} scale={1.49}><RobotLidTrim prefix="robot"/></group>
         {[-1,1].map(side=><RoundedBox key={side} position={[side*.48,-.09,1.365]} args={[.45,.12,.12]} radius={.045} smoothness={3}><meshStandardMaterial color={finish.sensor} metalness={.15} roughness={.25}/></RoundedBox>)}
@@ -112,7 +112,7 @@ function Vacuum({ progress, selected, focus=null, demoPlaying=false, cutaway=fal
           renderer.domElement.dataset.robotChassisRenderState=progress<.01?"assembled":progress>.99?"exploded":"transition";
         }}>
           <latheGeometry args={[chassisProfile,96]}/>
-          <meshStandardMaterial color={accent("drive",finish.bumper)} metalness={.22} roughness={.41}/>
+          <meshStandardMaterial color={accent("drive",finish.bumper)} {...robotSurface.bumper}/>
         </mesh>
         <mesh position={[0,.182,0]}>
           <cylinderGeometry args={[1.482,1.482,.025,96,1,true]}/>
@@ -120,7 +120,7 @@ function Vacuum({ progress, selected, focus=null, demoPlaying=false, cutaway=fal
         </mesh>
         </>}
         {[-1, 1].map(side => <group key={side} position={[side * 1.04, -0.16, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <mesh castShadow onAfterRender={r=>{r.domElement.dataset[side===-1?"robotLeftWheelRendered":"robotRightWheelRendered"]="true";}}><cylinderGeometry args={[0.32, 0.32, 0.25, 40]} /><meshStandardMaterial color={finish.wheel} roughness={0.85} /></mesh>
+          <mesh castShadow onAfterRender={r=>{r.domElement.dataset[side===-1?"robotLeftWheelRendered":"robotRightWheelRendered"]="true";}}><cylinderGeometry args={[0.32, 0.32, 0.25, 40]} /><meshStandardMaterial color={finish.wheel} {...robotSurface.rubber} /></mesh>
           <WheelTread side={side}/>
           <mesh position={[0, side * 0.13, 0]}><cylinderGeometry args={[0.19, 0.19, 0.02, 32]} /><meshStandardMaterial color="#87989d" metalness={0.6} roughness={0.35} /></mesh>
         </group>)}
@@ -216,10 +216,13 @@ export default function RobotReveal(props: RevealProps & { guided?: boolean }) {
   return <div className="engineering-inspection"><SceneBoundary fallback={fallback}>
     <Canvas fallback={fallback} onCreated={()=>setWebglReady(true)} resize={{offsetSize:true}} camera={{ position: [6.8, 4.0, 8.5], fov: props.guided ? 20 : 31, near: 0.1, far: 60 }}
       dpr={[1, 1.5]} frameloop="demand" gl={{ antialias: true, powerPreference: "high-performance" }}>
-      <hemisphereLight args={["#d7e8ef","#28393d",1.3]} />
-      <directionalLight position={[4, 7, 3]} color="#fff4e0" intensity={2.3} />
-      <directionalLight position={[-5, 2, -3]} color="#91b9ff" intensity={1.5} />
-      <directionalLight position={[0, 4, -6]} color="#edf8ff" intensity={1.2} />
+      {/* Studio lighting is local to the teaching model. A low fill exposes
+          underside components without adding an extra shadow map or pass. */}
+      <hemisphereLight args={["#e1e9f1","#64768a",.95]} />
+      <directionalLight position={[4, 7, 3]} color="#fff4e6" intensity={2.0} />
+      <directionalLight position={[-5, 2, -3]} color="#bad4ff" intensity={.85} />
+      <directionalLight position={[0, 4, -6]} color="#edf8ff" intensity={1.25} />
+      <directionalLight position={[2,-4,4]} color="#dce8f4" intensity={.65} />
       <mesh position={[0,-2.16,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[1.75,1.765,96]}/><meshBasicMaterial color="#91a9d8" transparent opacity={.38}/></mesh>
       <RevealLens guided={props.guided} progress={visualProgress} selected={props.selected} focus={focus} cutaway={cutaway}/>
       <Vacuum {...props} progress={visualProgress} focus={focus} cutaway={cutaway} demoPlaying={webglReady&&demoPlaying}/>
