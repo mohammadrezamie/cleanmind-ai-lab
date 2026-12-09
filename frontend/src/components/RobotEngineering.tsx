@@ -164,26 +164,6 @@ export function DriveDetails({highlight}:{highlight:boolean}){
   </>;
 }
 
-function Wire({points,color,rendered=false}:{points:[number,number,number][];color:string;rendered?:boolean}){
-  const curve=useMemo(()=>new CatmullRomCurve3(points.map(p=>new Vector3(...p))),[points]);
-  return <mesh onAfterRender={rendered?r=>{r.domElement.dataset.robotHarnessRendered="true";}:undefined}>
-    <tubeGeometry args={[curve,28,.022,6,false]}/><meshStandardMaterial color={color} roughness={.75}/>
-  </mesh>;
-}
-
-/** Schematic harnesses follow moving exploded anchors; show only while
- * inspecting electronics or energy. No actual electrical design is claimed. */
-export function Harness({progress:p}:{progress:number}){
-  const boardY=.31+.63*p, batteryY=.13-.18*p, driveY=-.08-.91*p, lidarY=.88+2.25*p;
-  return <group>
-    <Wire rendered color="#d95d50" points={[[.18,boardY+.13,-.30],[.4,boardY-.04,-.48],[.54+.48*p,batteryY+.18,-.56],[.72+.48*p,batteryY+.132,-.62]]}/>
-    <Wire color="#34414b" points={[[.18,boardY+.13,-.20],[.40,boardY-.05,-.36],[.36+.48*p,batteryY+.18,-.48],[.34+.48*p,batteryY+.132,-.62]]}/>
-    <Wire color="#6eb2dc" points={[[.18,boardY+.13,-.06],[.72,boardY-.10,.02],[.82,driveY+.09,.12],[.82,driveY-.045,0]]}/>
-    <Wire color="#7ab69b" points={[[.18,boardY+.13,.03],[-.40,boardY-.05,.18],[-.82,driveY+.09,.12],[-.82,driveY-.045,0]]}/>
-    <Wire color="#e2bb71" points={[[.18,boardY+.13,-.12],[.64,boardY+.18,-.31],[.58,lidarY-.10,-.20],[0,lidarY-.09,0]]}/>
-  </group>;
-}
-
 type RoutePoint=[number,number,number];
 
 /** Animate a handful of reusable markers along the exact schematic polyline.
