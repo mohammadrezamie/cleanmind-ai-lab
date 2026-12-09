@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 import "./routeTournament.css";
 
-type Cell = [number, number];
-type Scenario = "furnished" | "open" | "blocked";
-type SearchResult = {algorithm:"astar"|"dijkstra";status:"found"|"no_path"|"invalid_endpoint";path:Cell[];explored:Cell[];cost:number|null;expanded_count:number};
-type Comparison = {scenario:Scenario;columns:number;rows:number;start:Cell;goal:Cell;blocked:Cell[];movement:"cardinal";cost_unit:"grid_cells";results:[SearchResult,SearchResult]};
+import {isRouteComparison,type Comparison,type Scenario,type SearchResult} from "../routeComparison";
+
 const names={astar:"A*",dijkstra:"Dijkstra"} as const;
 const colors={astar:"#7dd3fc",dijkstra:"#efbd7c"} as const;
 const ROUTE_COMPARISON_DEADLINE_MS = 8_000;
@@ -49,9 +47,8 @@ export default function RouteTournament({guidedStep,immersive=false}:{guidedStep
       try{
         const response=await fetch("/api/route-comparison",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scenario}),signal:abort.signal});
         if(!response.ok)throw Error("Python comparison failed");
-        const result:Comparison=await response.json();
-        if(result?.scenario!==scenario||!Array.isArray(result.results)||result.results.length!==2||
-          result.results[0]?.algorithm!=="astar"||result.results[1]?.algorithm!=="dijkstra")throw Error("Unexpected route comparison");
+        const result:unknown=await response.json();
+        if(!isRouteComparison(result,scenario))throw Error("Unexpected route comparison");
         if(!abort.signal.aborted)setData(result);
       }catch{
         if(!abort.signal.aborted)setFailure({scenario,attempt,reason:"unavailable"});
