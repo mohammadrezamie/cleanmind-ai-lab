@@ -28,7 +28,7 @@ for(const viewport of [{width:1280,height:720},{width:1024,height:768}]){
       const [inlet,outlet]=pair.map(value=>value!.split(",").map(Number));
       return Math.hypot(...inlet.map((n,i)=>n-outlet[i]));
     };
-    await expect.poll(gap).toBeGreaterThan(1);
+    await expect.poll(gap).toBeCloseTo(Math.hypot(.51,.65),6);
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-pressed","true");
     await expect(canvas).toHaveAttribute("data-robot-section-view","cutaway");
@@ -45,7 +45,7 @@ for(const viewport of [{width:1280,height:720},{width:1024,height:768}]){
     await toggle.click();
     await expect(canvas).toHaveAttribute("data-robot-section-view","full");
     await expect(canvas).toHaveAttribute("data-robot-chassis-render-state","exploded");
-    await expect.poll(gap).toBeGreaterThan(1);
+    await expect.poll(gap).toBeCloseTo(Math.hypot(.51,.65),6);
     await expect(slide.getByLabel("Assembled cutaway explanation")).toHaveCount(0);
     await expect(page.getByLabel("Slide number")).toHaveAttribute("data-slide-number",slideNumber!);
     await toggle.click();
