@@ -118,6 +118,10 @@ For each algorithm:
 
 **Exit gate:** Another person can clone/setup/launch the project by following the README, and the full presentation works reliably.
 
+## Phase 7 — Living-home expansion (planned)
+
+Tracked in [issue #128](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/128). Owner requested inhabited homes with people, pets, natural walking, sofa/TV, laptop and kitchen activities. Schedule incrementally after existing P0/P1 classroom-quality work; this is not a new blocker for the first stable classroom release. Begin with optional clearly labeled ambient activity, then seeded geometry-aware behaviors, then a separate opt-in Python-backed moving-resident experiment. Preserve baseline comparisons, authentic sensor data, offline assets, performance, pause/reset and scientific clarity. No implementation or completion claim yet.
+
 ## Quality gates
 
 Do not mark a phase complete based only on UI screenshots. Require tests and an end-to-end demonstration for the behaviour being claimed.
