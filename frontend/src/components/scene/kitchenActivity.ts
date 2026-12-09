@@ -1,7 +1,7 @@
 import type { SimulationSnapshot } from "../../types";
 
 export type KitchenActivity = {
-  x:number; z:number; heading:number; stride:number;
+  x:number; z:number; heading:number; stride:number; preparationWeight:number;
   phase:"prepare"|"turn"|"walk"|"rest"; time:number;
 };
 const smooth=(t:number)=>t*t*(3-2*t);
@@ -23,7 +23,8 @@ export function kitchenActivity(snapshot:SimulationSnapshot,reduced:boolean):Kit
   if(gap(w.dock.x,w.dock.y,0,0)<.60)return null;
   const t=reduced?0:snapshot.simulation_time_s;
   const cycle=((t%20)+20)%20;
-  const base={x:start,z,heading:-Math.PI/2,stride:0,phase:"prepare" as const,time:t};
+  const preparationWeight=cycle<5?1-smooth(clamp((cycle-4.4)/.6)):cycle>=17?smooth(clamp((cycle-17)/.6)):0;
+  const base={x:start,z,heading:-Math.PI/2,stride:0,preparationWeight,phase:"prepare" as const,time:t};
   if(cycle<5||reduced)return base;
   if(cycle<6)return {...base,phase:"turn",heading:-Math.PI/2+Math.PI*smooth(clamp(cycle-5))};
   if(cycle<10){
