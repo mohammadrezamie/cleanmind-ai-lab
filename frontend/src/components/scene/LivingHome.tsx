@@ -4,10 +4,10 @@ import { RoundedBox } from "@react-three/drei";
 import type { SimulationSnapshot } from "../../types";
 import { kitchenActivity, type KitchenActivity } from "./kitchenActivity";
 
-type Point=[number,number];
+import { petMotion, type PetMotion } from "./petMotion";
 type Activity="tv"|"laptop"|"reading"|"kitchen";
 type Resident={id:string;activity:Activity;x:number;z:number;seat:number;heading:number;shirt:string;skin:string;hair:string};
-type Household={kitchen:KitchenActivity|null;residents:Resident[];pet:{x:number;z:number;heading:number;stride:number}|null;time:number};
+type Household={kitchen:KitchenActivity|null;residents:Resident[];pet:PetMotion|null;time:number};
 const palette=["#5b8394","#b9775a","#758663"];
 const skin=["#c99a78","#e1b695","#a97d5c"];
 const hair=["#323039","#403333","#343e3b"];
@@ -35,28 +35,7 @@ export function householdState(snapshot:SimulationSnapshot,reduced:boolean):Hous
   }else if(chair){
     add("laptop",chair.x+chair.width*.5,chair.y+chair.height*.72,.4025);
   }
-  // Choose a short continuous walk in front of the actual sofa, checking
-  // a conservative disk against all static/moving rectangles and the dock.
-  // This is an ambient animation; the robot does not perceive these actors.
-  const clearance=.28;
-  const free=([x,z]:Point)=>x>=clearance&&z>=clearance&&x<=w.width_m-clearance&&z<=w.height_m-clearance&&
-    Math.hypot(x-w.dock.x,z-w.dock.y)>.55&&
-    w.obstacles.every(o=>Math.hypot(Math.max(o.x-x,0,x-o.x-o.width),Math.max(o.y-z,0,z-o.y-o.height))>=clearance);
-  let pet:Household["pet"]=null;
-  if(sofa){
-    const center=sofa.x+sofa.width*.5;
-    const z=sofa.y+sofa.height+.62;
-    const span=Math.min(.48,sofa.width*.24);
-    const valid=Array.from({length:25},(_,i)=>[center-span+2*span*i/24,z] as Point).every(free);
-    if(valid){
-      // A smooth out-and-back walk with two short rests per 12-second cycle.
-      const cycle=((t+snapshot.seed%3)%12+12)%12;
-      const walking=cycle>=1&&cycle<5||cycle>=7&&cycle<11;
-      const progress=cycle<1?0:cycle<5?(cycle-1)/4:cycle<7?1:cycle<11?1-(cycle-7)/4:0;
-      const smooth=progress*progress*(3-2*progress);
-      pet={x:center-span+2*span*smooth,z,heading:cycle<7?Math.PI/2:-Math.PI/2,stride:walking&&!reduced?Math.sin(t*9):0};
-    }
-  }
+  const pet=petMotion(snapshot,reduced);
   return {residents,pet,time:t,kitchen};
 }
 
@@ -139,17 +118,27 @@ function KitchenProps({snapshot}:{snapshot:SimulationSnapshot}){
 function Cat({pet}:{pet:NonNullable<Household["pet"]>}){
   const root=useRef<Group>(null);
   return <group ref={root} position={[pet.x,0,pet.z]} rotation={[0,pet.heading,0]}>
-    <mesh position={[0,.19,0]} scale={[.13,.14,.24]} onAfterRender={r=>{
+    <mesh position={[0,.19-.065*pet.crouch,0]} scale={[.13,.14,.24]} onAfterRender={r=>{
       if(!root.current)return;
       const p=root.current.getWorldPosition(new Vector3());
       r.domElement.dataset.ambientPetPosition=[p.x.toFixed(5),p.z.toFixed(5)].join(",");
+      r.domElement.dataset.ambientPetPhase=pet.phase;
+      r.domElement.dataset.ambientPetCrouch=String(pet.crouch);
+      r.domElement.dataset.ambientPetHeading=String(root.current.rotation.y);
     }}><sphereGeometry args={[1,20,14]}/><meshStandardMaterial color="#aa896e" roughness={.93}/></mesh>
-    <mesh position={[0,.25,.19]}><sphereGeometry args={[.11,18,14]}/><meshStandardMaterial color="#bca187" roughness={.91}/></mesh>
-    {[-1,1].map(side=><mesh key={side} position={[side*.065,.35,.19]} rotation={[0,0,-side*.22]}><coneGeometry args={[.047,.10,4]}/><meshStandardMaterial color="#9d7b64" roughness={.94}/></mesh>)}
-    {[-1,1].flatMap(side=>[-1,1].map(end=><group key={side+":"+end} position={[side*.085,.15,end*.13]} rotation={[side*end*pet.stride*.34,0,0]}>
+    <group position={[0,.25-.035*pet.crouch,.19]}>
+      <mesh><sphereGeometry args={[.11,18,14]}/><meshStandardMaterial color="#bca187" roughness={.91}/></mesh>
+      {[-1,1].map(side=><group key={side}>
+        <mesh position={[side*.065,.10,0]} rotation={[0,0,-side*.22]}><coneGeometry args={[.047,.10,4]}/><meshStandardMaterial color="#9d7b64" roughness={.94}/></mesh>
+        <mesh position={[side*.045,.015,.096]} scale={[.017,.020,.009]}><sphereGeometry args={[1,10,8]}/><meshStandardMaterial color="#526f43" roughness={.45}/></mesh>
+        <mesh position={[side*.034,-.036,.092]} scale={[.045,.032,.030]}><sphereGeometry args={[1,12,8]}/><meshStandardMaterial color="#dfc7ac" roughness={.9}/></mesh>
+      </group>)}
+      <mesh position={[0,-.017,.119]}><sphereGeometry args={[.015,10,8]}/><meshStandardMaterial color="#784d47" roughness={.85}/></mesh>
+    </group>
+    {[-1,1].flatMap(side=>[-1,1].map(end=><group key={side+":"+end} position={[side*.085,.15-.055*pet.crouch,end*.13]} rotation={[side*end*pet.stride*.34+end*.65*pet.crouch,0,0]}>
       <mesh position={[0,-.07,0]}><capsuleGeometry args={[.032,.085,3,8]}/><meshStandardMaterial color="#b99b80" roughness={.94}/></mesh>
     </group>))}
-    <mesh position={[0,.24,-.26]} rotation={[.9+pet.stride*.11,0,0]}><capsuleGeometry args={[.026,.22,4,10]}/><meshStandardMaterial color="#a18067" roughness={.92}/></mesh>
+    <mesh position={[0,.24,-.26]} rotation={[.9+pet.stride*.11+.45*pet.crouch,pet.tail,0]}><capsuleGeometry args={[.026,.22,4,10]}/><meshStandardMaterial color="#a18067" roughness={.92}/></mesh>
   </group>;
 }
 export function LivingHome({snapshot,reduced}:{snapshot:SimulationSnapshot;reduced:boolean}){
@@ -159,5 +148,5 @@ export function LivingHome({snapshot,reduced}:{snapshot:SimulationSnapshot;reduc
 
 export function LivingHomePlan({snapshot,reduced}:{snapshot:SimulationSnapshot;reduced:boolean}){
   const state=householdState(snapshot,reduced);
-  return <g aria-label="Decorative household actors">{state.residents.map(p=><circle key={p.id} data-ambient-actor={p.id} data-ambient-activity={p.activity} cx={p.x} cy={p.z} r={.19} fill={p.shirt} stroke="#f4e3bf" strokeWidth={.04}/>)}{state.pet&&<circle data-ambient-actor="pet" cx={state.pet.x} cy={state.pet.z} r={.14} fill="#bca187" stroke="#f4e3bf" strokeWidth={.035}/>}</g>;
+  return <g aria-label="Decorative household actors">{state.residents.map(p=><circle key={p.id} data-ambient-actor={p.id} data-ambient-activity={p.activity} cx={p.x} cy={p.z} r={.19} fill={p.shirt} stroke="#f4e3bf" strokeWidth={.04}/>)}{state.pet&&<circle data-ambient-actor="pet" data-ambient-phase={state.pet.phase} cx={state.pet.x} cy={state.pet.z} r={.14} fill="#bca187" stroke="#f4e3bf" strokeWidth={.035}/>}</g>;
 }
