@@ -3,6 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import { CatmullRomCurve3, Path, Shape, Vector3, type Group, type Mesh, type LatheGeometry, type Vector2 } from "three";
 import { Html, Line, RoundedBox } from "@react-three/drei";
 import { robotFinish as f } from "./robotDesign";
+import { DriveModule } from "./RobotPowertrain";
 
 /** Conceptual hardware only. Coordinates are normalized model units, not CAD
  * dimensions or an additional physical dust/air/electronics simulation.
@@ -143,13 +144,7 @@ export function CutawayLathe({profile,color,marker}:{profile:Vector2[];color:str
 export function DriveDetails({highlight}:{highlight:boolean}){
   return <>
     <IntakeChannel/>
-    {/* Two independent motor / gearbox housings next to their wheels. */}
-    {[-1,1].map(side=><group key={side} position={[side*.82,-.045,0]}>
-      <mesh rotation={[0,0,Math.PI/2]} castShadow onAfterRender={r=>{r.domElement.dataset.robotDriveMotorRendered="true";}}>
-        <cylinderGeometry args={[.14,.14,.26,24]}/><meshStandardMaterial color={highlight?f.highlight:f.metal} metalness={.65} roughness={.36}/>
-      </mesh>
-      <RoundedBox position={[side*.14,0,0]} args={[.18,.27,.31]} radius={.035} smoothness={2}><meshStandardMaterial color="#354553" roughness={.65}/></RoundedBox>
-    </group>)}
+    {[-1,1].map(side=><DriveModule key={side} side={side} highlight={highlight}/>)}
     {/* Passive front caster, and charging/contact and cliff-sensor details. */}
     <group position={[0,-.19,1.02]}>
       <mesh><cylinderGeometry args={[.16,.16,.075,24]}/><meshStandardMaterial color="#708391"/></mesh>
