@@ -28,7 +28,8 @@ import "./presentation.css";
 import "./components/guidedOpening.css";
 import GuidedAnatomyNarrative from "./components/GuidedAnatomyNarrative";
 
-const viewMode = new URLSearchParams(location.search).get("view");
+const viewParams = new URLSearchParams(location.search);
+const viewMode = viewParams.get("view");
 const compact = viewMode !== "inspect" && viewMode !== "study" && viewMode !== "lab";
 const optionalLessons = new Set(["baseline-reactive-avoidance","systematic-coverage","astar","dwa","battery-mission","integrated-mission"]);
 const simulationGuide = {id:"simulation-guide",name:"Simulation guide",minutes:0,speaker:1} as const;
@@ -49,6 +50,16 @@ function stepsFor(index: number) {
   const count = formulaCount(id);
   return count ? count + 2 : 1;
 }
+// Only core chapters and valid local reveal offsets can be restored.
+function readCompactReturn(token: string | null) {
+  const match = token?.match(/^([a-z0-9-]+)\.(0|[1-9][0-9]?)$/);
+  if (!match) return null;
+  const chapter = chapters.slice(0, coreCount).findIndex(item => item.id === match[1]);
+  const step = Number(match[2]);
+  return chapter >= 0 && step < stepsFor(chapter) ? {chapter, step} : null;
+}
+const compactReturn = compact ? readCompactReturn(viewParams.get("resume")) : null;
+
 // A single visible page index; internal chapter/reveal keys are implementation details.
 const coreSlideStarts = chapters.slice(0,coreCount).map((_,i)=>1+chapters.slice(0,i).reduce((sum,__,j)=>sum+stepsFor(j),0));
 const coreSlideCount = chapters.slice(0,coreCount).reduce((sum,_,i)=>sum+stepsFor(i),0);
@@ -71,12 +82,12 @@ export function revealAt(seconds: number) {
 }
 
 export default function Presentation() {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(compactReturn?.step ?? 0);
   const [scale, setScale] = useState(() => Math.min(innerWidth / 1920, innerHeight / 1080));
-  const [chapter, setChapter] = useState(() => new URLSearchParams(location.search).get("view") === "lab" ? total - 1 : 0);
+  const [chapter, setChapter] = useState(viewMode === "lab" ? total - 1 : compactReturn?.chapter ?? 0);
   const [reduced, setReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const [progress, setProgress] = useState(0);
-  const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches && new URLSearchParams(location.search).get("view") !== "lab");
+  const [progress, setProgress] = useState(compactReturn && chapters[compactReturn.chapter].id === "anatomy" ? 1 : 0);
+  const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches && viewMode !== "lab" && !compactReturn);
   const [selected, setSelected] = useState<PartId>("lidar");
   const [fullscreenError, setFullscreenError] = useState("");
   const [simulationFocus,setSimulationFocus]=useState(false);
@@ -91,11 +102,17 @@ export default function Presentation() {
   const overview = useRef<HTMLDialogElement>(null);
   const current = chapters[chapter];
   const lesson = lessons.find(item => item.id === current.id);
-  const inspection = new URLSearchParams(location.search).get("view") === "inspect";
+  const inspection = viewMode === "inspect";
   const guided = !inspection && chapter < coreCount;
   const currentSlide = inspection ? chapter+1 : (coreSlideStarts[chapter]??0)+step;
   const visibleSlideCount = inspection ? coreCount : coreSlideCount;
   const stepCount = guided ? stepsFor(chapter) : 1;
+  useEffect(() => {
+    if (!compact || !viewParams.has("resume")) return;
+    const url = new URL(location.href);
+    url.searchParams.delete("resume");
+    history.replaceState(history.state, "", url);
+  }, []);
   const canFocus=(current.id==="final-lab"||current.id==="route-tournament"||current.id==="battle"||current.id==="perception"&&(!guided||step<2)||!!lesson&&(!guided||step<2));
   useEffect(()=>{
     const changed=()=>{
@@ -181,6 +198,19 @@ export default function Presentation() {
     setProgress(chapters[page].id === "anatomy" ? 1 : 0);
   }
 
+  function switchDeck() {
+    const params = new URLSearchParams();
+    if (compact) {
+      params.set("view", "study");
+      if (chapter < coreCount) params.set("return", `${current.id}.${step}`);
+    } else {
+      const cursor = viewMode === "study" ? viewParams.get("return") : null;
+      if (cursor) params.set("resume", cursor);
+    }
+    const query = params.toString();
+    location.assign(query ? "/?" + query : "/");
+  }
+
   function advance() {
     if (guided && step + 1 < stepCount) setStep(s => s + 1);
     else if (chapter !== coreCount - 1 && chapter < total - 1) go(chapter + 1);
@@ -264,7 +294,7 @@ export default function Presentation() {
           return <button key={c.id} aria-label={c.name} aria-current={i===chapter?"step":undefined} data-first-slide={first} data-last-slide={last} onClick={()=>{overview.current?.close();go(i);}}><span>{first===last?faNumber(first):faNumber(first)+"–"+faNumber(last)}</span><bdi dir="auto">{slideTitles[c.id]??c.name}</bdi></button>;
         })}
       </div>
-      <section><h3>ضمیمه</h3><div className="overview-chapters"><button aria-label={compact?"Open detailed study":"Return to compact presentation"} onClick={()=>location.assign(compact?"/?view=study":"/")}><span>+</span><bdi dir="rtl">{compact?"جزئیات الگوریتم‌ها و کد":"بازگشت به ارائه کوتاه"}</bdi></button>{chapters.slice(coreCount).map((c,i)=><button key={c.id} aria-label={c.name} onClick={()=>{overview.current?.close();go(coreCount+i);}}><span>A{i+1}</span><bdi dir="auto">{slideTitles[c.id]??c.name}</bdi></button>)}</div></section>
+      <section><h3>ضمیمه</h3><div className="overview-chapters"><button aria-label={compact?"Open detailed study":"Return to compact presentation"} onClick={switchDeck}><span>+</span><bdi dir="rtl">{compact?"جزئیات الگوریتم‌ها و کد":"بازگشت به ارائه کوتاه"}</bdi></button>{chapters.slice(coreCount).map((c,i)=><button key={c.id} aria-label={c.name} onClick={()=>{overview.current?.close();go(coreCount+i);}}><span>A{i+1}</span><bdi dir="auto">{slideTitles[c.id]??c.name}</bdi></button>)}</div></section>
     </dialog>
     {current.id === "opening" || current.id === "anatomy" ? <main key={current.id} className={"deck-stage reveal-stage"+(current.id==="opening"?" opening-stage":"")} aria-label={current.name}>
       <div className="reveal-copy">
