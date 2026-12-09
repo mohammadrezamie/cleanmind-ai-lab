@@ -1,16 +1,17 @@
-import { Component, useLayoutEffect, useMemo, type ReactNode } from "react";
+import { Component, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { PerspectiveCamera, Vector2 } from "three";
 import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls, RoundedBox } from "@react-three/drei";
 import { robotFinish as finish } from "./robotDesign";
+import { CleaningPath, DriveDetails, DustSystem, Harness, IntakePlate, MainRoller } from "./RobotEngineering";
 
 export const parts = [
   { id: "lidar", name: "LiDAR", fa: "سنجش فاصله و هندسه محیط", color: "#78d8c8" },
   { id: "shell", name: "Shell & bumper", fa: "بدنه و محافظ تماس", color: "#e5e9e7" },
   { id: "board", name: "Controller", fa: "پردازش داده و اجرای الگوریتم", color: "#5b9e88" },
   { id: "battery", name: "Battery", fa: "تأمین انرژی حرکت و نظافت", color: "#d8a66c" },
-  { id: "bin", name: "Dust bin", fa: "جمع‌آوری گرد و غبار", color: "#8fb9cf" },
-  { id: "drive", name: "Drive & brushes", fa: "حرکت، برس و جمع‌آوری آلودگی", color: "#9da8ad" }
+  { id: "bin", name: "Dust bin", fa: "مخزن، فیلتر و فن مکش", color: "#8fb9cf" },
+  { id: "drive", name: "Drive & brushes", fa: "چرخ‌ها، برس اصلی و ورودی مکش", color: "#9da8ad" }
 ] as const;
 
 export type PartId = typeof parts[number]["id"];
@@ -115,15 +116,11 @@ function Vacuum({ progress, selected }: RevealProps) {
           {[0, 1, 2, 3].map(i => <mesh key={i} position={[-0.29 + i * 0.19, 0.12, 0]}><boxGeometry args={[0.035, 0.02, 0.84]} /><meshStandardMaterial color="#e2bf88" /></mesh>)}
         </group>
         <group position={[-0.15, -.22*progress, 0.72+.65*progress]}>
-          <mesh castShadow><boxGeometry args={[1.15, 0.22, 0.55]} /><meshStandardMaterial color={accent("bin", finish.bin)} metalness={0.12} roughness={0.25} transparent opacity={0.82} /></mesh>
-          <mesh position={[0, 0.12, 0]}><boxGeometry args={[0.9, 0.025, 0.42]} /><meshStandardMaterial color="#b4d2da" /></mesh>
-          {Array.from({length:9},(_,i)=><mesh key={i} position={[(i-4)*.078,.143,0]}>
-            <boxGeometry args={[.031,.020,.31]}/><meshStandardMaterial color="#e2e4dc" roughness={.9}/>
-          </mesh>)}
+          <DustSystem highlight={selected==="bin"}/>
         </group>
       </Layer>
       <Layer y={-0.08} offset={-0.91} progress={progress}>
-        <mesh castShadow><cylinderGeometry args={[1.45, 1.42, 0.23, 96]} /><meshStandardMaterial color={accent("drive", "#34454c")} metalness={0.3} roughness={0.54} /></mesh>
+        <IntakePlate color={accent("drive", "#34454c")}/>
         <mesh castShadow onAfterRender={renderer=>{
           renderer.domElement.dataset.robotChassisRenderState=progress<.01?"assembled":progress>.99?"exploded":"transition";
         }}>
@@ -135,23 +132,23 @@ function Vacuum({ progress, selected }: RevealProps) {
           <meshStandardMaterial color={finish.seam} metalness={.4} roughness={.48}/>
         </mesh>
         {[-1, 1].map(side => <group key={side} position={[side * 1.04, -0.16, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <mesh castShadow><cylinderGeometry args={[0.32, 0.32, 0.25, 40]} /><meshStandardMaterial color={finish.wheel} roughness={0.85} /></mesh>
+          <mesh castShadow onAfterRender={r=>{r.domElement.dataset[side===-1?"robotLeftWheelRendered":"robotRightWheelRendered"]="true";}}><cylinderGeometry args={[0.32, 0.32, 0.25, 40]} /><meshStandardMaterial color={finish.wheel} roughness={0.85} /></mesh>
           {Array.from({length:12},(_,i)=><group key={i} rotation={[0,i*Math.PI/6,0]}>
             <mesh position={[.316,0,0]}><boxGeometry args={[.025,.20,.045]}/><meshStandardMaterial color="#2e3942" roughness={.92}/></mesh>
           </group>)}
           <mesh position={[0, side * 0.13, 0]}><cylinderGeometry args={[0.19, 0.19, 0.02, 32]} /><meshStandardMaterial color="#87989d" metalness={0.6} roughness={0.35} /></mesh>
         </group>)}
-        <group position={[0, -0.20, 0.39]} rotation={[0, 0, Math.PI / 2]}>
-          <mesh><cylinderGeometry args={[0.19, 0.19, 1.28, 32]} /><meshStandardMaterial color="#bd8850" roughness={0.58} /></mesh>
-          {[0, 1, 2, 3, 4].map(i => <mesh key={i} position={[0, -0.48 + i * 0.24, 0]}><torusGeometry args={[0.19, 0.025, 8, 24]} /><meshStandardMaterial color="#293b41" /></mesh>)}
-        </group>
+        <MainRoller highlight={selected==="drive"}/>
+        <DriveDetails highlight={selected==="drive"}/>
       </Layer>
       <Layer y={-0.35} offset={-1.50} progress={progress}>
         <group position={[-0.91, 0, 0.78]}>
-          <mesh><cylinderGeometry args={[0.12, 0.12, 0.065, 24]} /><meshStandardMaterial color="#82969c" /></mesh>
+          <mesh onAfterRender={r=>{r.domElement.dataset.robotSideBrushRendered="true";}}><cylinderGeometry args={[0.12, 0.12, 0.065, 24]} /><meshStandardMaterial color="#82969c" /></mesh>
           {[0, 1, 2].map(i => <group key={i} rotation={[0, i * Math.PI * 2 / 3, 0]}><mesh position={[0.23, 0, 0]}><boxGeometry args={[0.45, 0.035, 0.07]} /><meshStandardMaterial color="#afbdbe" /></mesh></group>)}
         </group>
       </Layer>
+      {progress>.85&&(selected==="board"||selected==="battery")&&<Harness progress={progress}/>}
+      {progress>.85&&(selected==="bin"||selected==="drive")&&<CleaningPath progress={progress}/>}
     </group>
   );
 }
@@ -173,12 +170,22 @@ class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode
  * altering the user's orbit position or introducing another animation loop. */
 function RevealLens({guided,progress,selected}:{guided?:boolean;progress:number;selected:PartId|null}){
   const {camera,gl,invalidate}=useThree();
+  const previous=useRef<PartId|null>(null);
+  useLayoutEffect(()=>{
+    if(guided&&selected==="drive"&&previous.current!=="drive"){
+      camera.position.set(6.8,-3.6,8.5);camera.lookAt(0,-.75,0);camera.updateMatrixWorld();invalidate();
+    }else if(guided&&previous.current==="drive"&&selected!=="drive"){
+      camera.position.set(6.8,4,8.5);camera.lookAt(0,.45,0);camera.updateMatrixWorld();invalidate();
+    }
+    previous.current=selected;
+    gl.domElement.dataset.robotAnatomyView=guided&&selected==="drive"?"underside":"overview";
+  },[guided,selected,camera,gl,invalidate]);
   useLayoutEffect(()=>{
     if(!(camera instanceof PerspectiveCamera))return;
     const t=Math.max(0,Math.min(1,progress/.36));
     // Early widening reserves room for the expanding stack; selected anatomy
     // stays at the established wide lens. Manual inspection stays at 31°.
-    const fov=guided?(selected?27:20+7*t):31;
+    const fov=guided?(selected==="drive"?30:selected?27:20+7*t):31;
     if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();invalidate();}
     gl.domElement.dataset.revealFov=String(fov);
   },[camera,gl,invalidate,guided,progress,selected]);
@@ -197,7 +204,7 @@ export default function RobotReveal(props: RevealProps & { guided?: boolean }) {
       <mesh position={[0,-2.16,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[1.75,1.765,96]}/><meshBasicMaterial color="#91a9d8" transparent opacity={.38}/></mesh>
       <RevealLens guided={props.guided} progress={props.progress} selected={props.selected}/>
       <Vacuum {...props} />
-      <OrbitControls target={[0, 0.45, 0]} enablePan={false} minDistance={6.0} maxDistance={15} />
+      <OrbitControls target={[0, props.guided&&props.selected==="drive"?-.75:.45, 0]} enablePan={false} minDistance={6.0} maxDistance={15} />
     </Canvas>
   </SceneBoundary>;
 }
