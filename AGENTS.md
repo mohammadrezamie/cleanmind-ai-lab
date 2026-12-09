@@ -71,3 +71,7 @@ Track cleanup in issue #55. Prefer canonical documents and a concise current han
 ## Owner classroom review — controlling revision
 
 Read [OWNER_CLASSROOM_REVIEW_2026-12-06.md](docs/OWNER_CLASSROOM_REVIEW_2026-12-06.md) before further presentation work. It supersedes earlier projected timing/role labels, chapter numbering and mandatory detailed teaching sequence. Project only audience-facing content; keep timing private. Preserve the anatomy, actual Python experiments, competitions and final lab. Follow its prioritized checklist and record evidence for each item.
+
+## Private presenter materials
+
+Private speaker notes, complete spoken scripts, presenter assignments, rehearsal cues and action-by-action performance instructions must never be committed or pasted into public issues, PRs, artifacts or public-facing slides. Deliver these privately outside this repository after slide numbering and interaction order are finalized. Public source code and scientific documentation remain open.
