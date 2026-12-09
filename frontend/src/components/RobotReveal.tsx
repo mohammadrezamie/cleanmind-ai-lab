@@ -5,6 +5,7 @@ import { OrbitControls, RoundedBox } from "@react-three/drei";
 import { robotFinish as finish } from "./robotDesign";
 import { CleaningPath, CutawayLathe, DemoSpin, DriveDetails, DustSystem, EngineeringCallouts, focusLabels, IntakePlate, MainRoller } from "./RobotEngineering";
 import { ControllerDetails, ElectronicsHarness, Terminal, targetPosition } from "./RobotElectronics";
+import { BatteryPack } from "./RobotPowertrain";
 
 export const parts = [
   { id: "lidar", name: "LiDAR", fa: "سنجش فاصله و هندسه محیط", color: "#78d8c8" },
@@ -131,13 +132,7 @@ function Vacuum({ progress, selected, focus=null, demoPlaying=false, cutaway=fal
       </Layer>
       <Layer y={0.13} offset={-0.18} progress={progress} visible={focus!=="drive"}>
         <group visible={!focus} position={[0.53 + .48*progress, 0, -0.24]}>
-          <mesh castShadow><boxGeometry args={[0.89, 0.23, 0.92]} /><meshStandardMaterial color={accent("battery", finish.battery)} metalness={0.2} roughness={0.4} /></mesh>
-          {[-1,1].map(side=><RoundedBox key={side} position={[side*.19,.132,-.38]} args={[.14,.026,.10]} radius={.01} smoothness={2}>
-            <meshStandardMaterial color={side===1?"#bd6650":"#343c49"} roughness={.42}/>
-          </RoundedBox>)}
-          <RoundedBox position={[0,.148,.34]} args={[.72,.035,.15]} radius={.012} smoothness={2} onAfterRender={r=>{r.domElement.dataset.robotBatteryProtectionRendered="true";}}><meshStandardMaterial color={finish.board} roughness={.65}/></RoundedBox>
-          {[-1,0,1].map(i=><mesh key={i} position={[i*.19,.178,.34]}><boxGeometry args={[.11,.03,.075]}/><meshStandardMaterial color="#253238" roughness={.62}/></mesh>)}
-          {[0, 1, 2, 3].map(i => <mesh key={i} position={[-0.29 + i * 0.19, 0.12, 0]}><boxGeometry args={[0.035, 0.02, 0.84]} /><meshStandardMaterial color="#e2bf88" /></mesh>)}
+          <BatteryPack open={selected==="battery"&&progress>.85} highlight={selected==="battery"}/>
         </group>
         <group position={[-0.15, -.22*progress, 0.72+.65*progress]}>
           <DustSystem highlight={selected==="bin"} clock={focus==="bin"?demoTime:undefined}/>
