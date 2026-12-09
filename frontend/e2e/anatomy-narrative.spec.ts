@@ -37,6 +37,7 @@ test("guided anatomy explains each mesh selection in Persian",async({page},testI
      await toggle.click();
      await expect(toggle).toHaveAttribute("aria-pressed","true");
      await expect(canvas).toHaveAttribute("data-robot-engineering-focus",ids[i]);
+     await expect(canvas).toHaveAttribute("data-reveal-fov",i===4?"24":"32");
      const legend=slide.getByLabel("Engineering component labels");
      await expect(legend.locator("span")).toHaveCount(i===4?3:4);
      const markers=slide.locator("[data-engineering-marker]");
