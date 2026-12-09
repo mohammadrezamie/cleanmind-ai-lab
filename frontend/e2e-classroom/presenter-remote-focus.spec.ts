@@ -50,6 +50,14 @@ test("presenter remote moves after an on-slide demonstration without stealing lo
   await expect(page.getByRole("main", { name: "References" })).toBeVisible({ timeout: 3500 });
   await page.keyboard.press("PageUp");
   await expect(lab).toBeVisible();
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  // A persistent on-slide camera button keeps native focus after activation.
+  const planView = lab.getByRole("button", { name: "2D", exact: true });
+  await planView.click();
+  await expect(planView).toBeFocused();
+  await expect(planView).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("PageUp");
+  await expect(slide).toHaveAttribute("data-slide-number", String(Number(finalNumber) - 1));
   expect(external).toEqual([]);
   expect(errors).toEqual([]);
 });
