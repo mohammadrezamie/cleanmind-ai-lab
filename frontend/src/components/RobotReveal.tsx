@@ -3,7 +3,8 @@ import { PerspectiveCamera, Vector2 } from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, RoundedBox } from "@react-three/drei";
 import { robotFinish as finish } from "./robotDesign";
-import { CleaningPath, CutawayLathe, DemoSpin, DriveDetails, DustSystem, EngineeringCallouts, focusLabels, Harness, IntakePlate, MainRoller } from "./RobotEngineering";
+import { CleaningPath, CutawayLathe, DemoSpin, DriveDetails, DustSystem, EngineeringCallouts, focusLabels, IntakePlate, MainRoller } from "./RobotEngineering";
+import { ControllerDetails, ElectronicsHarness, Terminal, targetPosition } from "./RobotElectronics";
 
 export const parts = [
   { id: "lidar", name: "LiDAR", fa: "سنجش فاصله و هندسه محیط", color: "#78d8c8" },
@@ -110,14 +111,10 @@ function Vacuum({ progress, selected, focus=null, demoPlaying=false, cutaway=fal
             <boxGeometry args={[1.28, 0.075, 0.88]} />
             <meshStandardMaterial color={accent("board", finish.board)} metalness={0.25} roughness={0.49} />
           </mesh>
-          {Array.from({length:8},(_,i)=><mesh key={"trace"+i} position={[-.56+i*.16,.045,0]}><boxGeometry args={[.014,.005,.81]}/><meshStandardMaterial color="#b4a66b" metalness={.45} roughness={.4}/></mesh>)}
           {[-1,1].flatMap(x=>[-1,1].map(z=><mesh key={x+":"+z} position={[x*.57,.045,z*.37]}>
             <cylinderGeometry args={[.037,.037,.018,16]}/><meshStandardMaterial color={finish.metal} metalness={.68} roughness={.34}/>
           </mesh>))}
-          <RoundedBox position={[.59,.07,0]} args={[.11,.12,.43]} radius={.02} smoothness={2} onAfterRender={renderer=>{if(progress>.9)renderer.domElement.dataset.robotBoardDetailRendered="true";}}>
-            <meshStandardMaterial color="#d9d4c6" roughness={.62}/>
-          </RoundedBox>
-          {Array.from({length:6},(_,i)=><mesh key={"pin"+i} position={[.54,.136,(i-2.5)*.064]}><boxGeometry args={[.11,.012,.018]}/><meshStandardMaterial color="#d4b775" metalness={.72} roughness={.32}/></mesh>)}
+          <ControllerDetails/>
           {/* Representative MCU package, contact pins, power capacitors and inductors. */}
           <group position={[-.42,.09,-.22]}>
             <RoundedBox args={[.29,.10,.27]} radius={.018} smoothness={2} onAfterRender={r=>{r.domElement.dataset.robotMcuRendered="true";}}><meshStandardMaterial color="#17282a" roughness={.63}/></RoundedBox>
@@ -126,7 +123,7 @@ function Vacuum({ progress, selected, focus=null, demoPlaying=false, cutaway=fal
             </mesh>))}
           </group>
           {[-1,1].map(side=><mesh key={side} position={[.36,.10,side*.30]}><cylinderGeometry args={[.062,.062,.12,16]}/><meshStandardMaterial color="#29444f" metalness={.4} roughness={.48}/></mesh>)}
-          {[1,2,3,4,5].map(i => <mesh key={i} position={[-0.43 + (i % 3) * 0.42, 0.075, -0.22 + Math.floor(i / 3) * 0.42]}>
+          {[1,2,3].map(i => <mesh key={i} position={[-0.43 + (i % 3) * 0.42, 0.075, -0.22 + Math.floor(i / 3) * 0.42]}>
             <boxGeometry args={[0.21, 0.07, 0.19]} />
             <meshStandardMaterial color={i === 1 ? "#b1bfbe" : "#182728"} metalness={0.38} roughness={0.4} />
           </mesh>)}
@@ -178,7 +175,10 @@ function Vacuum({ progress, selected, focus=null, demoPlaying=false, cutaway=fal
           </DemoSpin>
         </group>
       </Layer>
-      {progress>.85&&(selected==="board"||selected==="battery")&&<Harness progress={progress}/>}
+      {(cutaway||progress>.85&&(selected==="board"||selected==="battery"))&&<>
+        <ElectronicsHarness progress={progress}/>
+        {(["power","left","right","lidar","blower","brush"] as const).filter(name=>!cutaway||name!=="lidar").map(name=><Terminal key={name} name={name} position={targetPosition(name,progress)}/>)}
+      </>}
       {progress>.85&&(selected==="bin"||selected==="drive")&&<CleaningPath progress={progress} focus={focus} clock={focus?demoTime:undefined}/>}
       {focus&&<EngineeringCallouts part={focus} progress={progress}/>}
     </group>
