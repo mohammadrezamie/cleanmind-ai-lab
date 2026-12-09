@@ -32,6 +32,7 @@ for(const viewport of [{width:1280,height:720},{width:1024,height:768}]){
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-pressed","true");
     await expect(canvas).toHaveAttribute("data-robot-section-view","cutaway");
+    await expect(canvas).toHaveAttribute("data-reveal-fov","23");
     for(const marker of ["data-robot-cutaway-shell-sweep","data-robot-cutaway-chassis-sweep"]){
       await expect.poll(async()=>Number(await canvas.getAttribute(marker))).toBeCloseTo(Math.PI/2,6);
     }

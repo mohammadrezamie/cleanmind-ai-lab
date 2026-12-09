@@ -180,7 +180,7 @@ export default function AlgorithmLesson({ lesson, guidedStep }: { lesson: Lesson
       </section>
       <section className="lesson-world">
         {mappingSource ? (source&&<PythonEditor source={source} activeLine={mappingMatch} guided
-          label="Actual occupancy mapping source"/>) : tab === "source" || (guided && tab === "math") ? <PythonEditor source={source} activeLine={matched} guided={guided}/> : <div className="lesson-scene"><RoomScene snapshot={snapshot} telemetry="optional"/></div>}
+          label="Actual occupancy mapping source"/>) : tab === "source" || (guided && tab === "math") ? <PythonEditor source={source} activeLine={matched} guided={guided}/> : <div className="lesson-scene"><RoomScene snapshot={snapshot} telemetry="optional" fitOverview={guided&&lesson.id==="battery-mission"}/></div>}
         <div className="lesson-toolbar">
           <button className="deck-primary" disabled={!connected || busy} onClick={() => void command(snapshot?.running ? "pause" : "start")}>{snapshot?.running ? "Pause" : "Run"}</button>
           <button className="deck-button" disabled={!connected || busy} onClick={() => void command("single_step")}>Step</button>

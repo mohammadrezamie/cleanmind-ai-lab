@@ -6,7 +6,7 @@ import { robotFinish as f } from "./robotDesign";
 /** Illustrative package, not a cell specification or wiring design.
  * Four horizontal cylinders fit the previous .89 x .23 x .92 enclosure.
  * Only the selected, exploded energy step lifts its removable lid. */
-export function BatteryPack({open,highlight}:{open:boolean;highlight:boolean}){
+export function BatteryPack({open,highlight,inspect=false}:{open:boolean;highlight:boolean;inspect?:boolean}){
   const lid=useRef<Mesh>(null);
   const color=highlight?f.highlight:f.battery;
   return <group>
@@ -24,8 +24,8 @@ export function BatteryPack({open,highlight}:{open:boolean;highlight:boolean}){
       </mesh>)}
       <mesh position={[0,0,.378]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.04,.04,.018,20]}/><meshStandardMaterial color="#cfb47a" metalness={.6}/></mesh>
     </group>)}
-    <RoundedBox ref={lid} args={[.89,.035,.92]} radius={.012} smoothness={2} position={[0,open?.43:.0975,0]} onAfterRender={r=>{
-      if(lid.current)r.domElement.dataset.robotBatteryLidHeight=String(lid.current.position.y);
+    <RoundedBox ref={lid} args={[.89,.035,.92]} radius={.012} smoothness={2} position={[0,open?.43:.0975,open&&inspect?-.95:0]} onAfterRender={r=>{
+      if(lid.current){r.domElement.dataset.robotBatteryLidHeight=String(lid.current.position.y);r.domElement.dataset.robotBatteryLidOffset=String(lid.current.position.z);}
     }}>
       <meshStandardMaterial color={color} roughness={.42} transparent={open} opacity={open?.35:1} depthWrite={!open}/>
     </RoundedBox>
