@@ -46,8 +46,21 @@ test("the guided battery lesson displays the actual Python travel, charge and re
     await expect(canvas).toHaveAttribute("data-dock-left-contact-rendered","true");
     await expect(canvas).toHaveAttribute("data-dock-right-contact-rendered","true");
   };
+  const checkFit=async()=>{
+    await expect.poll(async()=>{
+      const bounds=(await canvas.getAttribute("data-room-fit-projection")??"").split(",").map(Number);
+      return bounds.length===2&&bounds.every(value=>Number.isFinite(value)&&value<=.98)&&Math.max(...bounds)>=.80;
+    }).toBe(true);
+    await expect(canvas).toHaveAttribute("data-room-fit-outline-vertices",String(initial.world.floor_outline?.length??4));
+  };
   await checkStation();
+  await checkFit();
   await expect(canvas).toHaveAttribute("data-dock-indicator-state","standby");
+  await page.setViewportSize({width:1024,height:768});
+  await checkFit();
+  await photo("fitted-xga");
+  await page.setViewportSize({width:1280,height:720});
+  await checkFit();
   // Guided lessons intentionally hide room controls outside simulation focus.
   await page.evaluate(()=>{Object.defineProperty(document.documentElement,"requestFullscreen",{value:()=>Promise.reject(new Error("denied")),configurable:true});});
   const focus=page.getByRole("button",{name:"Toggle simulation fullscreen"});
@@ -62,10 +75,14 @@ test("the guided battery lesson displays the actual Python travel, charge and re
   await checkStation();
   await focus.click();
   await expect(page.locator(".presentation-root")).toHaveAttribute("data-simulation-focus","false");
+  await checkFit();
   await photo("returning-from-room");
+  const fittedPose=await canvas.getAttribute("data-room-orbit-camera");
+  expect(fittedPose).not.toBeNull();
   await page.getByRole("button",{name:"بعدی",exact:true}).click();
   await expect(phase).toHaveText("charging",{timeout:35_000});
   await expect(canvas).toHaveAttribute("data-dock-indicator-state","charging");
+  await expect(canvas).toHaveAttribute("data-room-orbit-camera",fittedPose!);
   await photo("charging-at-dock");
   await expect(phase).toHaveText("cleaning",{timeout:35_000});
   await expect(canvas).toHaveAttribute("data-dock-indicator-state","standby");
