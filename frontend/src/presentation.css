@@ -565,3 +565,13 @@ body:has(.guided-deck) {background:#070c16;}
 .guided-deck .guided-battle-results .battle-summary p{font-size:23px;line-height:1.45;}
 .guided-deck .guided-battle-results .battle-delta{font-size:48px;}
 .guided-deck .guided-battle-results .battle-playback{margin:4px 0;}
+/* Recover vertical space from repeated headings and spacing, not measured
+   data or the chart. The result reveal must fit the fixed 16:9 canvas. */
+.guided-deck > .guided-battle-results h1{font-size:52px;line-height:1.04;margin:2px 0 8px;}
+.guided-deck .guided-battle-results .lesson-subtitle{font-size:25px;line-height:1.35;margin:0 0 8px;}
+.guided-deck .guided-battle-results .battle-metrics div{padding:4px 8px;}
+.guided-deck .guided-battle-results .battle-metrics{gap:4px 8px;margin:4px 0;}
+.guided-deck .guided-battle-results .lesson-detail,.guided-deck .guided-battle-results .lesson-limit{margin:4px 0;line-height:1.4;}
+.guided-deck .guided-battle-results .battle-protocol{margin:3px 0;}
+.guided-deck .guided-battle-results .battle-run h2{margin:3px 0 6px;}
+
