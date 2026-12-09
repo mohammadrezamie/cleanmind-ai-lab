@@ -9,14 +9,14 @@ const colors = ["#e8b780", "#8dd9ca"] as const;
 
 function CoverageChart({ result, index }: { result: BenchmarkResult; index: number }) {
   const shown = result.frames.slice(0, index + 1);
-  const x = (t: number) => 38 + 420 * t / result.duration_s;
+  const x = (t: number) => 58 + 398 * t / result.duration_s;
   const y = (p: number) => 144 - p * 1.24;
   return <svg className="battle-chart" viewBox="0 0 480 174" role="img" aria-label="Measured coverage over comparison time">
-    {[0,25,50,75,100].map(p => <g key={p}><line x1="38" x2="458" y1={y(p)} y2={y(p)} stroke="#698186" strokeOpacity=".3"/><text x="31" y={y(p)+4} textAnchor="end" fill="#a9c1c3" fontSize="11">{p}%</text></g>)}
-    {[0,1].map(i => <polyline key={i} points={shown.map(frame => x(frame.time_s)+","+y(frame.snapshots[i].metrics.coverage_percent)).join(" ")} fill="none" stroke={colors[i]} strokeWidth="2.5"/>)}
-    {[0,1].map(i => <circle key={i} cx={x(shown[index].time_s)} cy={y(shown[index].snapshots[i].metrics.coverage_percent)} r="3.5" fill={colors[i]}/>)}
-    <text x="38" y="162" fill="#a9c1c3" fontSize="11">0 s</text>
-    <text x="458" y="162" textAnchor="end" fill="#a9c1c3" fontSize="11">{result.duration_s} s</text>
+    {[0,25,50,75,100].map(p => <g key={p}><line x1="58" x2="456" y1={y(p)} y2={y(p)} stroke="#698186" strokeOpacity=".42"/><text x="50" y={y(p)+5} textAnchor="end" fill="#d2e0e6" fontSize="16">{p}%</text></g>)}
+    {[0,1].map(i => <polyline key={i} points={shown.map(frame => x(frame.time_s)+","+y(frame.snapshots[i].metrics.coverage_percent)).join(" ")} fill="none" stroke={colors[i]} strokeWidth="3"/>)}
+    {[0,1].map(i => <circle key={i} cx={x(shown[index].time_s)} cy={y(shown[index].snapshots[i].metrics.coverage_percent)} r="4" fill={colors[i]}/>)}
+    <text x="58" y="167" fill="#d2e0e6" fontSize="16">0 s</text>
+    <text x="456" y="167" textAnchor="end" fill="#d2e0e6" fontSize="16">{result.duration_s} s</text>
   </svg>;
 }
 
