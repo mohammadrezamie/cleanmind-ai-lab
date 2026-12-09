@@ -20,6 +20,9 @@ test("the detailed vacuum follows the actual Python pose and physical radius",as
   const sharedLayout=await anatomyCanvas.getAttribute("data-robot-lid-layout");
   expect(sharedLayout).toBe("0.52300,-0.55700");
   await expect(anatomyCanvas).toHaveAttribute("data-robot-vent-instances","7");
+  await expect(anatomyCanvas).toHaveAttribute("data-robot-shell-surface","0.08,0.36");
+  const shellSurface=await anatomyCanvas.getAttribute("data-robot-shell-surface");
+  await page.screenshot({path:info.outputPath("guided-robot-studio-finish.png"),animations:"disabled"});
   await page.getByRole("button",{name:"Open chapter overview"}).click();
   const prepared=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="integrated_mission");
   await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name:"Final live simulation",exact:true}).click();
@@ -40,6 +43,7 @@ test("the detailed vacuum follows the actual Python pose and physical radius",as
   };
   await expect(canvas).toHaveAttribute("data-live-vacuum-lid-layout",sharedLayout!);
   await expect(canvas).toHaveAttribute("data-live-vacuum-vent-instances","7");
+  await expect(canvas).toHaveAttribute("data-live-vacuum-shell-surface",shellSurface!);
   for(const name of ["lidar","roller","caster","left-contact","right-contact"]){
     await expect(canvas).toHaveAttribute("data-live-vacuum-"+name+"-rendered","true");
   }
@@ -56,6 +60,7 @@ test("the detailed vacuum follows the actual Python pose and physical radius",as
   await checkTransform(actual);
   await expect(canvas).toHaveAttribute("data-live-vacuum-lid-layout",sharedLayout!);
   await expect(canvas).toHaveAttribute("data-live-vacuum-vent-instances","7");
+  await expect(canvas).toHaveAttribute("data-live-vacuum-shell-surface",shellSurface!);
   await page.screenshot({path:info.outputPath("guided-vacuum-detail-top.png"),animations:"disabled"});
   expect(external).toEqual([]);expect(errors).toEqual([]);
 });
