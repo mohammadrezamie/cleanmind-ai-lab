@@ -14,35 +14,55 @@ function ZoneSurface({zone}:{zone:NonNullable<SimulationSnapshot["world"]["zones
     const c=canvas.getContext("2d");
     if(!c)return null;
     c.fillStyle=finishColors[zone.finish];c.fillRect(0,0,256,256);
-    // Two-metre material swatch, repeated in world metres. Deterministic
-    // local pattern, no network resource or random per-frame changes.
+    // Original two-metre material swatches. Seeded local detail, generated
+    // only when the zone finish or dimensions change; no per-frame noise.
     const spacing=zone.finish==="wood"?32:64;
+    let seed=zone.finish==="wood"?271:zone.finish==="tile"?419:587;
+    const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
     const wood=["#bca68a","#a99071","#b49b7c","#c1ac92","#b7a085"];
     const tile=zone.finish==="tile"?["#bfdddd","#c9e2e0","#b1d0d0"]:["#c4c0b5","#d0cbbf","#b9b6ad"];
     if(zone.finish==="wood"){
       for(let y=0;y<256;y+=spacing){
-        c.fillStyle=wood[(y/spacing)%wood.length];c.fillRect(0,y,256,spacing);
-        for(let j=0;j<7;j++){
-          c.strokeStyle=j%2?"#ede0cc45":"#80684d35";c.lineWidth=.6;
-          c.beginPath();c.moveTo(0,y+3+j*4);c.bezierCurveTo(85,y+4+j*4,170,y+2+j*4,256,y+3+j*4);c.stroke();
+        const row=y/spacing;
+        // Alternate the plank joints without adding collision geometry.
+        const joint=(row%2)*64+32;
+        for(let x=joint-128,i=0;x<256;x+=128,i++){
+          c.fillStyle=wood[(row+i*2)%wood.length];c.fillRect(x,y,128,spacing);
+          c.strokeStyle="#806b536b";c.lineWidth=1.2;c.strokeRect(x,y,128,spacing);
+          c.save();c.beginPath();c.rect(x+1,y+1,126,spacing-2);c.clip();
+          for(let j=0;j<10;j++){
+            const yy=y+2+j*2.9,variation=(random()-.5)*5;
+            c.strokeStyle=j%2?"#ede0cc45":"#80684d35";c.lineWidth=.6;
+            c.beginPath();c.moveTo(x,yy);c.bezierCurveTo(x+42,yy+variation,x+86,yy-variation,x+128,yy);c.stroke();
+          }
+          c.restore();
         }
-        c.strokeStyle="#806b536b";c.lineWidth=1.3;
-        c.beginPath();c.moveTo(0,y);c.lineTo(256,y);c.stroke();
-        const joint=(y*3+71)%128;
-        for(const x of [joint,joint+128]){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+spacing);c.stroke();}
       }
     }else{
       for(let y=0;y<256;y+=64)for(let x=0;x<256;x+=64){
         c.fillStyle=tile[(x/64+2*y/64)%tile.length];c.fillRect(x,y,64,64);
+        c.save();c.beginPath();c.rect(x+1,y+1,62,62);c.clip();
+        // Subtle stone veining or glazed ceramic mottling rather than
+        // a strong identical diagonal mark on every tile.
+        for(let j=0;j<5;j++){
+          const xx=x+random()*64,yy=y+random()*64;
+          c.strokeStyle=zone.finish==="tile"?"#eff9f625":"#827c7030";c.lineWidth=.4+random()*.8;
+          c.beginPath();c.moveTo(xx,yy);c.bezierCurveTo(xx+12,yy-18,xx+24,yy+8,xx+42,yy-12);c.stroke();
+        }
+        c.restore();
         c.strokeStyle="#82908d55";c.lineWidth=1.5;c.strokeRect(x,y,64,64);
-        c.strokeStyle="#f1f0e844";c.beginPath();c.moveTo(x+2,y+61);c.lineTo(x+61,y+2);c.stroke();
+        c.strokeStyle="#f1f0e855";c.lineWidth=.7;c.beginPath();c.moveTo(x+1,y+63);c.lineTo(x+1,y+1);c.lineTo(x+63,y+1);c.stroke();
       }
     }
     const t=new CanvasTexture(canvas);t.colorSpace=SRGBColorSpace;t.wrapS=t.wrapT=RepeatWrapping;t.repeat.set(zone.width/2,zone.height/2);t.anisotropy=4;return t;
   },[zone.finish,zone.width,zone.height]);
   useEffect(()=>()=>texture?.dispose(),[texture]);
-  return <mesh position={[zone.x+zone.width/2,-.064,zone.y+zone.height/2]} rotation={[-Math.PI/2,0,0]} receiveShadow onAfterRender={renderer=>{renderer.domElement.dataset.roomFinishesRendered="true";}}>
-    <planeGeometry args={[zone.width,zone.height]}/><meshStandardMaterial color={texture?"#ffffff":finishColors[zone.finish]} map={texture??undefined} roughness={.93}/>
+  return <mesh position={[zone.x+zone.width/2,-.064,zone.y+zone.height/2]} rotation={[-Math.PI/2,0,0]} receiveShadow onAfterRender={renderer=>{
+      renderer.domElement.dataset.roomFinishesRendered="true";
+      const marker={wood:"homeWoodRendered",stone:"homeStoneRendered",tile:"homeTileRendered"} as const;
+      renderer.domElement.dataset[marker[zone.finish]]="true";
+    }}>
+    <planeGeometry args={[zone.width,zone.height]}/><meshStandardMaterial color={texture?"#ffffff":finishColors[zone.finish]} map={texture??undefined} roughness={zone.finish==="wood"?.86:zone.finish==="tile"?.66:.79}/>
   </mesh>;
 }
 
@@ -70,9 +90,19 @@ export function HomeArchitecture({world}:{world:SimulationSnapshot["world"]}){
     {outline.map(([x,y],i)=>{
       const [nx,ny]=outline[(i+1)%outline.length];
       const dx=nx-x,dy=ny-y,len=Math.hypot(dx,dy);
-      return <mesh key={i} position={[(x+nx)/2+.06*dy/len,.40,(y+ny)/2-.06*dx/len]} rotation={[0,-Math.atan2(dy,dx),0]} castShadow receiveShadow>
-        <boxGeometry args={[len,.94,.12]}/><meshStandardMaterial color="#c2b9a9" roughness={.95}/>
-      </mesh>;
+      return <group key={i} position={[(x+nx)/2+.06*dy/len,.40,(y+ny)/2-.06*dx/len]} rotation={[0,-Math.atan2(dy,dx),0]}>
+        {/* Three finish bands fill precisely the previous wall volume:
+            local bottom -0.47, top +0.47; no extension into free space. */}
+        <mesh position={[0,-.415,0]} castShadow receiveShadow>
+          <boxGeometry args={[len,.11,.12]}/><meshStandardMaterial color="#8f8475" roughness={.86}/>
+        </mesh>
+        <mesh position={[0,-.015,0]} castShadow receiveShadow>
+          <boxGeometry args={[len,.69,.12]}/><meshStandardMaterial color="#c9c1b2" roughness={.94}/>
+        </mesh>
+        <mesh position={[0,.40,0]} castShadow receiveShadow onAfterRender={renderer=>{renderer.domElement.dataset.homeWallFinishRendered="true";}}>
+          <boxGeometry args={[len,.14,.12]}/><meshStandardMaterial color="#e2dbce" roughness={.88}/>
+        </mesh>
+      </group>;
     })}
   </group>;
 }

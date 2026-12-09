@@ -37,3 +37,6 @@
 .guided-deck .route-legend{font-size:22px;}
 .guided-deck .route-limit{font-size:20px;}
 @media(max-width:850px){.presentation-root:not(.guided-deck) .route-arenas{grid-template-columns:1fr;}}
+.route-engine-actions{display:grid;justify-items:end;gap:8px;min-width:0;}
+.route-engine-actions .deck-button,.route-recovery .deck-button{font-size:inherit;}
+.guided-deck .route-engine-actions .deck-button{font-size:27px;}
