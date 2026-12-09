@@ -189,7 +189,9 @@ function RevealLens({guided,progress,selected,focus,cutaway}:{guided?:boolean;pr
     const t=Math.max(0,Math.min(1,progress/.36));
     // Early widening reserves room for the expanding stack; selected anatomy
     // stays at the established wide lens. Manual inspection stays at 31°.
-    const fov=cutaway?27:focus==="bin"?32:focus==="drive"?37:guided?(selected==="drive"?30:selected?27:20+7*t):31;
+    // Inspection shots occupy more of the available teaching canvas. Keep
+    // the complete exploded view unchanged for its established framing.
+    const fov=cutaway?23:focus==="bin"?24:focus==="drive"?32:guided?(selected==="drive"?30:selected?27:20+7*t):31;
     if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();invalidate();}
     gl.domElement.dataset.revealFov=String(fov);
   },[camera,gl,invalidate,guided,progress,selected,focus,cutaway]);
@@ -223,7 +225,7 @@ export default function RobotReveal(props: RevealProps & { guided?: boolean }) {
       <directionalLight position={[-5, 2, -3]} color="#bad4ff" intensity={.85} />
       <directionalLight position={[0, 4, -6]} color="#edf8ff" intensity={1.25} />
       <directionalLight position={[2,-4,4]} color="#dce8f4" intensity={.65} />
-      <mesh position={[0,-2.16,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[1.75,1.765,96]}/><meshBasicMaterial color="#91a9d8" transparent opacity={.38}/></mesh>
+      {!focus&&!cutaway&&<mesh position={[0,-2.16,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[1.75,1.765,96]}/><meshBasicMaterial color="#91a9d8" transparent opacity={.38}/></mesh>}
       <RevealLens guided={props.guided} progress={visualProgress} selected={props.selected} focus={focus} cutaway={cutaway}/>
       <Vacuum {...props} progress={visualProgress} focus={focus} cutaway={cutaway} demoPlaying={webglReady&&demoPlaying}/>
       <OrbitControls target={target} enablePan={false} minDistance={focus?3.5:6.0} maxDistance={15} />
