@@ -1,0 +1,115 @@
+import { useMemo } from "react";
+import { CatmullRomCurve3, Path, Shape, Vector3 } from "three";
+import { Line, RoundedBox } from "@react-three/drei";
+import { robotFinish as f } from "./robotDesign";
+
+/** Conceptual hardware only. Coordinates are normalized model units, not CAD
+ * dimensions or an additional physical dust/air/electronics simulation.
+ * The front of the anatomy model is +Z. */
+export function IntakePlate({color}:{color:string}){
+  const shape=useMemo(()=>{
+    const s=new Shape();
+    s.absarc(0,0,1.42,0,Math.PI*2,false);
+    // XY shape rotates into XZ: negative shape Y is positive world Z.
+    const hole=(x:number,z:number,w:number,d:number)=>{
+      const p=new Path();p.moveTo(x-w/2,-z-d/2);p.lineTo(x-w/2,-z+d/2);
+      p.lineTo(x+w/2,-z+d/2);p.lineTo(x+w/2,-z-d/2);p.closePath();s.holes.push(p);
+    };
+    hole(0,.39,1.40,.49);
+    for(const side of [-1,1])hole(side*1.04,0,.32,.71);
+    return s;
+  },[]);
+  return <mesh position={[0,-.115,0]} rotation={[-Math.PI/2,0,0]} castShadow receiveShadow onAfterRender={r=>{r.domElement.dataset.robotIntakePlateRendered="true";}}>
+    <extrudeGeometry args={[shape,{depth:.23,bevelEnabled:false,curveSegments:48}]}/>
+    <meshStandardMaterial color={color} metalness={.3} roughness={.54}/>
+  </mesh>;
+}
+
+export function DustSystem({highlight}:{highlight:boolean}){
+  const frame=highlight?f.highlight:f.bin;
+  return <group>
+    {/* Visible hollow chamber: floor, side walls, removable translucent cover.
+        The right end is a filter wall, followed by the separate blower. */}
+    <mesh position={[0,-.105,0]} castShadow><boxGeometry args={[1.10,.035,.56]}/><meshStandardMaterial color={frame} roughness={.38}/></mesh>
+    {[-1,1].map(side=><mesh key={side} position={[0,.045,side*.267]}>
+      <boxGeometry args={[1.10,.265,.025]}/><meshStandardMaterial color={frame} transparent opacity={.32} roughness={.2} depthWrite={false}/>
+    </mesh>)}
+    <mesh position={[-.538,.045,0]}><boxGeometry args={[.025,.265,.56]}/><meshStandardMaterial color={frame} transparent opacity={.4} depthWrite={false}/></mesh>
+    <mesh position={[.48,.045,0]} onAfterRender={r=>{r.domElement.dataset.robotFilterRendered="true";}}><boxGeometry args={[.045,.23,.49]}/><meshStandardMaterial color="#eee0bb" roughness={.96}/></mesh>
+    {Array.from({length:7},(_,i)=><mesh key={i} position={[.447,.05,(i-3)*.06]}><boxGeometry args={[.025,.20,.021]}/><meshStandardMaterial color="#82765b" roughness={.9}/></mesh>)}
+    <mesh position={[0,.188,0]} onAfterRender={r=>{r.domElement.dataset.robotDustChamberRendered="true";}}>
+      <boxGeometry args={[1.10,.025,.56]}/><meshStandardMaterial color={frame} transparent opacity={.18} roughness={.16} depthWrite={false}/>
+    </mesh>
+    {/* Inlet gasket and sample debris, not live dirt measurements. */}
+    <mesh position={[-.10,-.125,-.15]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.095,.13,32]}/><meshStandardMaterial color="#243b43" side={2}/></mesh>
+    {Array.from({length:8},(_,i)=><mesh key={i} position={[-.36+(i%4)*.16,-.065,-.13+Math.floor(i/4)*.22]} rotation={[i*.31,i*.7,0]}>
+      <dodecahedronGeometry args={[.035+(i%3)*.012,0]}/><meshStandardMaterial color={i%2?"#9c7951":"#665748"} roughness={1}/>
+    </mesh>)}
+    <mesh position={[.62,.045,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.105,.105,.23,24]}/><meshStandardMaterial color="#506777" roughness={.48}/></mesh>
+    <group position={[.84,.045,0]}>
+      <mesh rotation={[0,0,Math.PI/2]} castShadow onAfterRender={r=>{r.domElement.dataset.robotBlowerRendered="true";}}>
+        <cylinderGeometry args={[.20,.20,.15,36]}/><meshStandardMaterial color={highlight?f.highlight:"#344b5a"} metalness={.35} roughness={.45}/>
+      </mesh>
+      <mesh position={[.082,0,0]} rotation={[0,Math.PI/2,0]}><ringGeometry args={[.105,.175,32]}/><meshStandardMaterial color="#b4c5cb" metalness={.5} roughness={.35}/></mesh>
+      {Array.from({length:6},(_,i)=><group key={i} rotation={[i*Math.PI/3,0,0]}><mesh position={[.09,.075,0]}><boxGeometry args={[.018,.10,.043]}/><meshStandardMaterial color="#9eb3bd" metalness={.4}/></mesh></group>)}
+      <mesh position={[0,.16,.08]}><boxGeometry args={[.15,.12,.17]}/><meshStandardMaterial color="#506777"/></mesh>
+    </group>
+  </group>;
+}
+
+export function DriveDetails({highlight}:{highlight:boolean}){
+  return <>
+    {/* Two independent motor / gearbox housings next to their wheels. */}
+    {[-1,1].map(side=><group key={side} position={[side*.82,-.045,0]}>
+      <mesh rotation={[0,0,Math.PI/2]} castShadow onAfterRender={r=>{r.domElement.dataset.robotDriveMotorRendered="true";}}>
+        <cylinderGeometry args={[.14,.14,.26,24]}/><meshStandardMaterial color={highlight?f.highlight:f.metal} metalness={.65} roughness={.36}/>
+      </mesh>
+      <RoundedBox position={[side*.14,0,0]} args={[.18,.27,.31]} radius={.035} smoothness={2}><meshStandardMaterial color="#354553" roughness={.65}/></RoundedBox>
+    </group>)}
+    {/* Passive front caster, and charging/contact and cliff-sensor details. */}
+    <group position={[0,-.19,1.02]}>
+      <mesh><cylinderGeometry args={[.16,.16,.075,24]}/><meshStandardMaterial color="#708391"/></mesh>
+      <mesh position={[0,-.09,0]} rotation={[0,0,Math.PI/2]} onAfterRender={r=>{r.domElement.dataset.robotCasterRendered="true";}}>
+        <cylinderGeometry args={[.14,.14,.16,24]}/><meshStandardMaterial color={f.wheel} roughness={.84}/>
+      </mesh>
+    </group>
+    {[-1,1].map(side=><group key={side}>
+      <mesh position={[side*.55,-.123,1.12]}><boxGeometry args={[.18,.027,.12]}/><meshStandardMaterial color="#18272d" roughness={.25}/></mesh>
+      <mesh position={[side*.39,-.123,-1.17]}><boxGeometry args={[.15,.028,.13]}/><meshStandardMaterial color="#c6a567" metalness={.65} roughness={.42}/></mesh>
+    </group>)}
+  </>;
+}
+
+function Wire({points,color,rendered=false}:{points:[number,number,number][];color:string;rendered?:boolean}){
+  const curve=useMemo(()=>new CatmullRomCurve3(points.map(p=>new Vector3(...p))),[points]);
+  return <mesh onAfterRender={rendered?r=>{r.domElement.dataset.robotHarnessRendered="true";}:undefined}>
+    <tubeGeometry args={[curve,28,.022,6,false]}/><meshStandardMaterial color={color} roughness={.75}/>
+  </mesh>;
+}
+
+/** Schematic harnesses follow moving exploded anchors; show only while
+ * inspecting electronics or energy. No actual electrical design is claimed. */
+export function Harness({progress:p}:{progress:number}){
+  const boardY=.31+.63*p, batteryY=.13-.18*p, driveY=-.08-.91*p, lidarY=.88+2.25*p;
+  return <group>
+    <Wire rendered color="#d95d50" points={[[.18,boardY+.13,-.30],[.4,boardY-.04,-.48],[.54+.48*p,batteryY+.18,-.56],[.72+.48*p,batteryY+.132,-.62]]}/>
+    <Wire color="#34414b" points={[[.18,boardY+.13,-.20],[.40,boardY-.05,-.36],[.36+.48*p,batteryY+.18,-.48],[.34+.48*p,batteryY+.132,-.62]]}/>
+    <Wire color="#6eb2dc" points={[[.18,boardY+.13,-.06],[.72,boardY-.10,.02],[.82,driveY+.09,.12],[.82,driveY-.045,0]]}/>
+    <Wire color="#7ab69b" points={[[.18,boardY+.13,.03],[-.40,boardY-.05,.18],[-.82,driveY+.09,.12],[-.82,driveY-.045,0]]}/>
+    <Wire color="#e2bb71" points={[[.18,boardY+.13,-.12],[.64,boardY+.18,-.31],[.58,lidarY-.10,-.20],[0,lidarY-.09,0]]}/>
+  </group>;
+}
+
+/** Dashed explanatory routes, not fluid dynamics or measured dust. */
+export function CleaningPath({progress:p}:{progress:number}){
+  const drive=-.08-.91*p, bin=.13-.40*p,z=.72+.65*p;
+  return <group>
+    <Line points={[[-.91,-.35-1.50*p,.78],[-.63,drive-.31,.57],[0,drive-.20,.39],[-.25,bin-.13,z-.15],[-.25,bin+.07,z]]}
+      color="#e4b46c" lineWidth={2.5} dashed dashSize={.10} gapSize={.06}/>
+    <Line points={[[-.25,bin+.07,z],[.33,bin+.07,z],[.69,bin+.07,z],[.69,bin+.22,z+.10]]}
+      color="#80d6e5" lineWidth={2.5} dashed dashSize={.10} gapSize={.06}/>
+    <mesh position={[-.25,bin+.07,z]} onAfterRender={r=>{r.domElement.dataset.robotCleaningPathRendered="true";}}>
+      <sphereGeometry args={[.045,12,8]}/><meshBasicMaterial color="#e4b46c"/>
+    </mesh>
+  </group>;
+}
