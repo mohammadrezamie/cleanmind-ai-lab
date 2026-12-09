@@ -551,3 +551,17 @@ body:has(.guided-deck) {background:#070c16;}
 
 .reference-list .reference-title{font-size:19px;color:#c5d5d9;overflow-wrap:anywhere;}
 .guided-deck .reference-list .reference-title{font-size:23px;}
+
+
+/* Compact result reveal: retain the complete measured metric set and use
+   available stage area for projected values instead of tiny secondary labels. */
+.guided-deck .guided-battle-results .battle-run header span{font-size:21px;}
+.guided-deck .guided-battle-results .battle-coverage>span{font-size:24px;}
+.guided-deck .guided-battle-results .battle-metrics dt{font-size:24px;line-height:1.2;color:#d2e0e6;}
+.guided-deck .guided-battle-results .battle-metrics dd{font-size:27px;line-height:1.2;}
+.guided-deck .guided-battle-results .battle-metrics div{padding:7px 8px;}
+.guided-deck .guided-battle-results .battle-summary{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:center;}
+.guided-deck .guided-battle-results .battle-chart{max-height:250px;display:block;}
+.guided-deck .guided-battle-results .battle-summary p{font-size:23px;line-height:1.45;}
+.guided-deck .guided-battle-results .battle-delta{font-size:48px;}
+.guided-deck .guided-battle-results .battle-playback{margin:4px 0;}
