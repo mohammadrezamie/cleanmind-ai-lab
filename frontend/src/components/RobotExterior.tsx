@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from "react";
 import { useThree } from "@react-three/fiber";
 import { Matrix4, Object3D, Vector3, type Group, type InstancedMesh, type Mesh } from "three";
 import { RoundedBox } from "@react-three/drei";
-import { robotFinish as f } from "./robotDesign";
+import { robotFinish as f, robotSurface } from "./robotDesign";
 
 /** Shared normalized exterior, local forward +Z. The live renderer rotates
  * this group to +X before applying the Python pose and physical radius. */
@@ -49,7 +49,7 @@ export function RobotLidTrim({prefix,indicator=f.button}:{prefix:DetailPrefix;in
         r.domElement.dataset[prefix+"LidLayout"]=c.z.toFixed(5)+","+v.z.toFixed(5);
       }
     }}>
-      <ringGeometry args={[.083,.095,40]}/><meshStandardMaterial color={f.metal} metalness={.55} roughness={.32}/>
+      <ringGeometry args={[.083,.095,40]}/><meshStandardMaterial color={f.metal} {...robotSurface.brushedMetal}/>
     </mesh>
     <mesh position={[0,.012,.523]}>
       <cylinderGeometry args={[.071,.071,.016,32]}/><meshStandardMaterial color={indicator} emissive={indicator} emissiveIntensity={.38} roughness={.34}/>
@@ -65,10 +65,10 @@ export function RobotLidar({prefix,highlight=false}:{prefix:DetailPrefix;highlig
       <cylinderGeometry args={[.255,.255,.148,48]}/><meshStandardMaterial color={highlight?f.highlight:f.sensor} metalness={.48} roughness={.27}/>
     </mesh>
     <mesh position={[0,.077,0]}>
-      <cylinderGeometry args={[.228,.228,.017,48]}/><meshStandardMaterial color={f.metal} metalness={.64} roughness={.27}/>
+      <cylinderGeometry args={[.228,.228,.017,48]}/><meshStandardMaterial color={f.metal} {...robotSurface.brushedMetal}/>
     </mesh>
     <mesh position={[0,-.017,0]}>
-      <cylinderGeometry args={[.258,.258,.037,48]}/><meshStandardMaterial color={f.lens} metalness={.3} roughness={.19}/>
+      <cylinderGeometry args={[.258,.258,.037,48]}/><meshStandardMaterial color={f.lens} {...robotSurface.optical}/>
     </mesh>
     <mesh position={[0,.088,0]} rotation={[-Math.PI/2,0,0]}>
       <ringGeometry args={[.164,.172,40]}/><meshStandardMaterial color={f.seam} roughness={.43}/>
