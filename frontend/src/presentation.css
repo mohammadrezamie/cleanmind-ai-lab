@@ -289,6 +289,7 @@ body:has(.guided-deck) {margin:0;overflow:hidden;background:#080e12;}
 .guided-deck .deck-header-actions {flex-wrap:nowrap;}
 .guided-deck .deck-header-actions > button:not([aria-label="Toggle fullscreen"]):not([aria-label="Open chapter overview"]) {display:none;}
 .guided-deck .deck-header .deck-course {display:block;font-size:19px;}
+.guided-deck .deck-fullscreen-status {color:var(--cm-warm-text);letter-spacing:0;text-align:center;}
 .guided-deck .deck-footer nav {display:none;}
 .guided-deck .deck-footer .chapter-count {display:block;font-size:20px;}
 .guided-step-count {font:18px var(--mono);direction:ltr;color:var(--cm-accent);}

@@ -239,7 +239,7 @@ export default function Presentation() {
       setFullscreenError("");
       if (document.fullscreenElement) await document.exitFullscreen();
       else await (guided ? document.documentElement : root.current)?.requestFullscreen();
-    } catch { setFullscreenError("Fullscreen unavailable in this browser. Use the browser's fullscreen control."); }
+    } catch { setFullscreenError("تمام‌صفحه فعال نشد؛ می‌توانید از کنترل تمام‌صفحهٔ مرورگر استفاده کنید."); }
   }
 
   const activePart = guided && current.id === "anatomy" ? parts[step].id : selected;
@@ -248,10 +248,13 @@ export default function Presentation() {
   <div className={"presentation-root"+(guided?" guided-deck":"")} style={guided?{transform:`translate(-50%, -50%) scale(${scale})`}:undefined} data-slide-step={step+1} data-simulation-focus={simulationFocus?"true":"false"} lang="fa" dir="rtl" ref={root}>
     <header className="deck-header">
       <button className="deck-brand" lang="en" dir="ltr" onClick={() => go(0)} aria-label="Return to opening"><Box size={21} /> CLEANMIND <span>AI LAB</span></button>
-      <span className="deck-course">هوش مصنوعی و تحول دیجیتال</span>
+      <span className="deck-course">
+        <span hidden={guided && !!fullscreenError}>هوش مصنوعی و تحول دیجیتال</span>
+        {guided && <span className="deck-fullscreen-status" aria-live="polite" aria-atomic="true">{fullscreenError}</span>}
+      </span>
       <div className="deck-header-actions">{canFocus&&current.id!=="final-lab"&&<button className="deck-button simulation-focus-toggle" aria-label="Toggle simulation fullscreen" aria-pressed={simulationFocus} disabled={focusBusy} onClick={()=>void toggleSimulationFocus()}><Maximize size={17}/>{simulationFocus?"خروج از شبیه‌سازی تمام‌صفحه":"شبیه‌سازی تمام‌صفحه"}</button>}<button className="deck-button" onClick={()=>overview.current?.showModal()} aria-label="Open chapter overview">فهرست اسلایدها</button><TechnicalGlossary /><button className="deck-button" onClick={() => void fullscreen()} aria-label="Toggle fullscreen"><Maximize size={17} /> تمام‌صفحه</button></div>
     </header>
-    {fullscreenError && <p role="status" className="deck-notice">{fullscreenError}</p>}
+    {!guided && fullscreenError && <p role="status" className="deck-notice">{fullscreenError}</p>}
     <dialog className="deck-overview" ref={overview} aria-label="Chapter overview" onKeyDown={event=>{event.stopPropagation();if(event.key==="Escape"){event.preventDefault();overview.current?.close();}}}>
       <div className="overview-heading"><h2>فهرست اسلایدها</h2><button className="deck-button" onClick={()=>overview.current?.close()}>بستن</button></div>
       <div className="overview-chapters slide-overview-grid">
