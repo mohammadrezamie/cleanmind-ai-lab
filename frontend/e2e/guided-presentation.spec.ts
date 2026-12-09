@@ -437,7 +437,7 @@ test("complete apartment uses actual Python plan and rendered nonrectangular flo
   await page.screenshot({path:testInfo.outputPath("guided-apartment-3d.png"),animations:"disabled"});
   expect(payload.snapshot.world.obstacles.map((o:{id:string})=>o.id)).toEqual(expect.arrayContaining(["bath-shower","wc-toilet","bath-basin","wc-basin"]));
   await lab.getByRole("button",{name:"2D",exact:true}).click();
-  await expect(lab.getByRole("img",{name:"Actual Python room state in two dimensions"}).locator("polygon")).toHaveAttribute("points",payload.snapshot.world.floor_outline.map((p:number[])=>p.join(",")).join(" "));
+  await expect(lab.getByRole("img",{name:"Actual Python room state in two dimensions"}).locator("[data-room-floor-outline=true]")).toHaveAttribute("points",payload.snapshot.world.floor_outline.map((p:number[])=>p.join(",")).join(" "));
   await fit(page);
   await expect(lab.locator("[data-room-label]")).toHaveCount(7);
   await expect(lab.locator("[data-room-label=wc]")).toHaveText("سرویس بهداشتی");

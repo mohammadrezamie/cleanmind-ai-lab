@@ -7,3 +7,8 @@ This candidate reuses original procedural geometry/materials: metric-repeat wood
 ## Sanitary fixture refinement
 
 The bathroom and WC models now share a dedicated visual-only module. The shower has a framed glass screen, tray and drain; the basin has a visible bowl/drain and faucet; the WC has a shaped pedestal, cistern, flush button and seat. Dimensions derive from the existing Python obstacle rectangles. The collision footprint, world metadata, camera and robot behavior remain unchanged; the bowls are illustrative surfaces, not fluid simulation. The apartment E2E requires actual draw markers for all three fixture types before its screenshot. No downloaded assets. CI and visual review pending.
+
+
+## Dining furniture orientation and household details
+
+The four chair variants now face toward the table according to their existing obstacle IDs. Sideways chairs exchange local width/depth before rotation, retaining their original rectangular collision footprint. Small plate, cup and remote-control details remain on existing tabletops, with local procedural geometry and no new collision or sensor objects. The offline classroom regression derives the expected direction from the real Python obstacle centers, compares it with the seat's rendered world matrix in both homes, checks actual prop draw submissions and confirms unchanged obstacle rectangles after one Python step. Captures screenshots for review. Exact CI and visual/performance review remain pending. This does not implement resident behavior; living-home issue #128 remains a later optional expansion.

@@ -11,3 +11,80 @@ The conceptual exploded view adds a LiDAR optical band, casing vent detail and c
 ## Assembled chassis continuity
 
 Actual main artifact [15971459178](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47612049721/artifacts/15971459178) (main `5f6f857`) shows exposed internal components between the lid and drive base in the assembled opening. The hollow procedural chassis wall joins the existing drive plate to the bumper at separation zero and moves with the drive layer during the exploded view. A small LiDAR pedestal stays with the lid. Both are conceptual presentation details. No changes to the live robot, collision radius, Python simulation, animation timing or camera. The existing inspection test captures assembled, exploded and reassembled renders and checks the actual chassis draw state. Render markers establish draw submission, not absence of occlusion or pixel-level geometric correctness; inspect the new screenshots before visual acceptance.
+
+
+## Owner-directed mechanical and electronics anatomy redesign
+
+Owner requested a clear, defensible exploded engineering model, not just shell decoration. This candidate replaces the solid drive plate with a plate containing the roller intake and both wheel openings. The roller includes helical brush strips. Two drive motors, gearbox housings, passive front caster, illustrative underside sensors and charging contacts accompany the existing wheels and side brush. The hollow translucent dust chamber includes an actual inlet cutout, matching intake outlet, example debris, filter wall and a separate blower with impeller detail. The solid model is not a production CAD design; dimensions and component locations are illustrative.
+
+The controller layer now shows a representative MCU package and pins, power components and connectors, and the battery layer includes a small protection-board illustration. Five schematic harness routes link the board to the battery, drive motors and LiDAR using their exploded anchors. They are illustrative wiring, not a validated electrical circuit or a wiring specification. Amber dashed marks represent the conceptual particle route into the bin; cyan represents filtered air toward the blower and exhaust. No CFD, dust-particle physics, electrical simulation or additional sensor model is implied.
+
+The six guided anatomy steps and slide numbering remain unchanged. The final drive step selects an underside camera angle; the two cleaning steps include a compact Persian route legend. The existing opening and inspection separation controls remain. The browser test requires draw-submission markers for the new subsystems, actual underside camera position, visible legend and screenshot capture. Exact-head tests and pixel-level review are still required; no physical GPU or final aesthetic claim. Python and the live vacuum are unchanged in this scoped redesign.
+
+Next: validate visual clarity of each exploded layer, verify occlusion and assembled geometry, improve the cross-section and component callouts where needed, then reconcile the live model with this anatomy. The optional living-home expansion (#128) remains lower priority.
+
+
+## Close-up subsystem inspection
+
+The prior anatomy head `3075cbf` passed the production frontend, Python, Windows launcher and the full 100-test browser gate (run 48300443071; 78 general and 22 classroom). Its portable package check was still queued at inspection. The previous visual-QA artifact is 16284906106; no screenshot pixels inspected in this session.
+
+To reduce the visual ambiguity of the complete exploded stack, the dust-bin and drive teaching steps now offer an optional close-up toggle only when the stack is separated. It hides unrelated meshes, moves the camera to the selected subsystem and shows numbered markers with leader lines anchored to existing model coordinates. Persian labels identify the chamber, filter and blower, or main roller, drive wheel, caster and side brush. The schematic cleaning route is truncated to the visible subsystem, not drawn toward hidden parts. A second click restores the complete exploded assembly. Changing the selected part or reducing separation clears the close-up; manual orbit is supported. The fallback shows the corresponding simplified component labels. No new slide, live sensor or hardware simulation is introduced.
+
+The extended browser test checks the actual focus mode, projected marker bounds, label counts, return to full assembly and unchanged slide number, and records the two close-up screenshots. This change requires fresh exact-head checks and visual inspection for occlusion, readability and frame cost; the previous green browser evidence does not establish those outcomes for the new head.
+
+
+## Opt-in cleaning-mechanism teaching animation
+
+The preceding exact head `e0d6091` passed all five workflows, including the close-up callout bounds and return-to-full-view regression. Qualified Windows review artifact: [16283574667](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/48302761972/artifacts/16283574667), and visual QA artifact: [16287130357](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/48302761907/artifacts/16287130357). Sign-in and expiry apply. No direct pixel review or physical device acceptance is claimed.
+
+The new isolated bin and drive views add an explicitly requested play/pause button. The fan impeller, helical brush strips and side brush rotate around their actual model axes; small amber markers represent debris following the intake route and cyan markers represent filtered air starting downstream of the filter. Amber markers terminate inside the dust chamber. These are schematic animations with arbitrary visual timing, not calibrated motor speeds, airflow, particle quantities, CFD or Python measurements. The demo has no network or new dependency. It is paused by default even with reduced motion, preserves its pose when paused, and resets when changing/closing the focused view. The demand-render loop invalidates continuously only while the animation is playing. WebGL fallback does not offer a nonfunctional play action.
+
+The offline XGA regression checks actual rotor-group angles and mesh positions, no automatic playback, explicit pause/resume, stable paused samples, reset on closing and no slide numbering change. It captures the two paused animation views. Fresh exact-head CI and rendered review are required. No local execution was performed; performance and occlusion still require actual visual/hardware validation.
+
+
+## Assembled casing cutaway and intake alignment
+
+The shell teaching step now offers a reversible assembled cutaway independent of the presenter's separation slider. It temporarily renders the existing parts at separation zero, retains a rear-left 90-degree section of both lathed casing meshes, outlines their radial cut edges, and hides the removed lid ornaments and LiDAR turret. The camera moves to an elevated view; orbit remains available. Closing the cutaway restores the previous separation, and changing the chapter step or slider clears the cutaway. The fallback explicitly displays the simplified component list. No new slide is introduced.
+
+An open-ended curved translucent intake surface replaces the former short outlet collar. The bin inlet and duct outlet are centered at the same local coordinates at separation zero: (-0.25, 0.0075, 0.57). They separate with their respective rigid assemblies when exploded. This is a conceptual geometric connection, not a validated duct, manufacturing tolerance, airflow simulation or fully interference-checked CAD assembly.
+
+New offline projector-size tests check actual rendered lathe sweep parameters, board and duct draw submission, coincident world positions of the mating gaskets, subsequent separation, reversible view, unchanged slide number and navigation. They capture screenshots at 1280x720 and 1024x768. The existing animation head `9a14ded` was preserved in #132 rather than advanced without its own completed checks. This candidate is stacked on that head, needs fresh build/browser/package checks and actual screenshot review, and does not change Python or physical robot behavior. No local execution or visual acceptance claimed.
+
+
+## Controller, power and module harness refinement
+
+The controller now has six distinct color-coded connector packages for battery power, left/right drive motors, LiDAR, suction fan and side brush. Representative driver and power-stage packages, surface-mounted components and illustrative traces accompany the existing MCU. The harness uses shared port and terminal coordinate definitions, with a colored lead and dark companion lead per module. Geometry follows separation; the cutaway omits the disconnected LiDAR harness. This is an explanatory model, not an electrical schematic, validated pinout, actual PCB layout or manufacturing wiring diagram. No voltage, current or motor-control claims are made.
+
+The offline browser regression compares actual world coordinates of the rendered wire centerline endpoints with the six visible connector/terminal positions, checks the power-stage and driver draws, and captures a screenshot. Fresh CI and rendered inspection are required, particularly for wire occlusion and assembly clearances. No local execution or physical acceptance claimed. The candidate builds on the cutaway branch without modifying its in-flight checks or any Python logic.
+
+
+## Battery cell package and drive modules
+
+Replace the opaque battery block with an illustrative four-cell package, separate enclosure walls, removable lid, cell end caps, terminals and protection-board components. On the existing exploded battery step the lid lifts; on other steps it closes. The cell count and geometry are conceptual, with no claimed series/parallel configuration, capacity, chemistry or BMS circuit design. The existing battery and wire positions are preserved.
+
+Both drive modules now include motor end caps, contact details, reduction housings, axle shafts, mounting screws and helical suspension springs. These are geometric illustrations only, not a validated gear train or suspension mechanism. No changes to the Python dynamics, battery model or sensor measurements. The offline browser test checks actual lid positions, four cell draw submissions, protection-board and bilateral gearbox/axle/spring markers, and saves screenshots. Pixel visibility, assembled clearances and target GPU performance remain unverified. No local execution was performed.
+
+This branch stacks on electronics head `351320f` while its checks run independently. At inspection the animation head `9a14ded` had a successful browser run 48325149751 and successful frontend, Python, Windows launcher and portable workflows. Cutaway `309cb74` had successful frontend, Python and launcher checks; browser still running. Neither this change nor the intervening stacked changes have been accepted as a stable release.
+
+
+## Shared live and exploded exterior
+
+The previous live detail PR #129 (745f183) passed all five workflow categories. This integrated candidate starts from corrected anatomy head 9a02e65 and incorporates #129's live transform regression while replacing duplicated exterior detail with shared normalized RobotLidTrim and RobotLidar components. Both views now have a centered LiDAR, matching optical band, two panel rings, seven rear vent slots and the same forward control surround. The live group rotates the shared +Z-forward geometry into the existing +X-forward convention, scales by Python radius, and retains Python pose, battery and charging status. The live body also includes simplified roller, caster and two illustrative underside charging contacts. These are visual meshes, not new simulated sensors, contact physics or brush dynamics.
+
+The extended offline regression visits the anatomy and live lab, compares the actual normalized control/vent positions from both rendered groups, checks additional underside draw submissions and retains the actual Python tick-zero/tick-one pose and radius checks and top-view capture. Shared detail is not full CAD identity; main shell, wheels and internal simplification still differ. Fresh combined CI and pixel-level review are required. No local execution, physical fit, photorealism, hardware performance or stable release is claimed.
+
+
+## Exterior draw-submission budget
+
+The shared lid vents and exploded wheel tread blocks previously used seven individual vent meshes and twelve separate meshes per wheel. They now use one seven-instance vent mesh and one twelve-instance tread mesh per wheel, preserving dimensions, material and local transforms. Instance matrices and bounding spheres are prepared on mount, not every animation frame. The actual center vent position is read from its instance matrix for the existing cross-renderer layout regression. The tests additionally require the rendered instance counts in both live/anatomy views and both exploded wheels.
+
+For these elements, the structural submission count when all are visible changes from 31 meshes to three instanced batches (28 fewer individual submissions in the main render pass); for the live lid alone, seven become one. This is a source-level count, not measured FPS, whole-scene draw calls, GPU time or a performance guarantee. The exact visual appearance, frame timing and lifecycle need verification on a representative device; no local run or physical acceptance claimed. This candidate preserves the separate in-flight #140 checks, starting at its exact head 062f069. No Python changes, new dependency or material/lighting tuning in this isolated optimization.
+
+
+## Industrial material and studio-lighting pass
+
+Both renderers now use shared standard-material surface parameters for the satin polymer shell, textured bumper, rubber wheels, metallic trim and optical band. The shell's metalness/roughness pair is 0.08/0.36. The anatomy-only studio rig lowers the previous ambient and side fill, retains the rim light, and adds a restrained underside fill to help distinguish the wheels and cleaning mechanism. No external HDRI, additional shadow map, postprocessing pass, new dependency or change to room lighting is introduced. The live robot continues to use its room lighting.
+
+The cross-renderer regression retains the actual Python pose, normalized trim layout and vent-instance checks, and reads the actual submitted shell material in both views. It saves an anatomy screenshot for review. These are illustrative surface settings, not measured commercial material samples. Actual visual contrast, occlusion, GPU cost and projector readability are not yet verified.
+
+At inspection corrected anatomy head 9a02e65 passed frontend, Python, Windows launcher and browser (run 48357809780); no successful exact-head portable check was visible. Dock head a45503a passed four categories with browser still running. Shared exterior and instancing checks remained pending. This isolated finish candidate starts at dd93c9c, preserving those checks. Fresh combined CI and physical acceptance remain required.

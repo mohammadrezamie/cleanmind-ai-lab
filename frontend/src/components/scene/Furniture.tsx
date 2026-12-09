@@ -1,9 +1,31 @@
+import { useRef } from "react";
+import type { Mesh } from "three";
 import { RoundedBox } from "@react-three/drei";
 import { KitchenCounter } from "./KitchenCounter";
 import { isSanitaryFixture, SanitaryFixture } from "./SanitaryFixture";
 import type { SimulationSnapshot } from "../../types";
 
 type Obstacle = SimulationSnapshot["world"]["obstacles"][number];
+
+/** Seat forward is local +Z; rotate the local footprint with the chair so
+ * the visible model stays within the authoritative rectangular obstacle. */
+function DiningChair({id,width,depth}:{id:string;width:number;depth:number}){
+  const seat=useRef<Mesh>(null);
+  const suffix=id.slice("dining-chair-".length);
+  const sideways=suffix==="left"||suffix==="right";
+  const angle=suffix==="left"?Math.PI/2:suffix==="right"?-Math.PI/2:suffix==="lower"?Math.PI:0;
+  const w=sideways?depth:width,d=sideways?width:depth;
+  return <group rotation={[0,angle,0]}>
+    {[-1,1].flatMap(x=>[-1,1].map(z=><mesh key={x+":"+z} position={[x*w*.37,.21,z*d*.37]} castShadow><boxGeometry args={[.045,.42,.045]}/><meshStandardMaterial color="#674a34"/></mesh>))}
+    <RoundedBox args={[w*.91,.10,d*.90]} radius={.025} smoothness={3} position={[0,.46,0]} castShadow ref={seat} onAfterRender={renderer=>{
+      const matrix=seat.current?.matrixWorld.elements;
+      if(!matrix)return;
+      const data=renderer.domElement.dataset;
+      data["homeDiningChair"+suffix[0].toUpperCase()+suffix.slice(1)+"Facing"]=[matrix[8],matrix[10]].join(",");
+    }}><meshStandardMaterial color="#c0ac90" roughness={.95}/></RoundedBox>
+    <RoundedBox args={[w*.90,.40,.07]} radius={.02} smoothness={3} position={[0,.70,-d*.41]} castShadow><meshStandardMaterial color="#8f6949" roughness={.8}/></RoundedBox>
+  </group>;
+}
 
 // The full rectangular Python collision footprint remains visible at floor level.
 // Furniture detail is decorative, confined to that exact footprint.
@@ -35,11 +57,7 @@ export function Furniture({obstacle:o}:{obstacle:Obstacle}) {
       <mesh position={[0,.49,0]}><boxGeometry args={[w*.28,.04,d*.62]}/><meshStandardMaterial color="#252a31" metalness={.45}/></mesh>
       <mesh position={[0,.87,0]} castShadow onAfterRender={renderer=>{renderer.domElement.dataset.homeTvRendered="true";}}><boxGeometry args={[w*.88,.72,.07]}/><meshStandardMaterial color="#20252f" roughness={.23} metalness={.35}/></mesh>
       <mesh position={[0,.87,-.039]}><boxGeometry args={[w*.84,.66,.008]}/><meshStandardMaterial color="#34445a" roughness={.25} metalness={.2}/></mesh>
-    </group>:o.id.startsWith("dining-chair")?<group>
-      {[-1,1].flatMap(x=>[-1,1].map(z=><mesh key={x+":"+z} position={[x*w*.37,.21,z*d*.37]} castShadow><boxGeometry args={[.045,.42,.045]}/><meshStandardMaterial color="#674a34"/></mesh>))}
-      <RoundedBox args={[w*.91,.10,d*.90]} radius={.025} smoothness={3} position={[0,.46,0]} castShadow><meshStandardMaterial color="#c0ac90" roughness={.95}/></RoundedBox>
-      <RoundedBox args={[w*.90,.40,.07]} radius={.02} smoothness={3} position={[0,.70,-d*.41]} castShadow><meshStandardMaterial color="#8f6949" roughness={.8}/></RoundedBox>
-    </group>:sofa||chair?<group>
+    </group>:o.id.startsWith("dining-chair-")?<DiningChair id={o.id} width={w} depth={d}/>:sofa||chair?<group>
       <RoundedBox args={[w,.27,d]} radius={Math.min(.065,w/8,d/8)} smoothness={3} position={[0,.155,0]} castShadow receiveShadow><meshStandardMaterial color="#9d8c79" roughness={.94}/></RoundedBox>
       <RoundedBox args={[w,.43,d*.23]} radius={.04} smoothness={3} position={[0,.40,-d*.385]} castShadow><meshStandardMaterial color="#6c645d" roughness={.91}/></RoundedBox>
       {[-1,1].map(side=><RoundedBox key={side} args={[w*.12,.31,d*.88]} radius={.04} smoothness={3} position={[side*w*.44,.34,0]} castShadow><meshStandardMaterial color="#817368" roughness={.95}/></RoundedBox>)}
@@ -51,6 +69,18 @@ export function Furniture({obstacle:o}:{obstacle:Obstacle}) {
     </group>:table?<group>
       {[-1,1].flatMap(x=>[-1,1].map(z=><mesh key={x+":"+z} position={[x*w*.40,dining?.36:.26,z*d*.40]} castShadow><boxGeometry args={[w*.08,dining?.72:.52,d*.08]}/><meshStandardMaterial color="#384a4b" roughness={.7}/></mesh>))}
       <RoundedBox args={[w,.075,d]} radius={.025} smoothness={3} position={[0,dining?.75:.54,0]} castShadow receiveShadow><meshStandardMaterial color="#9d754e" roughness={.77}/></RoundedBox>
+      {dining&&[-1,1].map(side=><group key={side} position={[side*w*.25,.80,0]}>
+        <mesh rotation={[-Math.PI/2,0,0]} onAfterRender={renderer=>{renderer.domElement.dataset.homeDiningSettingRendered="true";}}>
+          <circleGeometry args={[Math.min(w,d)*.15,24]}/><meshStandardMaterial color="#eee5d6" roughness={.56}/>
+        </mesh>
+        <mesh position={[0,.004,0]} rotation={[-Math.PI/2,0,0]}>
+          <ringGeometry args={[Math.min(w,d)*.105,Math.min(w,d)*.12,24]}/><meshStandardMaterial color="#648787" roughness={.62}/>
+        </mesh>
+        <mesh position={[0,.052,d*.25]}><cylinderGeometry args={[Math.min(w,d)*.043,Math.min(w,d)*.035,.10,16]}/><meshStandardMaterial color="#7b9b9e" roughness={.43}/></mesh>
+      </group>)}
+      {o.id==="coffee-table"&&<RoundedBox args={[w*.15,.022,d*.095]} radius={.009} smoothness={2} position={[w*.22,.59,d*.22]} onAfterRender={renderer=>{renderer.domElement.dataset.homeRemoteRendered="true";}}>
+        <meshStandardMaterial color="#27313a" roughness={.65}/>
+      </RoundedBox>}
     </group>:<group>
       <RoundedBox args={[w,.36,d]} radius={Math.min(.04,w/8,d/8)} smoothness={3} position={[0,.20,0]} castShadow><meshStandardMaterial color={cart?"#b96837":"#607783"} roughness={.72}/></RoundedBox>
       <mesh position={[0,.39,0]}><boxGeometry args={[w*.88,.04,d*.88]}/><meshStandardMaterial color={cart?"#ffc482":"#8299a2"} roughness={.65}/></mesh>

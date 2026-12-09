@@ -92,3 +92,33 @@ The #115 head `17e0130` passed frontend at inspection; remaining workflows runni
 ## Public source and live command integration
 
 Main `0259b68` publishes the complete 21-module Python source index and homepage link. The only main changes since `dc35c3d` are these two documentation files; verified unchanged candidate README before merging both exact public blobs using a two-parent commit `a668d29`. The `integration/classroom-command-recovery` branch stacks #104 on #116, preserving startup recovery, playback and fullscreen. Start/pause/step acknowledgements are bounded to eight wall-clock seconds, cancellation does not imply the Python command failed, and streamed measurements remain authoritative. No automatic replay. Retained the actual delayed-step browser regression and documentation. At inspection #114 passed all five workflows; #115 and #116 each had four green, browser running. No local execution or physical acceptance; fresh combined CI and actual visual review required. Maintain public source index and merge only one integrated path.
+
+
+## Consolidated robot anatomy quality correction
+
+At owner continuation, exact animation head `9a14ded` has all five categories green. Cutaway #134 failed its two classroom tests because the expected exploded gasket separation was incorrectly specified as greater than 1. The actual displacement is sqrt(0.51^2 + 0.65^2) = 0.8261961026 normalized units, consistent with the layer offsets. The consolidated powertrain branch now checks this exact value before and after the assembled cutaway, retaining the zero-gap tolerance in assembled view. Electronics #135 and powertrain #136 failed strict TypeScript compilation because of unused imports; removed both unused imports at the combined head. Retarget #136 to main as the single integrated candidate, preserving all prior anatomy changes and leaving older stacked PRs for traceability. Do not separately merge those overlapping branches. New exact-head CI and actual visual review remain pending. No stable release or physical acceptance claimed.
+
+
+## Shared exterior integration checkpoint
+
+At inspection, corrected #136 head 9a02e65 passed frontend, Python and Windows launcher; browser still running and no portable run visible for that exact head. Independent #127, #129 and #131 heads all passed five workflow categories. #139 dock checks pending. Branch feat/robot-unified-industrial-design starts at 9a02e65, preserving #136's in-flight checks and incorporating #129's tested live pose instrumentation plus shared normalized lid/LiDAR geometry and lightweight underside details. The new browser regression retains #129's actual Python pose checks and compares both models' actual rendered normalized trim coordinates. One main-target integration candidate; do not merge #129 or #136 independently on top without checking overlap. The new head requires all five exact-head workflows, actual visual inspection and physical acceptance. No local execution; living-home remains scheduled later.
+
+
+## Robot exterior submission-budget follow-up
+
+The render-budget branch starts from #140 exact head 062f069, leaving its checks independent. Batch seven lid vents and twelve tread blocks per exploded wheel using instanced meshes; preserve prior dimensions, transforms and materials. Cross-renderer tests retain the Python pose and actual center vent coordinate checks and now require the rendered instance counts. Structural reduction 31 to 3 batches for these visible elements, not a measured frame-time improvement. At inspection #136 had three categories green/browser running, #139 four green/browser running, #140 queued. Fresh combined CI and pixel/physical performance review required. Do not separately merge overlapping robot PRs. Material refinement is intentionally deferred until this isolated optimization and geometry candidate are verified.
+
+
+## Classroom visual refinement checkpoint
+
+Baseline `678645d` (consolidated #117 / #126) passed all five exact-head workflows, 145 Python and 100 browser tests. Retain the verified Windows artifact 16274962247 as a fallback. Main advanced only in README (`9caeb5c`); merged its exact documentation blob into this candidate in `e553408`, preserving public algorithm links. The `integration/classroom-rug-finish` branch introduces a more detailed procedural carpet and corrects 2D floor/rug/coverage drawing order, sharing unchanged rug footprints between both renderers. Added offline browser regression with real step, layer order, dimensions and screenshots. No local execution or screenshot review in this session. Fresh CI and rendered review required; no physical GPU or stable claim. Next review the actual visual results, then refine wall and lighting finishes without changing Python collision geometry.
+
+
+## Current visual candidate and living-home priority
+
+#117 was merged to main as `cb52cb2`; the only differences from tested `678645d` were README and ROADMAP. Owner's optional living-home request is tracked in #128 after existing classroom gates. #127 now targets main and adds deterministic material detail, exterior wall finish bands and adjusted home lighting in addition to the prior carpet refinement. Python geometry, robot behavior and all scientific comparisons remain unchanged. The updated browser regression checks actual finish submissions and post-step coverage layering. No local execution or screenshot review. Prior `678645d` artifact is still the qualified fallback. New exact-head CI and actual visual/GPU review are necessary before accepting the visual changes. Continue with bounded robot and furniture detail after this candidate is verified; do not make residents/pets a stable-release blocker.
+
+
+## Integrated classroom candidate
+
+Combined exact source heads: robot finish #142 bb18970 (includes #132/#134/#135/#136/#129/#140/#141); home #127 892b5a5; furniture #131 f3aabb3; rehearsal #130 9512040; bibliography #133 5e7d3da; font preflight #137 f625a85; recorded route fallback #138 7410917; dock #139 a45503a. Verified all changed paths by comparison with main cb52cb2. Only RoomScene and this handoff overlap. Preserved home floor/coverage layering and inserted the exact dock renderer/plan geometry; appended both handoff histories. Fixed dock regression to use the existing simulation-focus control before selecting 2D and return to 3D before leaving focus. No production presentation navigation change. Independent green checks do not qualify this combined tree; run all five workflows against the exact integrated head, inspect rendered screenshots and perform offline hardware rehearsal. No local execution or stable release claimed. Keep public Python index and living-home roadmap unchanged.

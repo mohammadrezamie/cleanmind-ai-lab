@@ -1,0 +1,30 @@
+/* The fixed stage scales to projector width. Keep each row's identifier and
+   citation readable without adding another control or shrinking long titles. */
+.guided-deck .references-stage .reference-list {
+  gap: 8px;
+}
+
+.guided-deck .references-stage .reference-list li {
+  column-gap: 18px;
+  padding-block: 10px;
+}
+
+.guided-deck .references-stage .reference-list li > bdi {
+  flex: 0 0 62px;
+  font-size: 27px;
+  line-height: 1.25;
+}
+
+.guided-deck .references-stage .reference-list li > div {
+  gap: 3px;
+}
+
+.guided-deck .references-stage .reference-list strong,
+.guided-deck .references-stage .reference-list .reference-title {
+  font-size: 28px;
+  line-height: 1.25;
+}
+
+.guided-deck .references-stage .reference-list .reference-title {
+  text-wrap: pretty;
+}

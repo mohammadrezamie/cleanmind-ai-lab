@@ -5,3 +5,13 @@ Stacked on the complete-apartment candidate. Seven explicit backend zones identi
 ## Room-centered daylight candidate
 
 The home-only lighting rig now centers a directional key and its orthographic shadow volume on the actual Python room dimensions, with a warm key and neutral/cool fill. The shadow camera encloses the floor diagonal plus a margin, rather than relying on a fixed volume aimed at the world origin. Existing 1024-pixel shadow map, demand rendering, baseline teaching-scene lighting, physics, layout, sensors and camera are unchanged. The apartment browser test checks the actual named light target and shadow extent from a rendered frame before screenshot capture. This does not establish improved aesthetics or physical GPU performance; exact-head CI and screenshot review are required.
+
+
+## Carpet detail and consistent plan layers
+
+The existing apartment fallback rendered the carpet before opaque zone surfaces, so its markup could be present while its visible field was covered. Draw the floor zones first, then the carpet, then actual Python coverage and obstacles. The 3D and simplified 2D rug share the same world-metre footprint and palette. The procedural 3D carpet adds a geometric medallion, rosette border, small woven marks and layered motifs using one local canvas texture; the 2D plan keeps a simplified motif for legibility. No new dependency, collision geometry, traction model, sensor or autonomy change. The offline browser regression checks a real 3D draw, apartment dimensions, plan ordering, actual single-step coverage and the Iranian-home rug, and retains screenshots. Exact-head tests and rendered visual review remain pending; this is a source-level visual improvement, not a photorealism or GPU performance claim.
+
+
+## Material and lighting refinement
+
+The visual candidate adds seeded plank grain and staggered joints, subtle stone/ceramic variation, finish-specific roughness and three wall trim bands occupying exactly the previous wall volume. The existing home-only three-light rig is adjusted toward a gentler warm key and cooler fill; shadow resolution, target, extent, camera and baseline teaching-scene lights remain unchanged. The two furnished rooms retain the same Python geometry. Render markers distinguish wood, stone, tile and wall trim; the offline regression checks their draw submission, preserves screenshots and rechecks carpet/coverage layering after an actual Python step. These markers do not prove visual quality; the new finish bands add two meshes per exterior segment and must be evaluated on the target GPU. Exact CI and visual acceptance remain pending.

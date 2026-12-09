@@ -20,7 +20,46 @@ test("guided anatomy explains each mesh selection in Persian",async({page},testI
    expect(bounds).not.toBeNull();
    expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(1280);
    expect(bounds!.y+bounds!.height).toBeLessThanOrEqual(720);
-   if(i===2)await page.screenshot({path:testInfo.outputPath("guided-anatomy-narrative.png"),animations:"disabled"});
+   const canvas=slide.locator("canvas");
+   const markers=i===2?["robot-mcu","robot-harness"]:i===3?["robot-battery-protection"]:i===4?["robot-dust-chamber","robot-filter","robot-blower","robot-cleaning-path"]:i===5?["robot-intake-plate","robot-intake-duct","robot-main-roller","robot-side-brush","robot-left-wheel","robot-right-wheel","robot-drive-motor","robot-caster","robot-cleaning-path"]:[];
+   for(const name of markers)await expect(canvas).toHaveAttribute("data-"+name+"-rendered","true");
+   if(i>=4)await expect(sequence.getByLabel("Conceptual cleaning path")).toBeVisible();
+   if(i===5){
+     await expect(canvas).toHaveAttribute("data-robot-left-tread-instances","12");
+     await expect(canvas).toHaveAttribute("data-robot-right-tread-instances","12");
+     await expect(canvas).toHaveAttribute("data-robot-anatomy-view","underside");
+     await expect.poll(async()=>Number((await canvas.getAttribute("data-robot-anatomy-camera"))?.split(",")[1])).toBeLessThan(0);
+   }
+   if(i>=2)await page.screenshot({path:testInfo.outputPath("guided-anatomy-"+ids[i]+".png"),animations:"disabled"});
+   if(i>=4){
+     const toggle=slide.getByRole("button",{name:"Toggle engineering detail view"});
+     const slideNumber=await page.getByLabel("Slide number").getAttribute("data-slide-number");
+     await toggle.click();
+     await expect(toggle).toHaveAttribute("aria-pressed","true");
+     await expect(canvas).toHaveAttribute("data-robot-engineering-focus",ids[i]);
+     const legend=slide.getByLabel("Engineering component labels");
+     await expect(legend.locator("span")).toHaveCount(i===4?3:4);
+     const markers=slide.locator("[data-engineering-marker]");
+     await expect(markers).toHaveCount(i===4?3:4);
+     const frame=await canvas.boundingBox();
+     expect(frame).not.toBeNull();
+     for(const marker of await markers.all()){
+       await expect(marker).toBeVisible();
+       const rect=await marker.boundingBox();
+       expect(rect).not.toBeNull();
+       expect(rect!.x).toBeGreaterThanOrEqual(frame!.x-1);
+       expect(rect!.y).toBeGreaterThanOrEqual(frame!.y-1);
+       expect(rect!.x+rect!.width).toBeLessThanOrEqual(frame!.x+frame!.width+1);
+       expect(rect!.y+rect!.height).toBeLessThanOrEqual(frame!.y+frame!.height+1);
+     }
+     await expect(page.getByLabel("Slide number")).toHaveAttribute("data-slide-number",slideNumber!);
+     await page.screenshot({path:testInfo.outputPath("guided-anatomy-focus-"+ids[i]+".png"),animations:"disabled"});
+     await toggle.click();
+     await expect(canvas).toHaveAttribute("data-robot-engineering-focus","full");
+     await expect(markers).toHaveCount(0);
+     await expect(legend).toHaveCount(0);
+     await toggle.evaluate(el=>(el as HTMLElement).blur());
+   }
    if(i<5)await page.keyboard.press("ArrowLeft");
  }
 });

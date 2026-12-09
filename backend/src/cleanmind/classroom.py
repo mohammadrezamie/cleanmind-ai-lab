@@ -13,6 +13,9 @@ from cleanmind.api import app as simulation_api
 
 _RECOVERY = "Run preparation again. Extract the entire ZIP to a new folder if using the portable build."
 _ASSET_REFERENCE = re.compile(r"/?assets/(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+")
+_CSS_COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)
+_FONT_FACE = re.compile(r"@font-face\s*\{([^{}]*)\}", re.IGNORECASE)
+_CSS_URL = re.compile(r"""url\(\s*(?:"([^"]*)"|'([^']*)'|([^\s)'"]+))\s*\)""", re.IGNORECASE)
 
 
 class _EntryAssets(HTMLParser):
@@ -27,7 +30,35 @@ class _EntryAssets(HTMLParser):
         if tag == "link":
             relation = (fields.get("rel") or "").lower().split()
             if "stylesheet" in relation or "modulepreload" in relation:
-                self.references.append(("linked asset", fields.get("href") or ""))
+                kind = "stylesheet" if "stylesheet" in relation else "linked asset"
+                self.references.append((kind, fields.get("href") or ""))
+
+
+def _require_packaged_asset(dist: Path, kind: str, reference: str) -> Path:
+    parts = reference.removeprefix("/").split("/")
+    if not _ASSET_REFERENCE.fullmatch(reference) or any(p in {".", ".."} for p in parts):
+        raise ValueError(f"The presentation {kind} is not a packaged local asset. {_RECOVERY}")
+    asset = dist.joinpath(*parts)
+    if not asset.is_file() or asset.stat().st_size == 0:
+        raise ValueError(f"Presentation asset missing or empty: {reference}. {_RECOVERY}")
+    return asset
+
+
+def _require_stylesheet_fonts(dist: Path, stylesheet: Path) -> None:
+    """Check font URL tokens in the built Vite stylesheet, not arbitrary CSS."""
+    try:
+        css = _CSS_COMMENT.sub("", stylesheet.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError) as error:
+        raise ValueError(f"Cannot read the built presentation stylesheet. {_RECOVERY}") from error
+    parent = stylesheet.relative_to(dist).parent.as_posix()
+    for face in _FONT_FACE.finditer(css):
+        for url in _CSS_URL.finditer(face.group(1)):
+            reference = next(token for token in url.groups() if token is not None)
+            if reference.lower().startswith("data:"):
+                continue  # This is contained in the stylesheet itself.
+            if not reference.startswith("/"):
+                reference = f"/{parent}/{reference.removeprefix('./')}"
+            _require_packaged_asset(dist, "stylesheet font", reference)
 
 
 def _require_entry_assets(dist: Path) -> None:
@@ -45,12 +76,9 @@ def _require_entry_assets(dist: Path) -> None:
         raise ValueError(f"Missing built presentation module entry. {_RECOVERY}")
 
     for kind, reference in parser.references:
-        parts = reference.removeprefix("/").split("/")
-        if not _ASSET_REFERENCE.fullmatch(reference) or any(p in {".", ".."} for p in parts):
-            raise ValueError(f"The presentation {kind} is not a packaged local asset. {_RECOVERY}")
-        asset = dist.joinpath(*parts)
-        if not asset.is_file() or asset.stat().st_size == 0:
-            raise ValueError(f"Presentation asset missing or empty: {reference}. {_RECOVERY}")
+        asset = _require_packaged_asset(dist, kind, reference)
+        if kind == "stylesheet":
+            _require_stylesheet_fonts(dist, asset)
 
 
 def create_classroom_app(dist: Path) -> FastAPI:
