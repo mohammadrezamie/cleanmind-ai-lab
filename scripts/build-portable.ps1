@@ -1,13 +1,16 @@
 # Build on Windows x64, with Python and Node available on the build machine.
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
+if (-not (Test-Path (Join-Path $root "frontend/package-lock.json") -PathType Leaf)) {
+    throw "Missing frontend/package-lock.json. Restore the complete checkout before building the portable package."
+}
 Push-Location $root
 try {
     python -m pip install -e ./backend "pyinstaller==6.19.0"
     if ($LASTEXITCODE -ne 0) { throw "Portable build dependencies failed." }
     Push-Location frontend
     try {
-        if (Test-Path package-lock.json) { npm ci } else { npm install }
+        npm ci
         if ($LASTEXITCODE -ne 0) { throw "Frontend installation failed." }
         npm run build
         if ($LASTEXITCODE -ne 0) { throw "Frontend build failed." }
