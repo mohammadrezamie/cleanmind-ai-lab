@@ -57,7 +57,11 @@ function ZoneSurface({zone}:{zone:NonNullable<SimulationSnapshot["world"]["zones
     const t=new CanvasTexture(canvas);t.colorSpace=SRGBColorSpace;t.wrapS=t.wrapT=RepeatWrapping;t.repeat.set(zone.width/2,zone.height/2);t.anisotropy=4;return t;
   },[zone.finish,zone.width,zone.height]);
   useEffect(()=>()=>texture?.dispose(),[texture]);
-  return <mesh position={[zone.x+zone.width/2,-.064,zone.y+zone.height/2]} rotation={[-Math.PI/2,0,0]} receiveShadow onAfterRender={renderer=>{renderer.domElement.dataset.roomFinishesRendered="true";}}>
+  return <mesh position={[zone.x+zone.width/2,-.064,zone.y+zone.height/2]} rotation={[-Math.PI/2,0,0]} receiveShadow onAfterRender={renderer=>{
+      renderer.domElement.dataset.roomFinishesRendered="true";
+      const marker={wood:"homeWoodRendered",stone:"homeStoneRendered",tile:"homeTileRendered"} as const;
+      renderer.domElement.dataset[marker[zone.finish]]="true";
+    }}>
     <planeGeometry args={[zone.width,zone.height]}/><meshStandardMaterial color={texture?"#ffffff":finishColors[zone.finish]} map={texture??undefined} roughness={zone.finish==="wood"?.86:zone.finish==="tile"?.66:.79}/>
   </mesh>;
 }
