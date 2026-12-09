@@ -377,6 +377,9 @@ body:has(.guided-deck) {margin:0;overflow:hidden;background:#080e12;}
 .guided-deck .battle-stage .battle-playback {margin:6px 0;}
 .guided-deck .battle-stage .battle-protocol {margin:6px 0;}
 .guided-deck .battle-stage:not(.guided-battle-results) .battle-scene {height:300px;}
+/* Reserve room for the study battle's full protocol when the frame bars are fixed. */
+.guided-deck:not([data-simulation-focus="true"]) > .battle-stage:not(.guided-battle-results) {padding-block:18px;}
+
 .guided-deck .guided-battle-results .battle-chart {max-height:180px;}
 .guided-deck .guided-battle-results .battle-metrics div {padding:8px;}
 .guided-deck .guided-battle-results .battle-summary {padding-top:6px;}

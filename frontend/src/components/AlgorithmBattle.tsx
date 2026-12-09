@@ -54,9 +54,14 @@ export default function AlgorithmBattle({guidedStep}:{guidedStep?:number} = {}) 
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => {
     if (!playing || !result) return;
-    if (index >= result.frames.length - 1) {setPlaying(false);return;}
-    const timer = window.setTimeout(() => setIndex(i => i + 1), result.sample_interval_s*1000);
-    return () => window.clearTimeout(timer);
+    const lastFrame = result.frames.length - 1;
+    if (index >= lastFrame) {setPlaying(false);return;}
+    let active = true;
+    const timer = window.setTimeout(() => {
+      // A tick can already be queued when the presenter leaves the replay.
+      if (active) setIndex(i => Math.min(i + 1, lastFrame));
+    }, result.sample_interval_s*1000);
+    return () => {active = false;window.clearTimeout(timer);};
   }, [playing, result, index]);
   async function run() {
     if (request.current) return;
