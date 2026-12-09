@@ -25,6 +25,8 @@ test("guided anatomy explains each mesh selection in Persian",async({page},testI
    for(const name of markers)await expect(canvas).toHaveAttribute("data-"+name+"-rendered","true");
    if(i>=4)await expect(sequence.getByLabel("Conceptual cleaning path")).toBeVisible();
    if(i===5){
+     await expect(canvas).toHaveAttribute("data-robot-left-tread-instances","12");
+     await expect(canvas).toHaveAttribute("data-robot-right-tread-instances","12");
      await expect(canvas).toHaveAttribute("data-robot-anatomy-view","underside");
      await expect.poll(async()=>Number((await canvas.getAttribute("data-robot-anatomy-camera"))?.split(",")[1])).toBeLessThan(0);
    }
