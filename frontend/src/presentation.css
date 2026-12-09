@@ -279,6 +279,9 @@
 body:has(.guided-deck) {margin:0;overflow:hidden;background:#080e12;}
 .presentation-root.guided-deck {position:fixed;left:50%;top:50%;width:1920px;height:1080px;min-height:0;max-height:none;overflow:hidden;transform-origin:center;box-sizing:border-box;}
 .guided-deck > .deck-header,.guided-deck > .deck-footer {flex:0 0 64px;box-sizing:border-box;padding:10px 52px;position:static;flex-wrap:nowrap;}
+/* Keep the projected frame fixed even while local font metrics settle. */
+.guided-deck > .deck-header,.guided-deck > .deck-footer {flex-basis:72px;min-block-size:0;}
+
 .guided-deck > .deck-stage {flex:1 1 0;min-height:0;min-width:0;padding:24px 64px;box-sizing:border-box;}
 .guided-deck > .deck-stage h1 {font-size:64px;line-height:1.04;margin:8px 0 18px;letter-spacing:-.045em;}
 .guided-deck .deck-kicker,.guided-deck .visual-index {display:none;}
