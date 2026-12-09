@@ -1,12 +1,15 @@
 import {test,expect} from "@playwright/test";
 
 const sizes = [
- {width: 1024, height: 768, webgl: false},
- {width: 1280, height: 720, webgl: true},
-];
+ {width: 1024, height: 768, webgl: false, motion: "reduce"},
+ {width: 1280, height: 720, webgl: true, motion: "reduce"},
+ {width: 1920, height: 1080, webgl: true, motion: "no-preference"},
+ {width: 1440, height: 900, webgl: true, motion: "no-preference"},
+ {width: 1280, height: 660, webgl: false, motion: "no-preference"},
+] as const;
 
-for (const {width, height, webgl} of sizes) {
-test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fallback"})`,async({page,baseURL},info)=>{
+for (const {width, height, webgl, motion} of sizes) {
+test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fallback"}, ${motion})`,async({page,baseURL},info)=>{
  test.setTimeout(120000);
  const local=new URL(baseURL!).origin;
  const egress:string[]=[], errors:string[]=[], seen:string[]=[], readings:Record<string,unknown>={};
@@ -18,7 +21,7 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
  page.on("pageerror",e=>errors.push(e.message));
  const sockets:string[]=[];
  page.on("websocket",s=>sockets.push(s.url()));
- await page.emulateMedia({reducedMotion:"reduce"});
+ await page.emulateMedia({reducedMotion:motion});
  if (!webgl) await page.addInitScript(() => {
   const original = HTMLCanvasElement.prototype.getContext;
   Reflect.set(HTMLCanvasElement.prototype, "getContext", function (this: HTMLCanvasElement, name: string, ...args: unknown[]) {
@@ -32,6 +35,29 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
  const stage=page.locator(".guided-deck > .deck-stage");
  const slide=page.getByLabel("Slide number");
  const next=page.getByRole("button",{name:"بعدی",exact:true});
+ if(motion==="no-preference"){
+  // Sample the real CSS entrance at deterministic times so a fast or slow
+  // runner cannot miss the overlap before the animation settles.
+  const entrance=await stage.evaluate(el=>{
+   const fade=el.getAnimations().find(animation=>animation instanceof CSSAnimation);
+   const footer=el.parentElement?.querySelector(".deck-footer");
+   if(!fade||!footer)return null;
+   const previous=fade.currentTime;
+   const duration=Number(fade.effect?.getComputedTiming().activeDuration);
+   if(!Number.isFinite(duration)||duration<=0)return null;
+   try{
+    return [0,duration/2,duration].map(timestamp=>{
+     fade.currentTime=timestamp;
+     return {overlap:el.getBoundingClientRect().bottom-footer.getBoundingClientRect().top,
+      opacity:Number(getComputedStyle(el).opacity)};
+    });
+   }finally{fade.currentTime=previous;}
+  });
+  expect(entrance).not.toBeNull();
+  expect(entrance![0].opacity).toBeLessThan(entrance![2].opacity);
+  expect(entrance![2].opacity).toBe(1);
+  expect(Math.max(...entrance!.map(sample=>sample.overlap))).toBeLessThanOrEqual(1);
+ }
  const unique=new Set<string>();
  for(let n=1;n<=46;n++){
   await expect(slide).toHaveAttribute("data-slide-number",String(n));

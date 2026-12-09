@@ -25,7 +25,7 @@ From `frontend/`, build with `npm run build` and run the test below after instal
 npx playwright test -c playwright.classroom.config.ts e2e-classroom/compact-offline-rehearsal.spec.ts
 ```
 
-The test traverses all 46 reveals in order against a real loopback Python server, once at 1024×768 with forced 2D fallback and once at 1280×720 with WebGL. It checks comparison results and no-route behavior, live simulation, twenty references, fit without scrolling, and the absence of page errors or external requests. It does not launch a native Windows executable or replace a physical rehearsal. For ongoing release requirements see [Classroom release acceptance](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/30).
+The test traverses all 46 reveals in order against a real loopback Python server. Reduced-motion sessions cover 1024×768 (forced 2D) and 1280×720 (WebGL). Normal-motion sessions cover 1920×1080, a 1440×900 letterboxed frame, and a 1280×660 browser viewport (forced 2D). The normal-motion test samples the actual CSS entrance at its beginning, midpoint, and end, ensuring it still fades without crossing into the navigation footer. All sessions check real comparison and no-route results, live simulation, twenty references, fit without scrolling, and the absence of page errors or external requests. This is not a native Windows launch or a physical rehearsal. For ongoing release requirements see [Classroom release acceptance](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/30).
 
 
 ## Projected comparison results
