@@ -1,7 +1,6 @@
 import { useMemo, useRef } from "react";
 import { CatmullRomCurve3, Vector3, type Mesh } from "three";
 import { Line, RoundedBox } from "@react-three/drei";
-import { robotFinish as f } from "./robotDesign";
 
 type Point=[number,number,number];
 export type PortName="power"|"left"|"right"|"lidar"|"blower"|"brush";
