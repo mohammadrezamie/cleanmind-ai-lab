@@ -8,6 +8,7 @@ import "./sensorConsole.css";
 import { Grid, Line, OrbitControls } from "@react-three/drei";
 import type { RangeReading, SimulationSnapshot } from "../types";
 import { Furniture } from "./scene/Furniture";
+import { ChargingDock } from "./scene/ChargingDock";
 import { HomeRug } from "./scene/HomeRug";
 import { FitRoomCamera } from "./scene/FitRoomCamera";
 import { HomeLighting } from "./scene/HomeLighting";
@@ -148,20 +149,7 @@ function RoomContent({ snapshot, selectedBeam, robotView=false, fitView }: { sna
       </>}
       {world.obstacles.filter(o=>!o.id.startsWith("outside-floor")).map(obstacle=><Furniture key={obstacle.id} obstacle={obstacle}/>)}
 
-      <group position={[world.dock.x, -0.055, world.dock.y]}>
-        <mesh receiveShadow>
-          <cylinderGeometry args={[0.34, 0.34, 0.07, 36]} />
-          <meshStandardMaterial color="#1e3946" metalness={0.3} roughness={0.45} />
-        </mesh>
-        <mesh position={[0, 0.18, -0.22]} castShadow>
-          <boxGeometry args={[0.38, 0.36, 0.09]} />
-          <meshStandardMaterial color="#263e4d" />
-        </mesh>
-        <mesh position={[0, 0.19, -0.17]}>
-          <boxGeometry args={[0.12, 0.035, 0.012]} />
-          <meshStandardMaterial color="#27c6b7" emissive="#0b615b" emissiveIntensity={0.8} />
-        </mesh>
-      </group>
+      <ChargingDock snapshot={snapshot}/>
 
       {!robotView&&<><CoverageInstances snapshot={snapshot}/>
 
@@ -215,7 +203,12 @@ function RoomFallback({snapshot,selectedBeam,manual=false}: {snapshot:Simulation
       {snapshot.coverage.cleaned_cells.map(([x,y])=><rect key={x+":"+y} x={x*r} y={y*r} width={r} height={r} fill="#3ba68e" opacity={.45}/>)}
       {w.obstacles.filter(o=>!o.id.startsWith("outside-floor")).map(o=><rect key={o.id} x={o.x} y={o.y} width={o.width} height={o.height} rx={.025} fill={o.id==="moving-cart"?"#d79459":"#819697"}/>)}
       {w.zones?.map(z=><text key={z.room_id} x={z.label_x} y={z.label_y} fontSize={z.room_id==="wc" ? .19 : .23} textAnchor="middle" fill="#243044" stroke="#f4eee5" strokeWidth={.025} paintOrder="stroke" direction="rtl" data-room-label={z.room_id}>{zoneNames[z.room_id]??z.room_id}</text>)}
-      <circle cx={w.dock.x} cy={w.dock.y} r={.17} fill="#8dd9ca" />
+      <g transform={`translate(${w.dock.x} ${w.dock.y}) rotate(${w.dock.heading*180/Math.PI})`} data-dock-phase={snapshot.battery_mission.phase==="charging"?"charging":"standby"}>
+        <circle r={.34} fill="#263b46" stroke="#799aa4" strokeWidth={.024}/>
+        <rect x={-.30} y={-.19} width={.095} height={.38} rx={.025} fill="#d5dfe6"/>
+        {[-1,1].map(side=><rect key={side} x={-.143} y={side*.084-.045} width={.045} height={.09} fill="#d8bb77"/>)}
+        <circle r={.055} fill={snapshot.battery_mission.phase==="charging"?"#87e6b5":"#7b9da7"}/>
+      </g>
       {snapshot.navigation.path.length>1&&<polyline points={snapshot.navigation.path.map(([x,y])=>((x+.5)*snapshot.occupancy.resolution_m)+","+((y+.5)*snapshot.occupancy.resolution_m)).join(" ")} stroke="#fff4b0" strokeWidth={.035} fill="none"/>}
       {snapshot.sensors.range.filter((_,i)=>i%Math.max(1,Math.ceil(snapshot.sensors.range.length/30))===0).map((beam,i)=><line key={i} x1={pose.x} y1={pose.y} x2={pose.x+Math.cos(pose.heading+beam.angle_rad)*beam.distance_m} y2={pose.y+Math.sin(pose.heading+beam.angle_rad)*beam.distance_m} stroke={beam.hit?"#f5a65b":"#38bdf8"} strokeWidth={.015} opacity={.55}/>)}
       {reading&&<line x1={pose.x} y1={pose.y} x2={pose.x+Math.cos(pose.heading+reading.angle_rad)*reading.distance_m} y2={pose.y+Math.sin(pose.heading+reading.angle_rad)*reading.distance_m} stroke="#fff4b0" strokeWidth={.04}/>}
