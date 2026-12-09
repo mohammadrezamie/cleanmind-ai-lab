@@ -212,16 +212,29 @@ export function CleaningPath({progress:p,focus,clock}:{progress:number;focus?:"b
 
 
 export const focusLabels={
+  board:["پردازنده اصلی","درایور موتور","مدار تغذیه","شش سوکت اتصال"],
+  battery:["سلول‌های باتری","برد حفاظت BMS","درپوش محفظه","ترمینال‌های تغذیه"],
   bin:["محفظه زباله","فیلتر","فن مکش"],
   drive:["برس اصلی و دهانه","چرخ محرک","چرخ هرزگرد","برس کناری"],
 } as const;
 
 /** Numbered labels use the same local coordinates as the existing meshes.
  * Leader endpoints remain attached while the presenter orbits the view. */
-export function EngineeringCallouts({part,progress:p}:{part:"bin"|"drive";progress:number}){
+export function EngineeringCallouts({part,progress:p}:{part:keyof typeof focusLabels;progress:number}){
   const y=.13-.40*p,z=.72+.65*p,drive=-.08-.91*p;
   type Point=[number,number,number];
-  const anchors:{point:Point;label:Point}[]=part==="bin"?[
+  const boardY=.31+.63*p,batteryY=.13-.18*p,batteryX=.53+.48*p;
+  const anchors:{point:Point;label:Point}[]=part==="board"?[
+    {point:[-.83,boardY+.14,-.42],label:[-1.10,boardY+.29,-.62]},
+    {point:[-.52,boardY+.115,.02],label:[-.81,boardY+.28,.42]},
+    {point:[-.27,boardY+.12,-.43],label:[-.12,boardY+.33,-.77]},
+    {point:[.233,boardY+.103,-.20],label:[.52,boardY+.25,-.17]},
+  ]:part==="battery"?[
+    {point:[batteryX-.10,batteryY+.09,-.24],label:[batteryX-.42,batteryY+.26,-.04]},
+    {point:[batteryX,batteryY+.19,.10],label:[batteryX+.35,batteryY+.29,.35]},
+    {point:[batteryX,batteryY+.45,-1.19],label:[batteryX-.23,batteryY+.58,-1.34]},
+    {point:[batteryX+.19,batteryY+.15,-.62],label:[batteryX+.53,batteryY+.29,-.71]},
+  ]:part==="bin"?[
     {point:[-.48,y+.19,z],label:[-.75,y+.48,z]},
     {point:[.33,y+.14,z],label:[.30,y+.54,z-.12]},
     {point:[.69,y+.16,z],label:[.99,y+.44,z]},
