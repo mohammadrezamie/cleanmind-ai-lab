@@ -1,6 +1,7 @@
 import {expect,test} from "@playwright/test";
 import type {SimulationSnapshot} from "../src/types";
 import {kitchenActivity} from "../src/components/scene/kitchenActivity";
+import {petMotion} from "../src/components/scene/petMotion";
 
 test("opt-in decorative household is paused by simulation time and never changes Python state",async({page,baseURL},info)=>{
   test.setTimeout(90000);
@@ -77,6 +78,37 @@ test("opt-in decorative household is paused by simulation time and never changes
     }
     if(i>0)expect(Math.abs(actor.x-at((i-1)/10).x)).toBeLessThan(.07);
   }
+  // Inspect the entire pet cycle using the real furnished-world snapshot.
+  const petAt=(t:number,reduced=false)=>petMotion({...snapshot!,simulation_time_s:t},reduced)!;
+  const first=petAt(0);
+  expect(first).not.toBeNull();
+  const phases=new Set<string>();
+  for(let i=0;i<=240;i++){
+    const actor=petAt(i/20);
+    phases.add(actor.phase);
+    expect(actor.crouch).toBeGreaterThanOrEqual(0);
+    expect(actor.crouch).toBeLessThanOrEqual(1);
+    for(const o of snapshot!.world.obstacles){
+      const dx=Math.max(o.x-actor.x,0,actor.x-o.x-o.width),dy=Math.max(o.y-actor.z,0,actor.z-o.y-o.height);
+      expect(Math.hypot(dx,dy)).toBeGreaterThanOrEqual(.429);
+    }
+    if(i>0){
+      const prev=petAt((i-1)/20);
+      expect(Math.abs(actor.x-prev.x)).toBeLessThan(.025);
+      const delta=actor.heading-prev.heading;
+      expect(Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)))).toBeLessThan(.25);
+      expect(Math.abs(actor.crouch-prev.crouch)).toBeLessThan(.08);
+    }
+  }
+  expect([...phases].sort()).toEqual(["rest","turn","walk"]);
+  expect(petAt(0,true)).toEqual(petAt(9,true));
+  expect(petAt(0,true).stride).toBe(0);
+  expect(petAt(0,true).crouch).toBe(1);
+  expect(at(4.7).preparationWeight).toBeCloseTo(.5);
+  expect(at(5).preparationWeight).toBe(0);
+  expect(at(17.3).preparationWeight).toBeCloseTo(.5);
+  await expect(canvas).toHaveAttribute("data-ambient-pet-phase",/^(rest|turn|walk)$/);
+  await expect(canvas).toHaveAttribute("data-ambient-pet-crouch",/^[\d.]+$/);
   const position=(await canvas.getAttribute("data-ambient-pet-position"))!.split(",").map(Number);
   for(const o of snapshot!.world.obstacles){
     const dx=Math.max(o.x-position[0],0,position[0]-o.x-o.width),dy=Math.max(o.y-position[1],0,position[1]-o.y-o.height);
@@ -86,6 +118,7 @@ test("opt-in decorative household is paused by simulation time and never changes
   await lab.getByRole("button",{name:"2D",exact:true}).click();
   const pet=lab.locator('[data-ambient-actor="pet"]');
   await expect(lab.locator("[data-ambient-actor]")).toHaveCount(4);
+  await expect(pet).toHaveAttribute("data-ambient-phase",/^(rest|turn|walk)$/);
   await expect(lab.locator('[data-ambient-activity="kitchen"]')).toHaveCount(1);
   expect(Number(await pet.getAttribute("cx"))).toBeCloseTo(position[0],4);
   expect(Number(await pet.getAttribute("cy"))).toBeCloseTo(position[1],4);
