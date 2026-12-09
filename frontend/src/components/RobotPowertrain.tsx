@@ -69,7 +69,7 @@ export function DriveModule({side,highlight}:{side:number;highlight:boolean}){
     <mesh position={[side*.22,-.115,0]} rotation={[0,0,Math.PI/2]} onAfterRender={r=>{r.domElement.dataset[side<0?"robotLeftAxleRendered":"robotRightAxleRendered"]="true";}}>
       <cylinderGeometry args={[.055,.055,.16,24]}/><meshStandardMaterial color="#b5c1c7" metalness={.7} roughness={.4}/>
     </mesh>
-    <group position={[side*.17,.08,-.075]}>
+    <group position={[side*.17,-.02,-.075]}>
       <mesh position={[0,.16,0]}><cylinderGeometry args={[.024,.024,.28,20]}/><meshStandardMaterial color="#8f9ea5" metalness={.6}/></mesh>
       <mesh onAfterRender={r=>{r.domElement.dataset[side<0?"robotLeftSpringRendered":"robotRightSpringRendered"]="true";}}>
         <tubeGeometry args={[spring,48,.011,6,false]}/><meshStandardMaterial color="#b1bfc5" metalness={.7} roughness={.42}/>
