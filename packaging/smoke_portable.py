@@ -41,6 +41,12 @@ def main():
         env["PIP_NO_INDEX"] = "1"
         env["npm_config_offline"] = "true"
         assert (exe.parent / "DIAGNOSE.cmd").is_file()
+        fiber_notices = exe.parent / "third-party-notices/npm/@react-three/fiber"
+        assert any(
+            path.is_file() and path.stat().st_size
+            and path.name.lower().startswith(("license", "copying"))
+            for path in fiber_notices.glob("*")
+        ), "Missing React Three Fiber license in the relocated archive"
         log = Path(directory) / "explicit-startup.log"
         process = subprocess.Popen(
             [str(exe), "--no-browser", "--port", "8013", "--log-file", str(log)],

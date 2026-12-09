@@ -42,6 +42,8 @@ jobs:
         run: Compress-Archive -Path portable-dist/CleanMind -DestinationPath CleanMind-Windows-x64.zip
       - name: Test relocated ZIP with no Python or Node on application PATH
         run: python packaging/smoke_portable.py CleanMind-Windows-x64.zip
+      - name: Verify the launcher reports damaged frontend files before serving
+        run: python packaging/smoke_damaged_portable.py CleanMind-Windows-x64.zip
       - name: Hash verified ZIP
         shell: pwsh
         run: |

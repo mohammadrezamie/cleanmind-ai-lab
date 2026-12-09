@@ -66,7 +66,7 @@ if (-not (Test-Path (Join-Path $frontendPath "node_modules"))) {
     Write-Host "[3/4] Installing frontend dependencies (first launch only)..." -ForegroundColor Cyan
     Push-Location $frontendPath
     try {
-        npm install
+        npm ci
         if ($LASTEXITCODE -ne 0) { throw "Frontend dependency installation failed." }
     }
     finally {

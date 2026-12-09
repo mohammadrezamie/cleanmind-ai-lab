@@ -3,6 +3,9 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $backend = Join-Path $root "backend"
 $frontend = Join-Path $root "frontend"
+if (-not (Test-Path (Join-Path $frontend "package-lock.json") -PathType Leaf)) {
+    throw "Missing frontend/package-lock.json. Restore the complete checkout before preparing the classroom."
+}
 $python = Join-Path $backend ".venv\Scripts\python.exe"
 if (-not (Test-Path $python)) {
     & py -3 -m venv (Join-Path $backend ".venv")
@@ -15,8 +18,7 @@ try {
 } finally { Pop-Location }
 Push-Location $frontend
 try {
-    if (Test-Path "package-lock.json") { & npm ci }
-    else { & npm install }
+    & npm ci
     if ($LASTEXITCODE -ne 0) { throw "Frontend preparation failed." }
     & npm run build
     if ($LASTEXITCODE -ne 0) { throw "Frontend build failed." }
