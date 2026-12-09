@@ -27,10 +27,14 @@ export function IntakePlate({color}:{color:string}){
 
 export function DustSystem({highlight}:{highlight:boolean}){
   const frame=highlight?f.highlight:f.bin;
+  const floor=useMemo(()=>{
+    const s=new Shape();s.moveTo(-.55,-.28);s.lineTo(.55,-.28);s.lineTo(.55,.28);s.lineTo(-.55,.28);s.closePath();
+    const inlet=new Path();inlet.absarc(-.10,.15,.095,0,Math.PI*2,true);s.holes.push(inlet);return s;
+  },[]);
   return <group>
     {/* Visible hollow chamber: floor, side walls, removable translucent cover.
         The right end is a filter wall, followed by the separate blower. */}
-    <mesh position={[0,-.105,0]} castShadow><boxGeometry args={[1.10,.035,.56]}/><meshStandardMaterial color={frame} roughness={.38}/></mesh>
+    <mesh position={[0,-.1225,0]} rotation={[-Math.PI/2,0,0]} castShadow><extrudeGeometry args={[floor,{depth:.035,bevelEnabled:false,curveSegments:24}]}/><meshStandardMaterial color={frame} roughness={.38}/></mesh>
     {[-1,1].map(side=><mesh key={side} position={[0,.045,side*.267]}>
       <boxGeometry args={[1.10,.265,.025]}/><meshStandardMaterial color={frame} transparent opacity={.32} roughness={.2} depthWrite={false}/>
     </mesh>)}
@@ -76,6 +80,12 @@ export function MainRoller({highlight}:{highlight:boolean}){
 
 export function DriveDetails({highlight}:{highlight:boolean}){
   return <>
+    {/* Rigid intake outlet on the top of the drive plate; the bin inlet
+        separates from it with the exploded layers instead of stretching it. */}
+    <mesh position={[-.25,.148,.57]} onAfterRender={r=>{r.domElement.dataset.robotIntakeDuctRendered="true";}}>
+      <cylinderGeometry args={[.13,.16,.067,32,1,true]}/><meshStandardMaterial color="#527481" side={2} roughness={.5}/>
+    </mesh>
+    <mesh position={[-.25,.183,.57]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.095,.13,32]}/><meshStandardMaterial color="#253740" roughness={.75}/></mesh>
     {/* Two independent motor / gearbox housings next to their wheels. */}
     {[-1,1].map(side=><group key={side} position={[side*.82,-.045,0]}>
       <mesh rotation={[0,0,Math.PI/2]} castShadow onAfterRender={r=>{r.domElement.dataset.robotDriveMotorRendered="true";}}>
