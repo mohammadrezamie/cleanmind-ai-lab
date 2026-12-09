@@ -58,6 +58,33 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
     const coverage=await stage.locator(".battle-coverage strong").allTextContents();
     expect(coverage).toEqual(["4.96%", "5.05%"]);
     readings.battle=coverage;
+    await expect(stage.getByLabel("Coverage difference")).toHaveText("0.09 pp");
+    const plot=stage.getByRole("img",{name:"Measured coverage over comparison time"});
+    await expect(plot.locator("polyline")).toHaveCount(2);
+    await expect(plot.locator("text")).toHaveText(["0%","25%","50%","75%","100%","0 s","20 s"]);
+    const readability=await stage.evaluate(el=>{
+      const deck=el.closest(".guided-deck")!;
+      const scale=deck.getBoundingClientRect().width/deck.clientWidth;
+      const chart=el.querySelector<SVGSVGElement>(".battle-chart")!;
+      const axis=chart.querySelector<SVGTextElement>("text")!;
+      const matrix=axis.getScreenCTM()!;
+      return {
+        chartHeight:chart.getBoundingClientRect().height,
+        axisPx:parseFloat(getComputedStyle(axis).fontSize)*Math.hypot(matrix.a,matrix.b),
+        labels:Array.from(el.querySelectorAll(".battle-metrics dt,.battle-metrics dd"),node=>({
+          px:parseFloat(getComputedStyle(node).fontSize)*scale,
+          overflow:node.scrollWidth-node.clientWidth,
+        })),
+      };
+    });
+    expect(readability.chartHeight).toBeGreaterThanOrEqual(130);
+    expect(readability.axisPx).toBeGreaterThanOrEqual(12);
+    expect(readability.labels).toHaveLength(32);
+    for(const label of readability.labels){
+      expect(label.px).toBeGreaterThanOrEqual(12);
+      expect(label.overflow).toBeLessThanOrEqual(1);
+    }
+    readings.battleReadability=readability;
     await page.screenshot({path:info.outputPath("guided-compact-algorithm-battle.png"),animations:"disabled"});
    }
   }
