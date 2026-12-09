@@ -31,13 +31,23 @@ test("guided anatomy explains each mesh selection in Persian",async({page},testI
      await expect.poll(async()=>Number((await canvas.getAttribute("data-robot-anatomy-camera"))?.split(",")[1])).toBeLessThan(0);
    }
    if(i>=2)await page.screenshot({path:testInfo.outputPath("guided-anatomy-"+ids[i]+".png"),animations:"disabled"});
-   if(i>=4){
+   if(i>=2){
      const toggle=slide.getByRole("button",{name:"Toggle engineering detail view"});
      const slideNumber=await page.getByLabel("Slide number").getAttribute("data-slide-number");
      await toggle.click();
      await expect(toggle).toHaveAttribute("aria-pressed","true");
      await expect(canvas).toHaveAttribute("data-robot-engineering-focus",ids[i]);
-     await expect(canvas).toHaveAttribute("data-reveal-fov",i===4?"24":"32");
+     await expect(canvas).toHaveAttribute("data-reveal-fov",i===2?"30":i===4?"24":"32");
+     if(i===2){
+       await expect(canvas).toHaveAttribute("data-robot-board-detail-rendered","true");
+       await expect(canvas).toHaveAttribute("data-robot-motor-driver-rendered","true");
+       await expect(canvas).toHaveAttribute("data-robot-power-stage-rendered","true");
+     }
+     if(i===3){
+       await expect(canvas).toHaveAttribute("data-robot-battery-lid-offset","-0.95");
+       for(let cell=1;cell<=4;cell++)await expect(canvas).toHaveAttribute("data-robot-battery-cell"+cell+"-rendered","true");
+     }
+     if(i<4)await expect(slide.getByRole("button",{name:"Toggle conceptual cleaning animation"})).toHaveCount(0);
      const legend=slide.getByLabel("Engineering component labels");
      await expect(legend.locator("span")).toHaveCount(i===4?3:4);
      const markers=slide.locator("[data-engineering-marker]");
@@ -59,6 +69,7 @@ test("guided anatomy explains each mesh selection in Persian",async({page},testI
      await expect(canvas).toHaveAttribute("data-robot-engineering-focus","full");
      await expect(markers).toHaveCount(0);
      await expect(legend).toHaveCount(0);
+     if(i===3)await expect(canvas).toHaveAttribute("data-robot-battery-lid-offset","0");
      await toggle.evaluate(el=>(el as HTMLElement).blur());
    }
    if(i<5)await page.keyboard.press("ArrowLeft");
