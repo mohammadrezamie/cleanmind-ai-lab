@@ -6,7 +6,7 @@ import { robotFinish as finish } from "./robotDesign";
 import { CleaningPath, CutawayLathe, DemoSpin, DriveDetails, DustSystem, EngineeringCallouts, focusLabels, IntakePlate, MainRoller } from "./RobotEngineering";
 import { ControllerDetails, ElectronicsHarness, Terminal, targetPosition } from "./RobotElectronics";
 import { BatteryPack } from "./RobotPowertrain";
-import { RobotLidTrim, RobotLidar } from "./RobotExterior";
+import { RobotLidTrim, RobotLidar, WheelTread } from "./RobotExterior";
 
 export const parts = [
   { id: "lidar", name: "LiDAR", fa: "سنجش فاصله و هندسه محیط", color: "#78d8c8" },
@@ -121,9 +121,7 @@ function Vacuum({ progress, selected, focus=null, demoPlaying=false, cutaway=fal
         </>}
         {[-1, 1].map(side => <group key={side} position={[side * 1.04, -0.16, 0]} rotation={[0, 0, Math.PI / 2]}>
           <mesh castShadow onAfterRender={r=>{r.domElement.dataset[side===-1?"robotLeftWheelRendered":"robotRightWheelRendered"]="true";}}><cylinderGeometry args={[0.32, 0.32, 0.25, 40]} /><meshStandardMaterial color={finish.wheel} roughness={0.85} /></mesh>
-          {Array.from({length:12},(_,i)=><group key={i} rotation={[0,i*Math.PI/6,0]}>
-            <mesh position={[.316,0,0]}><boxGeometry args={[.025,.20,.045]}/><meshStandardMaterial color="#2e3942" roughness={.92}/></mesh>
-          </group>)}
+          <WheelTread side={side}/>
           <mesh position={[0, side * 0.13, 0]}><cylinderGeometry args={[0.19, 0.19, 0.02, 32]} /><meshStandardMaterial color="#87989d" metalness={0.6} roughness={0.35} /></mesh>
         </group>)}
         <MainRoller highlight={selected==="drive"} clock={focus==="drive"?demoTime:undefined}/>
