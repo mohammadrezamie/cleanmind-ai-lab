@@ -176,7 +176,7 @@ function Vacuum({ progress, selected, focus=null, demoPlaying=false, cutaway=fal
         </group>
       </Layer>
       {(cutaway||progress>.85&&(selected==="board"||selected==="battery"))&&<>
-        <ElectronicsHarness progress={progress}/>
+        <ElectronicsHarness progress={progress} cutaway={cutaway}/>
         {(["power","left","right","lidar","blower","brush"] as const).filter(name=>!cutaway||name!=="lidar").map(name=><Terminal key={name} name={name} position={targetPosition(name,progress)}/>)}
       </>}
       {progress>.85&&(selected==="bin"||selected==="drive")&&<CleaningPath progress={progress} focus={focus} clock={focus?demoTime:undefined}/>}
