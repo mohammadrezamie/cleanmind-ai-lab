@@ -74,8 +74,8 @@ function ResidentModel({person,time}:{person:Resident;time:number}){
 }
 function KitchenResident({person:p,activity:a}:{person:Resident;activity:KitchenActivity}){
   const root=useRef<Group>(null);
-  const cooking=a.phase==="prepare";
-  const gesture=cooking?Math.sin(a.time*3)*.10:0;
+  const cooking=a.preparationWeight;
+  const gesture=Math.sin(a.time*3)*.10*cooking;
   return <group ref={root} position={[a.x,0,a.z]} rotation={[0,a.heading,0]}>
     <RoundedBox args={[.34,.43,.22]} radius={.065} smoothness={3} position={[0,1.10,0]} onAfterRender={r=>{
       if(!root.current)return;
@@ -96,9 +96,9 @@ function KitchenResident({person:p,activity:a}:{person:Resident;activity:Kitchen
           <RoundedBox args={[.14,.085,.23]} radius={.028} smoothness={2} position={[0,-.38,.05]}><meshStandardMaterial color="#27313a" roughness={.85}/></RoundedBox>
         </group>
       </group>
-      <group position={[side*.195,1.24,0]} rotation={[cooking?-.40+side*gesture:-side*a.stride*.33,0,side*.12]}>
+      <group position={[side*.195,1.24,0]} rotation={[-.40*cooking+side*gesture-side*a.stride*.33*(1-cooking),0,side*.12]}>
         <mesh position={[0,-.13,0]}><capsuleGeometry args={[.055,.18,4,10]}/><meshStandardMaterial color={p.shirt} roughness={.88}/></mesh>
-        <group position={[0,-.26,0]} rotation={[cooking?-1.05:-.16,0,0]}>
+        <group position={[0,-.26,0]} rotation={[-.16-.89*cooking,0,0]}>
           <mesh position={[0,-.10,0]}><capsuleGeometry args={[.044,.14,4,10]}/><meshStandardMaterial color={p.skin} roughness={.8}/></mesh>
           <mesh position={[0,-.21,0]}><sphereGeometry args={[.047,12,10]}/><meshStandardMaterial color={p.skin} roughness={.8}/></mesh>
         </group>
