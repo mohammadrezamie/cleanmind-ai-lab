@@ -2,11 +2,12 @@ import { useMemo, useRef } from "react";
 import { Vector3, type Group } from "three";
 import { RoundedBox } from "@react-three/drei";
 import type { SimulationSnapshot } from "../../types";
+import { kitchenActivity, type KitchenActivity } from "./kitchenActivity";
 
 type Point=[number,number];
-type Activity="tv"|"laptop"|"reading";
+type Activity="tv"|"laptop"|"reading"|"kitchen";
 type Resident={id:string;activity:Activity;x:number;z:number;seat:number;heading:number;shirt:string;skin:string;hair:string};
-type Household={residents:Resident[];pet:{x:number;z:number;heading:number;stride:number}|null;time:number};
+type Household={kitchen:KitchenActivity|null;residents:Resident[];pet:{x:number;z:number;heading:number;stride:number}|null;time:number};
 const palette=["#5b8394","#b9775a","#758663"];
 const skin=["#c99a78","#e1b695","#a97d5c"];
 const hair=["#323039","#403333","#343e3b"];
@@ -16,6 +17,7 @@ const hair=["#323039","#403333","#343e3b"];
 export function householdState(snapshot:SimulationSnapshot,reduced:boolean):Household{
   const w=snapshot.world,t=reduced?0:snapshot.simulation_time_s;
   const residents:Resident[]=[];
+  const kitchen=kitchenActivity(snapshot,reduced);
   const sofa=w.obstacles.find(o=>o.id==="living-sofa");
   const bed=w.obstacles.find(o=>o.id==="bed-main");
   const chair=w.obstacles.find(o=>o.id==="accent-chair");
@@ -25,7 +27,8 @@ export function householdState(snapshot:SimulationSnapshot,reduced:boolean):Hous
   };
   if(sofa){
     add("tv",sofa.x+sofa.width*.25,sofa.y+sofa.height*.72,.4025);
-    add("reading",sofa.x+sofa.width*.75,sofa.y+sofa.height*.72,.4025);
+    if(kitchen)add("kitchen",kitchen.x,kitchen.z,0,kitchen.heading);
+    else add("reading",sofa.x+sofa.width*.75,sofa.y+sofa.height*.72,.4025);
   }
   if(bed){
     add("laptop",bed.x+bed.width-.10,bed.y+bed.height*.72,.5275,Math.PI/2);
@@ -54,7 +57,7 @@ export function householdState(snapshot:SimulationSnapshot,reduced:boolean):Hous
       pet={x:center-span+2*span*smooth,z,heading:cycle<7?Math.PI/2:-Math.PI/2,stride:walking&&!reduced?Math.sin(t*9):0};
     }
   }
-  return {residents,pet,time:t};
+  return {residents,pet,time:t,kitchen};
 }
 
 function ResidentModel({person,time}:{person:Resident;time:number}){
@@ -90,6 +93,49 @@ function ResidentModel({person,time}:{person:Resident;time:number}){
     </group>}
   </group>;
 }
+function KitchenResident({person:p,activity:a}:{person:Resident;activity:KitchenActivity}){
+  const root=useRef<Group>(null);
+  const cooking=a.phase==="prepare";
+  const gesture=cooking?Math.sin(a.time*3)*.10:0;
+  return <group ref={root} position={[a.x,0,a.z]} rotation={[0,a.heading,0]}>
+    <RoundedBox args={[.34,.43,.22]} radius={.065} smoothness={3} position={[0,1.10,0]} onAfterRender={r=>{
+      if(!root.current)return;
+      const point=root.current.getWorldPosition(new Vector3());
+      r.domElement.dataset["ambientResident"+p.id.slice(-1)]=["kitchen",point.x.toFixed(5),point.y.toFixed(5),point.z.toFixed(5)].join(",");
+      r.domElement.dataset.ambientKitchenPhase=a.phase;
+      r.domElement.dataset.ambientKitchenStride=String(a.stride);
+    }}><meshStandardMaterial color={p.shirt} roughness={.87}/></RoundedBox>
+    <mesh position={[0,1.365,0]}><cylinderGeometry args={[.055,.065,.09,16]}/><meshStandardMaterial color={p.skin} roughness={.8}/></mesh>
+    <mesh position={[0,1.51,.01]} scale={[.92,1.1,.94]}><sphereGeometry args={[.122,24,16]}/><meshStandardMaterial color={p.skin} roughness={.8}/></mesh>
+    <mesh position={[0,1.555,-.028]} scale={[1,.68,.90]}><sphereGeometry args={[.126,24,14]}/><meshStandardMaterial color={p.hair} roughness={.94}/></mesh>
+    <RoundedBox args={[.25,.34,.025]} radius={.01} smoothness={2} position={[0,1.06,.12]}><meshStandardMaterial color="#d4c7a8" roughness={.95}/></RoundedBox>
+    {[-1,1].map(side=><group key={side}>
+      <group position={[side*.096,.87,0]} rotation={[side*a.stride*.38,0,0]}>
+        <mesh position={[0,-.205,0]}><capsuleGeometry args={[.065,.27,4,10]}/><meshStandardMaterial color="#354553" roughness={.9}/></mesh>
+        <group position={[0,-.405,0]} rotation={[Math.max(0,-side*a.stride)*.35,0,0]}>
+          <mesh position={[0,-.18,0]}><capsuleGeometry args={[.055,.25,4,10]}/><meshStandardMaterial color="#354553" roughness={.9}/></mesh>
+          <RoundedBox args={[.14,.085,.23]} radius={.028} smoothness={2} position={[0,-.38,.05]}><meshStandardMaterial color="#27313a" roughness={.85}/></RoundedBox>
+        </group>
+      </group>
+      <group position={[side*.195,1.24,0]} rotation={[cooking?-.40+side*gesture:-side*a.stride*.33,0,side*.12]}>
+        <mesh position={[0,-.13,0]}><capsuleGeometry args={[.055,.18,4,10]}/><meshStandardMaterial color={p.shirt} roughness={.88}/></mesh>
+        <group position={[0,-.26,0]} rotation={[cooking?-1.05:-.16,0,0]}>
+          <mesh position={[0,-.10,0]}><capsuleGeometry args={[.044,.14,4,10]}/><meshStandardMaterial color={p.skin} roughness={.8}/></mesh>
+          <mesh position={[0,-.21,0]}><sphereGeometry args={[.047,12,10]}/><meshStandardMaterial color={p.skin} roughness={.8}/></mesh>
+        </group>
+      </group>
+    </group>)}
+  </group>;
+}
+function KitchenProps({snapshot}:{snapshot:SimulationSnapshot}){
+  const counter=snapshot.world.obstacles.find(o=>o.id==="kitchen-counter");
+  if(!counter)return null;
+  return <group position={[counter.x+counter.width*.62,.902,counter.y+counter.height-.15]}>
+    <RoundedBox args={[.25,.018,.20]} radius={.008} smoothness={2} onAfterRender={r=>{r.domElement.dataset.ambientKitchenPropsRendered="true";}}><meshStandardMaterial color="#a47c51" roughness={.8}/></RoundedBox>
+    {[-1,1].map(side=><mesh key={side} position={[side*.060,.036,0]}><sphereGeometry args={[.034,12,10]}/><meshStandardMaterial color={side<0?"#bc6545":"#81994d"} roughness={.7}/></mesh>)}
+    <mesh position={[.01,.018,.068]} rotation={[0,.3,0]}><boxGeometry args={[.14,.012,.018]}/><meshStandardMaterial color="#b4bbc1" metalness={.6} roughness={.42}/></mesh>
+  </group>;
+}
 function Cat({pet}:{pet:NonNullable<Household["pet"]>}){
   const root=useRef<Group>(null);
   return <group ref={root} position={[pet.x,0,pet.z]} rotation={[0,pet.heading,0]}>
@@ -108,10 +154,10 @@ function Cat({pet}:{pet:NonNullable<Household["pet"]>}){
 }
 export function LivingHome({snapshot,reduced}:{snapshot:SimulationSnapshot;reduced:boolean}){
   const state=useMemo(()=>householdState(snapshot,reduced),[snapshot,reduced]);
-  return <group>{state.residents.map(person=><ResidentModel key={person.id} person={person} time={state.time}/>)}{state.pet&&<Cat pet={state.pet}/>}</group>;
+  return <group>{state.residents.map(person=>person.activity==="kitchen"&&state.kitchen?<KitchenResident key={person.id} person={person} activity={state.kitchen}/>:<ResidentModel key={person.id} person={person} time={state.time}/>)}{state.kitchen&&<KitchenProps snapshot={snapshot}/>} {state.pet&&<Cat pet={state.pet}/>}</group>;
 }
 
 export function LivingHomePlan({snapshot,reduced}:{snapshot:SimulationSnapshot;reduced:boolean}){
   const state=householdState(snapshot,reduced);
-  return <g aria-label="Decorative household actors">{state.residents.map(p=><circle key={p.id} data-ambient-actor={p.id} cx={p.x} cy={p.z} r={.19} fill={p.shirt} stroke="#f4e3bf" strokeWidth={.04}/>)}{state.pet&&<circle data-ambient-actor="pet" cx={state.pet.x} cy={state.pet.z} r={.14} fill="#bca187" stroke="#f4e3bf" strokeWidth={.035}/>}</g>;
+  return <g aria-label="Decorative household actors">{state.residents.map(p=><circle key={p.id} data-ambient-actor={p.id} data-ambient-activity={p.activity} cx={p.x} cy={p.z} r={.19} fill={p.shirt} stroke="#f4e3bf" strokeWidth={.04}/>)}{state.pet&&<circle data-ambient-actor="pet" cx={state.pet.x} cy={state.pet.z} r={.14} fill="#bca187" stroke="#f4e3bf" strokeWidth={.035}/>}</g>;
 }
