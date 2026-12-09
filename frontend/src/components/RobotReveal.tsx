@@ -1,6 +1,6 @@
 import { Component, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { PerspectiveCamera, Vector2 } from "three";
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, RoundedBox } from "@react-three/drei";
 import { robotFinish as finish } from "./robotDesign";
 import { CleaningPath, DriveDetails, DustSystem, Harness, IntakePlate, MainRoller } from "./RobotEngineering";
@@ -101,8 +101,16 @@ function Vacuum({ progress, selected }: RevealProps) {
             <meshStandardMaterial color="#d9d4c6" roughness={.62}/>
           </RoundedBox>
           {Array.from({length:6},(_,i)=><mesh key={"pin"+i} position={[.54,.136,(i-2.5)*.064]}><boxGeometry args={[.11,.012,.018]}/><meshStandardMaterial color="#d4b775" metalness={.72} roughness={.32}/></mesh>)}
-          {Array.from({ length: 6 }, (_, i) => <mesh key={i} position={[-0.43 + (i % 3) * 0.42, 0.075, -0.22 + Math.floor(i / 3) * 0.42]}>
-            <boxGeometry args={[0.26, 0.09, 0.24]} />
+          {/* Representative MCU package, contact pins, power capacitors and inductors. */}
+          <group position={[-.42,.09,-.22]}>
+            <RoundedBox args={[.29,.10,.27]} radius={.018} smoothness={2} onAfterRender={r=>{r.domElement.dataset.robotMcuRendered="true";}}><meshStandardMaterial color="#17282a" roughness={.63}/></RoundedBox>
+            {[-1,1].flatMap(side=>Array.from({length:6},(_,i)=><mesh key={side+":"+i} position={[side*.163,-.025,(i-2.5)*.041]}>
+              <boxGeometry args={[.063,.014,.017]}/><meshStandardMaterial color="#d2bd85" metalness={.7} roughness={.33}/>
+            </mesh>))}
+          </group>
+          {[-1,1].map(side=><mesh key={side} position={[.36,.10,side*.30]}><cylinderGeometry args={[.062,.062,.12,16]}/><meshStandardMaterial color="#29444f" metalness={.4} roughness={.48}/></mesh>)}
+          {[1,2,3,4,5].map(i => <mesh key={i} position={[-0.43 + (i % 3) * 0.42, 0.075, -0.22 + Math.floor(i / 3) * 0.42]}>
+            <boxGeometry args={[0.21, 0.07, 0.19]} />
             <meshStandardMaterial color={i === 1 ? "#b1bfbe" : "#182728"} metalness={0.38} roughness={0.4} />
           </mesh>)}
         </group>
@@ -113,6 +121,8 @@ function Vacuum({ progress, selected }: RevealProps) {
           {[-1,1].map(side=><RoundedBox key={side} position={[side*.19,.132,-.38]} args={[.14,.026,.10]} radius={.01} smoothness={2}>
             <meshStandardMaterial color={side===1?"#bd6650":"#343c49"} roughness={.42}/>
           </RoundedBox>)}
+          <RoundedBox position={[0,.148,.34]} args={[.72,.035,.15]} radius={.012} smoothness={2} onAfterRender={r=>{r.domElement.dataset.robotBatteryProtectionRendered="true";}}><meshStandardMaterial color={finish.board} roughness={.65}/></RoundedBox>
+          {[-1,0,1].map(i=><mesh key={i} position={[i*.19,.178,.34]}><boxGeometry args={[.11,.03,.075]}/><meshStandardMaterial color="#253238" roughness={.62}/></mesh>)}
           {[0, 1, 2, 3].map(i => <mesh key={i} position={[-0.29 + i * 0.19, 0.12, 0]}><boxGeometry args={[0.035, 0.02, 0.84]} /><meshStandardMaterial color="#e2bf88" /></mesh>)}
         </group>
         <group position={[-0.15, -.22*progress, 0.72+.65*progress]}>
@@ -171,6 +181,7 @@ class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode
 function RevealLens({guided,progress,selected}:{guided?:boolean;progress:number;selected:PartId|null}){
   const {camera,gl,invalidate}=useThree();
   const previous=useRef<PartId|null>(null);
+  useFrame(({camera,gl})=>{gl.domElement.dataset.robotAnatomyCamera=camera.position.toArray().join(",");});
   useLayoutEffect(()=>{
     if(guided&&selected==="drive"&&previous.current!=="drive"){
       camera.position.set(6.8,-3.6,8.5);camera.lookAt(0,-.75,0);camera.updateMatrixWorld();invalidate();
