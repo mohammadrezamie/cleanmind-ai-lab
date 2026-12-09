@@ -26,3 +26,8 @@
 .engineering-focus-legend span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .engineering-focus-legend b,.engineering-marker{display:inline-grid;place-items:center;box-sizing:border-box;width:26px;height:26px;border-radius:50%;background:#f4d28c;color:#182538;font:700 16px/1 system-ui,sans-serif}
 .guided-deck :is(.engineering-focus-legend b,.engineering-marker){width:34px;height:34px;font-size:21px}
+
+.engineering-demo-toggle{position:absolute;top:10px;left:10px;z-index:12;padding:9px 16px;border:1px solid #80d6e568;border-radius:12px;background:#17283de8;color:#b9eff7;font:inherit;font-size:16px;cursor:pointer}
+.guided-deck .engineering-demo-toggle{font-size:22px}
+.engineering-demo-toggle[aria-pressed=true]{border-color:#80d6e5;background:#204555ed}
+.engineering-demo-toggle:focus-visible{outline:2px solid #80d6e5;outline-offset:3px}
