@@ -70,6 +70,7 @@ function Lead({points,color,marker}:{points:Point[];color:string;marker?:string}
     if(!marker||!mesh.current)return;
     r.domElement.dataset.robotHarnessRendered="true";
     r.domElement.dataset[marker]=mesh.current.localToWorld(curve.getPoint(0)).toArray().join(",");
+    r.domElement.dataset[marker.replace(/Start$/,"End")]=mesh.current.localToWorld(curve.getPoint(1)).toArray().join(",");
   }}>
     <tubeGeometry args={[curve,28,.014,6,false]}/><meshStandardMaterial color={color} roughness={.71}/>
   </mesh>;
@@ -77,9 +78,9 @@ function Lead({points,color,marker}:{points:Point[];color:string;marker?:string}
 
 /** The schematic bundle terminates at the same coordinate as every actual
  * color-coded connector. Exploded cables are illustrative, not cable lengths. */
-export function ElectronicsHarness({progress:p}:{progress:number}){
+export function ElectronicsHarness({progress:p,cutaway=false}:{progress:number;cutaway?:boolean}){
   const board=boardWorld(p);
-  return <group>{names.map((name,i)=>{
+  return <group>{names.filter(name=>!cutaway||name!=="lidar").map((name,i)=>{
     const local=portPosition(name);
     const start:Point=[board[0]+local[0],board[1]+local[1],board[2]+local[2]];
     const end=targetPosition(name,p);
@@ -93,8 +94,13 @@ export function ElectronicsHarness({progress:p}:{progress:number}){
 }
 
 export function Terminal({name,position}:{name:PortName;position:Point}){
+  const terminal=useRef<Mesh>(null);
   return <group position={position}>
-    <RoundedBox args={[.085,.06,.076]} radius={.012} smoothness={2} onAfterRender={r=>{r.domElement.dataset["robotTerminal"+name[0].toUpperCase()+name.slice(1)+"Rendered"]="true";}}>
+    <RoundedBox ref={terminal} args={[.085,.06,.076]} radius={.012} smoothness={2} onAfterRender={r=>{
+      const marker="robotTerminal"+name[0].toUpperCase()+name.slice(1);
+      r.domElement.dataset[marker+"Rendered"]="true";
+      if(terminal.current)r.domElement.dataset[marker+"World"]=terminal.current.getWorldPosition(new Vector3()).toArray().join(",");
+    }}>
       <meshStandardMaterial color={colors[name]} roughness={.65}/>
     </RoundedBox>
   </group>;
