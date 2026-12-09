@@ -22,3 +22,12 @@ The controller layer now shows a representative MCU package and pins, power comp
 The six guided anatomy steps and slide numbering remain unchanged. The final drive step selects an underside camera angle; the two cleaning steps include a compact Persian route legend. The existing opening and inspection separation controls remain. The browser test requires draw-submission markers for the new subsystems, actual underside camera position, visible legend and screenshot capture. Exact-head tests and pixel-level review are still required; no physical GPU or final aesthetic claim. Python and the live vacuum are unchanged in this scoped redesign.
 
 Next: validate visual clarity of each exploded layer, verify occlusion and assembled geometry, improve the cross-section and component callouts where needed, then reconcile the live model with this anatomy. The optional living-home expansion (#128) remains lower priority.
+
+
+## Close-up subsystem inspection
+
+The prior anatomy head `3075cbf` passed the production frontend, Python, Windows launcher and the full 100-test browser gate (run 48300443071; 78 general and 22 classroom). Its portable package check was still queued at inspection. The previous visual-QA artifact is 16284906106; no screenshot pixels inspected in this session.
+
+To reduce the visual ambiguity of the complete exploded stack, the dust-bin and drive teaching steps now offer an optional close-up toggle only when the stack is separated. It hides unrelated meshes, moves the camera to the selected subsystem and shows numbered markers with leader lines anchored to existing model coordinates. Persian labels identify the chamber, filter and blower, or main roller, drive wheel, caster and side brush. The schematic cleaning route is truncated to the visible subsystem, not drawn toward hidden parts. A second click restores the complete exploded assembly. Changing the selected part or reducing separation clears the close-up; manual orbit is supported. The fallback shows the corresponding simplified component labels. No new slide, live sensor or hardware simulation is introduced.
+
+The extended browser test checks the actual focus mode, projected marker bounds, label counts, return to full assembly and unchanged slide number, and records the two close-up screenshots. This change requires fresh exact-head checks and visual inspection for occlusion, readability and frame cost; the previous green browser evidence does not establish those outcomes for the new head.
