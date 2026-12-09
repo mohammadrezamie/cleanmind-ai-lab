@@ -40,6 +40,7 @@ export function DemoSpin({clock,axis,rate,marker,children}:{clock?:DemoClock;axi
 
 export function DustSystem({highlight,clock}:{highlight:boolean;clock?:DemoClock}){
   const frame=highlight?f.highlight:f.bin;
+  const inletGasket=useRef<Mesh>(null);
   const floor=useMemo(()=>{
     const s=new Shape();s.moveTo(-.55,-.28);s.lineTo(.55,-.28);s.lineTo(.55,.28);s.lineTo(-.55,.28);s.closePath();
     const inlet=new Path();inlet.absarc(-.10,.15,.095,0,Math.PI*2,true);s.holes.push(inlet);return s;
@@ -58,7 +59,9 @@ export function DustSystem({highlight,clock}:{highlight:boolean;clock?:DemoClock
       <boxGeometry args={[1.10,.025,.56]}/><meshStandardMaterial color={frame} transparent opacity={.18} roughness={.16} depthWrite={false}/>
     </mesh>
     {/* Inlet gasket and sample debris, not live dirt measurements. */}
-    <mesh position={[-.10,-.125,-.15]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.095,.13,32]}/><meshStandardMaterial color="#243b43" side={2}/></mesh>
+    <mesh ref={inletGasket} position={[-.10,-.1225,-.15]} rotation={[-Math.PI/2,0,0]} onAfterRender={r=>{
+      if(inletGasket.current)r.domElement.dataset.robotBinInletWorld=inletGasket.current.getWorldPosition(new Vector3()).toArray().join(",");
+    }}><ringGeometry args={[.095,.13,32]}/><meshStandardMaterial color="#243b43" side={2}/></mesh>
     {Array.from({length:8},(_,i)=><mesh key={i} position={[-.36+(i%4)*.16,-.065,-.13+Math.floor(i/4)*.22]} rotation={[i*.31,i*.7,0]}>
       <dodecahedronGeometry args={[.035+(i%3)*.012,0]}/><meshStandardMaterial color={i%2?"#9c7951":"#665748"} roughness={1}/>
     </mesh>)}
@@ -99,6 +102,7 @@ export function MainRoller({highlight,clock}:{highlight:boolean;clock?:DemoClock
  * At separation zero the outlet Y matches the bin floor inlet exactly:
  * drive -0.08 + 0.0875 = bin 0.13 - 0.1225. This is conceptual geometry. */
 function IntakeChannel(){
+  const outlet=useRef<Mesh>(null);
   const centerline=useMemo(()=>new CatmullRomCurve3([
     new Vector3(-.25,-.055,.39),
     new Vector3(-.25,-.005,.46),
@@ -110,7 +114,10 @@ function IntakeChannel(){
       <tubeGeometry args={[centerline,24,.13,20,false]}/>
       <meshStandardMaterial color="#527481" transparent opacity={.42} depthWrite={false} side={2} roughness={.5}/>
     </mesh>
-    <mesh position={[-.25,.0875,.57]} rotation={[-Math.PI/2,0,0]} onAfterRender={r=>{r.domElement.dataset.robotIntakeDuctRendered="true";}}>
+    <mesh ref={outlet} position={[-.25,.0875,.57]} rotation={[-Math.PI/2,0,0]} onAfterRender={r=>{
+      r.domElement.dataset.robotIntakeDuctRendered="true";
+      if(outlet.current)r.domElement.dataset.robotIntakeOutletWorld=outlet.current.getWorldPosition(new Vector3()).toArray().join(",");
+    }}>
       <ringGeometry args={[.095,.13,32]}/><meshStandardMaterial color="#b6c8cb" side={2} roughness={.62}/>
     </mesh>
   </group>;
