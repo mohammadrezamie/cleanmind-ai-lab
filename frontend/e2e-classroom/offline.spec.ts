@@ -1,15 +1,22 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-test("prepared production deck uses only local resources and real Python",async ({page},testInfo)=>{
+async function recordOffOriginRequests(page:Page,baseURL:string|undefined){
+  if(!baseURL)throw new Error("Offline classroom checks require a configured baseURL");
+  const classroomOrigin=new URL(baseURL).origin;
   const external:string[]=[];
-  const failed:string[]=[];
   await page.route("**/*",async route=>{
     const url=new URL(route.request().url());
-    if (["http:","https:"].includes(url.protocol)&&url.origin!=="http://127.0.0.1:8010"){
+    if(["http:","https:"].includes(url.protocol)&&url.origin!==classroomOrigin){
       external.push(url.href);
       await route.abort();
     }else await route.continue();
   });
+  return external;
+}
+
+test("prepared production deck uses only local resources and real Python",async ({page,baseURL},testInfo)=>{
+  const external=await recordOffOriginRequests(page,baseURL);
+  const failed:string[]=[];
   page.on("pageerror",error=>failed.push(error.message));
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1440,height:900});
@@ -59,16 +66,9 @@ test("prepared production deck uses only local resources and real Python",async 
 });
 
 
-test("detailed guided classroom advances real Python demonstrations without external resources",async({page},testInfo)=>{
-  const external:string[]=[];
+test("detailed guided classroom advances real Python demonstrations without external resources",async({page,baseURL},testInfo)=>{
+  const external=await recordOffOriginRequests(page,baseURL);
   const errors:string[]=[];
-  await page.route("**/*",async route=>{
-    const url=new URL(route.request().url());
-    if(["http:","https:"].includes(url.protocol)&&url.origin!=="http://127.0.0.1:8010"){
-      external.push(url.href);
-      await route.abort();
-    }else await route.continue();
-  });
   page.on("pageerror",error=>errors.push(error.message));
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
