@@ -9,3 +9,7 @@ Do not claim real-time joint SLAM, MCL, or proprietary vacuum controller. The Di
 ## Owner review follow-up
 
 The owner particularly approved the selectable final lab and requested further visual improvements, adjustable simulation playback speed and a nearby fullscreen/clear exit control. See [OWNER_CLASSROOM_REVIEW_2026-12-06.md](OWNER_CLASSROOM_REVIEW_2026-12-06.md). The final lab remains before references, followed by a dedicated thank-you page. All speed changes must preserve real Python fixed-step physics and metrics.
+
+## Recovery when speed confirmation is delayed
+
+Playback changes affect only Python session cadence, not fixed-step physics. The control waits at most eight seconds for a write acknowledgement. If it is lost, the live transport unlocks, the speed stays unknown until Python confirms it, and the deck reads the session's current rate without resending the write. A failed read offers a read-only retry; it never resets or steps the experiment. Closing the lab cancels pending speed requests. Browser tests exercise real local Python with delayed and failed responses. Physical device rehearsal remains separate.

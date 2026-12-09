@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { lessons, type Lesson } from "../algorithmChapters";
-import { createSession, connectSessionStream, disposeSession, sendCommand, setSessionPlayback, type PlaybackRate } from "../api";
+import { createSession, connectSessionStream, disposeSession, sendCommand, readSessionPlayback, setSessionPlayback, type PlaybackRate } from "../api";
 import type { SimulationSnapshot, SimulationCommand } from "../types";
 import RoomScene from "./RoomScene";
 import PersianText from "./PersianText";
@@ -19,10 +19,12 @@ function LiveRun({lesson,room,restart}:{lesson:Lesson;room:RoomChoice;restart:()
   const [connected,setConnected]=useState(false);
   const [startupFailed,setStartupFailed]=useState(false);
   const [busy,setBusy]=useState(false);
-  const [playback,setPlayback]=useState<PlaybackRate>(1);
+  const [playback,setPlayback]=useState<PlaybackRate|null>(1);
+  const [checkingPlayback,setCheckingPlayback]=useState(false);
   const [error,setError]=useState("");
   const lock=useRef(false);
   const commandWait=useRef<AbortController|null>(null);
+  const playbackWait=useRef<AbortController|null>(null);
   const alive=useRef(false);
   const accept=(next:SimulationSnapshot)=>setSnapshot(previous=>!previous||next.sequence>previous.sequence?next:previous);
   useEffect(()=>{
@@ -73,7 +75,7 @@ function LiveRun({lesson,room,restart}:{lesson:Lesson;room:RoomChoice;restart:()
     }
     void prepare();
     return ()=>{
-      disposed=true;alive.current=false;commandWait.current?.abort();socket?.close();
+      disposed=true;alive.current=false;commandWait.current?.abort();playbackWait.current?.abort();socket?.close();
       window.clearTimeout(startupTimer);
       releaseOwnedSession();
     };
@@ -105,14 +107,47 @@ function LiveRun({lesson,room,restart}:{lesson:Lesson;room:RoomChoice;restart:()
       if(alive.current)setBusy(false);
     }
   }
-  async function changePlayback(rate:PlaybackRate){
-    if(!session||!connected||lock.current||rate===playback)return;
-    lock.current=true;setBusy(true);setError("");
+  async function verifyPlayback(){
+    if(!session||!connected||playbackWait.current)return;
+    const abort=new AbortController();
+    playbackWait.current=abort;
+    setCheckingPlayback(true);
+    const deadline=window.setTimeout(()=>abort.abort(),LIVE_COMMAND_DEADLINE_MS);
     try{
-      const actual=await setSessionPlayback(session,rate);
-      if(alive.current)setPlayback(actual);
-    }catch{if(alive.current)setError("سرعت نمایش تغییر نکرد. دوباره تلاش کنید.");}
-    finally{lock.current=false;if(alive.current)setBusy(false);}
+      const confirmed=await readSessionPlayback(session,abort.signal);
+      if(alive.current&&!abort.signal.aborted)setPlayback(confirmed);
+    }catch{
+      // Keep the rate unknown; only a deliberate GET retry can clear this state.
+    }finally{
+      window.clearTimeout(deadline);
+      if(playbackWait.current===abort)playbackWait.current=null;
+      if(alive.current)setCheckingPlayback(false);
+    }
+  }
+  async function changePlayback(rate:PlaybackRate){
+    if(!session||!connected||lock.current||playbackWait.current||playback===null||rate===playback)return;
+    const abort=new AbortController();
+    playbackWait.current=abort;
+    const deadline=window.setTimeout(()=>abort.abort(),LIVE_COMMAND_DEADLINE_MS);
+    lock.current=true;setBusy(true);setError("");
+    let unconfirmed=false;
+    try{
+      const actual=await setSessionPlayback(session,rate,abort.signal);
+      if(alive.current&&!abort.signal.aborted)setPlayback(actual);
+      else unconfirmed=true;
+    }catch{unconfirmed=true;}
+    finally{
+      window.clearTimeout(deadline);
+      if(playbackWait.current===abort)playbackWait.current=null;
+      lock.current=false;
+      if(alive.current){
+        if(unconfirmed)setPlayback(null);
+        setBusy(false);
+      }
+    }
+    // A missing reply does not say whether Python changed the rate. Never
+    // repeat the write. Read back the live session without locking controls.
+    if(unconfirmed&&alive.current)void verifyPlayback();
   }
   const metrics=snapshot?.metrics;
   const decision=snapshot?.local_planner.decision;
@@ -131,12 +166,18 @@ function LiveRun({lesson,room,restart}:{lesson:Lesson;room:RoomChoice;restart:()
           <button className="deck-button" aria-label="Step live run" disabled={!connected||busy||snapshot?.running} onClick={()=>void control("single_step")}>یک گام</button>
           <label className="final-lab-playback" title="سرعت نمایش؛ حرکت فیزیکی ربات تغییر نمی‌کند">
             <span>سرعت نمایش</span>
-            <select aria-label="Simulation playback speed" dir="ltr" value={playback} disabled={!connected||busy}
+            <select aria-label="Simulation playback speed" dir="ltr" value={playback??""} disabled={!connected||busy||playback===null}
               onChange={event=>void changePlayback(Number(event.target.value) as PlaybackRate)}>
+              {playback===null&&<option value="">—</option>}
               <option value={0.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option>
             </select>
           </label>
         </div>
+        {playback===null&&<div className="final-lab-playback">
+          <span role={checkingPlayback?"status":"alert"}>{checkingPlayback?"در حال بررسی سرعت نمایش…":"سرعت نمایش تأیید نشد."}</span>
+          {!checkingPlayback&&<button type="button" className="deck-button" aria-label="Verify playback speed"
+            disabled={!connected} onClick={()=>void verifyPlayback()}>بررسی دوبارهٔ سرعت</button>}
+        </div>}
         <dl className="final-lab-metrics" aria-label="Live measured metrics">
           <div><dt>پوشش</dt><dd>{metrics?metrics.coverage_percent.toFixed(1)+"%":"—"}</dd></div>
           <div><dt>باتری</dt><dd>{metrics?metrics.battery_percent.toFixed(1)+"%":"—"}</dd></div>

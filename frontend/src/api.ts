@@ -37,9 +37,16 @@ export async function sendCommand(
 }
 
 export type PlaybackRate = 0.5 | 1 | 2;
-export async function setSessionPlayback(sessionId: string, rate: PlaybackRate): Promise<PlaybackRate> {
+export async function readSessionPlayback(sessionId: string, signal?: AbortSignal): Promise<PlaybackRate> {
+  const response = await fetch("/api/sessions/" + encodeURIComponent(sessionId) + "/playback", { signal, cache: "no-store" });
+  if (!response.ok) throw new Error("Could not verify simulation playback");
+  const actual: unknown = (await response.json()).rate;
+  if (actual !== 0.5 && actual !== 1 && actual !== 2) throw new Error("Unexpected playback rate");
+  return actual;
+}
+export async function setSessionPlayback(sessionId: string, rate: PlaybackRate, signal?: AbortSignal): Promise<PlaybackRate> {
   const response = await fetch("/api/sessions/" + encodeURIComponent(sessionId) + "/playback", {
-    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rate })
+    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rate }), signal
   });
   if (!response.ok) throw new Error("Could not change simulation playback");
   const actual = (await response.json()).rate;
