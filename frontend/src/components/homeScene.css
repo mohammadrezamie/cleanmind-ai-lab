@@ -5,3 +5,4 @@
 .room-viewport canvas:active{cursor:grabbing;}
 .room-orbit-hint{position:absolute;bottom:8px;left:8px;pointer-events:none;color:#dbe4ef;background:#101827c9;border-radius:4px;padding:3px 7px;font:12px/1.5 "Vazirmatn Variable",Tahoma,sans-serif;}
 .guided-deck .room-orbit-hint{font-size:17px;}
+.room-viewport:has(> .room-fallback) > .room-orbit-hint{display:none;}

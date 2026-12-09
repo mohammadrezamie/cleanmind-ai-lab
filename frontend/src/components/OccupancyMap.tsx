@@ -14,7 +14,8 @@ export default function OccupancyMap({ snapshot, target, onTarget, onPlan, onBas
   const { x, y } = snapshot.robot.pose;
   const cellSize = map.resolution_m;
   const colors = { unknown: "#263440", free: "#247b74", occupied: "#f5a65b" };
-  const cellY = (row: number) => map.rows - row - 0.5;
+  // Match the fixed room plan, not the user-controlled orbit.
+  const cellY = (row: number) => row + 0.5;
   const path = navigation.path.map(([col, row]) => (col + 0.5) + "," + cellY(row)).join(" ");
   return (
     <section className="inspector-card occupancy-card">
@@ -24,20 +25,20 @@ export default function OccupancyMap({ snapshot, target, onTarget, onPlan, onBas
       </div>
       <svg role="img" aria-label="Sensor-derived occupancy grid" viewBox={`0 0 ${map.columns} ${map.rows}`} className="occupancy-grid">
         {map.states.map((state, index) => (
-          <rect key={index} x={index % map.columns} y={map.rows - 1 - Math.floor(index / map.columns)}
+          <rect key={index} x={index % map.columns} y={Math.floor(index / map.columns)}
             width={1} height={1} fill={colors[state]}
             onClick={() => { if (!disabled) onTarget([index % map.columns, Math.floor(index / map.columns)]); }} />
         ))}
         <g pointerEvents="none">
-          {snapshot.coverage_mission.enabled && snapshot.coverage_mission.estimated_swept_cells.map(([col, row]) => <rect key={col + ":" + row} x={col + 0.1} y={map.rows - row - 0.9} width={0.8} height={0.8} fill="#b5f5ca" opacity={0.5} />)}
-          {navigation.explored.map(([col, row]) => <rect key={col + ":" + row} x={col} y={map.rows - 1 - row}
+          {snapshot.coverage_mission.enabled && snapshot.coverage_mission.estimated_swept_cells.map(([col, row]) => <rect key={col + ":" + row} x={col + 0.1} y={row + 0.1} width={0.8} height={0.8} fill="#b5f5ca" opacity={0.5} />)}
+          {navigation.explored.map(([col, row]) => <rect key={col + ":" + row} x={col} y={row}
             width={1} height={1} fill="#60a5fa" opacity={0.45} />)}
-          {navigation.frontier.map(([col, row]) => <rect key={col + ":" + row} x={col} y={map.rows - 1 - row}
+          {navigation.frontier.map(([col, row]) => <rect key={col + ":" + row} x={col} y={row}
             width={1} height={1} fill="#a78bfa" opacity={0.55} />)}
           {path && <polyline points={path} fill="none" stroke="#fff4b0" strokeWidth={0.3} strokeLinecap="round" strokeLinejoin="round" />}
           {navigation.goal && <circle cx={navigation.goal[0] + 0.5} cy={cellY(navigation.goal[1])} r={0.65} fill="#fff4b0" />}
-          <rect x={target[0] + 0.05} y={map.rows - 1 - target[1] + 0.05} width={0.9} height={0.9} fill="none" stroke="#fff" strokeWidth={0.12} />
-          <circle cx={x / cellSize} cy={map.rows - y / cellSize} r={0.75} fill="#ffffff" stroke="#080d13" strokeWidth={0.2} />
+          <rect x={target[0] + 0.05} y={target[1] + 0.05} width={0.9} height={0.9} fill="none" stroke="#fff" strokeWidth={0.12} />
+          <circle cx={x / cellSize} cy={y / cellSize} r={0.75} fill="#ffffff" stroke="#080d13" strokeWidth={0.2} />
         </g>
       </svg>
       <div className="occupancy-counts">

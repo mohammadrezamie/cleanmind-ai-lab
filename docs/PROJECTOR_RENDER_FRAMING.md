@@ -10,3 +10,13 @@ The prior fit used all eight bounding-box corners including nonexistent exterior
 ## Visual review of technical evidence candidate (PR #62)
 
 Actual successful PR-head browser artifact [15953783334](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47571663687/artifacts/15953783334), head `646b93a6`, contains 61 PNG screenshots from browser and offline production runs. Inspected opening, exploded anatomy, paired A* math/source, apartment, focused apartment and virtual robot POV. The RTL text / left visual composition and source line label are present in the actual render. The apartment remains a stylized architectural model; the room occupies only part of the allocated canvas, and the final-lab algorithm dropdown visibly clips the leading part of its English label. A small scoped follow-up expands the algorithm selector, isolates LTR direction and stretches the room panel to the available grid height. The browser test checks text width against all option labels with native indicator allowance and panel height against its grid. This does not claim improved camera framing or furniture quality. Pending independent anatomy, lighting and sanitary geometry candidates were not represented in this artifact. Inspect their own evidence after CI. Physical offline classroom acceptance remains open.
+
+### Map and fixed room orientation
+
+The 2D room plan and inferred occupancy maps share Python's screen-space floor
+axes: increasing x (column) is to the right; increasing y (row) is down. The
+fixed 3D Top camera uses the same floor orientation. This keeps the robot,
+routes, targets and explored cells on the matching side when the presenter
+switches to the plan. Perspective orbit views remain freely rotatable; an
+orbit is not an orientation reference. This display convention does not
+change Python simulation coordinates, pose, collision sensing or planning.

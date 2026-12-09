@@ -35,3 +35,60 @@ Known-pose occupancy mapping is not full SLAM. Virtual POV is not an RGB autonom
 ## Latest owner review — 2026-12-06
 
 Owner tested Windows preview `2c0d483`; commercial examples #82 merged as `5e834721`. Read [OWNER_CLASSROOM_REVIEW_2026-12-06.md](OWNER_CLASSROOM_REVIEW_2026-12-06.md) first; this supersedes older presentation instructions. Main verified package was shared separately; physical feedback is qualitative. Prioritize audience-facing cleanup and compact algorithm narrative, then source teaching, battery/mission/route issues and final lab speed/fullscreen, with actual performance/visual review. #87 concise math remains a separate candidate until verified and reconciled. No final release.
+
+
+## Compact deck integration checkpoint — 2026-12-07
+
+Main `dc35c3d` includes #89's compact algorithm overview. Older classroom candidates #91–#104 were still reported not mergeable at inspection. #105 is a separate active simulation-guide candidate; do not overwrite its work. [#106](https://github.com/mohammadrezamie/cleanmind-ai-lab/pull/106) carries #94's map orientation fix and both regression cases onto compact main; all three existing file blobs matched the original base and the corrected blobs were preserved. Fresh exact-head CI and actual visual review are required; the older results are not integrated evidence. Direct local clone was unavailable. Retain #94 until #106 is verified and merged. Next reconcile playback, simulation fullscreen and battery return individually, then test the combined candidate and package. No stable release or physical rehearsal claim.
+
+
+## Combined final-lab candidate
+
+The map integration #106 (`8e7ca40`) passed all five hosted workflows: browser 47909826295, frontend 47909826333, Python 47909826358, Windows launcher 47909826209, Windows portable 47909826473. Actual screenshots are retained in artifact 16101615520, Windows review package in artifact 16098924534. Physical rehearsal and visual inspection remain pending.
+
+Branch `integration/final-lab-playback-focus` starts at that tested map commit. It integrates #92 fixed-step playback (0.5x/1x/2x) and #93 in-frame fullscreen with camera preservation. The four #92 existing files and two independent #93 camera files were verified unchanged against their original base; the shared FinalLiveLab and changed Presentation files were reconciled using exact unique anchors, preserving compact navigation. Original tests and documentation are included. Require fresh exact-head integrated CI and screenshots; prior isolated green checks do not prove combined behavior. Keep the original PRs until the combined candidate is verified and merged. No stable release claim.
+
+
+## Battery journey integration
+
+[#107](https://github.com/mohammadrezamie/cleanmind-ai-lab/pull/107) head `d8099fc` passed frontend and Python workflows at inspection; browser, launcher and portable checks were still running. Branch `integration/classroom-battery-journey` adds #95's named static-room interior start to the combined candidate, preserving the playback endpoint and corrected map axes. The three overlapping files were edited using uniquely matching source anchors rather than replaced wholesale; original API and study-route browser regressions and battery documentation retained. The dedicated lesson is accessible in the full study route, not a new mandatory compact slide. Original isolated #95 measured start 19%, arrival after 2.60 m at tick 146, resume at 80% at tick 207. These numbers are previous candidate evidence, not measurements from this integrated branch; fresh checks and actual screenshots required. Charging is accelerated simulation, not physical charging. No local execution or physical rehearsal in this session. Keep original PRs until one integrated path is verified and merged.
+
+
+## Simulation guide integration checkpoint
+
+[#105](https://github.com/mohammadrezamie/cleanmind-ai-lab/pull/105) failed the TypeScript build with TS2322 at Presentation.tsx:34 (flatMap inference), followed by cascading unknown chapter errors. Branch `integration/classroom-simulation-guide` integrates the visual guide on top of #108 (`26d4651`) with an explicit ClassroomChapter union and flatMap generic, preserving compact navigation, fullscreen context and manual camera retention. It copies the original guide component, styles, regression and documentation, adds its index entry and adjusts the chapter count to 17. Expected compact deck: 46 reveals. Study route unchanged. The guide shows a paused real Python apartment and inferred map; no fake movement. Fresh CI is required to prove the proposed typing repair and visual behavior. At inspection #107 had four successful checks (browser running); #108 had frontend and Python green (three others running). No independent local build or visual inspection in this session. Keep original PRs until one integrated path is verified and merged.
+
+
+## Mapping source teaching integration
+
+The #109 head `1ffaa1f` passed frontend and Python checks at inspection; three workflows were still running. #107 and #108 each had four green workflows, browser pending. The `integration/classroom-mapping-source` branch integrates #101 on #109. Verified the previous AlgorithmLesson differs from #101's original base only in map orientation and battery preset; preserved both while integrating optional source loading, validation and retry, and the original source guide regression. The four source anchors and numerical evidence increments (-0.7, +1.4, clamped to +/-4) match the real mapping.py at the integration base. Source is a teaching highlight, not a debugger. No local execution or screenshot review in this session. Fresh integrated checks required; preserve original PRs until one integrated path is verified and merged.
+
+
+## Sensor source teaching integration
+
+The #110 head `2315287` passed frontend and Python checks at inspection. #109 and #108 each had four green workflows, browser pending. The `integration/classroom-sensor-source` branch reconciles #98 and #99 on #110, preserving playback, battery, fullscreen, map and compact navigation. The sensor source request is cancellable, validated and retryable; toggling source preserves the current measurement. Four Persian notes highlight actual sensors.py lines for angle, raycasting, Gaussian noise and range clipping. Full study regressions are retained with study route navigation; a new compact two-reveal test checks real anchors, line numbers, geometry, reading and request count. No local execution or screenshot review in this session. Fresh integrated checks are required; do not merge overlapping branches independently.
+
+
+## Guide layout regression checkpoint
+
+Exact #107 and #108 heads passed all five workflows. #109, #110 and #111 each passed Python, frontend, Windows launcher and portable packaging but failed the same browser regression: `e2e/simulation-guide.spec.ts:27` reports 72 units of overflow (expected <=1). #111's general browser suite had 77 passes and one failure; the later classroom suite was not established green. Branch `integration/classroom-guide-fit` preserves #111, bounds the guide flex/grid layout and tightens legend spacing with explicit line heights. The regression keeps the original overflow threshold, adds 1024x768, captures screenshots before assertions, and checks teaching content bounds so clipping cannot masquerade as a fix. Fresh exact-head CI and screenshot review required. No local execution or physical acceptance. Defer route tournament integration until this blocker is resolved. Keep #108 as the last five-workflow-green combined fallback, not a stable release.
+
+
+## Portable Unicode integration checkpoint
+
+Exact #113 head `9e049ef` passed all five workflows. Browser run 47990468578 passed 78 general and 10 production-classroom tests with external HTTP blocked; guide overflow regression and the sensor/map source guides passed. Visual QA artifact 16136497930 and Windows review artifact 16137022003 are available. No actual screenshot review or physical classroom acceptance in this session. #112 exact head `e6ee9fc` also passed all five workflows. Branch `integration/classroom-portable-unicode` stacks its four launcher/test/documentation files on #113; verified all three previously existing blobs match #112's base before copying. The startup path remains intact in UTF-8 logs even when the redirected CP1252 console cannot represent Persian characters; closed consoles no longer interrupt reporting. Native Windows smoke exercises localized extraction/profile paths and occupied ports. Require exact combined CI, actual visual QA and physical offline rehearsal. No stable release or merge claim. Next: route comparison recovery after checking the integrated gate.
+
+
+## Route tournament recovery integration
+
+The #114 head `76cafe1` passed Python, frontend and Windows portable package checks at inspection; browser and Windows launcher smoke were still running. Branch `integration/classroom-route-recovery` stacks #96 on #114. Verified both existing route component and CSS blobs are identical to #96's original base before copying. The eight-second wall-clock response deadline, same-arena retry and cancellation guard preserve actual Python search results, with no simulation algorithm change. Both offline browser regressions are retained and extended to assert the continuous audience slide number does not change on retry. Furnished and blocked arena measurements in #96 are prior isolated evidence, not new integrated measurements. Fresh exact-head CI and actual visual review are required. No local execution or physical acceptance in this session. Keep #113 as the last verified all-five-green fallback until newer candidates pass.
+
+
+## Renderer fallback and final-lab startup integration
+
+The #115 head `17e0130` passed frontend at inspection; remaining workflows running. #114 had four green workflows, browser pending. Branch `integration/classroom-renderer-startup` stacks #97 and #100 on #115. Verified the renderer CSS matches the original base and reconstructed the exact integrated FinalLiveLab from its original base with only playback and fullscreen additions before applying those same additions to #100's startup recovery. The result retains playback and fullscreen, bounds the UI wait for create/prepare to eight seconds, permits explicit retry with room/algorithm preserved, and releases known abandoned or late-created sessions. It hides the orbit instruction only when the visible renderer is the 2D fallback. Four offline browser regression cases retained. A never-returned create ID cannot be reclaimed by the frontend. No local execution, exact-head combined CI or physical visual acceptance in this session. Keep the prior green candidate available and do not merge overlapping branches independently.
+
+
+## Public source and live command integration
+
+Main `0259b68` publishes the complete 21-module Python source index and homepage link. The only main changes since `dc35c3d` are these two documentation files; verified unchanged candidate README before merging both exact public blobs using a two-parent commit `a668d29`. The `integration/classroom-command-recovery` branch stacks #104 on #116, preserving startup recovery, playback and fullscreen. Start/pause/step acknowledgements are bounded to eight wall-clock seconds, cancellation does not imply the Python command failed, and streamed measurements remain authoritative. No automatic replay. Retained the actual delayed-step browser regression and documentation. At inspection #114 passed all five workflows; #115 and #116 each had four green, browser running. No local execution or physical acceptance; fresh combined CI and actual visual review required. Maintain public source index and merge only one integrated path.

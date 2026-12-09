@@ -34,9 +34,11 @@ Terminal 2 — frontend:
 
 ~~~powershell
 cd frontend
-npm install
+npm ci
 npm run dev
 ~~~
+
+Use the committed `package-lock.json` for fresh development, classroom preparation, CI, and portable packaging. If you change dependencies intentionally, review `package.json` and the lockfile together, then verify a clean `npm ci`. The lockfile fixes the npm dependency graph; Python dependencies and byte-for-byte Windows package reproducibility are separate. See the [npm clean install reference](https://docs.npmjs.com/cli/v11/commands/npm-ci/).
 
 Open http://127.0.0.1:5173.
 
