@@ -6,6 +6,7 @@ import { robotFinish as finish } from "./robotDesign";
 import { CleaningPath, CutawayLathe, DemoSpin, DriveDetails, DustSystem, EngineeringCallouts, focusLabels, IntakePlate, MainRoller } from "./RobotEngineering";
 import { ControllerDetails, ElectronicsHarness, Terminal, targetPosition } from "./RobotElectronics";
 import { BatteryPack } from "./RobotPowertrain";
+import { RobotLidTrim, RobotLidar } from "./RobotExterior";
 
 export const parts = [
   { id: "lidar", name: "LiDAR", fa: "سنجش فاصله و هندسه محیط", color: "#78d8c8" },
@@ -48,25 +49,7 @@ function Vacuum({ progress, selected, focus=null, demoPlaying=false, cutaway=fal
   return (
     <group rotation={[0, -0.22, 0]}>
       <Layer y={0.88} offset={2.25} progress={progress} visible={!focus&&!cutaway}>
-        <mesh castShadow onAfterRender={renderer=>{renderer.domElement.dataset.robotRendered="true";}}>
-          <cylinderGeometry args={[0.38, 0.38, 0.22, 64]} />
-          <meshStandardMaterial color={accent("lidar", finish.sensor)} metalness={0.65} roughness={0.27} />
-        </mesh>
-        <mesh position={[0, 0.115, 0]}>
-          <cylinderGeometry args={[0.34, 0.34, 0.025, 64]} />
-          <meshStandardMaterial color="#cdd8d8" metalness={0.6} roughness={0.24} />
-        </mesh>
-        <mesh position={[0, -.025, 0]}>
-          <cylinderGeometry args={[.384,.384,.055,64]}/>
-          <meshStandardMaterial color={finish.lens} metalness={.3} roughness={.19}/>
-        </mesh>
-        <mesh position={[0, .131, 0]} rotation={[-Math.PI/2,0,0]}>
-          <ringGeometry args={[.245,.256,48]}/><meshStandardMaterial color={finish.seam} roughness={.43}/>
-        </mesh>
-        <mesh position={[0, -0.025, 0.345]}>
-          <boxGeometry args={[0.23, 0.085, 0.08]} />
-          <meshStandardMaterial color="#63d9ca" emissive="#2bb7a5" emissiveIntensity={0.8} />
-        </mesh>
+        <group scale={1.49}><RobotLidar prefix="robot" highlight={selected==="lidar"}/></group>
       </Layer>
       <Layer y={0.56} offset={1.30} progress={progress} visible={!focus}>
         {cutaway?<CutawayLathe profile={shellProfile} color={finish.shell} marker="robotCutawayShellSweep"/>:<>
@@ -83,27 +66,11 @@ function Vacuum({ progress, selected, focus=null, demoPlaying=false, cutaway=fal
           <cylinderGeometry args={[1.49, 1.49, 0.075, 96]} />
           <meshStandardMaterial color={finish.bumper} metalness={0.3} roughness={0.38} />
         </mesh>
-        <mesh rotation={[-Math.PI / 2,0,0]} position={[0,.172,0]}>
-          <ringGeometry args={[1.34,1.35,96]}/><meshStandardMaterial color={finish.seam} roughness={.5}/>
-        </mesh>
+        <group position={[0,.17,0]} scale={1.49}><RobotLidTrim prefix="robot"/></group>
         {[-1,1].map(side=><RoundedBox key={side} position={[side*.48,-.09,1.365]} args={[.45,.12,.12]} radius={.045} smoothness={3}><meshStandardMaterial color={finish.sensor} metalness={.15} roughness={.25}/></RoundedBox>)}
-        <mesh rotation={[-Math.PI/2,0,0]} position={[0,.181,0]}>
-          <ringGeometry args={[.68,.695,96]}/><meshStandardMaterial color={finish.seam} roughness={.5}/>
-        </mesh>
         {[-1,1].map(side=><mesh key={side} position={[side*.21,-.055,1.42]}>
           <boxGeometry args={[.20,.065,.045]}/><meshStandardMaterial color={finish.lens} roughness={.2} metalness={.35}/>
         </mesh>)}
-        {/* Recessed-looking grille and control surround are conceptual exterior details. */}
-        {Array.from({length:7},(_,i)=><RoundedBox key={i} position={[(i-3)*.10,.176,-.83]} args={[.045,.013,.21]} radius={.005} smoothness={2}>
-          <meshStandardMaterial color={finish.seam} roughness={.66}/>
-        </RoundedBox>)}
-        <mesh position={[0,.188,.78]} rotation={[-Math.PI/2,0,0]}>
-          <ringGeometry args={[.124,.142,40]}/><meshStandardMaterial color={finish.metal} metalness={.55} roughness={.29}/>
-        </mesh>
-        <mesh position={[0, 0.185, 0.78]}>
-          <cylinderGeometry args={[0.105, 0.105, 0.023, 32]} />
-          <meshStandardMaterial color={finish.button} emissive="#176b62" emissiveIntensity={0.5} />
-        </mesh>
         </>}
       </Layer>
       <Layer y={0.31} offset={0.63} progress={progress} visible={!focus}>
