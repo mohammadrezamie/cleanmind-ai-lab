@@ -1,6 +1,6 @@
 import { useMemo, useRef, type ReactNode } from "react";
 import { useFrame } from "@react-three/fiber";
-import { CatmullRomCurve3, Path, Shape, Vector3, type Group, type Mesh } from "three";
+import { CatmullRomCurve3, Path, Shape, Vector3, type Group, type Mesh, type LatheGeometry, type Vector2 } from "three";
 import { Html, Line, RoundedBox } from "@react-three/drei";
 import { robotFinish as f } from "./robotDesign";
 
@@ -95,14 +95,47 @@ export function MainRoller({highlight,clock}:{highlight:boolean;clock?:DemoClock
   </group>;
 }
 
+/** A real open-ended duct surface from the roller pocket to the bin gasket.
+ * At separation zero the outlet Y matches the bin floor inlet exactly:
+ * drive -0.08 + 0.0875 = bin 0.13 - 0.1225. This is conceptual geometry. */
+function IntakeChannel(){
+  const centerline=useMemo(()=>new CatmullRomCurve3([
+    new Vector3(-.25,-.055,.39),
+    new Vector3(-.25,-.005,.46),
+    new Vector3(-.25,.045,.57),
+    new Vector3(-.25,.0875,.57),
+  ]),[]);
+  return <group>
+    <mesh onAfterRender={r=>{r.domElement.dataset.robotIntakeChannelRendered="true";}}>
+      <tubeGeometry args={[centerline,24,.13,20,false]}/>
+      <meshStandardMaterial color="#527481" transparent opacity={.42} depthWrite={false} side={2} roughness={.5}/>
+    </mesh>
+    <mesh position={[-.25,.0875,.57]} rotation={[-Math.PI/2,0,0]} onAfterRender={r=>{r.domElement.dataset.robotIntakeDuctRendered="true";}}>
+      <ringGeometry args={[.095,.13,32]}/><meshStandardMaterial color="#b6c8cb" side={2} roughness={.62}/>
+    </mesh>
+  </group>;
+}
+
+/** Retain one rear-left quarter of the lathed casing rather than making
+ * the complete body transparent. The exposed radial section has visible edges. */
+export function CutawayLathe({profile,color,marker}:{profile:Vector2[];color:string;marker:string}){
+  const mesh=useRef<Mesh<LatheGeometry>>(null);
+  const start=Math.PI, sweep=Math.PI/2;
+  const edges=useMemo(()=>[start,start+sweep].map(phi=>profile.map(v=>[Math.sin(phi)*v.x,v.y,Math.cos(phi)*v.x] as [number,number,number])),[profile,start,sweep]);
+  return <group>
+    <mesh ref={mesh} castShadow receiveShadow onAfterRender={r=>{
+      if(mesh.current)r.domElement.dataset[marker]=String(mesh.current.geometry.parameters.phiLength);
+    }}>
+      <latheGeometry args={[profile,32,start,sweep]}/>
+      <meshStandardMaterial color={color} metalness={.22} roughness={.43} side={2}/>
+    </mesh>
+    {edges.map((points,i)=><Line key={i} points={points} color="#f4d28c" lineWidth={2}/>)}
+  </group>;
+}
+
 export function DriveDetails({highlight}:{highlight:boolean}){
   return <>
-    {/* Rigid intake outlet on the top of the drive plate; the bin inlet
-        separates from it with the exploded layers instead of stretching it. */}
-    <mesh position={[-.25,.148,.57]} onAfterRender={r=>{r.domElement.dataset.robotIntakeDuctRendered="true";}}>
-      <cylinderGeometry args={[.13,.16,.067,32,1,true]}/><meshStandardMaterial color="#527481" side={2} roughness={.5}/>
-    </mesh>
-    <mesh position={[-.25,.183,.57]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.095,.13,32]}/><meshStandardMaterial color="#253740" roughness={.75}/></mesh>
+    <IntakeChannel/>
     {/* Two independent motor / gearbox housings next to their wheels. */}
     {[-1,1].map(side=><group key={side} position={[side*.82,-.045,0]}>
       <mesh rotation={[0,0,Math.PI/2]} castShadow onAfterRender={r=>{r.domElement.dataset.robotDriveMotorRendered="true";}}>
