@@ -17,7 +17,10 @@ test("the furnished rug remains visible above floor finishes and below actual Py
   const lab=page.getByRole("main",{name:"Final live simulation"});
   await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
   await expect(lab.getByLabel("Live room")).toHaveValue("apartment");
-  await expect(lab.locator("canvas")).toHaveAttribute("data-home-rug-rendered","true");
+  const canvas=lab.locator("canvas");
+  for(const name of ["home-rug","home-wood","home-stone","home-tile","home-wall-finish"]){
+    await expect(canvas).toHaveAttribute("data-"+name+"-rendered","true");
+  }
   await page.screenshot({path:info.outputPath("guided-rug-apartment-3d.png"),animations:"disabled"});
   await lab.getByRole("group",{name:"Room view"}).getByRole("button",{name:"2D",exact:true}).click();
   const plan=lab.getByRole("img",{name:"Actual Python room state in two dimensions"});
@@ -41,6 +44,10 @@ test("the furnished rug remains visible above floor finishes and below actual Py
   expect(actual.world.obstacles.some((o:{id:string})=>o.id.includes("rug"))).toBe(false);
   await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
   await expect(plan.locator("[data-room-coverage=true]")).toHaveCount(actual.coverage.cleaned_cells.length);
+  expect(await plan.evaluate(el=>{
+    const rug=el.querySelector("[data-room-rug=true]")!;
+    return [...el.querySelectorAll("[data-room-coverage=true]")].every(cell=>Boolean(rug.compareDocumentPosition(cell)&Node.DOCUMENT_POSITION_FOLLOWING));
+  })).toBe(true);
   await page.screenshot({path:info.outputPath("guided-rug-apartment-2d.png"),animations:"disabled"});
   await lab.getByLabel("Live room").selectOption("iranian-home");
   await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
