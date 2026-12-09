@@ -565,3 +565,8 @@ body:has(.guided-deck) {background:#070c16;}
 .guided-deck .guided-battle-results .battle-summary p{font-size:23px;line-height:1.45;}
 .guided-deck .guided-battle-results .battle-delta{font-size:48px;}
 .guided-deck .guided-battle-results .battle-playback{margin:4px 0;}
+
+/* Recover vertical room for the conclusion without shrinking plotted text. */
+.guided-deck .guided-battle-results .battle-metrics div{padding-block:3px;}
+.guided-deck .guided-battle-results :is(.battle-protocol,.lesson-detail){margin-block:0;}
+.guided-deck .guided-battle-results > :is(h1,.lesson-subtitle){margin-block:0 6px;}
