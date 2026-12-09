@@ -1,0 +1,112 @@
+import {test,expect} from "@playwright/test";
+
+const sizes = [
+ {width: 1024, height: 768, webgl: false},
+ {width: 1280, height: 720, webgl: true},
+];
+
+for (const {width, height, webgl} of sizes) {
+test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fallback"})`,async({page,baseURL},info)=>{
+ test.setTimeout(120000);
+ const local=new URL(baseURL!).origin;
+ const egress:string[]=[], errors:string[]=[], seen:string[]=[], readings:Record<string,unknown>={};
+ await page.route(/.*/,r=>{
+  const url=new URL(r.request().url());
+  if(!["http:","https:"].includes(url.protocol)||url.origin===local)return r.continue();
+  egress.push(url.href);return r.abort();
+ });
+ page.on("pageerror",e=>errors.push(e.message));
+ const sockets:string[]=[];
+ page.on("websocket",s=>sockets.push(s.url()));
+ await page.emulateMedia({reducedMotion:"reduce"});
+ if (!webgl) await page.addInitScript(() => {
+  const original = HTMLCanvasElement.prototype.getContext;
+  Reflect.set(HTMLCanvasElement.prototype, "getContext", function (this: HTMLCanvasElement, name: string, ...args: unknown[]) {
+   if (name === "webgl" || name === "webgl2" || name === "experimental-webgl") return null;
+   return Reflect.apply(original, this, [name, ...args]);
+  });
+ });
+ await page.setViewportSize({width,height});
+ await page.goto("/");
+ let arenaPass=0, battlePass=0, labPass=0, refs=0;
+ const stage=page.locator(".guided-deck > .deck-stage");
+ const slide=page.getByLabel("Slide number");
+ const next=page.getByRole("button",{name:"بعدی",exact:true});
+ const unique=new Set<string>();
+ for(let n=1;n<=46;n++){
+  await expect(slide).toHaveAttribute("data-slide-number",String(n));
+  const name=await stage.getAttribute("aria-label")||"";
+  seen.push(name);unique.add(name);
+  if(name==="Route planning tournament"){
+   arenaPass++;
+   await expect(stage.getByRole("status")).toHaveText("PYTHON RESULTS READY");
+   if(arenaPass===3){
+    await expect(stage.getByLabel("Route cost")).toHaveText(["24","24"]);
+    await expect(stage.getByLabel("Expanded nodes")).toHaveText(["54","181"]);
+    readings.routes={cost:[24,24],expanded:[54,181]};
+    await page.screenshot({path:info.outputPath("guided-compact-route-final.png"),animations:"disabled"});
+   }
+   if(arenaPass===4){
+    await expect(stage.getByLabel("Expanded nodes")).toHaveText(["108","108"]);
+    await expect(stage.getByLabel("Computed route")).toHaveCount(0);
+   }
+  }
+  if(name==="Algorithm Battle"){
+   battlePass++;
+   if(battlePass===3){
+    await expect(stage.getByLabel("Comparison clock")).toHaveText("20 / 20 s");
+    const coverage=await stage.locator(".battle-coverage strong").allTextContents();
+    expect(coverage).toEqual(["4.96%", "5.05%"]);
+    readings.battle=coverage;
+    await page.screenshot({path:info.outputPath("guided-compact-algorithm-battle.png"),animations:"disabled"});
+   }
+  }
+  if(name==="Final live simulation"){
+   labPass++;
+   await expect(stage.getByRole("status")).toHaveText("PYTHON CONNECTED");
+   await stage.getByLabel("Live room").selectOption("iranian-home");
+   await expect(stage.getByRole("status")).toHaveText("PYTHON CONNECTED");
+   await stage.getByLabel("Live algorithm").selectOption("astar");
+   await expect(stage.getByRole("status")).toHaveText("PYTHON CONNECTED");
+   if(webgl)await expect(stage.locator('canvas[data-live-vacuum-rendered]')).toHaveAttribute("data-live-vacuum-rendered","true");
+   else await expect(stage.getByRole("img",{name:"Actual Python room state in two dimensions"})).toBeVisible();
+   const step=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="single_step");
+   await stage.getByLabel("Step live run").press("Space");
+   const state=await (await step).json();
+   expect(state.tick).toBe(1);
+   expect(state.room_layout).toBe("iranian-home");
+   expect(state.active_behaviour).toBe("astar_navigation");
+   readings.lab={tick:state.tick,room:state.room_layout,scenario:state.active_behaviour};
+   await expect(stage.getByLabel("Live simulation tick")).toHaveText("1");
+   await page.screenshot({path:info.outputPath("guided-compact-lab-iranian-room.png"),animations:"disabled"});
+  }
+  if(name==="References"){
+   refs++;
+   await expect(stage.getByLabel("Bibliography entries").locator("li")).toHaveCount(5);
+   await expect(stage.getByLabel("Bibliography entries")).toHaveCSS("direction","ltr");
+   if(refs===4)await page.screenshot({path:info.outputPath("guided-compact-reference-last.png"),animations:"disabled"});
+  }
+  await expect(stage.locator("a[href]")).toHaveCount(0);
+  const dimensions=await stage.evaluate(e=>({contentWidth:e.scrollWidth-e.clientWidth,contentHeight:e.scrollHeight-e.clientHeight,stageBottom:e.getBoundingClientRect().bottom,footer:document.querySelector(".deck-footer")?.getBoundingClientRect().top??innerHeight,scrollY:window.scrollY}));
+  try{
+   expect(dimensions.contentWidth).toBeLessThanOrEqual(1);
+   expect(dimensions.contentHeight).toBeLessThanOrEqual(1);
+   expect(dimensions.stageBottom-dimensions.footer).toBeLessThanOrEqual(1);
+   expect(dimensions.scrollY).toBe(0);
+  }catch(e){await page.screenshot({path:info.outputPath("guided-compact-overflow-"+n+".png"),animations:"disabled"});throw new Error(JSON.stringify({n,name,dimensions}),{cause:e});}
+  if(name==="Thank you"){
+   await expect(next).toBeDisabled();
+   await page.keyboard.press("PageDown");
+   await expect(slide).toHaveAttribute("data-slide-number",String(n));
+   break;
+  }
+  await page.keyboard.press("PageDown");
+ }
+ console.log(JSON.stringify({size:page.viewportSize(),steps:seen.length,chapters:unique.size,arenaPass,battlePass,labPass,refs,readings,errors,egress},null,2));
+ expect(seen).toHaveLength(46);expect(unique.size).toBe(17);
+ expect(seen.at(-1)).toBe("Thank you");expect(arenaPass).toBe(4);expect(battlePass).toBe(3);expect(labPass).toBe(1);expect(refs).toBe(4);
+ expect(sockets.length).toBeGreaterThan(0);
+ expect(sockets.every(url=>new URL(url).host===new URL(local).host)).toBe(true);
+ expect(egress).toEqual([]);expect(errors).toEqual([]);
+});
+}

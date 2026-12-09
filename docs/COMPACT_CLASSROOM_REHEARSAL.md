@@ -1,0 +1,28 @@
+# Compact classroom rehearsal
+
+This is a technical rehearsal for the Persian-first compact deck. It is not a presenter script or a claim that classroom hardware has passed acceptance.
+
+## Start with the exact portable build
+
+1. Download the Windows x64 review artifact before disconnecting. A GitHub Actions artifact requires sign-in and expires; it is not a stable release.
+2. Extract the artifact and check the SHA-256 of the **inner** portable ZIP against the adjacent checksum.
+3. Extract the entire inner ZIP to a writable folder. Keep the executable, `_internal`, and the diagnostic files together.
+4. Disconnect the classroom laptop from the internet, start `CleanMind.exe`, and confirm the default browser opens the local deck. Use `DIAGNOSE.cmd` and the [startup guide](PORTABLE_LAUNCH_RELIABILITY.md) on failure.
+5. Connect the projector at its actual input resolution. Confirm the whole deck fits comfortably and the live readings can be read from the back row. Repeat in 2D if the graphics hardware cannot run WebGL.
+
+## Run without skipping reveals
+
+- Advance with Page Down, using the visible slide number to catch missing or duplicated reveals. Confirm the ending does not advance.
+- Run the matched A* and Dijkstra examples; they compare search effort under identical inputs, not superiority on every layout. Check the blocked-goal case reports no route. The separate controller battle has its own coverage measure.
+- In the final lab, choose the Iranian home and A*. Step once and confirm that the Python session reports tick 1 and moves only when instructed. Confirm the telemetry panel does not cover the room.
+- Verify all four reference pages open locally and read left to right. Rehearse speaking handoffs and time the full class run with the actual team. Classroom lighting, browser startup behavior, physical projector legibility and the 25–30 minute target require a human rehearsal.
+
+## Automated coverage
+
+From `frontend/`, build with `npm run build` and run the test below after installing the project's Python and browser test dependencies:
+
+```sh
+npx playwright test -c playwright.classroom.config.ts e2e-classroom/compact-offline-rehearsal.spec.ts
+```
+
+The test traverses all 46 reveals in order against a real loopback Python server, once at 1024×768 with forced 2D fallback and once at 1280×720 with WebGL. It checks comparison results and no-route behavior, live simulation, twenty references, fit without scrolling, and the absence of page errors or external requests. It does not launch a native Windows executable or replace a physical rehearsal. For ongoing release requirements see [Classroom release acceptance](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/30).
