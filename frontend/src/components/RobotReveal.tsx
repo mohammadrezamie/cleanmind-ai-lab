@@ -18,7 +18,7 @@ export const parts = [
 ] as const;
 
 export type PartId = typeof parts[number]["id"];
-type EngineeringFocus = "bin" | "drive" | null;
+type EngineeringFocus = keyof typeof focusLabels | null;
 type RevealProps = { progress: number; selected: PartId | null; focus?:EngineeringFocus; demoPlaying?:boolean; cutaway?:boolean };
 
 function Layer({ y, offset, progress, children, visible=true }: { y: number; offset: number; progress: number; children: ReactNode; visible?:boolean }) {
@@ -73,11 +73,11 @@ function Vacuum({ progress, selected, focus=null, demoPlaying=false, cutaway=fal
         </mesh>)}
         </>}
       </Layer>
-      <Layer y={0.31} offset={0.63} progress={progress} visible={!focus}>
+      <Layer y={0.31} offset={0.63} progress={progress} visible={!focus||focus==="board"}>
         <group position={[-0.41, 0, -0.20]}>
           <mesh castShadow onAfterRender={r=>{if(cutaway)r.domElement.dataset.robotCutawayBoardDrawn="true";}}>
             <boxGeometry args={[1.28, 0.075, 0.88]} />
-            <meshStandardMaterial color={accent("board", finish.board)} metalness={0.25} roughness={0.49} />
+            <meshStandardMaterial color={focus==="board"?finish.board:accent("board", finish.board)} metalness={0.25} roughness={0.49} />
           </mesh>
           {[-1,1].flatMap(x=>[-1,1].map(z=><mesh key={x+":"+z} position={[x*.57,.045,z*.37]}>
             <cylinderGeometry args={[.037,.037,.018,16]}/><meshStandardMaterial color={finish.metal} metalness={.68} roughness={.34}/>
@@ -97,15 +97,15 @@ function Vacuum({ progress, selected, focus=null, demoPlaying=false, cutaway=fal
           </mesh>)}
         </group>
       </Layer>
-      <Layer y={0.13} offset={-0.18} progress={progress} visible={focus!=="drive"}>
-        <group visible={!focus} position={[0.53 + .48*progress, 0, -0.24]}>
-          <BatteryPack open={selected==="battery"&&progress>.85} highlight={selected==="battery"}/>
+      <Layer y={0.13} offset={-0.18} progress={progress} visible={!focus||focus==="bin"||focus==="battery"}>
+        <group visible={!focus||focus==="battery"} position={[0.53 + .48*progress, 0, -0.24]}>
+          <BatteryPack open={selected==="battery"&&progress>.85} highlight={selected==="battery"&&focus!=="battery"} inspect={focus==="battery"}/>
         </group>
-        <group position={[-0.15, -.22*progress, 0.72+.65*progress]}>
+        <group visible={!focus||focus==="bin"} position={[-0.15, -.22*progress, 0.72+.65*progress]}>
           <DustSystem highlight={selected==="bin"} clock={focus==="bin"?demoTime:undefined}/>
         </group>
       </Layer>
-      <Layer y={-0.08} offset={-0.91} progress={progress} visible={focus!=="bin"}>
+      <Layer y={-0.08} offset={-0.91} progress={progress} visible={!focus||focus==="drive"}>
         <IntakePlate color={accent("drive", "#34454c")}/>
         {cutaway?<CutawayLathe profile={chassisProfile} color={finish.bumper} marker="robotCutawayChassisSweep"/>:<>
         <mesh castShadow onAfterRender={renderer=>{
@@ -127,7 +127,7 @@ function Vacuum({ progress, selected, focus=null, demoPlaying=false, cutaway=fal
         <MainRoller highlight={selected==="drive"} clock={focus==="drive"?demoTime:undefined}/>
         <DriveDetails highlight={selected==="drive"}/>
       </Layer>
-      <Layer y={-0.35} offset={-1.50} progress={progress} visible={focus!=="bin"}>
+      <Layer y={-0.35} offset={-1.50} progress={progress} visible={!focus||focus==="drive"}>
         <group position={[-0.91, 0, 0.78]}>
           <mesh onAfterRender={r=>{r.domElement.dataset.robotSideBrushRendered="true";}}><cylinderGeometry args={[0.12, 0.12, 0.065, 24]} /><meshStandardMaterial color="#82969c" /></mesh>
           <DemoSpin clock={focus==="drive"?demoTime:undefined} axis="y" rate={3.2} marker="robotDemoSideBrushAngle">
@@ -135,11 +135,11 @@ function Vacuum({ progress, selected, focus=null, demoPlaying=false, cutaway=fal
           </DemoSpin>
         </group>
       </Layer>
-      {(cutaway||progress>.85&&(selected==="board"||selected==="battery"))&&<>
+      {!focus&&(cutaway||progress>.85&&(selected==="board"||selected==="battery"))&&<>
         <ElectronicsHarness progress={progress} cutaway={cutaway}/>
         {(["power","left","right","lidar","blower","brush"] as const).filter(name=>!cutaway||name!=="lidar").map(name=><Terminal key={name} name={name} position={targetPosition(name,progress)}/>)}
       </>}
-      {progress>.85&&(selected==="bin"||selected==="drive")&&<CleaningPath progress={progress} focus={focus} clock={focus?demoTime:undefined}/>}
+      {progress>.85&&(selected==="bin"||selected==="drive")&&<CleaningPath progress={progress} focus={focus==="bin"||focus==="drive"?focus:null} clock={focus?demoTime:undefined}/>}
       {focus&&<EngineeringCallouts part={focus} progress={progress}/>}
     </group>
   );
@@ -170,6 +170,10 @@ function RevealLens({guided,progress,selected,focus,cutaway}:{guided?:boolean;pr
   useLayoutEffect(()=>{
     if(cutaway){
       camera.position.set(5.8,5.2,6.8);camera.lookAt(0,.15,0);camera.updateMatrixWorld();invalidate();
+    }else if(focus==="board"){
+      camera.position.set(1.45,3.8,2.6);camera.lookAt(-.36,1.04,-.28);camera.updateMatrixWorld();invalidate();
+    }else if(focus==="battery"){
+      camera.position.set(2.6,3.45,2.25);camera.lookAt(.99,.16,-.48);camera.updateMatrixWorld();invalidate();
     }else if(focus==="bin"){
       camera.position.set(3.0,2.6,5.1);camera.lookAt(-.30,-.10,1.34);camera.updateMatrixWorld();invalidate();
     }else if(focus==="drive"){
@@ -191,7 +195,7 @@ function RevealLens({guided,progress,selected,focus,cutaway}:{guided?:boolean;pr
     // stays at the established wide lens. Manual inspection stays at 31°.
     // Inspection shots occupy more of the available teaching canvas. Keep
     // the complete exploded view unchanged for its established framing.
-    const fov=cutaway?23:focus==="bin"?24:focus==="drive"?32:guided?(selected==="drive"?30:selected?27:20+7*t):31;
+    const fov=cutaway?23:focus==="board"?30:focus==="battery"?32:focus==="bin"?24:focus==="drive"?32:guided?(selected==="drive"?30:selected?27:20+7*t):31;
     if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();invalidate();}
     gl.domElement.dataset.revealFov=String(fov);
   },[camera,gl,invalidate,guided,progress,selected,focus,cutaway]);
@@ -206,7 +210,7 @@ export default function RobotReveal(props: RevealProps & { guided?: boolean }) {
   const cutaway=props.selected==="shell"&&sectionRequested;
   useLayoutEffect(()=>{setSectionRequested(false);},[props.selected,props.progress]);
   const visualProgress=cutaway?0:props.progress;
-  const canFocus=(props.selected==="bin"||props.selected==="drive")&&props.progress>.85;
+  const canFocus=(props.selected==="board"||props.selected==="battery"||props.selected==="bin"||props.selected==="drive")&&props.progress>.85;
   const focus=canFocus&&requested===props.selected?requested:null;
   useLayoutEffect(()=>{setRequested(null);},[props.selected]);
   useLayoutEffect(()=>{if(!canFocus)setRequested(null);},[canFocus]);
@@ -214,7 +218,7 @@ export default function RobotReveal(props: RevealProps & { guided?: boolean }) {
   useLayoutEffect(()=>{if(!webglReady)setDemoPlaying(false);},[webglReady]);
   const onFallback=useMemo(()=>()=>setWebglReady(false),[]);
   const fallback = <FlatFallback {...props} progress={visualProgress} focus={focus} cutaway={cutaway} onVisible={onFallback}/>;
-  const target:[number,number,number]=cutaway?[0,.15,0]:focus==="bin"?[-.30,-.10,1.34]:focus==="drive"?[0,-1.25,.25]:[0,props.guided&&props.selected==="drive"?-.75:.45,0];
+  const target:[number,number,number]=cutaway?[0,.15,0]:focus==="board"?[-.36,1.04,-.28]:focus==="battery"?[.99,.16,-.48]:focus==="bin"?[-.30,-.10,1.34]:focus==="drive"?[0,-1.25,.25]:[0,props.guided&&props.selected==="drive"?-.75:.45,0];
   return <div className="engineering-inspection"><SceneBoundary fallback={fallback}>
     <Canvas fallback={fallback} onCreated={()=>setWebglReady(true)} resize={{offsetSize:true}} camera={{ position: [6.8, 4.0, 8.5], fov: props.guided ? 20 : 31, near: 0.1, far: 60 }}
       dpr={[1, 1.5]} frameloop="demand" gl={{ antialias: true, powerPreference: "high-performance" }}>
@@ -234,7 +238,7 @@ export default function RobotReveal(props: RevealProps & { guided?: boolean }) {
   {props.selected==="shell"&&<button type="button" className="engineering-focus-toggle" lang="fa" dir="rtl" aria-label="Toggle assembled cutaway view" aria-pressed={cutaway} onClick={()=>setSectionRequested(v=>!v)}>{cutaway?"بازگشت به نمای انفجاری":"نمای برش‌خورده بدنه"}</button>}
   {cutaway&&<div className="engineering-focus-legend" lang="fa" dir="rtl" aria-label="Assembled cutaway explanation">برش آموزشی پوسته · قطعات در موقعیت مونتاژشده</div>}
   {canFocus&&<button type="button" className="engineering-focus-toggle" lang="fa" dir="rtl" aria-label="Toggle engineering detail view" aria-pressed={!!focus} onClick={()=>setRequested(focus?null:props.selected as EngineeringFocus)}>{focus?"بازگشت به نمای انفجاری":"نمای نزدیک قطعات"}</button>}
-  {focus&&webglReady&&<button type="button" className="engineering-demo-toggle" lang="fa" dir="rtl" aria-label="Toggle conceptual cleaning animation" aria-pressed={demoPlaying} onClick={()=>setDemoPlaying(v=>!v)}>{demoPlaying?"توقف انیمیشن":"پخش انیمیشن آموزشی"}</button>}
+  {(focus==="bin"||focus==="drive")&&webglReady&&<button type="button" className="engineering-demo-toggle" lang="fa" dir="rtl" aria-label="Toggle conceptual cleaning animation" aria-pressed={demoPlaying} onClick={()=>setDemoPlaying(v=>!v)}>{demoPlaying?"توقف انیمیشن":"پخش انیمیشن آموزشی"}</button>}
   {focus&&<div className="engineering-focus-legend" lang="fa" dir="rtl" aria-label="Engineering component labels">{focusLabels[focus].map((label,i)=><span key={label}><b>{i+1}</b>{label}</span>)}</div>}
   </div>;
 }
