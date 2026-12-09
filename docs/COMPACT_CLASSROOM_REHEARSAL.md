@@ -26,3 +26,10 @@ npx playwright test -c playwright.classroom.config.ts e2e-classroom/compact-offl
 ```
 
 The test traverses all 46 reveals in order against a real loopback Python server, once at 1024×768 with forced 2D fallback and once at 1280×720 with WebGL. It checks comparison results and no-route behavior, live simulation, twenty references, fit without scrolling, and the absence of page errors or external requests. It does not launch a native Windows executable or replace a physical rehearsal. For ongoing release requirements see [Classroom release acceptance](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/30).
+
+
+## Projected comparison results
+
+Following the previous actual screenshot review in #146, increase the comparison chart axis labels from 11 to 16 SVG units, reserve left margin for the percentage labels, and make the two traces more distinct without changing the linear 0–100 percent axis or any measured sample. In the compact results-only reveal, enlarge secondary metric labels and values, increase the chart height and use more of the available stage width. Preserve all eight metrics per controller, the existing percentage-point difference and the replay view. The complete compact rehearsal now also checks the actual plot labels, both traces, the measured 0.09 pp difference and effective screen-space label sizes at the two projector resolutions, retaining the existing 46-reveal no-overflow and offline assertions.
+
+This isolated follow-up is based on integrated candidate 2c537fa. At inspection its Python, build, launcher, portable package and development browser stage passed, with production offline browser tests still running. No main merge or release until the complete exact-head gate passes. Actual new-head screenshots, physical classroom contrast and back-row legibility remain unverified; no local execution claimed.
