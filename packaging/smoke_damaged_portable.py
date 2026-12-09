@@ -12,14 +12,17 @@ def check_extracted(directory: Path, env: dict[str, str]) -> None:
     bundle = directory / "CleanMind"
     exe = bundle / "CleanMind.exe"
     assets = bundle / "_internal" / "presentation" / "assets"
-    for extension in ("js", "css"):
-        # The production Vite build has exactly one hashed index file of each kind.
-        entries = list(assets.glob(f"index-*.{extension}"))
+    for label, pattern in (
+        ("js", "index-*.js"),
+        ("css", "index-*.css"),
+        ("Persian font", "vazirmatn-arabic-wght-normal-*.woff2"),
+    ):
+        entries = list(assets.glob(pattern))
         if len(entries) != 1:
-            raise RuntimeError(f"Expected one built index {extension} asset; found {entries!r}")
+            raise RuntimeError(f"Expected one {label} asset; found {entries!r}")
         original = entries[0]
-        hidden = original.with_suffix(f".{extension}.smoke-hidden")
-        log = directory / f"missing-{extension}.log"
+        hidden = original.with_name(original.name + ".smoke-hidden")
+        log = directory / f"missing-{original.name}.log"
         original.rename(hidden)
         try:
             failed = subprocess.run(
@@ -33,7 +36,7 @@ def check_extracted(directory: Path, env: dict[str, str]) -> None:
         finally:
             hidden.rename(original)
         if failed.returncode != 1 or not log.is_file():
-            raise RuntimeError(f"Missing {extension} asset did not produce a startup diagnostic")
+            raise RuntimeError(f"Missing {label} asset did not produce a startup diagnostic")
         diagnostic = log.read_text(encoding="utf-8")
         if (
             f"Presentation asset missing or empty: /assets/{original.name}." not in diagnostic
@@ -42,7 +45,7 @@ def check_extracted(directory: Path, env: dict[str, str]) -> None:
             or b"CleanMind AI Lab: http://" in failed.stdout
         ):
             raise RuntimeError(f"Wrong startup diagnostic for missing {original.name}: {diagnostic}")
-        print(f"Relocated portable ZIP: missing {extension} blocked before advertising a URL.")
+        print(f"Relocated portable ZIP: missing {label} blocked before advertising a URL.")
 
 
 def main() -> None:

@@ -72,6 +72,46 @@ def test_classroom_rejects_an_index_without_a_built_local_entry(
     with pytest.raises(ValueError, match=r"module entry.*Run preparation"):
         create_classroom_app(prepared_dist)
 
+@pytest.mark.parametrize("reference", ["/assets/persian.woff2", "./persian.woff2", "persian.woff2"])
+@pytest.mark.parametrize("empty", [False, True])
+def test_classroom_requires_stylesheet_fonts(
+    prepared_dist: Path, reference: str, empty: bool,
+) -> None:
+    assets = prepared_dist / "assets"
+    (assets / "app.css").write_text(
+        f"@font-face {{ font-family: Test; src: url('{reference}') format('woff2'); }}",
+        encoding="utf-8",
+    )
+    font = assets / "persian.woff2"
+    if empty:
+        font.write_bytes(b"")
+    with pytest.raises(ValueError, match=r"/assets/persian\.woff2.*Extract the entire ZIP"):
+        create_classroom_app(prepared_dist)
+    font.write_bytes(b"fixture")
+    with TestClient(create_classroom_app(prepared_dist)) as client:
+        assert client.get("/assets/persian.woff2").content == b"fixture"
+
+
+def test_inlined_fonts_and_commented_urls_need_no_packaged_file(prepared_dist: Path) -> None:
+    (prepared_dist / "assets" / "app.css").write_text(
+        "/* @font-face {src: url(/assets/comment.woff2);} */"
+        "@font-face {font-family: Test; src: local('Test'), url(data:font/woff2;base64,d09GMg==);}",
+        encoding="utf-8",
+    )
+    assert create_classroom_app(prepared_dist)
+
+
+@pytest.mark.parametrize(
+    "reference", ["https://example.invalid/font.woff2", "//example.invalid/font.woff2", "../font.woff2"]
+)
+def test_nonpackaged_font_references_are_rejected(prepared_dist: Path, reference: str) -> None:
+    (prepared_dist / "assets" / "app.css").write_text(
+        f'@font-face {{font-family: Test; src: url("{reference}");}}', encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="stylesheet font is not a packaged local asset"):
+        create_classroom_app(prepared_dist)
+
+
 def test_incomplete_portable_layout_reports_the_missing_file_without_starting(
     tmp_path: Path, prepared_dist: Path,
 ) -> None:
