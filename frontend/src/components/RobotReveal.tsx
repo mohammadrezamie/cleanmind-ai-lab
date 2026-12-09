@@ -1,9 +1,9 @@
-import { Component, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
+import { Component, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PerspectiveCamera, Vector2 } from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, RoundedBox } from "@react-three/drei";
 import { robotFinish as finish } from "./robotDesign";
-import { CleaningPath, DriveDetails, DustSystem, Harness, IntakePlate, MainRoller } from "./RobotEngineering";
+import { CleaningPath, DriveDetails, DustSystem, EngineeringCallouts, focusLabels, Harness, IntakePlate, MainRoller } from "./RobotEngineering";
 
 export const parts = [
   { id: "lidar", name: "LiDAR", fa: "سنجش فاصله و هندسه محیط", color: "#78d8c8" },
@@ -15,13 +15,14 @@ export const parts = [
 ] as const;
 
 export type PartId = typeof parts[number]["id"];
-type RevealProps = { progress: number; selected: PartId | null };
+type EngineeringFocus = "bin" | "drive" | null;
+type RevealProps = { progress: number; selected: PartId | null; focus?:EngineeringFocus };
 
-function Layer({ y, offset, progress, children }: { y: number; offset: number; progress: number; children: ReactNode }) {
-  return <group position={[0, y + offset * progress, 0]}>{children}</group>;
+function Layer({ y, offset, progress, children, visible=true }: { y: number; offset: number; progress: number; children: ReactNode; visible?:boolean }) {
+  return <group visible={visible} position={[0, y + offset * progress, 0]}>{children}</group>;
 }
 
-function Vacuum({ progress, selected }: RevealProps) {
+function Vacuum({ progress, selected, focus=null }: RevealProps) {
   const accent = (id: PartId, normal: string) => selected === id ? finish.highlight : normal;
   const shellProfile = useMemo(() => [[0,-.17],[1.37,-.17],[1.44,-.15],[1.48,-.10],[1.48,.08],[1.46,.13],[1.41,.17],[0,.17]].map(([x,y])=>new Vector2(x,y)), []);
   // A hollow chassis wall joins the lower plate (top y=.035) to the
@@ -30,7 +31,7 @@ function Vacuum({ progress, selected }: RevealProps) {
   const chassisProfile = useMemo(() => [[1.38,.10],[1.45,.10],[1.48,.15],[1.48,.397],[1.46,.404],[1.38,.404],[1.38,.10]].map(([r,y])=>new Vector2(r,y)), []);
   return (
     <group rotation={[0, -0.22, 0]}>
-      <Layer y={0.88} offset={2.25} progress={progress}>
+      <Layer y={0.88} offset={2.25} progress={progress} visible={!focus}>
         <mesh castShadow onAfterRender={renderer=>{renderer.domElement.dataset.robotRendered="true";}}>
           <cylinderGeometry args={[0.38, 0.38, 0.22, 64]} />
           <meshStandardMaterial color={accent("lidar", finish.sensor)} metalness={0.65} roughness={0.27} />
@@ -51,7 +52,7 @@ function Vacuum({ progress, selected }: RevealProps) {
           <meshStandardMaterial color="#63d9ca" emissive="#2bb7a5" emissiveIntensity={0.8} />
         </mesh>
       </Layer>
-      <Layer y={0.56} offset={1.30} progress={progress}>
+      <Layer y={0.56} offset={1.30} progress={progress} visible={!focus}>
         <mesh castShadow>
           <latheGeometry args={[shellProfile, 96]} />
           <meshStandardMaterial color={accent("shell", finish.shell)} metalness={0.12} roughness={0.31} />
@@ -87,7 +88,7 @@ function Vacuum({ progress, selected }: RevealProps) {
           <meshStandardMaterial color={finish.button} emissive="#176b62" emissiveIntensity={0.5} />
         </mesh>
       </Layer>
-      <Layer y={0.31} offset={0.63} progress={progress}>
+      <Layer y={0.31} offset={0.63} progress={progress} visible={!focus}>
         <group position={[-0.41, 0, -0.20]}>
           <mesh castShadow>
             <boxGeometry args={[1.28, 0.075, 0.88]} />
@@ -115,8 +116,8 @@ function Vacuum({ progress, selected }: RevealProps) {
           </mesh>)}
         </group>
       </Layer>
-      <Layer y={0.13} offset={-0.18} progress={progress}>
-        <group position={[0.53 + .48*progress, 0, -0.24]}>
+      <Layer y={0.13} offset={-0.18} progress={progress} visible={focus!=="drive"}>
+        <group visible={!focus} position={[0.53 + .48*progress, 0, -0.24]}>
           <mesh castShadow><boxGeometry args={[0.89, 0.23, 0.92]} /><meshStandardMaterial color={accent("battery", finish.battery)} metalness={0.2} roughness={0.4} /></mesh>
           {[-1,1].map(side=><RoundedBox key={side} position={[side*.19,.132,-.38]} args={[.14,.026,.10]} radius={.01} smoothness={2}>
             <meshStandardMaterial color={side===1?"#bd6650":"#343c49"} roughness={.42}/>
@@ -129,7 +130,7 @@ function Vacuum({ progress, selected }: RevealProps) {
           <DustSystem highlight={selected==="bin"}/>
         </group>
       </Layer>
-      <Layer y={-0.08} offset={-0.91} progress={progress}>
+      <Layer y={-0.08} offset={-0.91} progress={progress} visible={focus!=="bin"}>
         <IntakePlate color={accent("drive", "#34454c")}/>
         <mesh castShadow onAfterRender={renderer=>{
           renderer.domElement.dataset.robotChassisRenderState=progress<.01?"assembled":progress>.99?"exploded":"transition";
@@ -151,21 +152,22 @@ function Vacuum({ progress, selected }: RevealProps) {
         <MainRoller highlight={selected==="drive"}/>
         <DriveDetails highlight={selected==="drive"}/>
       </Layer>
-      <Layer y={-0.35} offset={-1.50} progress={progress}>
+      <Layer y={-0.35} offset={-1.50} progress={progress} visible={focus!=="bin"}>
         <group position={[-0.91, 0, 0.78]}>
           <mesh onAfterRender={r=>{r.domElement.dataset.robotSideBrushRendered="true";}}><cylinderGeometry args={[0.12, 0.12, 0.065, 24]} /><meshStandardMaterial color="#82969c" /></mesh>
           {[0, 1, 2].map(i => <group key={i} rotation={[0, i * Math.PI * 2 / 3, 0]}><mesh position={[0.23, 0, 0]}><boxGeometry args={[0.45, 0.035, 0.07]} /><meshStandardMaterial color="#afbdbe" /></mesh></group>)}
         </group>
       </Layer>
       {progress>.85&&(selected==="board"||selected==="battery")&&<Harness progress={progress}/>}
-      {progress>.85&&(selected==="bin"||selected==="drive")&&<CleaningPath progress={progress}/>}
+      {progress>.85&&(selected==="bin"||selected==="drive")&&<CleaningPath progress={progress} focus={focus}/>}
+      {focus&&<EngineeringCallouts part={focus} progress={progress}/>}
     </group>
   );
 }
 
-function FlatFallback({ progress }: RevealProps) {
+function FlatFallback({ progress, focus }: RevealProps) {
   return <div className="reveal-fallback" role="img" aria-label="Simplified vacuum component diagram">
-    {parts.map((part, i) => <div key={part.id} style={{ borderColor: part.color, transform: "translateY(" + ((i - 2.5) * progress * 5) + "px)" }}>{part.name}</div>)}
+    {focus?focusLabels[focus].map((label,i)=><div key={label} lang="fa" dir="rtl">{i+1} · {label}</div>):parts.map((part, i) => <div key={part.id} style={{ borderColor: part.color, transform: "translateY(" + ((i - 2.5) * progress * 5) + "px)" }}>{part.name}</div>)}
     <small>2D fallback · WebGL unavailable</small>
   </div>;
 }
@@ -178,34 +180,46 @@ class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode
 
 /** Continuously widen the guided camera during separation, without
  * altering the user's orbit position or introducing another animation loop. */
-function RevealLens({guided,progress,selected}:{guided?:boolean;progress:number;selected:PartId|null}){
+function RevealLens({guided,progress,selected,focus}:{guided?:boolean;progress:number;selected:PartId|null;focus:EngineeringFocus}){
   const {camera,gl,invalidate}=useThree();
   const previous=useRef<PartId|null>(null);
+  const previousFocus=useRef<EngineeringFocus>(null);
   useFrame(({camera,gl})=>{gl.domElement.dataset.robotAnatomyCamera=camera.position.toArray().join(",");});
   useLayoutEffect(()=>{
-    if(guided&&selected==="drive"&&previous.current!=="drive"){
+    if(focus==="bin"){
+      camera.position.set(3.0,2.6,5.1);camera.lookAt(-.30,-.10,1.34);camera.updateMatrixWorld();invalidate();
+    }else if(focus==="drive"){
+      camera.position.set(3.7,-3.4,5.4);camera.lookAt(0,-1.25,.25);camera.updateMatrixWorld();invalidate();
+    }else if(guided&&selected==="drive"&&(previous.current!=="drive"||previousFocus.current)){
       camera.position.set(6.8,-3.6,8.5);camera.lookAt(0,-.75,0);camera.updateMatrixWorld();invalidate();
-    }else if(guided&&previous.current==="drive"&&selected!=="drive"){
+    }else if((guided&&previous.current==="drive"&&selected!=="drive")||previousFocus.current){
       camera.position.set(6.8,4,8.5);camera.lookAt(0,.45,0);camera.updateMatrixWorld();invalidate();
     }
-    previous.current=selected;
+    previous.current=selected;previousFocus.current=focus;
     gl.domElement.dataset.robotAnatomyView=guided&&selected==="drive"?"underside":"overview";
-  },[guided,selected,camera,gl,invalidate]);
+    gl.domElement.dataset.robotEngineeringFocus=focus??"full";
+  },[guided,selected,focus,camera,gl,invalidate]);
   useLayoutEffect(()=>{
     if(!(camera instanceof PerspectiveCamera))return;
     const t=Math.max(0,Math.min(1,progress/.36));
     // Early widening reserves room for the expanding stack; selected anatomy
     // stays at the established wide lens. Manual inspection stays at 31°.
-    const fov=guided?(selected==="drive"?30:selected?27:20+7*t):31;
+    const fov=focus==="bin"?32:focus==="drive"?37:guided?(selected==="drive"?30:selected?27:20+7*t):31;
     if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();invalidate();}
     gl.domElement.dataset.revealFov=String(fov);
-  },[camera,gl,invalidate,guided,progress,selected]);
+  },[camera,gl,invalidate,guided,progress,selected,focus]);
   return null;
 }
 
 export default function RobotReveal(props: RevealProps & { guided?: boolean }) {
-  const fallback = <FlatFallback {...props} />;
-  return <SceneBoundary fallback={fallback}>
+  const [requested,setRequested]=useState<EngineeringFocus>(null);
+  const canFocus=(props.selected==="bin"||props.selected==="drive")&&props.progress>.85;
+  const focus=canFocus&&requested===props.selected?requested:null;
+  useLayoutEffect(()=>{setRequested(null);},[props.selected]);
+  useLayoutEffect(()=>{if(!canFocus)setRequested(null);},[canFocus]);
+  const fallback = <FlatFallback {...props} focus={focus}/>;
+  const target:[number,number,number]=focus==="bin"?[-.30,-.10,1.34]:focus==="drive"?[0,-1.25,.25]:[0,props.guided&&props.selected==="drive"?-.75:.45,0];
+  return <div className="engineering-inspection"><SceneBoundary fallback={fallback}>
     <Canvas fallback={fallback} resize={{offsetSize:true}} camera={{ position: [6.8, 4.0, 8.5], fov: props.guided ? 20 : 31, near: 0.1, far: 60 }}
       dpr={[1, 1.5]} frameloop="demand" gl={{ antialias: true, powerPreference: "high-performance" }}>
       <hemisphereLight args={["#d7e8ef","#28393d",1.3]} />
@@ -213,9 +227,12 @@ export default function RobotReveal(props: RevealProps & { guided?: boolean }) {
       <directionalLight position={[-5, 2, -3]} color="#91b9ff" intensity={1.5} />
       <directionalLight position={[0, 4, -6]} color="#edf8ff" intensity={1.2} />
       <mesh position={[0,-2.16,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[1.75,1.765,96]}/><meshBasicMaterial color="#91a9d8" transparent opacity={.38}/></mesh>
-      <RevealLens guided={props.guided} progress={props.progress} selected={props.selected}/>
-      <Vacuum {...props} />
-      <OrbitControls target={[0, props.guided&&props.selected==="drive"?-.75:.45, 0]} enablePan={false} minDistance={6.0} maxDistance={15} />
+      <RevealLens guided={props.guided} progress={props.progress} selected={props.selected} focus={focus}/>
+      <Vacuum {...props} focus={focus}/>
+      <OrbitControls target={target} enablePan={false} minDistance={focus?3.5:6.0} maxDistance={15} />
     </Canvas>
-  </SceneBoundary>;
+  </SceneBoundary>
+  {canFocus&&<button type="button" className="engineering-focus-toggle" lang="fa" dir="rtl" aria-label="Toggle engineering detail view" aria-pressed={!!focus} onClick={()=>setRequested(focus?null:props.selected as EngineeringFocus)}>{focus?"بازگشت به نمای انفجاری":"نمای نزدیک قطعات"}</button>}
+  {focus&&<div className="engineering-focus-legend" lang="fa" dir="rtl" aria-label="Engineering component labels">{focusLabels[focus].map((label,i)=><span key={label}><b>{i+1}</b>{label}</span>)}</div>}
+  </div>;
 }
