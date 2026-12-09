@@ -57,6 +57,23 @@ export function DustSystem({highlight}:{highlight:boolean}){
   </group>;
 }
 
+/** Main roller crosses the real opening in the conceptual intake plate. */
+export function MainRoller({highlight}:{highlight:boolean}){
+  const curves=useMemo(()=>[0,Math.PI].map(offset=>new CatmullRomCurve3(Array.from({length:65},(_,i)=>{
+    const t=i/64,angle=offset+t*Math.PI*4;
+    return new Vector3(-.64+1.28*t,Math.cos(angle)*.19,Math.sin(angle)*.19);
+  }))),[]);
+  return <group position={[0,-.20,.39]}>
+    <mesh rotation={[0,0,Math.PI/2]} onAfterRender={r=>{r.domElement.dataset.robotMainRollerRendered="true";}}>
+      <cylinderGeometry args={[.17,.17,1.28,32]}/><meshStandardMaterial color={highlight?f.highlight:"#ac7645"} roughness={.71}/>
+    </mesh>
+    {curves.map((curve,i)=><mesh key={i}><tubeGeometry args={[curve,64,.026,6,false]}/><meshStandardMaterial color={i?"#253d43":"#d4ad70"} roughness={.92}/></mesh>)}
+    {[-1,1].map(side=><mesh key={side} position={[side*.65,0,0]} rotation={[0,0,Math.PI/2]}>
+      <cylinderGeometry args={[.095,.095,.07,24]}/><meshStandardMaterial color={f.metal} metalness={.5}/>
+    </mesh>)}
+  </group>;
+}
+
 export function DriveDetails({highlight}:{highlight:boolean}){
   return <>
     {/* Two independent motor / gearbox housings next to their wheels. */}
