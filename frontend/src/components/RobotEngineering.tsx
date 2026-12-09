@@ -1,7 +1,7 @@
 import { useMemo, useRef, type ReactNode } from "react";
 import { useFrame } from "@react-three/fiber";
 import { CatmullRomCurve3, Path, Shape, Vector3, type Group, type Mesh, type LatheGeometry, type Vector2 } from "three";
-import { Html, Line, RoundedBox } from "@react-three/drei";
+import { Html, Line } from "@react-three/drei";
 import { robotFinish as f } from "./robotDesign";
 import { DriveModule } from "./RobotPowertrain";
 
