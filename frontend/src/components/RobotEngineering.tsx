@@ -1,5 +1,6 @@
-import { useMemo } from "react";
-import { CatmullRomCurve3, Path, Shape, Vector3 } from "three";
+import { useMemo, useRef, type ReactNode } from "react";
+import { useFrame } from "@react-three/fiber";
+import { CatmullRomCurve3, Path, Shape, Vector3, type Group, type Mesh } from "three";
 import { Html, Line, RoundedBox } from "@react-three/drei";
 import { robotFinish as f } from "./robotDesign";
 
@@ -25,7 +26,19 @@ export function IntakePlate({color}:{color:string}){
   </mesh>;
 }
 
-export function DustSystem({highlight}:{highlight:boolean}){
+// The only clock is the explicit, educational close-up playback clock.
+export type DemoClock={readonly current:number};
+export function DemoSpin({clock,axis,rate,marker,children}:{clock?:DemoClock;axis:"x"|"y"|"z";rate:number;marker:string;children:ReactNode}){
+  const rotor=useRef<Group>(null);
+  useFrame(({gl})=>{
+    if(!rotor.current)return;
+    rotor.current.rotation[axis]=((clock?.current??0)*rate)%(2*Math.PI);
+    gl.domElement.dataset[marker]=String(rotor.current.rotation[axis]);
+  });
+  return <group ref={rotor}>{children}</group>;
+}
+
+export function DustSystem({highlight,clock}:{highlight:boolean;clock?:DemoClock}){
   const frame=highlight?f.highlight:f.bin;
   const floor=useMemo(()=>{
     const s=new Shape();s.moveTo(-.55,-.28);s.lineTo(.55,-.28);s.lineTo(.55,.28);s.lineTo(-.55,.28);s.closePath();
@@ -55,14 +68,16 @@ export function DustSystem({highlight}:{highlight:boolean}){
         <cylinderGeometry args={[.20,.20,.15,36]}/><meshStandardMaterial color={highlight?f.highlight:"#344b5a"} metalness={.35} roughness={.45}/>
       </mesh>
       <mesh position={[.082,0,0]} rotation={[0,Math.PI/2,0]}><ringGeometry args={[.105,.175,32]}/><meshStandardMaterial color="#b4c5cb" metalness={.5} roughness={.35}/></mesh>
-      {Array.from({length:6},(_,i)=><group key={i} rotation={[i*Math.PI/3,0,0]}><mesh position={[.09,.075,0]}><boxGeometry args={[.018,.10,.043]}/><meshStandardMaterial color="#9eb3bd" metalness={.4}/></mesh></group>)}
+      <DemoSpin clock={clock} axis="x" rate={8} marker="robotDemoFanAngle">
+        {Array.from({length:6},(_,i)=><group key={i} rotation={[i*Math.PI/3,0,0]}><mesh position={[.09,.075,0]}><boxGeometry args={[.018,.10,.043]}/><meshStandardMaterial color="#9eb3bd" metalness={.4}/></mesh></group>)}
+      </DemoSpin>
       <mesh position={[0,.16,.08]}><boxGeometry args={[.15,.12,.17]}/><meshStandardMaterial color="#506777"/></mesh>
     </group>
   </group>;
 }
 
 /** Main roller crosses the real opening in the conceptual intake plate. */
-export function MainRoller({highlight}:{highlight:boolean}){
+export function MainRoller({highlight,clock}:{highlight:boolean;clock?:DemoClock}){
   const curves=useMemo(()=>[0,Math.PI].map(offset=>new CatmullRomCurve3(Array.from({length:65},(_,i)=>{
     const t=i/64,angle=offset+t*Math.PI*4;
     return new Vector3(-.64+1.28*t,Math.cos(angle)*.19,Math.sin(angle)*.19);
@@ -71,7 +86,9 @@ export function MainRoller({highlight}:{highlight:boolean}){
     <mesh rotation={[0,0,Math.PI/2]} onAfterRender={r=>{r.domElement.dataset.robotMainRollerRendered="true";}}>
       <cylinderGeometry args={[.17,.17,1.28,32]}/><meshStandardMaterial color={highlight?f.highlight:"#ac7645"} roughness={.71}/>
     </mesh>
-    {curves.map((curve,i)=><mesh key={i}><tubeGeometry args={[curve,64,.026,6,false]}/><meshStandardMaterial color={i?"#253d43":"#d4ad70"} roughness={.92}/></mesh>)}
+    <DemoSpin clock={clock} axis="x" rate={-4.2} marker="robotDemoRollerAngle">
+      {curves.map((curve,i)=><mesh key={i}><tubeGeometry args={[curve,64,.026,6,false]}/><meshStandardMaterial color={i?"#253d43":"#d4ad70"} roughness={.92}/></mesh>)}
+    </DemoSpin>
     {[-1,1].map(side=><mesh key={side} position={[side*.65,0,0]} rotation={[0,0,Math.PI/2]}>
       <cylinderGeometry args={[.095,.095,.07,24]}/><meshStandardMaterial color={f.metal} metalness={.5}/>
     </mesh>)}
@@ -127,18 +144,54 @@ export function Harness({progress:p}:{progress:number}){
   </group>;
 }
 
+type RoutePoint=[number,number,number];
+
+/** Animate a handful of reusable markers along the exact schematic polyline.
+ * No generated dirt quantities, RPM, flow rate or physical measurements. */
+function DemoParticles({points,color,clock,marker,count=4}:{points:RoutePoint[];color:string;clock:DemoClock;marker:string;count?:number}){
+  const dots=useRef<(Mesh|null)[]>([]);
+  const path=useMemo(()=>{
+    const vertices=points.map(point=>new Vector3(...point));
+    const lengths=vertices.slice(1).map((v,i)=>v.distanceTo(vertices[i]));
+    return {vertices,lengths,total:lengths.reduce((sum,n)=>sum+n,0)};
+  },[points]);
+  useFrame(({gl})=>{
+    if(path.total<=0)return;
+    dots.current.forEach((dot,i)=>{
+      if(!dot)return;
+      let distance=((clock.current*.52+i/count)%1)*path.total;
+      let j=0;
+      while(j<path.lengths.length-1&&distance>path.lengths[j]){
+        distance-=path.lengths[j];j++;
+      }
+      dot.position.lerpVectors(path.vertices[j],path.vertices[j+1],distance/path.lengths[j]);
+      if(i===0)gl.domElement.dataset[marker]=dot.position.toArray().map(n=>n.toFixed(5)).join(",");
+    });
+  });
+  return <group>{Array.from({length:count},(_,i)=><mesh key={i} ref={node=>{dots.current[i]=node;}} position={points[0]}>
+    <sphereGeometry args={[.035,12,8]}/><meshBasicMaterial color={color} depthWrite={false}/>
+  </mesh>)}</group>;
+}
+
 /** Dashed explanatory routes, not fluid dynamics or measured dust. */
-export function CleaningPath({progress:p,focus}:{progress:number;focus?:"bin"|"drive"|null}){
+export function CleaningPath({progress:p,focus,clock}:{progress:number;focus?:"bin"|"drive"|null;clock?:DemoClock}){
   const drive=-.08-.91*p, bin=.13-.40*p,z=.72+.65*p;
+  const debris=useMemo<RoutePoint[]>(()=>focus==="bin"
+    ?[[-.25,bin-.13,z-.15],[-.25,bin+.07,z],[-.39,bin+.07,z+.12]]
+    :focus==="drive"
+      ?[[-1.10,-.35-1.50*p,.78],[-.63,drive-.31,.57],[0,drive-.20,.39]]
+      :[[-1.10,-.35-1.50*p,.78],[-.63,drive-.31,.57],[0,drive-.20,.39],[-.25,bin-.13,z-.15],[-.25,bin+.07,z]], [focus,drive,bin,z,p]);
+  // Clean-air markers start on the downstream side of the filter; debris
+  // ends inside the bin and never travels through the filter or blower.
+  const air=useMemo<RoutePoint[]>(()=>[[.35,bin+.07,z],[.69,bin+.07,z],[.69,bin+.22,z+.10]],[bin,z]);
   return <group>
-    {focus!=="bin"&&<Line points={focus==="drive"?[[-.91,-.35-1.50*p,.78],[-.63,drive-.31,.57],[0,drive-.20,.39]]:[[-.91,-.35-1.50*p,.78],[-.63,drive-.31,.57],[0,drive-.20,.39],[-.25,bin-.13,z-.15],[-.25,bin+.07,z]]}
-      color="#e4b46c" lineWidth={2.5} dashed dashSize={.10} gapSize={.06}/>}
-    {focus==="bin"&&<Line points={[[-.25,bin-.13,z-.15],[-.25,bin+.07,z]]} color="#e4b46c" lineWidth={2.5} dashed dashSize={.10} gapSize={.06}/>}
-    {focus!=="drive"&&<Line points={[[-.25,bin+.07,z],[.33,bin+.07,z],[.69,bin+.07,z],[.69,bin+.22,z+.10]]}
-      color="#80d6e5" lineWidth={2.5} dashed dashSize={.10} gapSize={.06}/>}
+    <Line points={debris} color="#e4b46c" lineWidth={2.5} dashed dashSize={.10} gapSize={.06}/>
+    {focus!=="drive"&&<Line points={air} color="#80d6e5" lineWidth={2.5} dashed dashSize={.10} gapSize={.06}/>}
     <mesh position={focus==="drive"?[0,drive-.20,.39]:[-.25,bin+.07,z]} onAfterRender={r=>{r.domElement.dataset.robotCleaningPathRendered="true";}}>
       <sphereGeometry args={[.045,12,8]}/><meshBasicMaterial color="#e4b46c"/>
     </mesh>
+    {focus&&clock&&<DemoParticles points={debris} color="#f4c985" clock={clock} marker="robotDemoDustPosition"/>}
+    {focus==="bin"&&clock&&<DemoParticles points={air} color="#9ce8f7" clock={clock} marker="robotDemoAirPosition" count={3}/>}
   </group>;
 }
 
