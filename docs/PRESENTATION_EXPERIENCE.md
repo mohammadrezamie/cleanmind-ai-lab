@@ -109,3 +109,7 @@ See [HISTORY_MEDIA_AND_FUTURE_AI.md](research/HISTORY_MEDIA_AND_FUTURE_AI.md) fo
 ## Latest owner clarification — lightweight expanded deck
 
 [MINIMAL_CINEMATIC_STORYBOARD.md](MINIMAL_CINEMATIC_STORYBOARD.md) is the proposed replacement page-level blueprint: 42 focused core pages / 30 minutes plus optional Q&A/lab, split explanation, execution, code and measured comparisons. Preserve the verified 14-chapter runtime until incremental replacement passes. The 16-page proposal is superseded as a design target. Eight narrative sections and 7/11/12-minute planned speaker groups; no claim of implementation or rehearsed timing. Start with a shared-session A* concept/arena/code slice, then expand. Real robot behavior and evidence override decorative effects.
+
+### Presenter remote after a live demonstration
+
+In the guided deck, Page Down and Page Up keep advancing and retreating when a slide's action button has focus. Enter and Space still operate the focused button; arrow keys remain local to the control. Inputs, selectors, modals, and focused simulation mode retain their own keyboard behavior. The keyboard regression exercises a real local Python step, moving to References with Page Down, and returning with Page Up on an XGA-sized browser. This is not a physical remote or projector rehearsal.

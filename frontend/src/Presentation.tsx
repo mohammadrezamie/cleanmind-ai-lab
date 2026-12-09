@@ -195,7 +195,13 @@ export default function Presentation() {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const target = event.target;
       const inChapterControls = target instanceof HTMLButtonElement && chapterFooter.current?.contains(target);
-      if (guided && target instanceof HTMLElement && target.closest(".deck-header") && !document.querySelector("dialog[open]") && ["ArrowLeft","PageDown","ArrowRight","PageUp","Home"].includes(event.key)) {
+      const fromHeader = target instanceof HTMLElement && !!target.closest(".deck-header");
+      // Presenter remotes send PageUp/PageDown even when a demonstration button has focus.
+      // Keep Enter, Space, arrows and input/select/modals under their existing local controls.
+      const fromSlideButton = target instanceof HTMLButtonElement && !!target.closest(".deck-stage") &&
+        (event.key === "PageDown" || event.key === "PageUp");
+      if (guided && (fromHeader || fromSlideButton) && !document.querySelector("dialog[open]") &&
+          ["ArrowLeft","PageDown","ArrowRight","PageUp","Home"].includes(event.key)) {
         event.preventDefault();
         if(event.repeat)return;
         if(event.key==="Home")go(0);
