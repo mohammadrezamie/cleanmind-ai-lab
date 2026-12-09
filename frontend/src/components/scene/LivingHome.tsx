@@ -24,13 +24,13 @@ export function householdState(snapshot:SimulationSnapshot,reduced:boolean):Hous
     residents.push({id:"resident-"+(i+1),activity,x,z,seat,heading,shirt:palette[i],skin:skin[i],hair:hair[i]});
   };
   if(sofa){
-    add("tv",sofa.x+sofa.width*.25,sofa.y+sofa.height*.53,.4025);
-    add("reading",sofa.x+sofa.width*.75,sofa.y+sofa.height*.53,.4025);
+    add("tv",sofa.x+sofa.width*.25,sofa.y+sofa.height*.72,.4025);
+    add("reading",sofa.x+sofa.width*.75,sofa.y+sofa.height*.72,.4025);
   }
   if(bed){
-    add("laptop",bed.x+bed.width*.72,bed.y+bed.height*.72,.5275,Math.PI/2);
+    add("laptop",bed.x+bed.width-.10,bed.y+bed.height*.72,.5275,Math.PI/2);
   }else if(chair){
-    add("laptop",chair.x+chair.width*.5,chair.y+chair.height*.53,.4025);
+    add("laptop",chair.x+chair.width*.5,chair.y+chair.height*.72,.4025);
   }
   // Choose a short continuous walk in front of the actual sofa, checking
   // a conservative disk against all static/moving rectangles and the dock.
@@ -42,7 +42,7 @@ export function householdState(snapshot:SimulationSnapshot,reduced:boolean):Hous
   let pet:Household["pet"]=null;
   if(sofa){
     const center=sofa.x+sofa.width*.5;
-    const z=sofa.y+sofa.height+.50;
+    const z=sofa.y+sofa.height+.62;
     const span=Math.min(.48,sofa.width*.24);
     const valid=Array.from({length:25},(_,i)=>[center-span+2*span*i/24,z] as Point).every(free);
     if(valid){
