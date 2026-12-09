@@ -1,5 +1,6 @@
 import {expect,test} from "@playwright/test";
 import type {SimulationSnapshot} from "../src/types";
+import {kitchenActivity} from "../src/components/scene/kitchenActivity";
 
 test("opt-in decorative household is paused by simulation time and never changes Python state",async({page,baseURL},info)=>{
   test.setTimeout(90000);
@@ -34,8 +35,10 @@ test("opt-in decorative household is paused by simulation time and never changes
   await button.click();
   await expect(button).toHaveAttribute("aria-pressed","true");
   await expect(lab.getByLabel("Decorative actors notice")).toBeVisible();
-  for(let i=1;i<=3;i++)await expect(canvas).toHaveAttribute("data-ambient-resident"+i,/^(tv|reading|laptop),/);
+  for(let i=1;i<=3;i++)await expect(canvas).toHaveAttribute("data-ambient-resident"+i,/^(tv|reading|laptop|kitchen),/);
   await expect(canvas).toHaveAttribute("data-home-tv-state","ambient-on");
+  await expect(canvas).toHaveAttribute("data-ambient-kitchen-phase","prepare");
+  await expect(canvas).toHaveAttribute("data-ambient-kitchen-props-rendered","true");
   await expect(canvas).toHaveAttribute("data-ambient-pet-position",/^[\d.]+,[\d.]+$/);
   expect(writes).toBe(before);
   const start=(await canvas.getAttribute("data-ambient-pet-position"))!;
@@ -55,6 +58,25 @@ test("opt-in decorative household is paused by simulation time and never changes
   }
   await expect(canvas).not.toHaveAttribute("data-ambient-pet-position",start);
   expect(snapshot!.world.obstacles.every(o=>!o.id.startsWith("resident-")&&!o.id.startsWith("ambient-"))).toBe(true);
+  // Check the whole deterministic activity cycle against actual Python
+  // room geometry, not a separately invented fixture.
+  const at=(t:number,reduced=false)=>kitchenActivity({...snapshot!,simulation_time_s:t},reduced)!;
+  const startKitchen=at(0);
+  expect(startKitchen).not.toBeNull();
+  expect(at(7).phase).toBe("walk");
+  expect(at(8).x).toBeGreaterThan(startKitchen.x+.5);
+  expect(at(11).phase).toBe("rest");
+  expect(at(15).phase).toBe("walk");
+  expect(at(20)).toMatchObject({x:startKitchen.x,z:startKitchen.z,heading:startKitchen.heading,phase:"prepare"});
+  expect(at(8,true)).toEqual(startKitchen);
+  for(let i=0;i<=200;i++){
+    const actor=at(i/10);
+    for(const o of snapshot!.world.obstacles){
+      const dx=Math.max(o.x-actor.x,0,actor.x-o.x-o.width),dy=Math.max(o.y-actor.z,0,actor.z-o.y-o.height);
+      expect(Math.hypot(dx,dy)).toBeGreaterThanOrEqual(.299);
+    }
+    if(i>0)expect(Math.abs(actor.x-at((i-1)/10).x)).toBeLessThan(.07);
+  }
   const position=(await canvas.getAttribute("data-ambient-pet-position"))!.split(",").map(Number);
   for(const o of snapshot!.world.obstacles){
     const dx=Math.max(o.x-position[0],0,position[0]-o.x-o.width),dy=Math.max(o.y-position[1],0,position[1]-o.y-o.height);
@@ -64,6 +86,7 @@ test("opt-in decorative household is paused by simulation time and never changes
   await lab.getByRole("button",{name:"2D",exact:true}).click();
   const pet=lab.locator('[data-ambient-actor="pet"]');
   await expect(lab.locator("[data-ambient-actor]")).toHaveCount(4);
+  await expect(lab.locator('[data-ambient-activity="kitchen"]')).toHaveCount(1);
   expect(Number(await pet.getAttribute("cx"))).toBeCloseTo(position[0],4);
   expect(Number(await pet.getAttribute("cy"))).toBeCloseTo(position[1],4);
   await page.screenshot({path:info.outputPath("guided-ambient-home-plan.png"),animations:"disabled"});
