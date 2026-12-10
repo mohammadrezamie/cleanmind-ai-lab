@@ -220,10 +220,10 @@ test("decorative gaze is bounded and suppressed behind structural partitions",as
     expect(attentionYaw(world,viewer,near,true)).toBe(0);
     expect(attentionYaw(world,viewer,{x:2.35,z:0,heading:0},false)).toBe(0);
     const across={x:4.7,z:3.4,heading:0};
-    const from={x:3.3,z:3.4,heading:Math.PI/2};
+    const from={x:3.3,z:3.4,heading:.8};
     expect(attentionYaw(world,from,across,false)).toBe(0);
     const open={...world,obstacles:world.obstacles.filter(o=>!o.id.startsWith("wall-partition"))};
-    expect(attentionYaw(open,{...from,heading:.8},across,false)).toBeGreaterThan(0);
+    expect(attentionYaw(open,from,across,false)).toBeGreaterThan(0);
     for(let i=0;i<360;i++){
       const angle=i*Math.PI/180;
       const target={x:viewer.x+Math.sin(angle)*1.5,z:viewer.z+Math.cos(angle)*1.5,heading:0};
