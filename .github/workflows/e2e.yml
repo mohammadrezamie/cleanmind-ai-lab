@@ -69,5 +69,6 @@ jobs:
             frontend/test-results/**/guided-*.png
             frontend/test-results-classroom/**/studio-*.png
             frontend/test-results-classroom/**/guided-*.png
+            frontend/test-results-classroom/**/guided-reveal-evidence.json
           if-no-files-found: warn
           retention-days: 7

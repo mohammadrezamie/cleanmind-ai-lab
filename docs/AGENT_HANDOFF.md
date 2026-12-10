@@ -1,5 +1,9 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Full-deck projection evidence candidate
+
+Build on cinematic atmosphere candidate #172 (01fcf33). Its Python, frontend, Windows launcher and portable workflows passed at inspection; browser qualification was still running. Main 785cca7 / #171 is the prior fully qualified interaction baseline. This non-triggering work branch adds complete 46-reveal captures at 1024×768 and 1280×720, per-viewport machine-readable evidence, explicit physical RTL navigation and exact Persian counter checks, and artifact retention. Keep all existing tests. No new-head CI yet; do not open a second main-targeting qualification until #172 is resolved and the combined tree is verified against the current main. Physical review, moving-image quality, native laptop performance and private script remain outstanding. No achieved 98/100 claim.
+
 ## Current substantial atmosphere candidate
 
 The complete #171 interaction batch is qualified and merged at 785cca7: five workflow categories, 136 browser tests. Native review artifact 16407498459 remains the qualified fallback. This next substantial batch adds optional day/evening lighting, one non-shadow local lamp, exterior cutaway wall inlays, anchored tabletop/bed decor, limited actor shadows, and projector control layout plus one offline real-render regression. Preserve Python state, scientific POV and existing 2D plan. New exact-head CI and actual visual/physical acceptance pending; do not claim cinematic realism or 99 quality yet. One work branch, one PR, no intermediate heavyweight validation. Private script remains separate.
