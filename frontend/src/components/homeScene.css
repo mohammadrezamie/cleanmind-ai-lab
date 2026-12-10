@@ -15,3 +15,5 @@
    button is present. Wrap only inside the available right-hand space. */
 .room-viewport[data-home-atmosphere="day"] .room-view-controls,
 .room-viewport[data-home-atmosphere="evening"] .room-view-controls{max-width:calc(100% - 240px);flex-wrap:wrap;justify-content:flex-end;}
+
+.room-viewport[data-comparison-view] canvas,.room-viewport[data-comparison-view] canvas:active{cursor:default;touch-action:auto;}

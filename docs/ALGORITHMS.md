@@ -215,3 +215,17 @@ Avoid hardcoded paths or outputs designed only to make the presentation look suc
 ## Expanded owner algorithm scope
 
 See [ALGORITHM_TEACHING_EXPANSION.md](algorithms/ALGORITHM_TEACHING_EXPANSION.md) for deep Python lessons, concise alternative methods, cleaning/return/docking/charge choreography, research and acceptance. Proposed Dijkstra comparison and MCL exercise are not implemented yet; SLAM remains conceptual. Avoid conflating physical docking with the existing position-tolerance simulator.
+
+## Paired replay chart evidence
+
+The measured coverage replay chart uses a shared zero-based domain chosen once from the complete paired Python result, with explicit percentage ticks, a dashed baseline/square marker and solid integrated/circle marker. It does not rescale during replay. The results panel adds signed energy-use (percentage points) and distance (metres) differences alongside the coverage difference, always integrated minus reactive. No aggregate ranking is inferred. Exact raw-series coordinate and metric parity are checked at the two classroom sizes; domain and sign edge cases are tested separately. The experiment and controller code are unchanged. This candidate still requires exact-head qualification.
+
+## Matched replay visuals
+
+Paired benchmark views use the same fitted camera convention and disable independent orbit/zoom while in comparison mode. The shared 3D/Top/2D controls are available in inspection and focused simulation; the default guided flow remains minimal. Cleaned-cell color matches each controller's chart series, and hollow rings mark only recorded robot centres at one-second sampling times. No interpolated position, trajectory distance or additional cleaning is inferred. Repeated stopped centres may overlap. The original sensor, plan, candidate and coverage layers remain actual Python state. The offline test verifies both fitted cameras, locked manual drag, shared view switches, exact recorded sample coordinates and cleaned-cell count. No new-head qualification or measured rendering performance yet.
+
+If a comparison Canvas falls back or loses its WebGL context, both panels select the shared plan view and explicitly label the fallback. The presenter can retry the shared 3D view in focused or inspection mode without recomputing the benchmark. A forced-WebGL-unavailable regression checks the shared fallback and retained replay evidence.
+
+## Paired replay recovery and coverage denominator
+
+A benchmark request now has a bounded 45-second client deadline, an explicit guided retry on timeout, unavailability or incompatible replay evidence, and request ownership that discards abandoned responses. The retry repeats the exact requested conditions; there is no fabricated result or automatic rerun. Validate the paired replay envelope and primary rendering fields before displaying it. This validation is not full schema verification or a second simulation. Display the measured cleaned/cleanable cell counts alongside coverage, so the percentage denominator is visible. Offline tests exercise server error, mismatched data, real retry and equal request payloads. Timeout behavior is implemented but not yet exercised by a dedicated timer regression. No exact-head qualification yet.

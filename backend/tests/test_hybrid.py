@@ -194,3 +194,19 @@ def test_integrated_wait_preserves_return_reserve(monkeypatch) -> None:
     assert not state["running"]
     assert state["dynamic_environment"]["wait_s"] == 0
     assert state["robot"]["pose"] == initial["robot"]["pose"]
+
+
+
+def test_supervisor_reports_all_applicable_constraints_without_changing_selection() -> None:
+    blocked = run_supervisor((), set())
+    assert blocked.decision is not None
+    assert blocked.decision.selected is None
+    assert all("unknown_space" in c.rejection_reasons for c in blocked.decision.candidates)
+    assert any("stationary_command" in c.rejection_reasons for c in blocked.decision.candidates)
+    result = run_supervisor(((0.82, 0.5),), {(x, y) for x in range(1, 5) for y in range(1, 5)})
+    assert result.decision is not None
+    assert result.decision.selected is not None
+    assert result.decision.candidates[result.decision.selected].rejection_reasons == ()
+    for c in result.decision.candidates:
+        assert bool(c.rejection_reasons) == (c.score is None)
+        assert c.required_clearance > 0

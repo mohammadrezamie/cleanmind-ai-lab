@@ -54,3 +54,36 @@ def test_local_goal_executes_and_reset_restores_baseline() -> None:
     assert state["metrics"]["blocked_motion_events"] == 0
     assert state["robot"]["pose"]["x"] == pytest.approx(2.1, abs=0.12)
     assert engine.reset()["local_planner"]["status"] == "idle"
+
+
+
+@pytest.mark.parametrize("obstacles", [(), ((0.15, 0),), ((0.45, 0),)])
+def test_candidate_explanation_matches_original_window_rules(obstacles) -> None:
+    decision = dynamic_window(
+        Pose(0, 0, 0), (2, 0), (0.1, 0), obstacles, 0.1, 0.18, (0.25, 1.2),
+    )
+    for candidate in decision.candidates:
+        reserve = candidate.linear ** 2 + candidate.linear * 0.1 + 0.03
+        assert candidate.required_clearance == pytest.approx(reserve)
+        if candidate.clearance < reserve:
+            assert candidate.score is None
+            assert candidate.rejection_reasons == ("scan_clearance",)
+        else:
+            assert candidate.rejection_reasons == ()
+            score = (2 * candidate.progress + .45 * candidate.heading
+                     + .2 * min(candidate.clearance, 1.0) + .1 * candidate.speed)
+            assert candidate.score == pytest.approx(score)
+    admissible = [i for i, c in enumerate(decision.candidates) if c.score is not None]
+    assert decision.selected == (
+        max(admissible, key=lambda i: decision.candidates[i].score) if admissible else None
+    )
+
+
+def test_decision_snapshot_contains_python_clearance_evidence() -> None:
+    engine = SimulationEngine()
+    initial = engine.apply_command("dwa", target=(10, 5))
+    candidates = initial["local_planner"]["decision"]["candidates"]
+    assert candidates
+    for candidate in candidates:
+        assert candidate["required_clearance"] > 0
+        assert bool(candidate["rejection_reasons"]) == (candidate["score"] is None)

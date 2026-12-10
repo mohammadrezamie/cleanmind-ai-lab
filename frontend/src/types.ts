@@ -59,6 +59,7 @@ export type SimulationSnapshot = {
       candidates: {
         linear: number; angular: number; points: [number, number][];
         clearance: number; progress: number; heading: number; speed: number; score: number | null;
+        required_clearance?: number; rejection_reasons?: string[];
       }[];
     } | null;
   };

@@ -24,6 +24,8 @@ class Candidate:
     heading: float
     speed: float
     score: float | None
+    required_clearance: float = 0.0
+    rejection_reasons: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -95,7 +97,8 @@ def dynamic_window(
                 if clearance >= reserve else None
             )
             candidates.append(Candidate(
-                linear, angular, tuple(points), clearance, progress, heading, speed, score
+                linear, angular, tuple(points), clearance, progress, heading, speed, score,
+                reserve, ("scan_clearance",) if score is None else (),
             ))
             if score is not None and score > best:
                 best = score

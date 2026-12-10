@@ -1,5 +1,50 @@
 # CleanMind AI Lab — Current agent handoff
 
+## #181 paused inspection transport identity correction
+
+13ad022 passed all four non-browser categories, all 78 development browser tests, and 75/77 offline browser tests. The four previous failures are resolved; full-deck viewport rehearsals, matched views/fallback, benchmark recovery, live robot geometry and household tests passed. Two offline inspection tests failed when the required-clearance element disappeared after a successful index assertion. Source confirms API ordered_snapshot increments the sequence for every delivery, including paused WebSocket heartbeats at 0.1 s. Use a paused evidence key rather than sequence, with full actual decision and physical state, clear on actual change or running, and keep final lab remount isolation. Add deterministic evidence-key regression and wait for three real identical paused deliveries in both projector tests, compare rejection reason text and inspected panel fit. No new-head execution yet. Keep main unchanged; do not claim stable. The home prop geometry audit is recorded on issue #128, intentionally deferred until this gate passes.
+
+
+## #181 consolidated browser regression repair
+
+Exact head 5b099b3 passed Python, frontend, Windows launcher and portable; development browser 74/78 passed, and the offline step was not reached. Four failures: two guided battle fit assertions (4 px vertical overflow), occupancy floor-axis assertion (robot circle moved inside a local SVG transform), and study battle expected two canvases but saw none. Keep the 2D physical footprint at explicit Python world coordinates while grouping only the decorative trim. Make the Canvas fallback content passive: it may mount as canvas children even when WebGL is healthy; use the actual error boundary and context-loss callback to select the shared plan. This is the suspected cause of the unexpected plan switch, not yet proven by execution. Recover vertical space via margins/padding, not smaller type, smaller scene, relaxed bounds or hidden scientific values. Extend paired browser coverage for healthy canvas retention, one synthetic context-loss event and unchanged clock/request count; retain forced unavailable WebGL test. Integrated wait readout also considers supervisor mode. No new-head result yet. Do not start another feature branch or claim stable until exact-head gate resolves. Main remains e823389.
+
+
+## Consolidated #181 repair and matched replay visuals
+
+ce03057 completed with 180 Python tests, successful frontend and both Windows categories, 78 development and 67 offline browser tests passed; five full-deck viewport rehearsals failed the old fixed-scale chart-text expectation at line 98. New console-specific tests passed. Correct the intended exact 0–10% tick/legend contract and compare every plotted point, signed delta and cleaned-cell denominator with the actual Python response. Preserve all layout/readability requirements; extend label-size checks to all chart text. Consolidate the held camera/paired fallback, recovery and live robot readout commits into the existing PR, rather than a second heavy qualification. No exact-head evidence for the combined batch yet. Main e823389 remains known green. Private presenter materials remain outside GitHub; physical review not done.
+
+
+## Live robot readout and paired visual package extension
+
+Add in-footprint battery arc and forward/status marker to the actual live model and matching 2D view. Controller accent in comparison remains distinct from battery color. Current snapshot status only; no physical motion, extra animation clock or changes to Python. Extend actual 3D draw markers/2D parity and status tests. Work branch remains non-triggering; #181 browser qualification was still running when inspected. No new-head CI or visual review yet.
+
+
+## Classroom benchmark resilience
+
+Extend work/matched-replay-visuals with a bounded 45-second benchmark deadline, exact-conditions manual retry visible in the guided deck, stale-response ownership, paired replay envelope/primary field validation, and measured cleaned/cleanable denominators. Add actual offline failure/mismatched-response/recovery tests. No fallback invented results and no change to Python algorithms. #181 repair remains four green categories, development browser step passed, offline browser step running at inspection. New head unexecuted; wait for predecessor qualification before opening the next PR. Physical projector and playback review remain separate.
+
+
+## Matched replay visualization follow-up
+
+#181 repair ce03057 passed Python, frontend, Windows launcher and portable workflows; browser still running at inspection. Accumulate this independent visual follow-up on work/matched-replay-visuals, based on the exact candidate. Shared fitted camera, locked independent orbit, paired 3D/Top/2D controls in focused/inspection mode, controller-colored coverage and actual sampled centre rings. Either renderer fallback moves both panels into the explicitly labelled shared plan, without rerunning Python. Add real paired-response visual checks without changing benchmark conditions, algorithm decisions, slide count or private script. No new-head tests yet; resolve #181 before opening another qualification. Keep main unchanged until all checks pass.
+
+
+## #181 qualification repair and paired replay evidence
+
+Exact head d7f0619 failed four build-dependent categories at the same TypeScript TS2322 error (DecisionConsole SVG dir attribute); Python passed 180 tests and lint. Correct SVG direction via supported style, not a weakened type check. Add coherent paired-replay evidence improvements: shared zero-based coverage domain with explicit ticks and distinguishable lines/markers, signed energy and distance differences, real Python chart coordinate parity and domain edge cases. Keep existing coverage and readability assertions. No controller change. Current repair head not yet executed; qualify the same PR once, preserve e823389 as known-green main. No private oral script or physical classroom acceptance claim.
+
+
+## Linked Python decision explanation candidate
+
+#180 (f6ec48f) passed all five categories, 175 Python and 145 browser cases (78 development +67 offline), and merged unchanged as e823389. Extend the optional decision lane with actual Python required clearance and rejection reason metadata in DWA and the integrated supervisor. Existing control rules remain unchanged. Paused candidate inspection highlights the actual predicted rollout in the room and is scoped to the snapshot sequence, distinct from Python-selected and applied velocity. Added Python regressions and actual API/UI parity at two classroom sizes. No new-head execution or visual acceptance yet. Keep private script excluded; do not claim continuous physical safety.
+
+
+## Optional live decision evidence candidate
+
+Build on #180 exact head f6ec48f (four categories passed, browser pending at inspection) in a non-triggering follow-up branch. Add an opt-in AI decision panel replacing the final-lab sensor lane, not another overlay. It displays the actual Python candidate velocity samples, accepted/rejected counts, selected index, clearance/objective and separately applied velocities; does not implement autonomy in frontend. Added null/invalid selection and real offline API-to-render tests at two projector sizes, preserving session/tick and default LiDAR lane. No tests run on this new head yet. Hold separate full qualification until #180 resolves. No physical safety, FPS, visual score or classroom acceptance claimed; private oral script remains outside GitHub.
+
+
 ## Cinematic projection and camera candidate
 
 #176 (7265280) passed all five workflows: 175 Python tests, 78 development and 65 offline browser tests. Merged as f3b58a9. New coherent candidate alternates identical opacity-only reveal entrances without component remounts; adds deliberate reset of fitted 3D/top overview, with bounded spherical camera arc for normal-motion manual orbit, immediate reduced-motion/initial/resize fit and gesture cancellation. Full-deck motion-style checks and actual camera reset/session-preservation regressions are added. No exact-head tests or physical review at inspection; preserve existing 46-reveal sequence, offline state and private presenter material exclusion.
