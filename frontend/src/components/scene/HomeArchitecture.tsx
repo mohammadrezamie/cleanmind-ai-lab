@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { CanvasTexture, DirectionalLight, RepeatWrapping, Shape, SRGBColorSpace } from "three";
+import { CanvasTexture, DirectionalLight, PointLight, RepeatWrapping, Shape, SRGBColorSpace } from "three";
 import type { SimulationSnapshot } from "../../types";
 
 /** Floor and exterior walls share the exact backend perimeter.
@@ -82,6 +82,9 @@ export function HomeArchitecture({world}:{world:SimulationSnapshot["world"]}){
       if(key instanceof DirectionalLight && key.shadow.map){
         renderer.domElement.dataset.homeShadowTarget=key.target.position.toArray().join(",");
         renderer.domElement.dataset.homeShadowExtent=String(key.shadow.camera.right);
+        renderer.domElement.dataset.homeKeyLight=key.color.getHexString()+":"+key.intensity.toFixed(2);
+        const lamp=scene.getObjectByName("home-console-lamp");
+        renderer.domElement.dataset.homeAccentLight=lamp instanceof PointLight&&!lamp.castShadow?"on":"off";
       }
     }}>
       <extrudeGeometry args={[shape,{depth:.10,bevelEnabled:false}]}/><meshStandardMaterial color="#a59a87" roughness={.95}/>

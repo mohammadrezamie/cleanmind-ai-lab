@@ -10,3 +10,8 @@
 
 .ambient-home-note{position:absolute;bottom:32px;left:8px;right:8px;z-index:3;pointer-events:none;color:#f5e8ca;background:#182632e8;border:1px solid #d5bb8255;border-radius:6px;padding:4px 8px;text-align:center;font:13px/1.5 "Vazirmatn Variable",Tahoma,sans-serif;}
 .guided-deck .ambient-home-note{font-size:20px;}
+
+/* Reserve the left-hand fullscreen control while the optional lighting
+   button is present. Wrap only inside the available right-hand space. */
+.room-viewport[data-home-atmosphere="day"] .room-view-controls,
+.room-viewport[data-home-atmosphere="evening"] .room-view-controls{max-width:calc(100% - 240px);flex-wrap:wrap;justify-content:flex-end;}

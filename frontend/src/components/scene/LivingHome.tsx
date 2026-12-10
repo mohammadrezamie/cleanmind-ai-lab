@@ -47,7 +47,7 @@ function ResidentHead({person:p,height,time,pitch=0,yaw=0}:{person:Resident;heig
   const cycle=(time+Number(p.id.slice(-1))*.83)%4.8;
   const blink=Math.max(.12,1-.88*Math.max(0,1-Math.abs(cycle-4.45)/.15));
   return <group position={[0,height,.01]} rotation={[pitch,yaw,0]}>
-    <mesh scale={[.92,1.10,.94]} onAfterRender={r=>{r.domElement.dataset["ambientResidentFace"+p.id.slice(-1)]="rendered";}}>
+    <mesh castShadow scale={[.92,1.10,.94]} onAfterRender={r=>{r.domElement.dataset["ambientResidentFace"+p.id.slice(-1)]="rendered";}}>
       <sphereGeometry args={[.122,24,16]}/><meshStandardMaterial color={p.skin} roughness={.8}/>
     </mesh>
     <mesh position={[0,.045,-.038]} scale={[1,.68,.90]}><sphereGeometry args={[.126,24,14]}/><meshStandardMaterial color={p.hair} roughness={.94}/></mesh>
@@ -94,7 +94,7 @@ function ResidentModel({person,time}:{person:Resident;time:number}){
   const p=person,activity=p.activity==="kitchen"?"reading":p.activity;
   const interaction=seatedInteraction(activity,time,1);
   return <group ref={root} position={[p.x,p.seat,p.z]} rotation={[0,p.heading,0]}>
-    <RoundedBox args={[.34,.40,.22]} radius={.065} smoothness={3} position={[0,.30,-.015]} onAfterRender={r=>{
+    <RoundedBox castShadow args={[.34,.40,.22]} radius={.065} smoothness={3} position={[0,.30,-.015]} onAfterRender={r=>{
       if(!root.current)return;
       const point=root.current.getWorldPosition(new Vector3());
       r.domElement.dataset["ambientResident"+p.id.slice(-1)]=[p.activity,point.x.toFixed(5),point.y.toFixed(5),point.z.toFixed(5)].join(",");
@@ -149,7 +149,7 @@ function KitchenResident({person:p,activity:a}:{person:Resident;activity:Kitchen
   const cooking=a.preparationWeight;
 
   return <group ref={root} position={[a.x,0,a.z]} rotation={[0,a.heading,0]}>
-    <RoundedBox args={[.34,.43,.22]} radius={.065} smoothness={3} position={[0,1.10,0]} onAfterRender={r=>{
+    <RoundedBox castShadow args={[.34,.43,.22]} radius={.065} smoothness={3} position={[0,1.10,0]} onAfterRender={r=>{
       if(!root.current)return;
       const point=root.current.getWorldPosition(new Vector3());
       r.domElement.dataset["ambientResident"+p.id.slice(-1)]=["kitchen",point.x.toFixed(5),point.y.toFixed(5),point.z.toFixed(5)].join(",");
@@ -179,7 +179,7 @@ function KitchenProps({snapshot}:{snapshot:SimulationSnapshot}){
 function Cat({pet}:{pet:NonNullable<Household["pet"]>}){
   const root=useRef<Group>(null);
   return <group ref={root} position={[pet.x,0,pet.z]} rotation={[0,pet.heading,0]}>
-    <mesh position={[0,.19-.065*pet.crouch,0]} scale={[.13,.14,.24]} onAfterRender={r=>{
+    <mesh castShadow position={[0,.19-.065*pet.crouch,0]} scale={[.13,.14,.24]} onAfterRender={r=>{
       if(!root.current)return;
       const p=root.current.getWorldPosition(new Vector3());
       r.domElement.dataset.ambientPetPosition=[p.x.toFixed(5),p.z.toFixed(5)].join(",");

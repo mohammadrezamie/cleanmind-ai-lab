@@ -1,5 +1,9 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Current substantial atmosphere candidate
+
+The complete #171 interaction batch is qualified and merged at 785cca7: five workflow categories, 136 browser tests. Native review artifact 16407498459 remains the qualified fallback. This next substantial batch adds optional day/evening lighting, one non-shadow local lamp, exterior cutaway wall inlays, anchored tabletop/bed decor, limited actor shadows, and projector control layout plus one offline real-render regression. Preserve Python state, scientific POV and existing 2D plan. New exact-head CI and actual visual/physical acceptance pending; do not claim cinematic realism or 99 quality yet. One work branch, one PR, no intermediate heavyweight validation. Private script remains separate.
+
 ## Current substantial household interaction candidate
 
 The first owner-mandated substantial batch reconciles #168, #169 and #170 on main 36d5597, adds coordinated arm reach, remote/television program changes, laptop typing/detail, book page motion, kitchen preparation tool/board alignment and plan headings. Robot POV suppresses decorative actors and screen motion. The existing actual Python path and sensor state are untouched. #168 passed 78+57 browser tests; parent #169 had four categories successful and browser pending at inspection; #170 was queued. The expanded candidate retains all prior route/leg regressions, adds 1,288 arm-pose samples, render markers, actual live TV change, paused sole heights and the Iranian-home reading/reduced-motion test. One integrated work branch / review PR is the qualification target; exact-head results, moving visual review and physical rehearsal remain open. No Stable or achieved 99 score. Keep the spoken script private.
