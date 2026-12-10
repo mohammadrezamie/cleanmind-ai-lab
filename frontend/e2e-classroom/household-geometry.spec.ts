@@ -1,0 +1,144 @@
+import {expect,test} from "@playwright/test";
+import type {SimulationSnapshot} from "../src/types";
+import {kitchenActivity} from "../src/components/scene/kitchenActivity";
+import {petMotion} from "../src/components/scene/petMotion";
+import {roomToRoomRoute} from "../src/components/scene/roomToRoomActivity";
+import {groundedLeg,gaitGeometry} from "../src/components/scene/groundedGait";
+import {armLengths, kitchenHandTarget, seatedInteraction, solveArm, televisionScene, type Point3} from "../src/components/scene/householdInteraction";
+
+test("household geometric motion invariants use real furnished Python geometry without a live WebGL canvas",async({request})=>{
+  test.setTimeout(120000);
+  const created=await request.post("/api/sessions",{data:{room_layout:"apartment",seed:7,beam_count:180}});
+  expect(created.status()).toBe(201);
+  const payload=await created.json() as {session_id:string;snapshot:SimulationSnapshot};
+  const snapshot=payload.snapshot;
+  try {
+  // Forward kinematics independent of the inverse solution, for every
+  // sampled stride and both legs. Check actual neutral render above.
+  const g=gaitGeometry;
+  for(let i=0;i<=200;i++){
+    const stride=-1+i/100;
+    const soles:number[]=[];
+    for(const side of [-1,1]){
+      const p=groundedLeg(stride,side);
+      const h=g.hipHeight-g.thigh*Math.cos(p.hip)-g.shin*Math.cos(p.hip+p.knee);
+      const z=-g.thigh*Math.sin(p.hip)-g.shin*Math.sin(p.hip+p.knee);
+      const sole=h-g.shoeOffset-g.shoeHeight/2;
+      expect(z).toBeCloseTo(p.forward,8);
+      expect(sole).toBeCloseTo(p.lift,8);
+      expect(p.hip+p.knee+p.ankle).toBeCloseTo(0,8);
+      expect(sole).toBeGreaterThanOrEqual(-1e-8);
+      expect(sole).toBeLessThanOrEqual(.05500001);
+      soles.push(sole);
+    }
+    expect(Math.min(...soles)).toBeCloseTo(0,8);
+  }
+  // Independent segment length and target checks for the entire activity
+  // cycle. Include out-of-reach input to validate finite clamped geometry.
+  const length=(a:Point3,b:Point3)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+  const checkArm=(shoulder:Point3,target:Point3,side:number)=>{
+    const pose=solveArm(shoulder,target,side);
+    expect(length(pose.shoulder,pose.elbow)).toBeCloseTo(armLengths.upper,8);
+    expect(length(pose.elbow,pose.hand)).toBeCloseTo(armLengths.lower,8);
+    if(length(shoulder,target)<=armLengths.upper+armLengths.lower-.001&&length(shoulder,target)>=.021)
+      expect(length(pose.hand,target)).toBeLessThan(1e-8);
+  };
+  for(let i=0;i<=160;i++){
+    const t=i/10;
+    for(const side of [-1,1]){
+      for(const activity of ["tv","laptop","reading"] as const){
+        const motion=seatedInteraction(activity,t,side);
+        checkArm([side*.195,.42,.015],motion.target,side);
+        expect(motion.active).toBeGreaterThanOrEqual(0);
+        expect(motion.active).toBeLessThanOrEqual(1);
+      }
+      checkArm([side*.195,1.24,0],kitchenHandTarget(i/160,Math.sin(t),t,side),side);
+    }
+  }
+  checkArm([0,0,0],[10,10,10],1);
+  checkArm([0,0,0],[0,0,0],-1);
+  expect(seatedInteraction("tv",4,1).target[1]).toBeGreaterThan(seatedInteraction("tv",0,1).target[1]+.09);
+  expect(televisionScene(0).channel).toBe(0);
+  expect(televisionScene(4.5).channel).toBe(1);
+  expect(televisionScene(12.5).channel).toBe(0);
+  expect(seatedInteraction("reading",8,1).pageAngle).toBeGreaterThan(2);
+  expect(seatedInteraction("reading",9,1).pageAngle).toBe(0);
+  // Check the whole deterministic activity cycle against actual Python
+  // room geometry, not a separately invented fixture.
+  const at=(t:number,reduced=false)=>kitchenActivity({...snapshot,simulation_time_s:t},reduced)!;
+  const startKitchen=at(0);
+  expect(startKitchen).not.toBeNull();
+  expect(at(7).phase).toBe("walk");
+  expect(at(8).x).toBeGreaterThan(startKitchen.x+.5);
+  expect(at(11).phase).toBe("rest");
+  expect(at(15).phase).toBe("walk");
+  expect(at(20)).toMatchObject({x:startKitchen.x,z:startKitchen.z,heading:startKitchen.heading,phase:"prepare"});
+  expect(at(8,true)).toEqual(startKitchen);
+  for(let i=0;i<=200;i++){
+    const actor=at(i/10);
+    for(const o of snapshot.world.obstacles){
+      const dx=Math.max(o.x-actor.x,0,actor.x-o.x-o.width),dy=Math.max(o.y-actor.z,0,actor.z-o.y-o.height);
+      expect(Math.hypot(dx,dy)).toBeGreaterThanOrEqual(.299);
+    }
+    if(i>0)expect(Math.abs(actor.x-at((i-1)/10).x)).toBeLessThan(.07);
+  }
+  // The extended itinerary must actually visit the hallway and living room,
+  // then return with no center discontinuities or wall intersections.
+  const route=roomToRoomRoute(snapshot,[startKitchen.x,startKitchen.z]);
+  expect(route).not.toBeNull();
+  const total=20+route!.duration;
+  const visited=new Set<string>();
+  let previous=at(20);
+  for(let t=20.1;t<total;t+=.1){
+    const actor=at(t);
+    const zone=snapshot.world.zones?.find(z=>actor.x>=z.x&&actor.x<=z.x+z.width&&actor.z>=z.y&&actor.z<=z.y+z.height);
+    if(zone)visited.add(zone.room_id);
+    for(const o of snapshot.world.obstacles){
+      const dx=Math.max(o.x-actor.x,0,actor.x-o.x-o.width),dy=Math.max(o.y-actor.z,0,actor.z-o.y-o.height);
+      expect(Math.hypot(dx,dy)).toBeGreaterThanOrEqual(.299);
+    }
+    expect(Math.hypot(actor.x-previous.x,actor.z-previous.z)).toBeLessThan(.07);
+    const delta=actor.heading-previous.heading;
+    expect(Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)))).toBeLessThan(.40);
+    previous=actor;
+  }
+  expect([...visited].sort()).toEqual(["hallway","kitchen","living"]);
+  expect(at(total)).toMatchObject({x:startKitchen.x,z:startKitchen.z,phase:"prepare"});
+  expect(at(total,true)).toEqual(startKitchen);
+  const obstructed={...snapshot,world:{...snapshot.world,obstacles:[...snapshot.world.obstacles,{id:"test-blocked-door",label:"Test obstruction",x:4,y:4.7,width:.14,height:1.1}]}};
+  expect(roomToRoomRoute(obstructed,[startKitchen.x,startKitchen.z])).toBeNull();
+  expect(kitchenActivity({...obstructed,simulation_time_s:28},false)).toMatchObject({x:at(8).x,z:at(8).z,phase:"walk"});
+  // Inspect the entire pet cycle using the real furnished-world snapshot.
+  const petAt=(t:number,reduced=false)=>petMotion({...snapshot,simulation_time_s:t},reduced)!;
+  const first=petAt(0);
+  expect(first).not.toBeNull();
+  const phases=new Set<string>();
+  for(let i=0;i<=240;i++){
+    const actor=petAt(i/20);
+    phases.add(actor.phase);
+    expect(actor.crouch).toBeGreaterThanOrEqual(0);
+    expect(actor.crouch).toBeLessThanOrEqual(1);
+    for(const o of snapshot.world.obstacles){
+      const dx=Math.max(o.x-actor.x,0,actor.x-o.x-o.width),dy=Math.max(o.y-actor.z,0,actor.z-o.y-o.height);
+      expect(Math.hypot(dx,dy)).toBeGreaterThanOrEqual(.429);
+    }
+    if(i>0){
+      const prev=petAt((i-1)/20);
+      expect(Math.abs(actor.x-prev.x)).toBeLessThan(.025);
+      const delta=actor.heading-prev.heading;
+      expect(Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)))).toBeLessThan(.25);
+      expect(Math.abs(actor.crouch-prev.crouch)).toBeLessThan(.08);
+    }
+  }
+  expect([...phases].sort()).toEqual(["rest","turn","walk"]);
+  expect(petAt(0,true)).toEqual(petAt(9,true));
+  expect(petAt(0,true).stride).toBe(0);
+  expect(petAt(0,true).crouch).toBe(1);
+  expect(at(4.7).preparationWeight).toBeCloseTo(.5);
+  expect(at(5).preparationWeight).toBe(0);
+  expect(at(17.3).preparationWeight).toBeCloseTo(.5);
+  } finally {
+    const disposed=await request.delete("/api/sessions/"+payload.session_id);
+    expect(disposed.status()).toBe(204);
+  }
+});

@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Consolidated atmosphere, physical home and projection qualification
+
+#172 exact head 01fcf33 passed Python, frontend, Windows launcher/portable and the development browser stage. Offline production had 58 passes and one failure: living-home-ambient.spec.ts hit its 90-second total timeout at the first screenshot, after numerical and render assertions. The new atmosphere regression and both itinerary cases passed. Evidence: job 149180639345, artifact 16410962898. Do not merge #172 separately. The combined work branch retains all assertions but separates the large synchronous numeric geometry checks into an independent test using a real Python apartment API session, which is deleted in finally. The visual test retains actual render, pause, 16 steps, exact pose and 2D parity, plus both screenshots and offline/error checks. Its bounded total budget is 120 seconds, and the 3D screenshot has a 20-second deadline. This addresses a demonstrated timeout, not a proven performance fix. Full fresh qualification is required for the combined branch, which also includes physical furnished obstacles and full-deck evidence. Keep main 785cca7 as known-green fallback. No physical rehearsal or quality score claim.
+
+
 ## Furnished physical obstacle and projection evidence batch
 
 Extend the existing full-deck evidence branch with layout-specific physical cart routes, whole-route validation against static geometry and dock, unchanged baseline timing, actual Python sensing/coverage/collision integration, API enablement for both furnished layouts, final-lab selection and explicit guard telemetry. Decorative actors are intentionally unavailable in physical moving scenarios: they are not yet sensed agents. New backend and offline browser cases cover geometry, ray visibility, deterministic steps, reset and layout switching. These are unexecuted candidate tests, not certified autonomy or human behavior. Keep the prior #172 qualification separate; no new CI before the coherent candidate is ready. Physical review and private oral script remain outstanding.
