@@ -34,7 +34,7 @@ export default function DecisionConsole({snapshot,onSensors,inspected,onInspect}
         {candidates.map((c,i)=><option key={i} value={i}>#{i+1} · {c.score===null?"Rejected":i===index?"Selected":"Accepted"}</option>)}
       </select>
     </label>
-    <div className="decision-selection" aria-label={inspected===null?"Python selected candidate":"Inspected Python candidate"} data-index={shown??"none"}>
+    <div className="decision-selection" role="group" aria-label={inspected===null?"Python selected candidate":"Inspected Python candidate"} data-index={shown??"none"}>
       <strong>{inspected!==null?"نمونه در حال بررسی · نه فرمان ربات":selected?"گزینه منتخب پایتون":"بدون گزینه منتخب"}</strong>
       {examined&&<><bdi dir="ltr" data-value="linear">{f(examined.linear)} m/s</bdi><bdi dir="ltr" data-value="angular">{f(examined.angular)} rad/s</bdi><bdi dir="ltr" data-value="clearance">{f(examined.clearance)} m</bdi><bdi dir="ltr" data-value="score">J = {f(examined.score,3)}</bdi>
         <span className="decision-requirement">حد فاصله لازم <bdi dir="ltr" data-value="required-clearance">{f(examined.required_clearance??null)} m</bdi></span>
@@ -44,5 +44,6 @@ export default function DecisionConsole({snapshot,onSensors,inspected,onInspect}
     <div className="decision-applied" aria-label="Actual Python velocity" dir="ltr">v = {f(snapshot.robot.linear_velocity_mps)} m/s · ω = {f(snapshot.robot.angular_velocity_rps)} rad/s</div>
     <small>قرمز: رد · سبز: منتخب · بنفش: بررسی. فاصله از نقاط اسکن؛ انتخاب لزوماً فرمان نهایی نیست.</small>
     {!candidates.length&&<small>در این گام پنجره محلی ارزیابی نشده است؛ کنترل اسمی یا توقف ممکن است فعال باشد.</small>}
+    {snapshot.running&&candidates.length>0&&<small>برای بررسی نمونه‌ها، آزمایش را متوقف کنید.</small>}
   </aside>;
 }

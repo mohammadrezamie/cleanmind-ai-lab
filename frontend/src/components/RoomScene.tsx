@@ -6,6 +6,7 @@ import LiveVacuum from "./LiveVacuum";
 import {robotReadout,liveTrim} from "./robotReadout";
 import SensorConsole from "./SensorConsole";
 import DecisionConsole from "./DecisionConsole";
+import {decisionInspectionKey} from "./decisionEvidence";
 import "./sensorConsole.css";
 import { Grid, Line, OrbitControls } from "@react-three/drei";
 import type { RangeReading, SimulationSnapshot } from "../types";
@@ -282,7 +283,11 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
   const view=comparison?.view??localView;
   const [consoleOpen,setConsoleOpen]=useState(telemetry==="default");
   const [decisionOpen,setDecisionOpen]=useState(false);
-  const [inspection,setInspection]=useState<{sequence:number;index:number}|null>(null);
+  const [inspection,setInspection]=useState<{key:string;index:number}|null>(null);
+  const inspectionKey=decisionOpen?decisionInspectionKey(snapshot):null;
+  useEffect(()=>{
+    setInspection(previous=>previous&&previous.key!==inspectionKey?null:previous);
+  },[inspectionKey]);
   const [lost,setLost]=useState(false);
   const [fitReset,setFitReset]=useState(0);
   // A paired failure switches the parent view, not a local flag that can
@@ -311,8 +316,8 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
     return <div className="scene-loading">Preparing the Python simulation…</div>;
   }
 
-  const inspected=decisionOpen&&consoleOpen&&!snapshot.running&&inspection?.sequence===snapshot.sequence&&snapshot.local_planner.decision?.candidates[inspection.index]?inspection.index:null;
-  const inspect=(index:number|null)=>setInspection(index===null?null:{sequence:snapshot.sequence,index});
+  const inspected=consoleOpen&&inspectionKey!==null&&inspection?.key===inspectionKey&&snapshot.local_planner.decision?.candidates[inspection.index]?inspection.index:null;
+  const inspect=(index:number|null)=>setInspection(index===null||inspectionKey===null||!Number.isInteger(index)||!snapshot.local_planner.decision?.candidates[index]?null:{key:inspectionKey,index});
   const fallback=<RoomFallback snapshot={snapshot} selectedBeam={selectedBeam} ambient={ambient} reduced={reduced} inspected={inspected} comparison={comparison}/>;
   const handleContextLoss=()=>{if(comparison)comparison.onFallback();else setLost(true);};
 

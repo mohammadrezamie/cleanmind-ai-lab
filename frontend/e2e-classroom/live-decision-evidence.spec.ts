@@ -1,5 +1,5 @@
 import {expect,test} from "@playwright/test";
-import {decisionEvidence} from "../src/components/decisionEvidence";
+import {decisionEvidence,decisionInspectionKey} from "../src/components/decisionEvidence";
 import type {SimulationSnapshot} from "../src/types";
 
 test("the summary never invents a winner for null, invalid or rejected selected indexes",()=>{
@@ -10,11 +10,34 @@ test("the summary never invents a winner for null, invalid or rejected selected 
   expect(decisionEvidence({candidates,selected:0})).toMatchObject({accepted:1,rejected:1,selected:candidate,index:0});
 });
 
+test("inspection ignores transport heartbeats but invalidates changed physical evidence",()=>{
+  const candidate={linear:.1,angular:0,points:[[0,0]],clearance:.3,progress:.1,heading:1,speed:.1,score:0,required_clearance:.05,rejection_reasons:[]};
+  const paused={sequence:3,seed:7,scenario:"baseline-room",room_layout:"baseline",
+    active_behaviour:"dwa",tick:1,simulation_time_s:.1,running:false,
+    robot:{pose:{x:1,y:2,heading:0},battery_percent:99},
+    local_planner:{status:"ready",goal:[3,4],decision:{candidates:[candidate],selected:0}}} as unknown as SimulationSnapshot;
+  const key=decisionInspectionKey(paused);
+  expect(key).not.toBeNull();
+  expect(decisionInspectionKey({...paused,sequence:40})).toBe(key);
+  expect(decisionInspectionKey({...paused,tick:2})).not.toBe(key);
+  expect(decisionInspectionKey({...paused,active_behaviour:"baseline"})).not.toBe(key);
+  expect(decisionInspectionKey({...paused,running:true})).toBeNull();
+  expect(decisionInspectionKey({...paused,local_planner:{...paused.local_planner,decision:null}})).toBeNull();
+  const changed=JSON.parse(JSON.stringify(paused)) as SimulationSnapshot;
+  changed.local_planner.decision!.candidates[0].required_clearance=.08;
+  expect(decisionInspectionKey(changed)).not.toBe(key);
+});
+
 for(const viewport of [{width:1280,height:720},{width:1024,height:768}]){
 test("actual Python DWA decision evidence and optional sensor lane at "+viewport.width+"×"+viewport.height,async({page,baseURL},info)=>{
   test.setTimeout(90000);
   const origin=new URL(baseURL!).origin,external:string[]=[],errors:string[]=[];
   let writes=0;
+  const delivered:SimulationSnapshot[]=[];
+  page.on("websocket",socket=>socket.on("framereceived",frame=>{
+    if(!socket.url().endsWith("/stream"))return;
+    try{const state=JSON.parse(String(frame.payload)) as SimulationSnapshot;if(typeof state.sequence==="number"&&state.local_planner)delivered.push(state);}catch{/* Ignore unrelated frames. */}
+  }));
   await page.route("**/*",route=>{
     const url=new URL(route.request().url());
     if(!["http:","https:"].includes(url.protocol)||url.origin===origin){
@@ -51,7 +74,7 @@ test("actual Python DWA decision evidence and optional sensor lane at "+viewport
   await expect(counts).toHaveText([String(decision.candidates.filter(c=>c.score!==null).length),String(decision.candidates.filter(c=>c.score===null).length)]);
   await expect(panel.locator("[data-candidate-index]")).toHaveCount(decision.candidates.length);
   for(const [i,c] of decision.candidates.entries())await expect(panel.locator('[data-candidate-index="'+i+'"]')).toHaveAttribute("data-candidate-state",i===decision.selected?"selected":c.score===null?"rejected":"accepted");
-  const selected=panel.getByLabel("Python selected candidate");
+  const selected=panel.getByRole("group",{name:"Python selected candidate",exact:true});
   await expect(selected).toHaveAttribute("data-index",String(decision.selected??"none"));
   if(decision.selected!==null){
     const c=decision.candidates[decision.selected];
@@ -64,14 +87,29 @@ test("actual Python DWA decision evidence and optional sensor lane at "+viewport
   const index=Math.max(0,decision.candidates.findIndex(c=>c.score===null));
   const examined=decision.candidates[index];
   await panel.getByLabel("Inspect Python candidate").selectOption(String(index));
-  const detail=panel.getByLabel("Inspected Python candidate");
+  const detail=panel.getByRole("group",{name:"Inspected Python candidate",exact:true});
+  await expect(detail).toHaveAttribute("data-index",String(index));
+  const deliveryCount=delivered.length;
+  // Wait for real paused websocket deliveries after the user chose a sample.
+  await expect.poll(()=>delivered.slice(deliveryCount).filter(s=>!s.running&&s.tick===state.tick&&decisionInspectionKey(s)===decisionInspectionKey(state)).length).toBeGreaterThanOrEqual(3);
+  await expect(panel.getByLabel("Inspect Python candidate")).toHaveValue(String(index));
   await expect(detail).toHaveAttribute("data-index",String(index));
   await expect(detail.locator('[data-value="required-clearance"]')).toHaveText(examined.required_clearance!.toFixed(2)+" m");
-  if(examined.score===null)await expect(detail.getByLabel("Python rejection reasons")).not.toHaveText("");
+  if(examined.score===null){
+    const labels:Record<string,string>={scan_clearance:"فاصله کمتر از حد لازم",unknown_space:"خارج از فضای آزاد شناخته‌شده",waypoint_overshoot:"عبور از نقطه هدف",stationary_command:"فرمان بدون حرکت"};
+    expect(examined.rejection_reasons?.length).toBeGreaterThan(0);
+    await expect(detail.getByLabel("Python rejection reasons")).toHaveText(examined.rejection_reasons!.map(reason=>labels[reason]??reason).join(" · "));
+  }
   const rollout=lab.locator('[data-inspected-candidate="true"]');
   await expect(rollout).toHaveAttribute("points",examined.points.map(([x,y])=>x+","+y).join(" "));
   await expect(rollout).toHaveAttribute("data-rollout-index",String(index));
   expect(writes).toBe(before);
+  const detailFit=await detail.evaluate(el=>{
+    const rect=el.getBoundingClientRect(),dock=el.closest(".room-telemetry-dock")!.getBoundingClientRect();
+    return {top:rect.top-dock.top,bottom:dock.bottom-rect.bottom};
+  });
+  expect(Math.min(detailFit.top,detailFit.bottom)).toBeGreaterThanOrEqual(-1);
+  await page.screenshot({path:info.outputPath("guided-python-inspected-candidate.png"),animations:"disabled"});
   await panel.getByLabel("Inspect Python candidate").selectOption("");
   await expect(rollout).toHaveCount(0);
   const geometry=await panel.evaluate(el=>{
