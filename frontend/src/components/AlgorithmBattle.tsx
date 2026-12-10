@@ -1,3 +1,4 @@
+import PythonVisualState from "./PythonVisualState";
 import PersianText from "./PersianText";
 import { useEffect, useRef, useState } from "react";
 import RoomScene from "./RoomScene";
@@ -24,7 +25,7 @@ function RunPanel({ snapshot, index, resultsOnly = false, guidedReplay = false }
   const m = snapshot.metrics;
   return <section className="battle-run" aria-label={names[index]}>
     <header><h2 style={{color:colors[index]}}>{names[index]}</h2><span>{snapshot.running ? "Active" : "Stopped"}</span></header>
-    {!resultsOnly && <div className="battle-scene"><RoomScene snapshot={snapshot}/></div>}
+    {!resultsOnly && <div className="battle-scene"><RoomScene snapshot={snapshot} showFirstFrameStatus={guidedReplay}/></div>}
     <div className="battle-coverage"><span>Coverage</span><strong>{m.coverage_percent.toFixed(2)}%</strong></div>
     <div className="battle-track"><i style={{width:m.coverage_percent+"%",background:colors[index]}}/></div>
     <dl className="battle-metrics">
@@ -103,8 +104,9 @@ export default function AlgorithmBattle({guidedStep,reducedMotion=false}:{guided
       <button className="deck-primary" disabled={busy} onClick={()=>void run()}>{busy?"Running Python…":"Run comparison"}</button>
     </div>
     <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"نتایج ابتدا با گام زمانی ۰٫۱ ثانیه در Python محاسبه و سپس با نمونه‌های یک‌ثانیه‌ای بازپخش می‌شوند. این بازپخش است، نه اجرای زنده هم‌زمان دو موتور.":stillFrame?"نمای ثابت از میانهٔ بازپخش داده‌های واقعی Python.":"بازپخش داده‌های واقعی Python با زمان مشترک."}/></p>
-    {busy && <p role="status">Computing measured trajectories in Python…</p>}
-    {error && <p role="alert">{error}</p>}
+    {guidedStep!==undefined&&!result ?
+      <PythonVisualState subject="آزمایش مقایسهٔ دو کنترلر" failed={!!error} retry={()=>void run()} comparison/> :
+      <>{busy&&<p role="status">Computing measured trajectories in Python…</p>}{error&&<p role="alert">{error}</p>}</>}
     {result && frame && <>
       <p className="battle-protocol" aria-label="Benchmark protocol">Seed {result.seed} · {result.beam_count} beams · noise {result.noise_std_m} m · {result.scenario} · {result.initial_battery_percent}% initial · {result.duration_s} s budget</p>
       <div className="battle-grid"><RunPanel snapshot={frame.snapshots[0]} index={0} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2}/><RunPanel snapshot={frame.snapshots[1]} index={1} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2}/></div>
