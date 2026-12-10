@@ -2,6 +2,7 @@ import {expect,test} from "@playwright/test";
 import type {SimulationSnapshot} from "../src/types";
 import {kitchenActivity} from "../src/components/scene/kitchenActivity";
 import {activityLeg,gaitGeometry} from "../src/components/scene/groundedGait";
+import {attentionYaw} from "../src/components/scene/householdAttention";
 
 test("the actual offline renderer shows a resident walking between rooms and holds the paused pose",async({page,baseURL},info)=>{
   test.setTimeout(180_000);
@@ -58,6 +59,11 @@ test("the actual offline renderer shows a resident walking between rooms and hol
   const marker=["kitchen",expected!.x.toFixed(5),"0.00000",expected!.z.toFixed(5)].join(",");
   await expect(canvas).toHaveAttribute("data-ambient-resident2",marker);
   expect(marker).not.toBe(initial);
+  const sofa=held.world.obstacles.find(o=>o.id==="living-sofa")!;
+  const viewer={x:sofa.x+sofa.width*.25,z:sofa.y+sofa.height*.72,heading:0};
+  const glance=expected!.preparationWeight<.01?attentionYaw(held.world,viewer,expected!,false):0;
+  const yaw=Math.sin(held.simulation_time_s*.7)*.07+glance;
+  await expect.poll(async()=>Math.abs(Number(await canvas.getAttribute("data-ambient-head-yaw1"))-yaw)).toBeLessThan(.0001);
   for(const side of [-1,1]){
     const attribute=side<0?"data-ambient-sole-left":"data-ambient-sole-right";
     const leg=activityLeg(expected!.stride,side,expected!.walk);

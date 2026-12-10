@@ -101,12 +101,12 @@ function RoomOrbit({width,height,onManualChange}:{width:number;height:number;onM
   });
   return <OrbitControls makeDefault target={target} minDistance={2} maxDistance={Math.max(24,Math.hypot(width,height)*3)}
     maxPolarAngle={Math.PI/2.08} enableRotate enableZoom enablePan={false} enableDamping={false}
-    onStart={()=>{gesture.current=true;}} onEnd={()=>{gesture.current=false;}}
+    onStart={()=>{gesture.current=true;onManualChange();}} onEnd={()=>{gesture.current=false;}}
     onChange={()=>{if(gesture.current)onManualChange();}}
     mouseButtons={{LEFT:MOUSE.ROTATE,MIDDLE:MOUSE.DOLLY,RIGHT:MOUSE.ROTATE}}/>;
 }
 
-function RoomContent({ snapshot, selectedBeam, robotView=false, fitView, ambient=false, reduced=false, evening=false }: { snapshot: SimulationSnapshot; selectedBeam?: number; robotView?:boolean; fitView?:"orbit"|"top"; ambient?:boolean; reduced?:boolean; evening?:boolean }) {
+function RoomContent({ snapshot, selectedBeam, robotView=false, fitView, ambient=false, reduced=false, evening=false, fitReset=0 }: { snapshot: SimulationSnapshot; selectedBeam?: number; robotView?:boolean; fitView?:"orbit"|"top"; ambient?:boolean; reduced?:boolean; evening?:boolean; fitReset?:number }) {
   const world = snapshot.world;
   const manualOrbit=useRef(false);
   const resolution = snapshot.coverage.resolution_m;
@@ -193,7 +193,7 @@ function RoomContent({ snapshot, selectedBeam, robotView=false, fitView, ambient
       ]]} color="#fff4b0" lineWidth={4} />}
       <LiveVacuum snapshot={snapshot} />
       <RoomOrbit width={world.width_m} height={world.height_m} onManualChange={()=>{manualOrbit.current=true;}}/></>}
-      {fitView&&!robotView&&<FitRoomCamera world={world} top={fitView==="top"} layout={snapshot.room_layout} manualOrbit={manualOrbit}/>}
+      {fitView&&!robotView&&<FitRoomCamera world={world} top={fitView==="top"} layout={snapshot.room_layout} manualOrbit={manualOrbit} reset={fitReset} reduced={reduced}/>}
       {robotView&&<RobotViewCamera snapshot={snapshot}/>}
     </>
   );
@@ -282,6 +282,7 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
   const [view,setView]=useState<"orbit"|"top"|"plan"|"robot">("orbit");
   const [consoleOpen,setConsoleOpen]=useState(telemetry==="default");
   const [lost,setLost]=useState(false);
+  const [fitReset,setFitReset]=useState(0);
   const [ambientRequested,setAmbientRequested]=useState(false);
   const [eveningRequested,setEveningRequested]=useState(false);
   const [reduced,setReduced]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -313,12 +314,14 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
   const visibleFallback=<RoomFallback {...fallbackProps} onReady={onReady}/>;
 
   const docked=telemetry==="default"&&consoleOpen;
+  const fitted=telemetry==="default"||fitOverview;
   return <div className={"room-surface"+(docked?" room-docked-console":"")} dir="ltr">
     <div className="room-viewport" data-home-atmosphere={evening?"evening":ambient?"day":"scientific"}>
     <div className="room-view-controls" role="group" aria-label="Room view">
       {(["orbit","top","plan","robot"] as const).filter(mode=>mode!=="robot"||telemetry).map(mode=><button type="button" key={mode}
         aria-pressed={mode===view && !lost || mode==="plan" && lost}
-        onClick={()=>{setLost(false);setView(mode);}} aria-label={mode==="robot"?"Virtual robot view":undefined}>{mode==="orbit"?"3D":mode==="top"?"Top":mode==="plan"?"2D":"Robot POV"}</button>)}
+        title={fitted&&(mode==="orbit"||mode==="top")?(mode==="orbit"?"نمای سه‌بعدی؛ انتخاب مجدد برای بازگشت دوربین":"نمای بالا؛ انتخاب مجدد برای بازگشت دوربین"):undefined}
+        onClick={()=>{if(mode===view&&fitted&&!lost&&(mode==="orbit"||mode==="top"))setFitReset(n=>n+1);setLost(false);setView(mode);}} aria-label={mode==="robot"?"Virtual robot view":undefined}>{mode==="orbit"?"3D":mode==="top"?"Top":mode==="plan"?"2D":"Robot POV"}</button>)}
       {canAmbient&&<button type="button" aria-label="Toggle decorative living home" aria-pressed={ambient} onClick={()=>setAmbientRequested(v=>!v)} lang="fa">خانه زنده</button>}
       {ambient&&view!=="plan"&&view!=="robot"&&!lost&&<button type="button" aria-label="Toggle evening lighting" aria-pressed={evening} onClick={()=>setEveningRequested(v=>!v)} lang="fa">{evening?"نور روز":"نور عصر"}</button>}
       {telemetry&&<button aria-label="Toggle sensor console" aria-pressed={consoleOpen} onClick={()=>setConsoleOpen(value=>!value)}>LiDAR</button>}
@@ -333,10 +336,10 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
     >
       <ContextGuard onLost={()=>setLost(true)}/>
       {onReady&&<FirstRoomFrame onReady={onReady}/>}
-      <RoomContent snapshot={snapshot} selectedBeam={selectedBeam} ambient={ambient} reduced={reduced} evening={evening} robotView={view==="robot"} fitView={(telemetry==="default"||fitOverview)&&(view==="orbit"||view==="top")?view:undefined}/>
+      <RoomContent snapshot={snapshot} selectedBeam={selectedBeam} ambient={ambient} reduced={reduced} evening={evening} robotView={view==="robot"} fitView={fitted&&(view==="orbit"||view==="top")?view:undefined} fitReset={fitReset}/>
     </Canvas></RoomBoundary>}
     {onReady&&<div className="python-render-overlay"><PythonVisualState subject="نمای شبیه‌سازی" failed={false} rendering/></div>}
-    {view==="orbit"&&!lost&&<span className="room-orbit-hint" lang="fa" dir="rtl">کشیدن موس: چرخش · اسکرول: زوم</span>}
+    {view==="orbit"&&!lost&&<span className="room-orbit-hint" lang="fa" dir="rtl">کشیدن موس: چرخش · اسکرول: زوم{fitted?" · انتخاب مجدد 3D: بازگشت دوربین":""}</span>}
     {ambient&&<div className="ambient-home-note" lang="fa" dir="rtl" aria-label="Decorative actors notice">{view==="robot"?"شخصیت‌های نمایشی در نمای ربات پنهان‌اند":"خانه زنده · صرفاً نمایشی، خارج از سنجش و کنترل ربات"}</div>}
     {view==="robot"&&!lost&&<div className="robot-pov-note" aria-label="Virtual camera notice">نمای مجازی ربات · بدون حسگر تصویر</div>}
     {!docked&&telemetry&&consoleOpen&&<SensorConsole snapshot={snapshot} selectedBeam={selectedBeam}/>}

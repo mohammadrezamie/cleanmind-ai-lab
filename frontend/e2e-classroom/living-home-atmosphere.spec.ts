@@ -37,7 +37,7 @@ test("living home day and evening scenes preserve the paused Python experiment a
   const before=writes;
   await ambient.click();
   await expect(viewport).toHaveAttribute("data-home-atmosphere","day");
-  for(const marker of ["window-inlay","coffee-books","dining-center","console-lamp","bed-throw"])
+  for(const marker of ["window-inlay","coffee-books","dining-center","console-lamp","bed-throw","kitchen-jar","basin-soap","wardrobe-storage"])
     await expect(canvas).toHaveAttribute("data-home-"+marker+"-rendered","true");
   await expect(canvas).toHaveAttribute("data-home-accent-light","off");
   await expect(canvas).toHaveAttribute("data-ambient-resident2",/^kitchen,/);
@@ -77,7 +77,8 @@ test("living home day and evening scenes preserve the paused Python experiment a
   await expect(canvas).toHaveAttribute("data-home-key-light",/:1\.95$/);
   await expect(canvas).toHaveAttribute("data-home-accent-light","off");
   await expect(canvas).not.toHaveAttribute("data-ambient-resident2",/.+/);
-  await expect(canvas).not.toHaveAttribute("data-home-window-inlay-rendered","true");
+  for(const marker of ["window-inlay","kitchen-jar","basin-soap","wardrobe-storage"])
+    await expect(canvas).not.toHaveAttribute("data-home-"+marker+"-rendered","true");
   await lab.getByRole("button",{name:"3D",exact:true}).click();
   await expect(lighting).toHaveAttribute("aria-pressed","true");
   await expect(canvas).toHaveAttribute("data-home-accent-light","on");

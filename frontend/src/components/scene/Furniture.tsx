@@ -1,5 +1,6 @@
 import { televisionScene } from "./householdInteraction";
-import { useRef } from "react";
+import { memo, useRef } from "react";
+import {sameFurniture} from "./sceneGeometryEquality";
 import type { Mesh } from "three";
 import { RoundedBox } from "@react-three/drei";
 import { KitchenCounter } from "./KitchenCounter";
@@ -30,7 +31,7 @@ function DiningChair({id,width,depth}:{id:string;width:number;depth:number}){
 
 // The full rectangular Python collision footprint remains visible at floor level.
 // Furniture detail is decorative, confined to that exact footprint.
-export function Furniture({obstacle:o,tvActive=false,tvTime=0}:{obstacle:Obstacle;tvActive?:boolean;tvTime?:number}) {
+function FurnitureModel({obstacle:o,tvActive=false,tvTime=0}:{obstacle:Obstacle;tvActive?:boolean;tvTime?:number}) {
   const w=o.width,d=o.height;
   const cart=o.id==="moving-cart", sofa=o.id.toLowerCase().includes("sofa"),
     table=o.id.toLowerCase().includes("table"), chair=o.id.toLowerCase().includes("chair");
@@ -86,7 +87,7 @@ export function Furniture({obstacle:o,tvActive=false,tvTime=0}:{obstacle:Obstacl
         </mesh>
         <mesh position={[0,.052,d*.25]}><cylinderGeometry args={[Math.min(w,d)*.043,Math.min(w,d)*.035,.10,16]}/><meshStandardMaterial color="#7b9b9e" roughness={.43}/></mesh>
       </group>)}
-      {o.id==="coffee-table"&&<RoundedBox args={[w*.15,.022,d*.095]} radius={.009} smoothness={2} position={[w*.22,.59,d*.22]} onAfterRender={renderer=>{renderer.domElement.dataset.homeRemoteRendered="true";}}>
+      {o.id==="coffee-table"&&!tvActive&&<RoundedBox args={[w*.15,.022,d*.095]} radius={.009} smoothness={2} position={[w*.22,.59,d*.22]} onAfterRender={renderer=>{renderer.domElement.dataset.homeRemoteRendered="true";}}>
         <meshStandardMaterial color="#27313a" roughness={.65}/>
       </RoundedBox>}
     </group>:<group>
@@ -95,3 +96,7 @@ export function Furniture({obstacle:o,tvActive=false,tvTime=0}:{obstacle:Obstacl
     </group>}
   </group>;
 }
+
+// Keep fixed furnishing meshes stable while real dynamic obstacle positions
+// and animated TV frames continue to update from Python snapshots.
+export const Furniture=memo(FurnitureModel,sameFurniture);

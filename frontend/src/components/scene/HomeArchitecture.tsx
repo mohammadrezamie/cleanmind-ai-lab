@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from "react";
+import { memo, useEffect, useMemo } from "react";
+import {sameArchitecture} from "./sceneGeometryEquality";
 import { CanvasTexture, DirectionalLight, PointLight, RepeatWrapping, Shape, SRGBColorSpace } from "three";
 import type { SimulationSnapshot } from "../../types";
 
@@ -66,7 +67,7 @@ function ZoneSurface({zone}:{zone:NonNullable<SimulationSnapshot["world"]["zones
   </mesh>;
 }
 
-export function HomeArchitecture({world}:{world:SimulationSnapshot["world"]}){
+function HomeArchitectureModel({world}:{world:SimulationSnapshot["world"]}){
   const outline=world.floor_outline??[[0,0],[world.width_m,0],[world.width_m,world.height_m],[0,world.height_m]];
   const shapeKey=JSON.stringify(outline);
   const shape=useMemo(()=>{
@@ -109,3 +110,5 @@ export function HomeArchitecture({world}:{world:SimulationSnapshot["world"]}){
     })}
   </group>;
 }
+
+export const HomeArchitecture=memo(HomeArchitectureModel,(a,b)=>sameArchitecture(a.world,b.world));
