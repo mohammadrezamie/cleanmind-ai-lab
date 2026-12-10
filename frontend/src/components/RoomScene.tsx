@@ -102,7 +102,7 @@ function RoomOrbit({width,height,onManualChange,locked=false}:{width:number;heig
     gl.domElement.dataset.roomOrbitCamera=camera.position.toArray().map(n=>n.toFixed(5)).join(",");
   });
   return <OrbitControls makeDefault target={target} minDistance={2} maxDistance={Math.max(24,Math.hypot(width,height)*3)}
-    maxPolarAngle={Math.PI/2.08} enableRotate={!locked} enableZoom={!locked} enablePan={false} enableDamping={false}
+    maxPolarAngle={locked?Math.PI/2:Math.PI/2.08} enabled={!locked} enableRotate={!locked} enableZoom={!locked} enablePan={false} enableDamping={false}
     onStart={()=>{gesture.current=true;onManualChange();}} onEnd={()=>{gesture.current=false;}}
     onChange={()=>{if(gesture.current)onManualChange();}}
     mouseButtons={{LEFT:MOUSE.ROTATE,MIDDLE:MOUSE.DOLLY,RIGHT:MOUSE.ROTATE}}/>;

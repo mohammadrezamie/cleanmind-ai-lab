@@ -46,7 +46,7 @@ test("paired comparison shares a locked fit and draws only recorded centres",asy
   await expect(battle.locator('[data-comparison-view="top"]')).toHaveCount(2);
   await expect(canvases.nth(0)).toHaveAttribute("data-room-fit-state","settled");
   await expect(canvases.nth(1)).toHaveAttribute("data-room-fit-state","settled");
-  await page.screenshot({path:info.outputPath("matched-top-replay.png"),animations:"disabled"});
+  await page.screenshot({path:info.outputPath("guided-matched-top-replay.png"),animations:"disabled"});
   await controls.getByRole("button",{name:"2D",exact:true}).click();
   await expect(battle.locator('[data-comparison-view="plan"]')).toHaveCount(2);
   for(let i=0;i<2;i++){
@@ -60,7 +60,7 @@ test("paired comparison shares a locked fit and draws only recorded centres",asy
     await expect(run.locator("[data-room-coverage]")).toHaveCount(result.frames[mid].snapshots[i].coverage.cleaned_cells.length);
   }
   await expect(battle.getByLabel("Comparison clock")).toHaveText(result.frames[mid].time_s+" / "+result.duration_s+" s");
-  await page.screenshot({path:info.outputPath("matched-plan-replay.png"),animations:"disabled"});
+  await page.screenshot({path:info.outputPath("guided-matched-plan-replay.png"),animations:"disabled"});
   expect(requests).toBe(1);expect(external).toEqual([]);expect(errors).toEqual([]);
 });
 

@@ -20,7 +20,7 @@ function CoverageChart({ result, index }: { result: BenchmarkResult; index: numb
     <desc>Reactive baseline uses a dashed line and square marker. Integrated mission uses a solid line and circle. Scale is 0 to {upper} percent for both runs.</desc>
     {ticks.map(p => <g key={p}><line x1="64" x2="452" y1={y(p)} y2={y(p)} stroke="#698186" strokeOpacity=".42"/><text x="56" y={y(p)+5} textAnchor="end" fill="#d2e0e6" fontSize="16">{Number(p.toFixed(2))}%</text></g>)}
     <line x1="64" x2="452" y1="144" y2="144" stroke="#a9c1c3"/>
-    <g fontSize="14"><line x1="65" x2="86" y1="13" y2="13" stroke={colors[0]} strokeWidth="3" strokeDasharray="6 4"/><text x="91" y="18" fill={colors[0]}>Reactive</text>
+    <g fontSize="16"><line x1="65" x2="86" y1="13" y2="13" stroke={colors[0]} strokeWidth="3" strokeDasharray="6 4"/><text x="91" y="18" fill={colors[0]}>Reactive</text>
       <line x1="221" x2="242" y1="13" y2="13" stroke={colors[1]} strokeWidth="3"/><text x="247" y="18" fill={colors[1]}>Integrated</text></g>
     {[0,1].map(i => <polyline key={i} data-coverage-series={i} points={shown.map(frame => x(frame.time_s)+","+y(frame.snapshots[i].metrics.coverage_percent)).join(" ")} fill="none" stroke={colors[i]} strokeWidth="3" strokeDasharray={i===0?"6 4":undefined}/>)}
     <line x1={x(current.time_s)} x2={x(current.time_s)} y1="36" y2="144" stroke="#d2e0e6" strokeDasharray="2 4" opacity=".5"/>
@@ -142,7 +142,7 @@ export default function AlgorithmBattle({guidedStep,reducedMotion=false}:{guided
       </div>
       {(guidedStep===undefined||guidedStep===2) && <div className="battle-summary">
         <div><h2>Coverage over time</h2><CoverageChart result={result} index={index}/></div>
-        <div className="battle-difference-panel"><h2 lang="fa" dir="rtl">اختلاف عملکرد دو کنترلر</h2><strong className="battle-delta" aria-label="Coverage difference">{differences!.coverage.toFixed(2)} pp</strong><div className="battle-extra-differences" aria-label="Measured metric differences">
+        <div className="battle-difference-panel"><h2 lang="fa" dir="rtl">اختلاف عملکرد دو کنترلر</h2><div className="battle-coverage-difference"><span lang="fa">پوشش نظافت</span><strong className="battle-delta" aria-label="Coverage difference">{differences!.coverage.toFixed(2)} pp</strong></div><div className="battle-extra-differences" aria-label="Measured metric differences">
           <span>انرژی مصرفی <bdi dir="ltr" aria-label="Energy difference">{differences!.energy.toFixed(3)} pp</bdi></span>
           <span>مسافت <bdi dir="ltr" aria-label="Distance difference">{differences!.distance.toFixed(2)} m</bdi></span>
         </div><p lang="fa" dir="rtl" className="lesson-detail"><PersianText text={"پوشش، انرژی و مسافت: یکپارچه منهای واکنشی؛ نه امتیاز کلی برتری."}/></p></div>

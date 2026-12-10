@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Consolidated #181 repair and matched replay visuals
+
+ce03057 completed with 180 Python tests, successful frontend and both Windows categories, 78 development and 67 offline browser tests passed; five full-deck viewport rehearsals failed the old fixed-scale chart-text expectation at line 98. New console-specific tests passed. Correct the intended exact 0–10% tick/legend contract and compare every plotted point, signed delta and cleaned-cell denominator with the actual Python response. Preserve all layout/readability requirements; extend label-size checks to all chart text. Consolidate the held camera/paired fallback, recovery and live robot readout commits into the existing PR, rather than a second heavy qualification. No exact-head evidence for the combined batch yet. Main e823389 remains known green. Private presenter materials remain outside GitHub; physical review not done.
+
+
 ## Live robot readout and paired visual package extension
 
 Add in-footprint battery arc and forward/status marker to the actual live model and matching 2D view. Controller accent in comparison remains distinct from battery color. Current snapshot status only; no physical motion, extra animation clock or changes to Python. Extend actual 3D draw markers/2D parity and status tests. Work branch remains non-triggering; #181 browser qualification was still running when inspected. No new-head CI or visual review yet.

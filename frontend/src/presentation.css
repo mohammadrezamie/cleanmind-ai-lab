@@ -607,3 +607,7 @@ body:has(.guided-deck) {background:#070c16;}
 .guided-deck .battle-recovery p{font-size:25px;}
 .battle-cell-count{font:500 13px var(--mono);color:#c3d4dc;margin-inline:8px;}
 .guided-deck .battle-cell-count{font-size:19px;}
+
+.battle-coverage-difference{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
+.battle-coverage-difference>span{font-size:19px;color:#c5d5e7;}
+.guided-deck .guided-battle-results .battle-coverage-difference>span{font-size:24px;}

@@ -1,5 +1,6 @@
 import {test,expect} from "@playwright/test";
 import {writeFile} from "node:fs/promises";
+import type {BenchmarkResult} from "../src/types";
 
 const sizes = [
  {width: 1024, height: 768, webgl: false, motion: "reduce"},
@@ -23,6 +24,8 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
   egress.push(url.href);return r.abort();
  });
  page.on("pageerror",e=>errors.push(e.message));
+ const benchmarkResponses:Promise<BenchmarkResult>[]=[];
+ page.on("response",response=>{if(response.url()===local+"/api/benchmark"&&response.ok())benchmarkResponses.push(response.json() as Promise<BenchmarkResult>);});
  const sockets:string[]=[];
  page.on("websocket",s=>sockets.push(s.url()));
  await page.emulateMedia({reducedMotion:motion});
@@ -95,7 +98,23 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
     await expect(stage.getByLabel("Coverage difference")).toHaveText("0.09 pp");
     const plot=stage.getByRole("img",{name:"Measured coverage over comparison time"});
     await expect(plot.locator("polyline")).toHaveCount(2);
-    await expect(plot.locator("text")).toHaveText(["0%","25%","50%","75%","100%","0 s","20 s"]);
+    expect(benchmarkResponses).toHaveLength(1);
+    const experiment=await benchmarkResponses[0];
+    const maxCoverage=Math.max(...experiment.frames.flatMap(frame=>frame.snapshots.map(s=>s.metrics.coverage_percent)));
+    expect(maxCoverage).toBeGreaterThan(5);
+    expect(maxCoverage).toBeLessThanOrEqual(10);
+    await expect(plot).toHaveAttribute("data-axis-max","10");
+    await expect(plot.locator("text")).toHaveText(["0%","2.5%","5%","7.5%","10%","Reactive","Integrated","0 s","20 s"]);
+    const final=experiment.frames.at(-1)!;
+    await expect(stage.getByLabel("Measured cleaned cells")).toHaveText(final.snapshots.map(s=>s.coverage.cleaned_cell_count+" / "+s.coverage.cleanable_cell_count));
+    const [a,b]=final.snapshots.map(s=>s.metrics);
+    await expect(stage.getByLabel("Energy difference")).toHaveText((b.energy_used_percent-a.energy_used_percent).toFixed(3)+" pp");
+    await expect(stage.getByLabel("Distance difference")).toHaveText((b.distance_travelled_m-a.distance_travelled_m).toFixed(2)+" m");
+    for(const i of [0,1]){
+      const points=experiment.frames.map(frame=>(64+388*frame.time_s/experiment.duration_s)+","+(144-frame.snapshots[i].metrics.coverage_percent/10*108)).join(" ");
+      await expect(plot.locator('[data-coverage-series="'+i+'"]')).toHaveAttribute("points",points);
+    }
+    readings.battleEvidence={maxCoverage,axisMax:10,cleaned:final.snapshots.map(s=>s.coverage.cleaned_cell_count),cleanable:final.snapshots.map(s=>s.coverage.cleanable_cell_count),energyDifference:b.energy_used_percent-a.energy_used_percent,distanceDifference:b.distance_travelled_m-a.distance_travelled_m};
     const readability=await stage.evaluate(el=>{
       const deck=el.closest(".guided-deck")!;
       const scale=deck.getBoundingClientRect().width/deck.clientWidth;
@@ -105,6 +124,7 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
       return {
         chartHeight:chart.getBoundingClientRect().height,
         axisPx:parseFloat(getComputedStyle(axis).fontSize)*Math.hypot(matrix.a,matrix.b),
+        chartTextPx:Array.from(chart.querySelectorAll("text"),node=>{const matrix=node.getScreenCTM()!;return parseFloat(getComputedStyle(node).fontSize)*Math.hypot(matrix.a,matrix.b);}),
         labels:Array.from(el.querySelectorAll(".battle-metrics dt,.battle-metrics dd"),node=>({
           px:parseFloat(getComputedStyle(node).fontSize)*scale,
           overflow:node.scrollWidth-node.clientWidth,
@@ -113,6 +133,8 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
     });
     expect(readability.chartHeight).toBeGreaterThanOrEqual(130);
     expect(readability.axisPx).toBeGreaterThanOrEqual(12);
+    expect(readability.chartTextPx).toHaveLength(9);
+    for(const px of readability.chartTextPx)expect(px).toBeGreaterThanOrEqual(12);
     expect(readability.labels).toHaveLength(32);
     for(const label of readability.labels){
       expect(label.px).toBeGreaterThanOrEqual(12);
