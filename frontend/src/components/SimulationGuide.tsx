@@ -1,5 +1,5 @@
 import PythonVisualState from "./PythonVisualState";
-import {useEffect,useState} from "react";
+import {useCallback,useEffect,useState} from "react";
 import {createSession,disposeSession,sendCommand} from "../api";
 import type {SimulationSnapshot} from "../types";
 import RoomScene from "./RoomScene";
@@ -18,6 +18,8 @@ export default function SimulationGuide(){
   const [snapshot,setSnapshot]=useState<SimulationSnapshot|null>(null);
   const [error,setError]=useState(false);
   const [sampleRequest,setSampleRequest]=useState(0);
+  const [roomReady,setRoomReady]=useState(false);
+  const markRoomReady=useCallback(()=>setRoomReady(true),[]);
   useEffect(()=>{
     let cancelled=false;
     async function prepare(){
@@ -45,7 +47,7 @@ export default function SimulationGuide(){
         <div className="simulation-guide-controls"><strong>نقشه و معیارها</strong><span>نقشه استنباطی · پوشش، باتری، مسافت</span></div>
       </section>
       <section className="simulation-guide-visual" aria-label="Paused Python demonstration" data-tick={snapshot?.tick} data-route={snapshot?.navigation.status}>
-        <div className="simulation-guide-room">{snapshot ? <RoomScene snapshot={snapshot} telemetry="optional" fitOverview showFirstFrameStatus/> :
+        <div className="simulation-guide-room">{snapshot ? <RoomScene snapshot={snapshot} telemetry="optional" fitOverview showFirstFrameStatus onFirstFrameReady={markRoomReady}/> :
           <PythonVisualState subject="نمونهٔ شبیه‌سازی" failed={error} retry={()=>{setError(false);setSampleRequest(n=>n+1);}}/>}</div>
         <div className="simulation-guide-map-row">
           {m&&<svg viewBox={`0 0 ${m.columns} ${m.rows}`} role="img" aria-label="Actual inferred map" className="simulation-guide-map">
@@ -60,6 +62,6 @@ export default function SimulationGuide(){
         </div>
       </section>
     </div>
-    {snapshot&&<p className="simulation-guide-note" role="status">نمونه ثابت از وضعیت واقعی موتور پایتون</p>}
+    {snapshot&&roomReady&&<p className="simulation-guide-note" role="status">نمونه ثابت از وضعیت واقعی موتور پایتون</p>}
   </main>;
 }

@@ -23,6 +23,8 @@ type RoomSceneProps = {
   telemetry?: "default" | "optional";
   fitOverview?: boolean;
   showFirstFrameStatus?: boolean;
+  pendingVisual?: ReactNode;
+  onFirstFrameReady?: ()=>void;
 };
 
 function SensorRays({ snapshot }: { snapshot: SimulationSnapshot }) {
@@ -268,10 +270,15 @@ function FirstRoomFrame({onReady}:{onReady:()=>void}) {
   return null;
 }
 
-export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOverview=false,showFirstFrameStatus=false }: RoomSceneProps) {
+export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOverview=false,showFirstFrameStatus=false,
+  pendingVisual,onFirstFrameReady }: RoomSceneProps) {
   const [firstFrameReady,setFirstFrameReady]=useState(false);
-  const markFirstFrame=useCallback(()=>setFirstFrameReady(true),[]);
+  const markFirstFrame=useCallback(()=>{setFirstFrameReady(true);onFirstFrameReady?.();},[onFirstFrameReady]);
   const onReady=showFirstFrameStatus&&!firstFrameReady?markFirstFrame:undefined;
+  useLayoutEffect(()=>{
+    // A refresh replaces the rendered room, but not the user's console or view choice.
+    if(!snapshot&&firstFrameReady)setFirstFrameReady(false);
+  },[snapshot,firstFrameReady]);
   const [view,setView]=useState<"orbit"|"top"|"plan"|"robot">("orbit");
   const [consoleOpen,setConsoleOpen]=useState(telemetry==="default");
   const [lost,setLost]=useState(false);
@@ -296,7 +303,7 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
     return {position,fov:view==="robot"?72:42,near:view==="robot"?.025:.1,far:80};
   },[view,width,height,layout]);
   if (!snapshot) {
-    return <div className="scene-loading">Preparing the Python simulation…</div>;
+    return pendingVisual??<div className="scene-loading">Preparing the Python simulation…</div>;
   }
 
   const fallbackProps={snapshot,selectedBeam,ambient,reduced};
