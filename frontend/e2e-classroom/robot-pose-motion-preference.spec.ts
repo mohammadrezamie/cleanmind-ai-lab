@@ -11,8 +11,9 @@ test("changing motion preference retains the projected anatomy pose and reveal",
  const current=anatomy.getByRole("region",{name:"Robot anatomy learning sequence"}).locator('[aria-current="step"]');
  const canvas=anatomy.locator("canvas");
  const slideNumber=page.getByLabel("Slide number");
- const reveal=await slideNumber.getAttribute("data-slide-number");
  await expect(current).toHaveAttribute("data-part","shell");
+ const reveal=await slideNumber.getAttribute("data-slide-number");
+ expect(reveal).toMatch(/^\d+$/);
  await expect(canvas).toHaveAttribute("data-robot-chassis-render-state","exploded");
  await page.screenshot({path:info.outputPath("anatomy-before-motion-preference.png"),animations:"disabled"});
  await page.evaluate(()=>{
@@ -58,4 +59,7 @@ test("reduced motion stops the opening replay but keeps a manually inspected 2D 
  await expect(replay).toBeDisabled();
  await expect(assembly).toHaveText("Exploded");
  await expect(lidar).toHaveCSS("transform",transform);
+ await page.getByRole("button",{name:"Assemble",exact:true}).press("Enter");
+ await expect(assembly).toHaveText("Assembled");
+ await expect(lidar).not.toHaveCSS("transform",transform);
 });
