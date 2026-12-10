@@ -1,5 +1,9 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Current controlling workflow — substantial batches only
+
+Owner instruction dated 2026-12-10: follow the mandatory substantial-batch policy in [AGENTS.md](../AGENTS.md). Use one non-triggering work branch for a coherent multi-improvement outcome; assemble implementation, regressions and docs before one full exact-head qualification through a single PR. Do not run full CI or create a separate PR for each small edit. Collect and repair failures together; retain all quality gates. The current qualified main is the inter-room candidate #167 (13efd91; merged 1c586dc; 164 Python and 134 browser tests, five categories). Existing #168/#169/#170 are historical pending follow-ups, not a pattern to continue. Next development batch should reconcile their live-motion QA and resident improvements, then implement a meaningful integrated household interaction/animation upgrade before qualification. The private oral script remains outside GitHub. No new runtime or test claim in this policy-only change.
+
 ## Bind Windows review artifacts to their build inputs
 
 Write an unsigned build provenance record alongside the executable, without changing application startup. The relocated ZIP smoke checks source identity and exact file digests. Source archives can still be built locally without Git; CI requires the recorded clean checkout to match the run. This does not pin Python dependencies or approve release. See [Portable launch reliability](PORTABLE_LAUNCH_RELIABILITY.md).
