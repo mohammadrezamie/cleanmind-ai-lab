@@ -17,3 +17,7 @@ Playback changes affect only Python session cadence, not fixed-step physics. The
 ### Classroom telemetry readability
 
 The guided final laboratory uses larger readings and labels in its separate sensor dock. The 3D or 2D room remains beside the console, not underneath it; the inspection view and simulation values are unchanged. Browser acceptance checks the five measured values on one line at 1280 × 720 and 1024 × 768 and verifies that stepping advances the actual Python sensor tick. This is a minimum rendered type-size and geometry check, not a substitute for reading the console on the classroom projector.
+
+### Classroom stream recovery
+
+A closed socket or five seconds without a Python snapshot leaves the last measured state visible and disables run, step, and speed changes. The deck tries to reconnect twice to the same already-prepared session, then offers an explicit connection retry. Controls return only when an actual Python frame arrives, not when the socket handshake succeeds. Reconnection does not create another experiment, restart the robot, resend a command or change the physics step. The server explicitly observes the disconnect, releases its single-stream guard, and pauses the existing engine even if an outbound send has not failed. Leaving the lab, changing experiments, or resetting cancels pending reconnects and releases the previous session. If the Python process has restarted, reconnect cannot restore its lost in-memory session; the explicit Reset action is needed after the local backend becomes available.

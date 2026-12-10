@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import inspect
 import textwrap
-from asyncio import sleep
+from asyncio import create_task, gather, wait
 from dataclasses import replace
 from typing import Literal
 from uuid import uuid4
@@ -376,9 +376,17 @@ async def session_stream(websocket: WebSocket, session_id: str) -> None:
     if session_id in ACTIVE_STREAMS:
         await websocket.close(code=4409)
         return
+    async def wait_for_disconnect() -> None:
+        # This stream is read-only. Receive only to observe ASGI's explicit
+        # disconnect event, even when the network adapter still accepts sends.
+        while (await websocket.receive())["type"] != "websocket.disconnect":
+            pass
+
     ACTIVE_STREAMS.add(session_id)
+    disconnect = None
     try:
         await websocket.accept()
+        disconnect = create_task(wait_for_disconnect())
         while SESSIONS.get(session_id) is engine:
             snapshot = engine.snapshot()
             if snapshot["running"]:
@@ -386,10 +394,15 @@ async def session_stream(websocket: WebSocket, session_id: str) -> None:
             await websocket.send_json(ordered_snapshot(session_id, snapshot))
             # Only the wait changes. Avoid catch-up bursts or a different physics step.
             rate = PLAYBACK_RATES.get(engine, 1) if snapshot["running"] else 1
-            await sleep(SIMULATION_STEP_S / rate)
+            done, _ = await wait((disconnect,), timeout=SIMULATION_STEP_S / rate)
+            if done:
+                return
         await websocket.close(code=1000)
     except WebSocketDisconnect:
         return
     finally:
         engine.pause()
         ACTIVE_STREAMS.discard(session_id)
+        if disconnect is not None:
+            disconnect.cancel()
+            await gather(disconnect, return_exceptions=True)
