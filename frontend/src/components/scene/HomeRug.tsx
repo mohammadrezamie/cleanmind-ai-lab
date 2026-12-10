@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { memo, useEffect, useMemo } from "react";
 import { CanvasTexture, SRGBColorSpace } from "three";
 
 /** Shared visual footprint in world metres. The rug is not a collider. */
@@ -9,7 +9,7 @@ export const rugPalette={field:"#743b3b",border:"#d0b181",ink:"#263b48",accent:"
 
 /** Original geometric carpet ornament; a visual-only flat surface below
  * the actual coverage overlay. No external texture, or rug collision model. */
-export function HomeRug({apartment=false}:{apartment?:boolean}={}){
+function HomeRugModel({apartment=false}:{apartment?:boolean}={}){
   const texture=useMemo(()=>{
     const canvas=document.createElement("canvas");
     canvas.width=1024;canvas.height=768;
@@ -54,3 +54,5 @@ export function HomeRug({apartment=false}:{apartment?:boolean}={}){
     <planeGeometry args={[b.width,b.depth]}/><meshStandardMaterial map={texture??undefined} color={texture?"#ffffff":rugPalette.field} roughness={1}/>
   </mesh>;
 }
+
+export const HomeRug=memo(HomeRugModel);

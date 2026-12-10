@@ -7,9 +7,10 @@ import { kitchenActivity, type KitchenActivity } from "./kitchenActivity";
 import { petMotion, type PetMotion } from "./petMotion";
 import { activityLeg, gaitGeometry as gait, type WalkProgress } from "./groundedGait";
 import {residentPosture} from "./actorPosture";
+import {attentionYaw} from "./householdAttention";
 import { seatedInteraction, solveArm, kitchenHandTarget, type ArmPose, type Point3 } from "./householdInteraction";
 type Activity="tv"|"laptop"|"reading"|"kitchen";
-type Resident={id:string;activity:Activity;x:number;z:number;seat:number;heading:number;shirt:string;skin:string;hair:string};
+type Resident={id:string;activity:Activity;x:number;z:number;seat:number;heading:number;shirt:string;skin:string;hair:string;attention:number};
 type Household={kitchen:KitchenActivity|null;residents:Resident[];pet:PetMotion|null;time:number};
 const palette=["#5b8394","#b9775a","#758663"];
 const skin=["#c99a78","#e1b695","#a97d5c"];
@@ -26,7 +27,7 @@ export function householdState(snapshot:SimulationSnapshot,reduced:boolean):Hous
   const chair=w.obstacles.find(o=>o.id==="accent-chair");
   const add=(activity:Activity,x:number,z:number,seat:number,heading=0)=>{
     const i=residents.length;
-    residents.push({id:"resident-"+(i+1),activity,x,z,seat,heading,shirt:palette[i],skin:skin[i],hair:hair[i]});
+    residents.push({id:"resident-"+(i+1),activity,x,z,seat,heading,shirt:palette[i],skin:skin[i],hair:hair[i],attention:0});
   };
   if(sofa){
     add("tv",sofa.x+sofa.width*.25,sofa.y+sofa.height*.72,.4025);
@@ -38,6 +39,12 @@ export function householdState(snapshot:SimulationSnapshot,reduced:boolean):Hous
   }else if(chair){
     add("laptop",chair.x+chair.width*.5,chair.y+chair.height*.72,.4025);
   }
+  const viewer=residents.find(p=>p.activity==="tv");
+  const walker=residents.find(p=>p.activity==="kitchen");
+  if(viewer&&walker&&kitchen&&kitchen.preparationWeight<.01){
+    viewer.attention=attentionYaw(w,viewer,walker,reduced);
+    walker.attention=attentionYaw(w,walker,viewer,reduced);
+  }
   const pet=petMotion(snapshot,reduced);
   return {residents,pet,time:t,kitchen};
 }
@@ -45,10 +52,11 @@ export function householdState(snapshot:SimulationSnapshot,reduced:boolean):Hous
 /** Shared original stylized head. All detail is attached to one animated
  * head transform, with no external assets or independent wall-clock timer. */
 function ResidentHead({person:p,height,time,pitch=0,yaw=0}:{person:Resident;height:number;time:number;pitch?:number;yaw?:number}){
+  const head=useRef<Group>(null);
   const cycle=(time+Number(p.id.slice(-1))*.83)%4.8;
   const blink=Math.max(.12,1-.88*Math.max(0,1-Math.abs(cycle-4.45)/.15));
-  return <group position={[0,height,.01]} rotation={[pitch,yaw,0]}>
-    <mesh castShadow scale={[.92,1.10,.94]} onAfterRender={r=>{r.domElement.dataset["ambientResidentFace"+p.id.slice(-1)]="rendered";}}>
+  return <group ref={head} position={[0,height,.01]} rotation={[pitch,yaw,0]}>
+    <mesh castShadow scale={[.92,1.10,.94]} onAfterRender={r=>{r.domElement.dataset["ambientResidentFace"+p.id.slice(-1)]="rendered";if(head.current)r.domElement.dataset["ambientHeadYaw"+p.id.slice(-1)]=head.current.rotation.y.toFixed(5);}}>
       <sphereGeometry args={[.122,24,16]}/><meshStandardMaterial color={p.skin} roughness={.8}/>
     </mesh>
     <mesh position={[0,.045,-.038]} scale={[1,.68,.90]}><sphereGeometry args={[.126,24,14]}/><meshStandardMaterial color={p.hair} roughness={.94}/></mesh>
@@ -101,7 +109,7 @@ function ResidentModel({person,time}:{person:Resident;time:number}){
       r.domElement.dataset["ambientResident"+p.id.slice(-1)]=[p.activity,point.x.toFixed(5),point.y.toFixed(5),point.z.toFixed(5)].join(",");
     }}><meshStandardMaterial color={p.shirt} roughness={.88}/></RoundedBox>
     <mesh position={[0,.58,0]}><cylinderGeometry args={[.055,.065,.09,16]}/><meshStandardMaterial color={p.skin} roughness={.8}/></mesh>
-    <ResidentHead person={p} height={.72} time={time} pitch={p.activity==="tv"?.03:.24} yaw={Math.sin(time*.7)*.07}/>
+    <ResidentHead person={p} height={.72} time={time} pitch={p.activity==="tv"?.03:.24} yaw={Math.sin(time*.7)*.07+p.attention}/>
     <mesh position={[0,.512,.103]} rotation={[0,0,Math.PI/4]}><boxGeometry args={[.085,.085,.014]}/><meshStandardMaterial color="#ded9ce" roughness={.95}/></mesh>
     {[-1,1].map(side=><group key={side}>
       <RoundedBox args={[.145,.145,.32]} radius={.04} smoothness={2} position={[side*.096,.067,.145]}><meshStandardMaterial color="#354553" roughness={.9}/></RoundedBox>
@@ -161,7 +169,7 @@ function KitchenResident({person:p,activity:a}:{person:Resident;activity:Kitchen
       r.domElement.dataset.ambientUpperBody=[posture.pitch,posture.yaw,posture.roll,posture.headYaw].map(v=>v.toFixed(5)).join(",");
     }}><meshStandardMaterial color={p.shirt} roughness={.87}/></RoundedBox>
     <mesh position={[0,1.365,0]}><cylinderGeometry args={[.055,.065,.09,16]}/><meshStandardMaterial color={p.skin} roughness={.8}/></mesh>
-    <ResidentHead person={p} height={1.51} time={a.time} pitch={.22*cooking} yaw={Math.sin(a.time*.8)*.055*(1-cooking)+posture.headYaw}/>
+    <ResidentHead person={p} height={1.51} time={a.time} pitch={.22*cooking} yaw={Math.sin(a.time*.8)*.055*(1-cooking)+posture.headYaw+p.attention}/>
     <mesh position={[0,1.32,.103]} rotation={[0,0,Math.PI/4]}><boxGeometry args={[.075,.075,.014]}/><meshStandardMaterial color="#ded9ce" roughness={.95}/></mesh>
     <RoundedBox args={[.25,.34,.025]} radius={.01} smoothness={2} position={[0,1.06,.12]}><meshStandardMaterial color="#d4c7a8" roughness={.95}/></RoundedBox>
     {[-1,1].map(side=><ReachingArm key={side} person={p} side={side} pose={solveArm([side*.195,1.24,0],kitchenHandTarget(cooking,posture.armStride,a.time,side),side)} prop={side>0?"utensil":undefined} weight={cooking}/>)}
