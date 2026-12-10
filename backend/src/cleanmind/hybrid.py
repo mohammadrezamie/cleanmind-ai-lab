@@ -8,7 +8,7 @@ scan points and the inferred free-space mask; neither is safety-certified.
 import math
 from dataclasses import dataclass, replace
 
-from cleanmind.dwa import Decision, dynamic_window
+from cleanmind.dwa import Candidate, Decision, dynamic_window
 from cleanmind.models import Pose
 from cleanmind.motion import integrate
 
@@ -63,15 +63,19 @@ def supervise_waypoint(
     decision = dynamic_window(pose, waypoint, velocity, obstacles, dt, radius, limits)
     # Candidates stay within mapped safe cells and cannot advance past this
     # waypoint by more than its remaining straight-line distance.
-    candidates = tuple(
-        candidate if (
-            candidate.score is not None
-            and in_known_space(candidate.points)
-            and candidate.linear * dt <= distance + 1e-9
-            and (candidate.linear > 1e-8 or abs(candidate.angular) > 1e-8)
-        ) else replace(candidate, score=None)
-        for candidate in decision.candidates
-    )
+    def explain_constraints(candidate: Candidate) -> Candidate:
+        reasons = list(candidate.rejection_reasons)
+        if not in_known_space(candidate.points):
+            reasons.append("unknown_space")
+        if candidate.linear * dt > distance + 1e-9:
+            reasons.append("waypoint_overshoot")
+        if candidate.linear <= 1e-8 and abs(candidate.angular) <= 1e-8:
+            reasons.append("stationary_command")
+        if reasons or candidate.score is None:
+            return replace(candidate, score=None, rejection_reasons=tuple(reasons))
+        return candidate
+
+    candidates = tuple(explain_constraints(candidate) for candidate in decision.candidates)
     admissible = [i for i, candidate in enumerate(candidates) if candidate.score is not None]
     selected = max(admissible, key=lambda i: candidates[i].score or 0.0) if admissible else None
     decision = Decision(candidates, selected)

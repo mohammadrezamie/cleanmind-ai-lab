@@ -1,5 +1,6 @@
 import { useMemo, useRef } from "react";
-import { MeshStandardMaterial, Vector2, type Group } from "three";
+import { MeshStandardMaterial, RingGeometry, Vector2, Vector3, type Group, type Mesh } from "three";
+import {robotReadout,liveTrim} from "./robotReadout";
 import { RoundedBox } from "@react-three/drei";
 import { robotFinish as finish, robotSurface } from "./robotDesign";
 import { RobotLidTrim, RobotLidar } from "./RobotExterior";
@@ -8,9 +9,11 @@ import type { SimulationSnapshot } from "../types";
 /** Detailed conceptual body with normalized geometry, scaled to the physical
  * radius from Python. The mesh contains no position/heading integration.
  * The brushes and wheel housings are decorative; no independent brush physics. */
-export default function LiveVacuum({snapshot}:{snapshot:SimulationSnapshot}){
+export default function LiveVacuum({snapshot,accent}:{snapshot:SimulationSnapshot;accent?:string}){
   const {pose,radius_m:radius}=snapshot.robot;
   const body=useRef<Group>(null);
+  const headingTrim=useRef<Mesh>(null);
+  const headingTip=useMemo(()=>new Vector3(),[]);
   const profile=useMemo(()=>[
     [0,.16],[.83,.16],[.95,.19],[.99,.23],[1,.30],[1,.58],
     [.985,.65],[.96,.69],[.93,.71],[0,.71]
@@ -18,6 +21,7 @@ export default function LiveVacuum({snapshot}:{snapshot:SimulationSnapshot}){
   const low=snapshot.robot.battery_percent<=snapshot.battery_mission.low_threshold;
   const charging=snapshot.battery_mission.phase==="charging";
   const indicator=charging?"#85e0b3":low?"#efbd7c":finish.button;
+  const readout=robotReadout(snapshot);
   return <group ref={body} position={[pose.x,0,pose.y]} rotation={[0,-pose.heading,0]} scale={radius}>
     {/* Physical forward direction is +X. All exterior details are bounded by r. */}
     <mesh castShadow receiveShadow onAfterRender={(renderer,_s,_c,_g,m)=>{
@@ -37,6 +41,35 @@ export default function LiveVacuum({snapshot}:{snapshot:SimulationSnapshot}){
       <cylinderGeometry args={[.992,.992,.027,64]}/><meshStandardMaterial color={finish.seam} metalness={.45} roughness={.48}/>
     </mesh>
     <group position={[0,.71,0]} rotation={[0,Math.PI/2,0]}><RobotLidTrim prefix="liveVacuum" indicator={indicator}/></group>
+    {/* Small, in-footprint status trim. This is a readout, not physical sensing. */}
+    <mesh position={[0,.725,0]} rotation={[-Math.PI/2,0,0]} onAfterRender={r=>{
+      r.domElement.dataset.liveVacuumMode=readout.mode;
+      r.domElement.dataset.liveVacuumBattery=String(readout.battery);
+    }}>
+      <ringGeometry args={[liveTrim.inner,liveTrim.outer,48]}/><meshBasicMaterial color="#46566a"/>
+    </mesh>
+    {readout.fraction>0&&<mesh position={[0,.728,0]} rotation={[-Math.PI/2,0,0]} onAfterRender={(r,_s,_c,geometry)=>{
+      if(geometry instanceof RingGeometry)r.domElement.dataset.liveVacuumBatteryArc=(geometry.parameters.thetaLength/(Math.PI*2)).toFixed(6);
+    }}>
+      <ringGeometry args={[liveTrim.inner,liveTrim.outer,48,1,0,readout.fraction*Math.PI*2]}/><meshBasicMaterial color={readout.batteryColor}/>
+    </mesh>}
+    {readout.fraction===0&&<mesh position={[0,.728,0]} rotation={[-Math.PI/2,0,0]} onAfterRender={r=>{r.domElement.dataset.liveVacuumBatteryArc="0.000000";}}>
+      <ringGeometry args={[liveTrim.inner,liveTrim.outer,48]}/><meshBasicMaterial color="#46566a"/>
+    </mesh>}
+    <mesh ref={headingTrim} position={[(liveTrim.headingRear*2+liveTrim.headingTip)/3,.735,0]} rotation={[-Math.PI/2,0,0]} onAfterRender={(r,_s,_c,geometry)=>{
+      r.domElement.dataset.liveVacuumHeadingTrim="rendered";
+      const vertices=geometry.getAttribute("position");
+      if(headingTrim.current&&vertices.count>1){
+        headingTip.fromBufferAttribute(vertices,1);
+        headingTrim.current.localToWorld(headingTip);
+        r.domElement.dataset.liveVacuumHeadingTip=[headingTip.x,headingTip.z].join(",");
+      }
+    }}>
+      <circleGeometry args={[(liveTrim.headingTip-liveTrim.headingRear)*2/3,3]}/><meshBasicMaterial color={accent??readout.statusColor}/>
+    </mesh>
+    {accent&&<mesh position={[0,.721,0]} rotation={[-Math.PI/2,0,0]}>
+      <ringGeometry args={[.925,.946,48]}/><meshBasicMaterial color={accent}/>
+    </mesh>}
     <mesh position={[0,.735,0]}>
       <cylinderGeometry args={[.265,.29,.035,40]}/><meshStandardMaterial color={finish.seam} metalness={.35} roughness={.42}/>
     </mesh>

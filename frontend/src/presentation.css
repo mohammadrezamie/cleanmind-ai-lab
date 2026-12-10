@@ -587,3 +587,34 @@ body:has(.guided-deck) {background:#070c16;}
 .guided-deck .guided-battle-results .battle-metrics div{padding-block:3px;}
 .guided-deck .guided-battle-results :is(.battle-protocol,.lesson-detail){margin-block:0;}
 .guided-deck .guided-battle-results > :is(h1,.lesson-subtitle){margin-block:0 6px;}
+
+/* Compact paired metric differences; do not add another row of cards. */
+.battle-extra-differences{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0;}
+.battle-extra-differences span{font-size:16px;color:#c5d5e7;min-width:0;}
+.battle-extra-differences bdi{display:block;color:#f6f3eb;font:600 19px var(--mono);white-space:nowrap;}
+.guided-deck .guided-battle-results .battle-extra-differences span{font-size:21px;}
+.guided-deck .guided-battle-results .battle-extra-differences bdi{font-size:25px;}
+
+.battle-shared-views{display:flex;gap:4px;direction:ltr;align-items:center;}
+.battle-shared-views button[aria-pressed="true"]{border-color:var(--cm-accent);color:var(--cm-accent);}
+.battle-sample-key{font-size:15px;color:#c5d5e7;white-space:nowrap;}
+.guided-deck .battle-sample-key{font-size:19px;}
+.guided-deck:not([data-simulation-focus="true"]) .battle-shared-views{display:none;}
+
+.battle-recovery{border:1px solid #d5b17d66;border-radius:10px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#1f2936;}
+.battle-recovery p{margin:0;color:#f0d8b8;}
+.battle-recovery button{flex:none;}
+.guided-deck .battle-recovery p{font-size:25px;}
+.battle-cell-count{font:500 13px var(--mono);color:#c3d4dc;margin-inline:8px;}
+.guided-deck .battle-cell-count{font-size:19px;}
+
+.battle-coverage-difference{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
+.battle-coverage-difference>span{font-size:19px;color:#c5d5e7;}
+.guided-deck .guided-battle-results .battle-coverage-difference>span{font-size:24px;}
+
+/* Recover vertical room for the new sample key without reducing type or
+   scene height. Preserve fixed-stage and focused replay fit. */
+.guided-deck:not([data-simulation-focus="true"]) > .battle-stage:not(.guided-battle-results){padding-block:10px;}
+.guided-deck .battle-stage:not(.guided-battle-results) .battle-playback{margin-block:2px;line-height:1.25;}
+.guided-deck .battle-stage:not(.guided-battle-results) .battle-coverage{margin-block:6px;}
+.guided-deck .battle-sample-key{line-height:1.25;white-space:normal;}
