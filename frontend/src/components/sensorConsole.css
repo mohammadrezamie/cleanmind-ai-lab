@@ -56,3 +56,18 @@
 .guided-deck .room-telemetry-dock .sensor-console-legend{font-size:12px;flex-wrap:wrap;gap:4px 10px;margin-top:8px;}
 .guided-deck .room-telemetry-dock .sensor-console-motion{font-size:13px;}
 .guided-deck .room-telemetry-dock .sensor-console small{font-size:12px;line-height:1.45;}
+
+/* These details explain the real scan on the projector. Increase their
+   scale only in the dedicated guided dock, not in the inspector overlay. */
+.guided-deck .room-telemetry-dock .sensor-console-heading span,
+.guided-deck .room-telemetry-dock .sensor-console-legend,
+.guided-deck .room-telemetry-dock .sensor-console-config,
+.guided-deck .room-telemetry-dock .sensor-console-selected,
+.guided-deck .room-telemetry-dock .sensor-console-motion,
+.guided-deck .room-telemetry-dock .sensor-console-events,
+.guided-deck .room-telemetry-dock .sensor-console small{
+  font-size:18px;
+  line-height:1.28;
+}
+.guided-deck .room-telemetry-dock .sensor-console-events{overflow-wrap:anywhere;}
+.guided-deck .room-telemetry-dock .sensor-console small{line-height:1.55;}

@@ -34,4 +34,6 @@ try {
     Copy-Item packaging/DIAGNOSE.cmd (Join-Path $bundle "DIAGNOSE.cmd")
     python packaging/collect_notices.py $bundle
     if ($LASTEXITCODE -ne 0) { throw "Notice collection failed." }
+    python packaging/portable_build_evidence.py $bundle
+    if ($LASTEXITCODE -ne 0) { throw "Portable build provenance failed." }
 } finally { Pop-Location }

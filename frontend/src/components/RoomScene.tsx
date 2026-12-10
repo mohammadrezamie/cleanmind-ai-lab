@@ -12,6 +12,7 @@ import { ChargingDock } from "./scene/ChargingDock";
 import { HomeRug, homeRugBounds, rugPalette } from "./scene/HomeRug";
 import { FitRoomCamera } from "./scene/FitRoomCamera";
 import { HomeLighting } from "./scene/HomeLighting";
+import { LivingHome, LivingHomePlan } from "./scene/LivingHome";
 import { HomeArchitecture, finishColors, zoneNames } from "./scene/HomeArchitecture";
 
 type RoomSceneProps = {
@@ -100,7 +101,7 @@ function RoomOrbit({width,height,onManualChange}:{width:number;height:number;onM
     mouseButtons={{LEFT:MOUSE.ROTATE,MIDDLE:MOUSE.DOLLY,RIGHT:MOUSE.ROTATE}}/>;
 }
 
-function RoomContent({ snapshot, selectedBeam, robotView=false, fitView }: { snapshot: SimulationSnapshot; selectedBeam?: number; robotView?:boolean; fitView?:"orbit"|"top" }) {
+function RoomContent({ snapshot, selectedBeam, robotView=false, fitView, ambient=false, reduced=false }: { snapshot: SimulationSnapshot; selectedBeam?: number; robotView?:boolean; fitView?:"orbit"|"top"; ambient?:boolean; reduced?:boolean }) {
   const world = snapshot.world;
   const manualOrbit=useRef(false);
   const resolution = snapshot.coverage.resolution_m;
@@ -147,9 +148,11 @@ function RoomContent({ snapshot, selectedBeam, robotView=false, fitView }: { sna
       </mesh>
 
       </>}
-      {world.obstacles.filter(o=>!o.id.startsWith("outside-floor")).map(obstacle=><Furniture key={obstacle.id} obstacle={obstacle}/>)}
+      {world.obstacles.filter(o=>!o.id.startsWith("outside-floor")).map(obstacle=><Furniture key={obstacle.id} obstacle={obstacle} tvActive={ambient}/>)}
 
       <ChargingDock snapshot={snapshot}/>
+      {ambient&&!robotView&&<LivingHome snapshot={snapshot} reduced={reduced}/>}
+
 
       {!robotView&&<><CoverageInstances snapshot={snapshot}/>
 
@@ -205,7 +208,7 @@ function PlanRug({apartment}:{apartment:boolean}){
   </g>;
 }
 
-function RoomFallback({snapshot,selectedBeam,manual=false}: {snapshot:SimulationSnapshot;selectedBeam?:number;manual?:boolean}) {
+function RoomFallback({snapshot,selectedBeam,manual=false,ambient=false,reduced=false}: {snapshot:SimulationSnapshot;selectedBeam?:number;manual?:boolean;ambient?:boolean;reduced?:boolean}) {
   const w=snapshot.world,pose=snapshot.robot.pose,r=snapshot.coverage.resolution_m;
   const reading=selectedBeam===undefined?undefined:snapshot.sensors.range[selectedBeam];
   return <div className="room-fallback" aria-label="2D simulation fallback">
@@ -226,6 +229,7 @@ function RoomFallback({snapshot,selectedBeam,manual=false}: {snapshot:Simulation
       {snapshot.sensors.range.filter((_,i)=>i%Math.max(1,Math.ceil(snapshot.sensors.range.length/30))===0).map((beam,i)=><line key={i} x1={pose.x} y1={pose.y} x2={pose.x+Math.cos(pose.heading+beam.angle_rad)*beam.distance_m} y2={pose.y+Math.sin(pose.heading+beam.angle_rad)*beam.distance_m} stroke={beam.hit?"#f5a65b":"#38bdf8"} strokeWidth={.015} opacity={.55}/>)}
       {reading&&<line x1={pose.x} y1={pose.y} x2={pose.x+Math.cos(pose.heading+reading.angle_rad)*reading.distance_m} y2={pose.y+Math.sin(pose.heading+reading.angle_rad)*reading.distance_m} stroke="#fff4b0" strokeWidth={.04}/>}
       {snapshot.local_planner.decision?.candidates.map((c,i)=><polyline key={i} points={c.points.map(([x,y])=>x+","+y).join(" ")} fill="none" stroke={i===snapshot.local_planner.decision?.selected?"#6ee7a1":c.score===null?"#f87171":"#60a5fa"} strokeWidth={.025}/>)}
+      {ambient&&<LivingHomePlan snapshot={snapshot} reduced={reduced}/>}
       <circle cx={pose.x} cy={pose.y} r={snapshot.robot.radius_m} fill="#eef0e9"/>
       <line x1={pose.x} y1={pose.y} x2={pose.x+Math.cos(pose.heading)*snapshot.robot.radius_m} y2={pose.y+Math.sin(pose.heading)*snapshot.robot.radius_m} stroke="#102722" strokeWidth={.04}/>
     </svg>
@@ -253,6 +257,17 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
   const [view,setView]=useState<"orbit"|"top"|"plan"|"robot">("orbit");
   const [consoleOpen,setConsoleOpen]=useState(telemetry==="default");
   const [lost,setLost]=useState(false);
+  const [ambientRequested,setAmbientRequested]=useState(false);
+  const [reduced,setReduced]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(()=>{
+    const query=window.matchMedia("(prefers-reduced-motion: reduce)");
+    const change=()=>setReduced(query.matches);
+    query.addEventListener("change",change);
+    change();
+    return ()=>query.removeEventListener("change",change);
+  },[]);
+  const canAmbient=telemetry==="default"&&(snapshot?.room_layout==="apartment"||snapshot?.room_layout==="iranian-home");
+  const ambient=canAmbient&&ambientRequested;
   const width=snapshot?.world.width_m??8,height=snapshot?.world.height_m??6,layout=snapshot?.room_layout;
   const camera=useMemo(()=>{
     const position:[number,number,number]=view==="top"
@@ -264,7 +279,7 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
     return <div className="scene-loading">Preparing the Python simulation…</div>;
   }
 
-  const fallback=<RoomFallback snapshot={snapshot} selectedBeam={selectedBeam}/>;
+  const fallback=<RoomFallback snapshot={snapshot} selectedBeam={selectedBeam} ambient={ambient} reduced={reduced}/>;
 
   const docked=telemetry==="default"&&consoleOpen;
   return <div className={"room-surface"+(docked?" room-docked-console":"")} dir="ltr">
@@ -273,9 +288,10 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
       {(["orbit","top","plan","robot"] as const).filter(mode=>mode!=="robot"||telemetry).map(mode=><button type="button" key={mode}
         aria-pressed={mode===view && !lost || mode==="plan" && lost}
         onClick={()=>{setLost(false);setView(mode);}} aria-label={mode==="robot"?"Virtual robot view":undefined}>{mode==="orbit"?"3D":mode==="top"?"Top":mode==="plan"?"2D":"Robot POV"}</button>)}
+      {canAmbient&&<button type="button" aria-label="Toggle decorative living home" aria-pressed={ambient} onClick={()=>setAmbientRequested(v=>!v)} lang="fa">خانه زنده</button>}
       {telemetry&&<button aria-label="Toggle sensor console" aria-pressed={consoleOpen} onClick={()=>setConsoleOpen(value=>!value)}>LiDAR</button>}
     </div>
-    {view==="plan" || lost ? <RoomFallback snapshot={snapshot} selectedBeam={selectedBeam} manual={!lost}/> :
+    {view==="plan" || lost ? <RoomFallback snapshot={snapshot} selectedBeam={selectedBeam} manual={!lost} ambient={ambient} reduced={reduced}/> :
     <RoomBoundary key={view} fallback={fallback}><Canvas fallback={fallback} resize={{offsetSize:true}}
       shadows
       frameloop="demand"
@@ -284,9 +300,10 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
       gl={{ antialias: true, powerPreference: "high-performance" }}
     >
       <ContextGuard onLost={()=>setLost(true)}/>
-      <RoomContent snapshot={snapshot} selectedBeam={selectedBeam} robotView={view==="robot"} fitView={(telemetry==="default"||fitOverview)&&(view==="orbit"||view==="top")?view:undefined}/>
+      <RoomContent snapshot={snapshot} selectedBeam={selectedBeam} ambient={ambient} reduced={reduced} robotView={view==="robot"} fitView={(telemetry==="default"||fitOverview)&&(view==="orbit"||view==="top")?view:undefined}/>
     </Canvas></RoomBoundary>}
     {view==="orbit"&&!lost&&<span className="room-orbit-hint" lang="fa" dir="rtl">کشیدن موس: چرخش · اسکرول: زوم</span>}
+    {ambient&&<div className="ambient-home-note" lang="fa" dir="rtl" aria-label="Decorative actors notice">خانه زنده · صرفاً نمایشی، خارج از سنجش و کنترل ربات</div>}
     {view==="robot"&&!lost&&<div className="robot-pov-note" aria-label="Virtual camera notice">نمای مجازی ربات · بدون حسگر تصویر</div>}
     {!docked&&telemetry&&consoleOpen&&<SensorConsole snapshot={snapshot} selectedBeam={selectedBeam}/>}
     </div>

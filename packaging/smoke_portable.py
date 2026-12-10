@@ -10,6 +10,7 @@ import urllib.request
 from pathlib import Path
 
 from cleanmind.api import algorithm_source
+from portable_build_evidence import verify_record
 from websockets.sync.client import connect
 
 base = "http://127.0.0.1:8013"
@@ -22,6 +23,30 @@ def request(path, payload=None):
         return response.read()
 
 
+def wait_for_automatic_health(process, find_logs):
+    for _ in range(60):
+        if process.poll() is not None:
+            raise RuntimeError(f"Automatic launcher exited: {process.returncode}")
+        for log in find_logs():
+            if not log.is_file():
+                continue
+            content = log.read_text(encoding="utf-8")
+            urls = [line.partition("Starting local presentation: ")[2].strip()
+                    for line in content.splitlines() if "Starting local presentation: " in line]
+            if not urls:
+                continue
+            url = urls[-1]
+            assert url.startswith("http://127.0.0.1:")
+            try:
+                with urllib.request.urlopen(url + "/api/health", timeout=2) as response:
+                    if json.loads(response.read())["status"] == "ok":
+                        return int(url.rsplit(":", 1)[1]), content
+            except (OSError, ValueError):
+                pass
+        time.sleep(0.5)
+    raise RuntimeError("Automatic launcher health check timed out")
+
+
 def main():
     archive = Path(sys.argv[1]).resolve()
     import shutil
@@ -29,7 +54,10 @@ def main():
     localized = "\u0627\u0631\u0627\u0626\u0647"
     with tempfile.TemporaryDirectory(prefix=f"CleanMind {localized} ") as directory:
         shutil.unpack_archive(archive, directory)
-        exe = Path(directory) / "CleanMind" / "CleanMind.exe"
+        bundle = Path(directory) / "CleanMind"
+        verify_record(Path(__file__).resolve().parents[1], bundle, os.environ.get("GITHUB_SHA"))
+        print("Relocated portable ZIP: build provenance matches the checkout and extracted files.")
+        exe = bundle / "CleanMind.exe"
         env = dict(os.environ)
         env["PATH"] = str(Path(os.environ["SystemRoot"]) / "System32")
         env.pop("PYTHONPATH", None)
@@ -151,32 +179,42 @@ def main():
                 cwd=directory, env=env,
             )
             try:
-                for _ in range(60):
-                    if auto.poll() is not None:
-                        raise RuntimeError(f"Automatic port launcher exited: {auto.returncode}")
-                    content = auto_log.read_text(encoding="utf-8") if auto_log.exists() else ""
-                    urls = [line.split("Starting local presentation: ", 1)[1].strip()
-                            for line in content.splitlines()
-                            if "Starting local presentation: " in line]
-                    url = urls[-1] if urls else None
-                    if url:
-                        assert url.startswith("http://127.0.0.1:")
-                        assert int(url.rsplit(":", 1)[1]) != 8000
-                        try:
-                            with urllib.request.urlopen(url + "/api/health", timeout=2) as response:
-                                if json.loads(response.read())["status"] == "ok":
-                                    break
-                        except (OSError, ValueError):
-                            pass
-                    time.sleep(0.5)
-                else:
-                    raise RuntimeError("Automatic fallback port health check timed out")
+                chosen_port, content = wait_for_automatic_health(auto, lambda: [auto_log])
+                assert chosen_port != 8000
                 assert "Default port 8000 unavailable" in content and localized in content
                 assert not (exe.parent / "startup.log").exists()
                 print("Default-port fallback, occupied-port diagnostics and the localized default log passed.")
             finally:
                 auto.terminate()
                 auto.wait(timeout=20)
+
+        # A complete portable build still runs when the normal profile cannot
+        # hold a log. The fresh scratch folder isolates the fallback on Windows.
+        blocked_profile = Path(directory) / "blocked-profile"
+        blocked_profile.write_text("not a directory", encoding="utf-8")
+        scratch = Path(directory) / f"Classroom temporary files {localized}"
+        scratch.mkdir()
+        blocked_env = {**env, "LOCALAPPDATA": str(blocked_profile),
+                       "TMPDIR": str(scratch), "TEMP": str(scratch), "TMP": str(scratch)}
+        recovered = subprocess.Popen(
+            [str(exe), "--no-browser"], cwd=directory, env=blocked_env,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        )
+        try:
+            port, content = wait_for_automatic_health(
+                recovered, lambda: list(scratch.glob("CleanMind-*/startup.log")),
+            )
+            assert "Default startup log unavailable" in content and localized in content
+            assert not (exe.parent / "startup.log").exists()
+            assert blocked_profile.read_text(encoding="utf-8") == "not a directory"
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as response:
+                assert b"/assets/" in response.read()
+        finally:
+            if recovered.poll() is None:
+                recovered.terminate()
+            output, _ = recovered.communicate(timeout=20)
+        assert b"Startup log:" in output and b"startup.log" in output
+        print("Blocked profile: temporary diagnostics and the actual local presentation passed.")
 
 
 if __name__ == "__main__":

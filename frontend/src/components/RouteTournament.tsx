@@ -26,7 +26,7 @@ function SearchGrid({data,result,index}:{data:Comparison;result:SearchResult;ind
     <div className="route-readout"><div><span>گره‌های بررسی‌شده</span><strong aria-label="Expanded nodes">{n}</strong></div><div><span>هزینه مسیر (سلول)</span><strong aria-label="Route cost">{complete?result.cost??"—":"…"}</strong></div><div><span>نتیجه</span><strong className="route-outcome" aria-label="Route result">{complete?(result.status==="found"?"مسیر یافت شد":"مسیر وجود ندارد"):"جست‌وجو"}</strong></div></div>
   </section>;
 }
-export default function RouteTournament({guidedStep,immersive=false}:{guidedStep?:number;immersive?:boolean}={}){
+export default function RouteTournament({guidedStep,immersive=false,reducedMotion=false}:{guidedStep?:number;immersive?:boolean;reducedMotion?:boolean}={}){
   const [manualScenario,setManualScenario]=useState<Scenario>("furnished");
   const scenario=guidedStep===3?"blocked":guidedStep===undefined?manualScenario:"furnished";
   const [data,setData]=useState<Comparison|null>(null);
@@ -72,16 +72,19 @@ export default function RouteTournament({guidedStep,immersive=false}:{guidedStep
     if(!current)return;
     if(recorded){setIndex(max);setPlaying(false);return;}
     if(guidedStep===undefined)return;
-    setIndex(guidedStep>=2?max:0);
-    setPlaying(guidedStep===1);
-  },[guidedStep,current,max,recorded]);
+    const stillFrame=guidedStep===1&&reducedMotion;
+    setIndex(guidedStep>=2?max:stillFrame?Math.floor(max/2):0);
+    setPlaying(guidedStep===1&&!reducedMotion);
+  },[guidedStep,current,max,recorded,reducedMotion]);
   useEffect(()=>{
     if(!playing||!current)return;
     if(index>=max){setPlaying(false);return;}
-    const timer=window.setTimeout(()=>setIndex(i=>Math.min(max,i+3)),75);
-    return ()=>window.clearTimeout(timer);
+    let active=true;
+    const timer=window.setTimeout(()=>{if(active)setIndex(i=>Math.min(max,i+3));},75);
+    return ()=>{active=false;window.clearTimeout(timer);};
   },[playing,current,max,index]);
   const final=!!current&&index>=max;
+  const stillFrame=guidedStep===1&&reducedMotion&&!playing&&index===Math.floor(max/2);
   return <main className="deck-stage route-stage" aria-label="Route planning tournament">
     <div className="route-heading"><div><p className="deck-kicker">MATCHED SEARCH / PYTHON</p><h1 lang="fa">رقابت مسیریابی</h1><p>شبکه یکسان، موانع یکسان، دو روش جست‌وجو</p></div><div className="route-engine-actions">
       <span ref={statusRef} tabIndex={recorded?-1:undefined}
@@ -99,7 +102,7 @@ export default function RouteTournament({guidedStep,immersive=false}:{guidedStep
     </div>}
     {current&&<><div className="route-arenas">{current.results.map(result=><SearchGrid key={result.algorithm} data={current} result={result} index={index}/>)}</div>
     <div className="route-legend"><span>■ مانع</span><span>■ سلول بررسی‌شده</span><span>● شروع / مقصد</span><span>━ مسیر نهایی</span><bdi dir="ltr" aria-label="Shared expansion index">{index} / {max}</bdi></div>
-    <p className="route-result" aria-label="Comparison conclusion">{final?(current.results[0].cost===null&&current.results[1].cost===null?"هر دو روش نبود مسیر را تشخیص دادند.":`هزینه مسیر: ${current.results[0].cost??"—"} در برابر ${current.results[1].cost??"—"}؛ اختلاف تعداد بررسی گره‌ها: ${current.results[1].expanded_count-current.results[0].expanded_count}.`):"ترتیب واقعی بررسی گره‌ها در دو جست‌وجوی پایتون."}</p></>}
+    <p className="route-result" aria-label="Comparison conclusion">{final?(current.results[0].cost===null&&current.results[1].cost===null?"هر دو روش نبود مسیر را تشخیص دادند.":`هزینه مسیر: ${current.results[0].cost??"—"} در برابر ${current.results[1].cost??"—"}؛ اختلاف تعداد بررسی گره‌ها: ${current.results[1].expanded_count-current.results[0].expanded_count}.`):stillFrame?"نمای ثابت از میانهٔ بازپخش واقعی پایتون.":"ترتیب واقعی بررسی گره‌ها در دو جست‌وجوی پایتون."}</p></>}
     <p className="route-limit">بازپخش ترتیب جست‌وجو، نه زمان اجرای پردازنده یا حرکت فیزیکی ربات. حرکت چهارجهته؛ سلول‌های مانع از پیش ممنوع‌اند.</p>
   </main>;
 }

@@ -25,7 +25,7 @@ From `frontend/`, build with `npm run build` and run the test below after instal
 npx playwright test -c playwright.classroom.config.ts e2e-classroom/compact-offline-rehearsal.spec.ts
 ```
 
-The test traverses all 46 reveals in order against a real loopback Python server, once at 1024×768 with forced 2D fallback and once at 1280×720 with WebGL. It checks comparison results and no-route behavior, live simulation, twenty references, fit without scrolling, and the absence of page errors or external requests. It does not launch a native Windows executable or replace a physical rehearsal. For ongoing release requirements see [Classroom release acceptance](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/30).
+The test traverses all 46 reveals in order against a real loopback Python server. Reduced-motion sessions cover 1024×768 (forced 2D) and 1280×720 (WebGL). Normal-motion sessions cover 1920×1080, a 1440×900 letterboxed frame, and a 1280×660 browser viewport (forced 2D). The normal-motion test samples the actual CSS entrance at its beginning, midpoint, and end, ensuring it still fades without crossing into the navigation footer. All sessions check real comparison and no-route results, live simulation, twenty references, fit without scrolling, and the absence of page errors or external requests. This is not a native Windows launch or a physical rehearsal. For ongoing release requirements see [Classroom release acceptance](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/30).
 
 
 ## Projected comparison results
@@ -33,3 +33,10 @@ The test traverses all 46 reveals in order against a real loopback Python server
 Following the previous actual screenshot review in #146, increase the comparison chart axis labels from 11 to 16 SVG units, reserve left margin for the percentage labels, and make the two traces more distinct without changing the linear 0–100 percent axis or any measured sample. In the compact results-only reveal, enlarge secondary metric labels and values, increase the chart height and use more of the available stage width. Preserve all eight metrics per controller, the existing percentage-point difference and the replay view. The complete compact rehearsal now also checks the actual plot labels, both traces, the measured 0.09 pp difference and effective screen-space label sizes at the two projector resolutions, retaining the existing 46-reveal no-overflow and offline assertions.
 
 This isolated follow-up is based on integrated candidate 2c537fa. At inspection its Python, build, launcher, portable package and development browser stage passed, with production offline browser tests still running. No main merge or release until the complete exact-head gate passes. Actual new-head screenshots, physical classroom contrast and back-row legibility remain unverified; no local execution claimed.
+
+
+## Reduced-motion comparisons
+
+The guided replay reveals respect the operating system's reduced-motion preference. The route tournament shows the midpoint of the actual shared expansion sequence, and the controller battle shows the midpoint frame from the same measured Python experiment. Both states are labeled as still frames. The setup and final results use their original measurements and no comparison is recomputed because of the motion preference. Normal-motion guided replay and explicit replay controls in inspection mode are preserved.
+
+Changing the system preference while the opening replay runs stops the replay in the assembled pose. If the presenter is already inspecting a stationary anatomy reveal or a manually separated model, that pose remains visible, including in the 2D fallback.

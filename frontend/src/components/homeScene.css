@@ -1,8 +1,12 @@
 .home-scene-label{position:absolute;inset:auto 15px 15px auto;pointer-events:none;background:#101827e8;color:#f6f3eb;padding:6px 12px;border:1px solid #a8c9ff35;border-radius:6px;font-size:16px;}
 .guided-deck .home-scene-label{font-size:20px;}
+.guided-deck .room-fallback > small{flex:none;max-width:100%;color:#dbe4ef;font-size:23px;line-height:1.35;direction:ltr;text-align:center;overflow-wrap:anywhere;}
 
 .room-viewport canvas{cursor:grab;touch-action:none;}
 .room-viewport canvas:active{cursor:grabbing;}
 .room-orbit-hint{position:absolute;bottom:8px;left:8px;pointer-events:none;color:#dbe4ef;background:#101827c9;border-radius:4px;padding:3px 7px;font:12px/1.5 "Vazirmatn Variable",Tahoma,sans-serif;}
 .guided-deck .room-orbit-hint{font-size:17px;}
 .room-viewport:has(> .room-fallback) > .room-orbit-hint{display:none;}
+
+.ambient-home-note{position:absolute;bottom:32px;left:8px;right:8px;z-index:3;pointer-events:none;color:#f5e8ca;background:#182632e8;border:1px solid #d5bb8255;border-radius:6px;padding:4px 8px;text-align:center;font:13px/1.5 "Vazirmatn Variable",Tahoma,sans-serif;}
+.guided-deck .ambient-home-note{font-size:20px;}
