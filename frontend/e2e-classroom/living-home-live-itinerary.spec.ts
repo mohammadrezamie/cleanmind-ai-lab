@@ -1,0 +1,71 @@
+import {expect,test} from "@playwright/test";
+import type {SimulationSnapshot} from "../src/types";
+import {kitchenActivity} from "../src/components/scene/kitchenActivity";
+
+test("the actual offline renderer shows a resident walking between rooms and holds the paused pose",async({page,baseURL},info)=>{
+  test.setTimeout(180_000);
+  const origin=new URL(baseURL!).origin,external:string[]=[],errors:string[]=[];
+  await page.route("**/*",route=>{
+    const url=new URL(route.request().url());
+    if(!["http:","https:"].includes(url.protocol)||url.origin===origin)return route.continue();
+    external.push(url.href);return route.abort();
+  });
+  page.on("pageerror",error=>errors.push(error.message));
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await page.getByRole("button",{name:"Open chapter overview"}).click();
+  await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name:"Final live simulation",exact:true}).click();
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await lab.getByLabel("Live algorithm").selectOption("baseline-reactive-avoidance");
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("0");
+  await page.evaluate(()=>Object.defineProperty(document.documentElement,"requestFullscreen",{value:()=>Promise.reject(new Error("denied")),configurable:true}));
+  await lab.getByRole("button",{name:"Toggle simulation fullscreen"}).click();
+  await expect(page.locator(".presentation-root")).toHaveAttribute("data-simulation-focus","true");
+  await lab.getByRole("button",{name:"Toggle decorative living home"}).click();
+  const canvas=lab.locator(".room-viewport canvas");
+  await expect(canvas).toHaveAttribute("data-ambient-resident2",/^kitchen,/);
+  const initial=await canvas.getAttribute("data-ambient-resident2");
+  const rate=lab.getByRole("combobox",{name:"Simulation playback speed"});
+  const changed=page.waitForResponse(r=>r.url().endsWith("/playback")&&r.request().method()==="PUT");
+  await rate.selectOption("2");
+  expect(await (await changed).json()).toEqual({rate:2});
+  const toggle=lab.getByLabel("Toggle live run");
+  await toggle.press("Enter");
+  const position=async()=>{
+    const v=(await canvas.getAttribute("data-ambient-resident2"))?.split(",");
+    return v?.length===4?[Number(v[1]),Number(v[3])]:[NaN,NaN];
+  };
+  // Actual draw callback world coordinates; no mocked snapshot or synthetic clock.
+  await expect.poll(async()=>{const [x,z]=await position();return x>4.35&&x<5.55&&z>2.65&&z<5.45;},{timeout:80_000}).toBe(true);
+  await page.screenshot({path:info.outputPath("guided-ambient-resident-hallway.png"),animations:"disabled"});
+  await expect.poll(async()=>{const [x,z]=await position();return x>3.1&&x<3.95&&z>1.55&&z<3.4;},{timeout:60_000}).toBe(true);
+  const pause=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="pause");
+  await toggle.press("Enter");
+  const held=await (await pause).json() as SimulationSnapshot;
+  expect(held.running).toBe(false);
+  expect(held.simulation_time_s).toBeGreaterThan(20);
+  expect(held.simulation_time_s).toBeCloseTo(held.tick*.1,7);
+  const expected=kitchenActivity(held,false);
+  expect(expected).not.toBeNull();
+  const marker=["kitchen",expected!.x.toFixed(5),"0.00000",expected!.z.toFixed(5)].join(",");
+  await expect(canvas).toHaveAttribute("data-ambient-resident2",marker);
+  expect(marker).not.toBe(initial);
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText(String(held.tick));
+  await page.screenshot({path:info.outputPath("guided-ambient-resident-living.png"),animations:"disabled"});
+  await page.evaluate(()=>new Promise<void>(resolve=>{
+    let n=12;const next=()=>{if(--n===0)resolve();else requestAnimationFrame(next);};requestAnimationFrame(next);
+  }));
+  await expect(canvas).toHaveAttribute("data-ambient-resident2",marker);
+  await lab.getByRole("button",{name:"2D",exact:true}).click();
+  const actor=lab.locator('[data-ambient-actor="resident-2"]');
+  await expect(actor).toHaveAttribute("data-ambient-activity","kitchen");
+  expect(Number(await actor.getAttribute("cx"))).toBeCloseTo(expected!.x,4);
+  expect(Number(await actor.getAttribute("cy"))).toBeCloseTo(expected!.z,4);
+  await page.screenshot({path:info.outputPath("guided-ambient-resident-living-plan.png"),animations:"disabled"});
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText(String(held.tick));
+  expect(held.world.obstacles.every(o=>!o.id.startsWith("resident-")&&!o.id.startsWith("ambient-"))).toBe(true);
+  expect(external).toEqual([]);expect(errors).toEqual([]);
+});
