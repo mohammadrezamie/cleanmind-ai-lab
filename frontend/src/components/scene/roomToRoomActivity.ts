@@ -63,6 +63,7 @@ export function roomToRoomPose(route:NonNullable<ReturnType<typeof roomToRoomRou
     return {x:leg.from[0]+(leg.to[0]-leg.from[0])*v,z:leg.from[1]+(leg.to[1]-leg.from[1])*v,
       heading:leg.heading+(leg.endHeading-leg.heading)*v,
       stride:leg.phase==="walk"?Math.sin(v*d*2*Math.PI/.55)*Math.sin(Math.PI*u):0,
+      walk:leg.phase==="walk"?{distance:v*d,length:d}:undefined,
       preparationWeight:leg.weightFrom+(leg.weightTo-leg.weightFrom)*v,phase:leg.phase,time};
   }
   throw new Error("Empty decorative itinerary");

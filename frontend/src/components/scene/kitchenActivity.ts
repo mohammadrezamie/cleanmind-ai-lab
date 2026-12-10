@@ -1,9 +1,10 @@
 import type { SimulationSnapshot } from "../../types";
 import { roomToRoomRoute, roomToRoomPose } from "./roomToRoomActivity";
+import type { WalkProgress } from "./groundedGait";
 
 export type KitchenActivity = {
   x:number; z:number; heading:number; stride:number; preparationWeight:number;
-  phase:"prepare"|"turn"|"walk"|"rest"; time:number;
+  phase:"prepare"|"turn"|"walk"|"rest"; time:number; walk?:WalkProgress;
 };
 const smooth=(t:number)=>t*t*(3-2*t);
 const clamp=(t:number)=>Math.max(0,Math.min(1,t));
@@ -33,13 +34,13 @@ export function kitchenActivity(snapshot:SimulationSnapshot,reduced:boolean):Kit
   if(cycle<6)return {...base,phase:"turn",heading:-Math.PI/2+Math.PI*smooth(clamp(cycle-5))};
   if(cycle<10){
     const u=(cycle-6)/4;
-    return {...base,phase:"walk",heading:Math.PI/2,x:start+(end-start)*smooth(u),stride:Math.sin(u*6*Math.PI)*Math.sin(Math.PI*u)};
+    return {...base,phase:"walk",heading:Math.PI/2,x:start+(end-start)*smooth(u),walk:{distance:(end-start)*smooth(u),length:end-start},stride:Math.sin(u*6*Math.PI)*Math.sin(Math.PI*u)};
   }
   if(cycle<12)return {...base,phase:"rest",heading:Math.PI/2,x:end};
   if(cycle<13)return {...base,phase:"turn",heading:Math.PI/2+Math.PI*smooth(cycle-12),x:end};
   if(cycle<17){
     const u=(cycle-13)/4;
-    return {...base,phase:"walk",x:end-(end-start)*smooth(u),stride:Math.sin(u*6*Math.PI)*Math.sin(Math.PI*u)};
+    return {...base,phase:"walk",x:end-(end-start)*smooth(u),walk:{distance:(end-start)*smooth(u),length:end-start},stride:Math.sin(u*6*Math.PI)*Math.sin(Math.PI*u)};
   }
   return base;
 }

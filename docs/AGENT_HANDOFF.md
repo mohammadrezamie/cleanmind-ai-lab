@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Distance-driven resident walking extension
+
+The same non-triggering recovery work branch now includes an independent visual improvement: straight kitchen and inter-room walks use distance-driven alternating support anchors and continuous swing targets solved by the existing two-link leg geometry. Both feet meet neutral at segment endpoints; turns remain decorative. Keep actual Python time, itinerary, reduced-motion pose, room clearance rules and scientific state unchanged. Added independent contact/continuity/forward-kinematics tests and actual submitted shoe world-position checks to the live itinerary regression. No exact-head testing or visual review yet; this is not physical character dynamics. #174 has four green workflow categories and browser pending at inspection. No separate qualification until resolved.
+
+
 ## Integrated dynamic recovery extension
 
 Extend the standalone wait candidate on the same non-triggering work branch with shared wait accounting and bounded integrated-supervisor clearance retry. A known route and fresh scan remain prerequisites. The returning mission checks the modeled idle-energy cost against the existing return reserve before waiting; a new route or battery return clears the consecutive wait without falsely counting a resume. Static behavior remains fail-closed. Add integrated return/resume, timeout, reserve and static-mode regressions using injected supervisor rejection (not actual human motion), and verify final-lab metrics against the actual Python step response. No new-head CI or local execution yet. #174 has four green workflow categories and browser pending at inspection. No separate PR until previous qualification is resolved.

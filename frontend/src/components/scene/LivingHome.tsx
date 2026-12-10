@@ -5,7 +5,7 @@ import type { SimulationSnapshot } from "../../types";
 import { kitchenActivity, type KitchenActivity } from "./kitchenActivity";
 
 import { petMotion, type PetMotion } from "./petMotion";
-import { groundedLeg, gaitGeometry as gait } from "./groundedGait";
+import { activityLeg, gaitGeometry as gait, type WalkProgress } from "./groundedGait";
 import { seatedInteraction, solveArm, kitchenHandTarget, type ArmPose, type Point3 } from "./householdInteraction";
 type Activity="tv"|"laptop"|"reading"|"kitchen";
 type Resident={id:string;activity:Activity;x:number;z:number;seat:number;heading:number;shirt:string;skin:string;hair:string};
@@ -128,8 +128,8 @@ function ResidentModel({person,time}:{person:Resident;time:number}){
     </group>}
   </group>;
 }
-function GroundedLeg({side,stride}:{side:number;stride:number}){
-  const pose=groundedLeg(stride,side),shoe=useRef<Mesh>(null);
+function GroundedLeg({side,stride,walk}:{side:number;stride:number;walk?:WalkProgress}){
+  const pose=activityLeg(stride,side,walk),shoe=useRef<Mesh>(null);
   return <group position={[side*.096,gait.hipHeight,0]} rotation={[pose.hip,0,0]}>
     <mesh position={[0,-gait.thigh/2,0]}><capsuleGeometry args={[.065,gait.thigh-.13,4,10]}/><meshStandardMaterial color="#354553" roughness={.9}/></mesh>
     <group position={[0,-gait.thigh,0]} rotation={[pose.knee,0,0]}>
@@ -139,6 +139,7 @@ function GroundedLeg({side,stride}:{side:number;stride:number}){
           if(!shoe.current)return;
           const center=shoe.current.getWorldPosition(new Vector3());
           r.domElement.dataset[side<0?"ambientSoleLeft":"ambientSoleRight"]=(center.y-gait.shoeHeight/2).toFixed(5);
+          r.domElement.dataset[side<0?"ambientFootLeft":"ambientFootRight"]=center.toArray().map(v=>v.toFixed(5)).join(",");
         }}><meshStandardMaterial color="#27313a" roughness={.85}/></RoundedBox>
       </group>
     </group>
@@ -162,7 +163,7 @@ function KitchenResident({person:p,activity:a}:{person:Resident;activity:Kitchen
     <RoundedBox args={[.25,.34,.025]} radius={.01} smoothness={2} position={[0,1.06,.12]}><meshStandardMaterial color="#d4c7a8" roughness={.95}/></RoundedBox>
     <RoundedBox args={[.31,.14,.21]} radius={.04} smoothness={3} position={[0,.85,0]}><meshStandardMaterial color="#354553" roughness={.9}/></RoundedBox>
     {[-1,1].map(side=><group key={side}>
-      <GroundedLeg side={side} stride={a.stride}/>
+      <GroundedLeg side={side} stride={a.stride} walk={a.walk}/>
       <ReachingArm person={p} side={side} pose={solveArm([side*.195,1.24,0],kitchenHandTarget(cooking,a.stride,a.time,side),side)} prop={side>0?"utensil":undefined} weight={cooking}/>
     </group>)}
   </group>;
