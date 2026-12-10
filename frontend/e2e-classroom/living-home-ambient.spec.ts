@@ -3,6 +3,7 @@ import type {SimulationSnapshot} from "../src/types";
 import {kitchenActivity} from "../src/components/scene/kitchenActivity";
 import {petMotion} from "../src/components/scene/petMotion";
 import {roomToRoomRoute} from "../src/components/scene/roomToRoomActivity";
+import {groundedLeg,gaitGeometry} from "../src/components/scene/groundedGait";
 
 test("opt-in decorative household is paused by simulation time and never changes Python state",async({page,baseURL},info)=>{
   test.setTimeout(90000);
@@ -41,6 +42,28 @@ test("opt-in decorative household is paused by simulation time and never changes
   for(let i=1;i<=3;i++)await expect(canvas).toHaveAttribute("data-ambient-resident-face"+i,"rendered");
   await expect(canvas).toHaveAttribute("data-home-tv-state","ambient-on");
   await expect(canvas).toHaveAttribute("data-ambient-kitchen-phase","prepare");
+  await expect(canvas).toHaveAttribute("data-ambient-sole-left",/^-?0\.00000$/);
+  await expect(canvas).toHaveAttribute("data-ambient-sole-right",/^-?0\.00000$/);
+  // Forward kinematics independent of the inverse solution, for every
+  // sampled stride and both legs. Check actual neutral render above.
+  const g=gaitGeometry;
+  for(let i=0;i<=200;i++){
+    const stride=-1+i/100;
+    const soles:number[]=[];
+    for(const side of [-1,1]){
+      const p=groundedLeg(stride,side);
+      const h=g.hipHeight-g.thigh*Math.cos(p.hip)-g.shin*Math.cos(p.hip+p.knee);
+      const z=-g.thigh*Math.sin(p.hip)-g.shin*Math.sin(p.hip+p.knee);
+      const sole=h-g.shoeOffset-g.shoeHeight/2;
+      expect(z).toBeCloseTo(p.forward,8);
+      expect(sole).toBeCloseTo(p.lift,8);
+      expect(p.hip+p.knee+p.ankle).toBeCloseTo(0,8);
+      expect(sole).toBeGreaterThanOrEqual(-1e-8);
+      expect(sole).toBeLessThanOrEqual(.05500001);
+      soles.push(sole);
+    }
+    expect(Math.min(...soles)).toBeCloseTo(0,8);
+  }
   await expect(canvas).toHaveAttribute("data-ambient-kitchen-props-rendered","true");
   await expect(canvas).toHaveAttribute("data-ambient-pet-position",/^[\d.]+,[\d.]+$/);
   expect(writes).toBe(before);
