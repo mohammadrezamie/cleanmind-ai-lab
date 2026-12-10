@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
+import {sameAtmosphere} from "./sceneGeometryEquality";
 import { RoundedBox } from "@react-three/drei";
 import type { SimulationSnapshot } from "../../types";
 type World=SimulationSnapshot["world"];
@@ -102,7 +103,7 @@ function SurfaceDecor({o,evening}:{o:Obstacle;evening:boolean}){
   </group>;
   return null;
 }
-export function HomeAtmosphere({world,evening}:{world:World;evening:boolean}){
+function HomeAtmosphereModel({world,evening}:{world:World;evening:boolean}){
   const shapeKey=JSON.stringify(world.floor_outline??[world.width_m,world.height_m]);
   const panels=useMemo(()=>wallPanels(world),[shapeKey]);
   return <group>
@@ -110,3 +111,5 @@ export function HomeAtmosphere({world,evening}:{world:World;evening:boolean}){
     {world.obstacles.filter(o=>["coffee-table","dining-table","tv-console","bed-main","kitchen-counter","wardrobe-main","wardrobe-guest"].includes(o.id)||o.id.endsWith("-basin")).map(o=><SurfaceDecor key={o.id} o={o} evening={evening}/>)}
   </group>;
 }
+
+export const HomeAtmosphere=memo(HomeAtmosphereModel,(a,b)=>a.evening===b.evening&&sameAtmosphere(a.world,b.world));

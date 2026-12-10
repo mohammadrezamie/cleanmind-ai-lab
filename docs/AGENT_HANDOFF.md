@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Static scene reconciliation optimization
+
+The household/interior candidate also memoizes fixed furnishing, architecture, rug and atmosphere components using explicit geometry equality rather than JSON snapshot object identity. Moving cart positions, active TV frames, remote visibility, evening mode and relevant layout changes still trigger updates. Add actual-world equality regressions; no measured FPS gain or local build yet. Include this with the coherent visual package, not a separate micro-PR.
+
+
 ## Household attention and lived-in interior candidate
 
 #175 (8e7bd24) passed all five exact-head workflows: 175 Python, 78 development and 63 offline browser cases. Merged unchanged as f75a53e; main tree matches the tested head. Native artifact 16414835453 and visual artifact 16416140359 (241 files) are available. Next non-triggering work batch adds bounded, partition-aware reciprocal decorative gaze, actual head rotation verification, kitchen/basin/wardrobe surface details and eliminates the duplicate table remote in ambient mode. Preserve all prior assertions and scientific state. No new-head CI or moving-image review yet. Continue substantial batch before one qualification; private presenter materials remain outside GitHub.

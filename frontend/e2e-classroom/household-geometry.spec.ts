@@ -6,6 +6,7 @@ import {roomToRoomRoute} from "../src/components/scene/roomToRoomActivity";
 import {activityLeg,groundedLeg,gaitGeometry,walkFootTarget} from "../src/components/scene/groundedGait";
 import {petExpression,residentPosture} from "../src/components/scene/actorPosture";
 import {attentionYaw} from "../src/components/scene/householdAttention";
+import {sameArchitecture,sameAtmosphere,sameFurniture} from "../src/components/scene/sceneGeometryEquality";
 import {armLengths, kitchenHandTarget, seatedInteraction, solveArm, televisionScene, type Point3} from "../src/components/scene/householdInteraction";
 
 test("household geometric motion invariants use real furnished Python geometry without a live WebGL canvas",async({request})=>{
@@ -228,6 +229,35 @@ test("decorative gaze is bounded and suppressed behind structural partitions",as
       const target={x:viewer.x+Math.sin(angle)*1.5,z:viewer.z+Math.cos(angle)*1.5,heading:0};
       expect(Math.abs(attentionYaw(world,viewer,target,false))).toBeLessThanOrEqual(.38);
     }
+  }finally{
+    expect((await request.delete("/api/sessions/"+payload.session_id)).status()).toBe(204);
+  }
+});
+
+test("static scene equality ignores snapshot identity but invalidates changed geometry and active TV",async({request})=>{
+  const response=await request.post("/api/sessions",{data:{room_layout:"apartment",seed:7}});
+  expect(response.status()).toBe(201);
+  const payload=await response.json() as {session_id:string;snapshot:SimulationSnapshot};
+  const w=payload.snapshot.world;
+  try{
+    const clone=JSON.parse(JSON.stringify(w)) as typeof w;
+    expect(sameArchitecture(w,clone)).toBe(true);
+    expect(sameAtmosphere(w,clone)).toBe(true);
+    const tv=w.obstacles.find(o=>o.id==="tv-console")!;
+    const sofa=w.obstacles.find(o=>o.id==="living-sofa")!;
+    const table=w.obstacles.find(o=>o.id==="coffee-table")!;
+    expect(sameFurniture({obstacle:sofa,tvTime:1},{obstacle:{...sofa},tvTime:2,tvActive:true})).toBe(true);
+    expect(sameFurniture({obstacle:tv,tvTime:1},{obstacle:tv,tvTime:2})).toBe(true);
+    expect(sameFurniture({obstacle:tv,tvTime:1,tvActive:true},{obstacle:tv,tvTime:2,tvActive:true})).toBe(false);
+    expect(sameFurniture({obstacle:table},{obstacle:table,tvActive:true})).toBe(false);
+    expect(sameFurniture({obstacle:sofa},{obstacle:{...sofa,x:sofa.x+.1}})).toBe(false);
+    expect(sameFurniture({obstacle:sofa},{obstacle:{...sofa,id:"moving-cart"}})).toBe(false);
+    const changed={...clone,obstacles:clone.obstacles.map(o=>o.id===sofa.id?{...o,width:o.width+.1}:o)};
+    expect(sameArchitecture(w,changed)).toBe(true);
+    expect(sameAtmosphere(w,changed)).toBe(false);
+    expect(sameArchitecture(w,{...clone,width_m:w.width_m+.1})).toBe(false);
+    expect(sameArchitecture(w,{...clone,floor_outline:[[0,0],[1,0],[1,1]]})).toBe(false);
+    expect(sameArchitecture(w,{...clone,zones:clone.zones?.map(z=>({...z,width:z.width+.1}))})).toBe(false);
   }finally{
     expect((await request.delete("/api/sessions/"+payload.session_id)).status()).toBe(204);
   }
