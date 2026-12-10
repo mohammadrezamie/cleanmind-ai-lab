@@ -78,6 +78,22 @@ function SurfaceDecor({o,evening}:{o:Obstacle;evening:boolean}){
     {/* One bounded non-shadow local accent; no additional shadow maps. */}
     {evening&&<pointLight name="home-console-lamp" position={[0,.25,0]} color="#ffcc91" intensity={2.2} distance={2.8} decay={2}/>}
   </group>;
+  if(o.id==="kitchen-counter")return <group position={[o.x+w*.28,.8875,o.y+d*.48]}>
+    <mesh position={[0,.065,0]} onAfterRender={r=>{r.domElement.dataset.homeKitchenJarRendered="true";}}><cylinderGeometry args={[.044,.044,.13,12]}/><meshStandardMaterial color="#c6a37a" roughness={.63}/></mesh>
+    <mesh position={[0,.137,0]}><cylinderGeometry args={[.048,.048,.014,12]}/><meshStandardMaterial color="#806b50" roughness={.83}/></mesh>
+    <mesh position={[w*.26,.025,-d*.025]}><cylinderGeometry args={[.061,.042,.05,16]}/><meshStandardMaterial color="#7b9996" roughness={.65}/></mesh>
+    <mesh position={[w*.26,.051,-d*.025]}><cylinderGeometry args={[.052,.052,.006,16]}/><meshStandardMaterial color="#e5d7bd" roughness={.85}/></mesh>
+  </group>;
+  if(o.id.endsWith("-basin"))return <group position={[o.x+w*.84,.79,o.y+d*.18]}>
+    <RoundedBox args={[w*.17,.095,d*.19]} radius={.012} smoothness={2} position={[0,.0475,0]} onAfterRender={r=>{r.domElement.dataset.homeBasinSoapRendered="true";}}><meshStandardMaterial color="#82aba9" roughness={.55}/></RoundedBox>
+    <mesh position={[0,.104,0]}><boxGeometry args={[w*.10,.018,d*.11]}/><meshStandardMaterial color="#e8e1d3" roughness={.6}/></mesh>
+    <mesh position={[-w*.035,.12,0]}><boxGeometry args={[w*.13,.012,d*.055]}/><meshStandardMaterial color="#e8e1d3" roughness={.6}/></mesh>
+  </group>;
+  if(o.id==="wardrobe-main"||o.id==="wardrobe-guest")return <group position={[o.x+w*.5,1.411,o.y+d*.5]}>
+    <RoundedBox args={[w*.64,.12,d*.65]} radius={.015} smoothness={2} position={[0,.06,0]} onAfterRender={r=>{r.domElement.dataset.homeWardrobeStorageRendered="true";}}><meshStandardMaterial color="#a28d72" roughness={.98}/></RoundedBox>
+    <mesh position={[0,.125,0]}><boxGeometry args={[w*.68,.014,d*.69]}/><meshStandardMaterial color="#d3bda1" roughness={.9}/></mesh>
+    <mesh position={[0,.06,-d*.33]}><boxGeometry args={[w*.24,.04,.008]}/><meshStandardMaterial color="#756955" roughness={.94}/></mesh>
+  </group>;
   if(o.id==="bed-main")return <group position={[o.x+w*.22,.5275,o.y+d*.78]}>
     <RoundedBox args={[w*.28,.045,d*.18]} radius={.012} smoothness={2} onAfterRender={r=>{r.domElement.dataset.homeBedThrowRendered="true";}}>
       <meshStandardMaterial color="#b98163" roughness={.98}/>
@@ -91,6 +107,6 @@ export function HomeAtmosphere({world,evening}:{world:World;evening:boolean}){
   const panels=useMemo(()=>wallPanels(world),[shapeKey]);
   return <group>
     {panels.map(p=><WindowInlay key={p.id} p={p} evening={evening}/>)}
-    {world.obstacles.filter(o=>["coffee-table","dining-table","tv-console","bed-main"].includes(o.id)).map(o=><SurfaceDecor key={o.id} o={o} evening={evening}/>)}
+    {world.obstacles.filter(o=>["coffee-table","dining-table","tv-console","bed-main","kitchen-counter","wardrobe-main","wardrobe-guest"].includes(o.id)||o.id.endsWith("-basin")).map(o=><SurfaceDecor key={o.id} o={o} evening={evening}/>)}
   </group>;
 }

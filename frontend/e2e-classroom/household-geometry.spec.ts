@@ -5,6 +5,7 @@ import {petMotion} from "../src/components/scene/petMotion";
 import {roomToRoomRoute} from "../src/components/scene/roomToRoomActivity";
 import {activityLeg,groundedLeg,gaitGeometry,walkFootTarget} from "../src/components/scene/groundedGait";
 import {petExpression,residentPosture} from "../src/components/scene/actorPosture";
+import {attentionYaw} from "../src/components/scene/householdAttention";
 import {armLengths, kitchenHandTarget, seatedInteraction, solveArm, televisionScene, type Point3} from "../src/components/scene/householdInteraction";
 
 test("household geometric motion invariants use real furnished Python geometry without a live WebGL canvas",async({request})=>{
@@ -204,4 +205,30 @@ test("secondary actor poses remain bounded, continuous and static in reduced mot
     if(i===0||i===600)expect(Math.abs(a.yaw)).toBe(0);
   }
   expect(petExpression(0,7,.5,false)).toEqual(petExpression(12,7,.5,false));
+});
+
+test("decorative gaze is bounded and suppressed behind structural partitions",async({request})=>{
+  const response=await request.post("/api/sessions",{data:{room_layout:"apartment",seed:7}});
+  expect(response.status()).toBe(201);
+  const payload=await response.json() as {session_id:string;snapshot:SimulationSnapshot};
+  const world=payload.snapshot.world;
+  try{
+    const viewer={x:2.35,z:.79,heading:0};
+    const near={x:3.3,z:2.1,heading:0};
+    expect(attentionYaw(world,viewer,near,false)).toBeGreaterThan(.1);
+    expect(attentionYaw(world,viewer,near,true)).toBe(0);
+    expect(attentionYaw(world,viewer,{x:2.35,z:0,heading:0},false)).toBe(0);
+    const across={x:4.7,z:3.4,heading:0};
+    const from={x:3.3,z:3.4,heading:Math.PI/2};
+    expect(attentionYaw(world,from,across,false)).toBe(0);
+    const open={...world,obstacles:world.obstacles.filter(o=>!o.id.startsWith("wall-partition"))};
+    expect(attentionYaw(open,{...from,heading:.8},across,false)).toBeGreaterThan(0);
+    for(let i=0;i<360;i++){
+      const angle=i*Math.PI/180;
+      const target={x:viewer.x+Math.sin(angle)*1.5,z:viewer.z+Math.cos(angle)*1.5,heading:0};
+      expect(Math.abs(attentionYaw(world,viewer,target,false))).toBeLessThanOrEqual(.38);
+    }
+  }finally{
+    expect((await request.delete("/api/sessions/"+payload.session_id)).status()).toBe(204);
+  }
 });

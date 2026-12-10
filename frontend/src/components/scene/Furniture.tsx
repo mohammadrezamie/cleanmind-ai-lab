@@ -86,7 +86,7 @@ export function Furniture({obstacle:o,tvActive=false,tvTime=0}:{obstacle:Obstacl
         </mesh>
         <mesh position={[0,.052,d*.25]}><cylinderGeometry args={[Math.min(w,d)*.043,Math.min(w,d)*.035,.10,16]}/><meshStandardMaterial color="#7b9b9e" roughness={.43}/></mesh>
       </group>)}
-      {o.id==="coffee-table"&&<RoundedBox args={[w*.15,.022,d*.095]} radius={.009} smoothness={2} position={[w*.22,.59,d*.22]} onAfterRender={renderer=>{renderer.domElement.dataset.homeRemoteRendered="true";}}>
+      {o.id==="coffee-table"&&!tvActive&&<RoundedBox args={[w*.15,.022,d*.095]} radius={.009} smoothness={2} position={[w*.22,.59,d*.22]} onAfterRender={renderer=>{renderer.domElement.dataset.homeRemoteRendered="true";}}>
         <meshStandardMaterial color="#27313a" roughness={.65}/>
       </RoundedBox>}
     </group>:<group>
