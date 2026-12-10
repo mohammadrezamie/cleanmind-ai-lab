@@ -29,3 +29,9 @@ export function separateSurface(a:SurfaceItem,b:SurfaceItem,margin=0){
     Math.abs(a.z-b.z)>=a.halfZ+b.halfZ+margin-1e-9;
 }
 export const cabinetFace={wardrobeInset:.026,doorThickness:.012,handleOffset:.013,handleDepth:.014,consoleInset:.006} as const;
+/** Reserve real face depth so inset door fronts stay visible rather than
+ * being swallowed by the cabinet shell. Positive local Z points inward. */
+export function cabinetShell(depth:number,inset:number){
+  const front=inset+cabinetFace.doorThickness/2;
+  return {depth:depth-front,center:front/2,front};
+}

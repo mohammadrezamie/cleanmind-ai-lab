@@ -1,6 +1,6 @@
 import {test,expect} from "@playwright/test";
 import type {SimulationSnapshot} from "../src/types";
-import {insideSurface,separateSurface,diningLayout,lampLayout,kitchenDecorLayout,basinSoapLayout,cabinetFace} from "../src/components/scene/surfaceLayout";
+import {insideSurface,separateSurface,diningLayout,lampLayout,kitchenDecorLayout,basinSoapLayout,cabinetFace,cabinetShell} from "../src/components/scene/surfaceLayout";
 
 for(const room_layout of ["iranian-home","apartment"]){
   test("interior surface envelopes respect actual "+room_layout+" furniture",async({request})=>{
@@ -31,6 +31,9 @@ for(const room_layout of ["iranian-home","apartment"]){
           expect(insideSurface({x:p.x,z:p.z,halfX:p.radius,halfZ:p.radius},w,d,.01)).toBe(true);
           expect(p.z-p.radius-(d/2+.035)).toBeGreaterThanOrEqual(.012-1e-8);
           expect(cabinetFace.consoleInset-cabinetFace.doorThickness/2).toBeGreaterThanOrEqual(0);
+          const shell=cabinetShell(d,cabinetFace.consoleInset);
+          expect(shell.center-shell.depth/2).toBeCloseTo(-d/2+cabinetFace.consoleInset+cabinetFace.doorThickness/2,10);
+          expect(shell.center+shell.depth/2).toBeCloseTo(d/2,10);
         }
         if(o.id==="kitchen-counter"){
           const p=kitchenDecorLayout(w,d);
@@ -48,6 +51,9 @@ for(const room_layout of ["iranian-home","apartment"]){
         }
         if(o.id.startsWith("wardrobe-")){
           expect(cabinetFace.wardrobeInset-cabinetFace.handleOffset-cabinetFace.handleDepth/2).toBeGreaterThanOrEqual(.005);
+          const shell=cabinetShell(d,cabinetFace.wardrobeInset);
+          expect(shell.center-shell.depth/2).toBeCloseTo(-d/2+cabinetFace.wardrobeInset+cabinetFace.doorThickness/2,10);
+          expect(shell.center+shell.depth/2).toBeCloseTo(d/2,10);
         }
       }
     }finally{await request.delete("/api/sessions/"+session_id);}

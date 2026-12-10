@@ -6,7 +6,7 @@ import { RoundedBox } from "@react-three/drei";
 import { KitchenCounter } from "./KitchenCounter";
 import { isSanitaryFixture, SanitaryFixture } from "./SanitaryFixture";
 import type { SimulationSnapshot } from "../../types";
-import {supportHeight,diningLayout,cabinetFace} from "./surfaceLayout";
+import {supportHeight,diningLayout,cabinetFace,cabinetShell} from "./surfaceLayout";
 
 type Obstacle = SimulationSnapshot["world"]["obstacles"][number];
 
@@ -40,6 +40,7 @@ function FurnitureModel({obstacle:o,tvActive=false,tvTime=0}:{obstacle:Obstacle;
   const pillows=o.id==="bed-main"?2:1;
   const program=televisionScene(tvTime);
   const place=diningLayout(w,d);
+  const wardrobeShell=cabinetShell(d,cabinetFace.wardrobeInset),consoleShell=cabinetShell(d,cabinetFace.consoleInset);
   return <group position={[o.x+w/2,0,o.y+d/2]}>
     <mesh position={[0,.005,0]}><boxGeometry args={[w,.035,d]}/><meshBasicMaterial color={cart?"#e2a36a":"#607880"}/></mesh>
     {isSanitaryFixture(o.id)?<SanitaryFixture id={o.id} width={w} depth={d}/>:o.id.startsWith("bed-")?<group>
@@ -51,14 +52,14 @@ function FurnitureModel({obstacle:o,tvActive=false,tvTime=0}:{obstacle:Obstacle;
       <RoundedBox args={[w*.95,.035,d*.11]} radius={.012} smoothness={2} position={[0,.542,-d*.085]}><meshStandardMaterial color="#d4c6ad" roughness={.95}/></RoundedBox>
       {[-1,0,1].map(i=><mesh key={i} position={[w*.26*i,.53,d*.19]}><boxGeometry args={[.012,.006,d*.43]}/><meshStandardMaterial color="#f0e2c9" transparent opacity={.35}/></mesh>)}
     </group>:o.id==="kitchen-counter"?<KitchenCounter width={w} depth={d}/>:o.id.startsWith("wardrobe-")?<group>
-      <RoundedBox args={[w,1.4,d]} radius={.02} smoothness={3} position={[0,.71,0]} castShadow><meshStandardMaterial color="#9d8166" roughness={.78}/></RoundedBox>
+      <RoundedBox args={[w,1.4,wardrobeShell.depth]} radius={.02} smoothness={3} position={[0,.71,wardrobeShell.center]} castShadow><meshStandardMaterial color="#9d8166" roughness={.78}/></RoundedBox>
       {[-1,1].map(side=><group key={side} position={[side*w*.25,.71,-d/2+cabinetFace.wardrobeInset]}>
         <mesh><boxGeometry args={[w*.47,1.30,cabinetFace.doorThickness]}/><meshStandardMaterial color="#b59a7d" roughness={.84}/></mesh>
         <mesh position={[-side*w*.10,0,-cabinetFace.handleOffset]}><boxGeometry args={[.023,.20,cabinetFace.handleDepth]}/><meshStandardMaterial color="#d3c4a8" metalness={.5}/></mesh>
       </group>)}
     </group>:o.id.startsWith("wall-partition")?<mesh position={[0,.45,0]} castShadow receiveShadow><boxGeometry args={[w,.9,d]}/><meshStandardMaterial color="#c2b9a9" roughness={.96}/></mesh>:tv?<group>
-      <RoundedBox args={[w,.43,d]} radius={.025} smoothness={3} position={[0,.25,0]} castShadow receiveShadow><meshStandardMaterial color="#76533a" roughness={.63}/></RoundedBox>
-      {[-1,0,1].map(i=><mesh key={i} position={[i*w*.31,.26,-d/2+cabinetFace.consoleInset]}><boxGeometry args={[w*.29,.31,.012]}/><meshStandardMaterial color={i===0?"#3a302a":"#a27b50"}/></mesh>)}
+      <RoundedBox args={[w,.43,consoleShell.depth]} radius={.025} smoothness={3} position={[0,.25,consoleShell.center]} castShadow receiveShadow><meshStandardMaterial color="#76533a" roughness={.63}/></RoundedBox>
+      {[-1,0,1].map(i=><mesh key={i} position={[i*w*.31,.26,-d/2+cabinetFace.consoleInset]}><boxGeometry args={[w*.29,.31,cabinetFace.doorThickness]}/><meshStandardMaterial color={i===0?"#3a302a":"#a27b50"}/></mesh>)}
       <mesh position={[0,.49,0]}><boxGeometry args={[w*.28,.04,d*.62]}/><meshStandardMaterial color="#252a31" metalness={.45}/></mesh>
       <mesh position={[0,.87,0]} castShadow onAfterRender={renderer=>{renderer.domElement.dataset.homeTvRendered="true";}}><boxGeometry args={[w*.88,.72,.07]}/><meshStandardMaterial color="#20252f" roughness={.23} metalness={.35}/></mesh>
       <mesh position={[0,.87,-.039]} onAfterRender={r=>{r.domElement.dataset.homeTvState=tvActive?"ambient-on":"standby";}}><boxGeometry args={[w*.84,.66,.008]}/><meshStandardMaterial color={tvActive?"#627f93":"#34445a"} emissive={tvActive?"#426b83":"#000000"} emissiveIntensity={tvActive?program.brightness:0} roughness={.25} metalness={.2}/></mesh>
