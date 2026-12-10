@@ -587,3 +587,10 @@ body:has(.guided-deck) {background:#070c16;}
 .guided-deck .guided-battle-results .battle-metrics div{padding-block:3px;}
 .guided-deck .guided-battle-results :is(.battle-protocol,.lesson-detail){margin-block:0;}
 .guided-deck .guided-battle-results > :is(h1,.lesson-subtitle){margin-block:0 6px;}
+
+/* Compact paired metric differences; do not add another row of cards. */
+.battle-extra-differences{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0;}
+.battle-extra-differences span{font-size:16px;color:#c5d5e7;min-width:0;}
+.battle-extra-differences bdi{display:block;color:#f6f3eb;font:600 19px var(--mono);white-space:nowrap;}
+.guided-deck .guided-battle-results .battle-extra-differences span{font-size:21px;}
+.guided-deck .guided-battle-results .battle-extra-differences bdi{font-size:25px;}

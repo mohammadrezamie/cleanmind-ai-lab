@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## #181 qualification repair and paired replay evidence
+
+Exact head d7f0619 failed four build-dependent categories at the same TypeScript TS2322 error (DecisionConsole SVG dir attribute); Python passed 180 tests and lint. Correct SVG direction via supported style, not a weakened type check. Add coherent paired-replay evidence improvements: shared zero-based coverage domain with explicit ticks and distinguishable lines/markers, signed energy and distance differences, real Python chart coordinate parity and domain edge cases. Keep existing coverage and readability assertions. No controller change. Current repair head not yet executed; qualify the same PR once, preserve e823389 as known-green main. No private oral script or physical classroom acceptance claim.
+
+
 ## Linked Python decision explanation candidate
 
 #180 (f6ec48f) passed all five categories, 175 Python and 145 browser cases (78 development +67 offline), and merged unchanged as e823389. Extend the optional decision lane with actual Python required clearance and rejection reason metadata in DWA and the integrated supervisor. Existing control rules remain unchanged. Paused candidate inspection highlights the actual predicted rollout in the room and is scoped to the snapshot sequence, distinct from Python-selected and applied velocity. Added Python regressions and actual API/UI parity at two classroom sizes. No new-head execution or visual acceptance yet. Keep private script excluded; do not claim continuous physical safety.

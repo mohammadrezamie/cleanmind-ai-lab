@@ -15,7 +15,7 @@ export default function DecisionConsole({snapshot,onSensors,inspected,onInspect}
   return <aside className="sensor-console decision-console" aria-label="Live Python decision console" dir="rtl" lang="fa">
     <div className="sensor-console-heading"><strong>تصمیم کنترل‌کننده</strong><button type="button" className="console-switch" aria-label="Show sensor console" onClick={onSensors}>LiDAR</button></div>
     <p className="decision-state" aria-label="Python decision status" data-status={status}>{modes[status]??status} <bdi dir="ltr">T{snapshot.tick}</bdi></p>
-    <svg viewBox="0 0 180 140" role="img" aria-label="Python velocity candidates" dir="ltr">
+    <svg viewBox="0 0 180 140" role="img" aria-label="Python velocity candidates" style={{direction:"ltr"}}>
       <path d="M20 20V116H160 M90 20V116 M20 68H160" fill="none" stroke="#6989a9" strokeOpacity=".6" strokeDasharray="3 3"/>
       <text x="12" y="12" fill="#c6d6e8" fontSize="10">v (m/s)</text>
       <text x="90" y="136" textAnchor="middle" fill="#c6d6e8" fontSize="10">ω (rad/s)</text>

@@ -215,3 +215,7 @@ Avoid hardcoded paths or outputs designed only to make the presentation look suc
 ## Expanded owner algorithm scope
 
 See [ALGORITHM_TEACHING_EXPANSION.md](algorithms/ALGORITHM_TEACHING_EXPANSION.md) for deep Python lessons, concise alternative methods, cleaning/return/docking/charge choreography, research and acceptance. Proposed Dijkstra comparison and MCL exercise are not implemented yet; SLAM remains conceptual. Avoid conflating physical docking with the existing position-tolerance simulator.
+
+## Paired replay chart evidence
+
+The measured coverage replay chart uses a shared zero-based domain chosen once from the complete paired Python result, with explicit percentage ticks, a dashed baseline/square marker and solid integrated/circle marker. It does not rescale during replay. The results panel adds signed energy-use (percentage points) and distance (metres) differences alongside the coverage difference, always integrated minus reactive. No aggregate ranking is inferred. Exact raw-series coordinate and metric parity are checked at the two classroom sizes; domain and sign edge cases are tested separately. The experiment and controller code are unchanged. This candidate still requires exact-head qualification.
