@@ -283,7 +283,7 @@ export default function Presentation() {
   const activePart = guided && current.id === "anatomy" ? parts[step].id : selected;
   const part = parts.find(p => p.id === activePart)!;
   return <SimulationFocusContext.Provider value={{active:simulationFocus,busy:focusBusy,toggle:toggleSimulationFocus}}>
-  <div className={"presentation-root"+(guided?" guided-deck":"")} style={guided?{transform:`translate(-50%, -50%) scale(${scale})`}:undefined} data-slide-step={step+1} data-simulation-focus={simulationFocus?"true":"false"} lang="fa" dir="rtl" ref={root}>
+  <div className={"presentation-root"+(guided?" guided-deck":"")} style={guided?{transform:`translate(-50%, -50%) scale(${scale})`}:undefined} data-slide-step={step+1} data-reveal-parity={currentSlide%2===0?"even":"odd"} data-simulation-focus={simulationFocus?"true":"false"} lang="fa" dir="rtl" ref={root}>
     <header className="deck-header">
       <button className="deck-brand" lang="en" dir="ltr" onClick={() => go(0)} aria-label="Return to opening"><Box size={21} /> CLEANMIND <span>AI LAB</span></button>
       <span className="deck-course">

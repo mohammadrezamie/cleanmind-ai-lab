@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Cinematic projection and camera candidate
+
+#176 (7265280) passed all five workflows: 175 Python tests, 78 development and 65 offline browser tests. Merged as f3b58a9. New coherent candidate alternates identical opacity-only reveal entrances without component remounts; adds deliberate reset of fitted 3D/top overview, with bounded spherical camera arc for normal-motion manual orbit, immediate reduced-motion/initial/resize fit and gesture cancellation. Full-deck motion-style checks and actual camera reset/session-preservation regressions are added. No exact-head tests or physical review at inspection; preserve existing 46-reveal sequence, offline state and private presenter material exclusion.
+
+
 ## Static scene reconciliation optimization
 
 The household/interior candidate also memoizes fixed furnishing, architecture, rug and atmosphere components using explicit geometry equality rather than JSON snapshot object identity. Moving cart positions, active TV frames, remote visibility, evening mode and relevant layout changes still trigger updates. Add actual-world equality regressions; no measured FPS gain or local build yet. Include this with the coherent visual package, not a separate micro-PR.
