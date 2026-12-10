@@ -195,3 +195,7 @@ The new offline browser case measures the actual scaled text and checks the room
 ## Presenter burst qualification on the current classroom preview
 
 The bounded internal-reveal update from #83 is carried forward onto the verified #158 classroom line. A burst of distinct key actions queued during one render cannot move past the current chapter's first or last reveal. A later intentional action at a boundary still enters the appropriate adjacent chapter, and going back restores the final reveal. The two offline browser cases exercise the current compact window key path and the detailed study header key path, then verify the next real Python perception measurement. This does not change scientific data, chapter ordering, fullscreen, physical presenter equipment, or release approval.
+
+## Final-lab transport integration
+
+Reconcile the same-session recovery from #39 on the #175 classroom baseline without replacing the later startup timeout, session disposal, playback confirmation or command deadline. The production classroom browser suite exercises dropped and silent streams, bounded manual retry, last real tick, and cancellation on a room change. The API explicitly observes disconnects and releases its stream guard even when outbound sends do not fail. No Python algorithm, room geometry or presenter content changed. This candidate requires fresh exact-tree hosted and Windows checks before qualification; a physical rehearsal remains separate.

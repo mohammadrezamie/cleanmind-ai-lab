@@ -58,12 +58,18 @@ def test_stream_paces_running_frames_and_keeps_paused_cadence(monkeypatch: pytes
     delays: list[float] = []
     ticks: list[int] = []
 
-    async def record_delay(seconds: float) -> None:
-        delays.append(seconds)
+    async def record_delay(tasks: tuple[asyncio.Task, ...], *, timeout: float) -> tuple[set, set]:
+        assert len(tasks) == 1
+        delays.append(timeout)
+        return set(), set(tasks)
 
     class Stream:
         async def accept(self) -> None:
             pass
+
+        async def receive(self) -> dict:
+            # This cadence fixture stays connected until the final send.
+            return await asyncio.Future()
 
         async def send_json(self, frame: dict) -> None:
             ticks.append(frame["tick"])
@@ -77,7 +83,7 @@ def test_stream_paces_running_frames_and_keeps_paused_cadence(monkeypatch: pytes
                 case 6:
                     raise WebSocketDisconnect()
 
-    monkeypatch.setattr(api, "sleep", record_delay)
+    monkeypatch.setattr(api, "wait", record_delay)
     try:
         asyncio.run(api.session_stream(Stream(), session_id))
         assert ticks == [1, 2, 3, 4, 4, 4]

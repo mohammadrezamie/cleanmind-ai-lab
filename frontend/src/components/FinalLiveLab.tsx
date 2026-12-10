@@ -7,6 +7,9 @@ import PersianText from "./PersianText";
 import SimulationFocusControl from "./SimulationFocusControl";
 
 type RoomChoice = "static" | "moving" | "iranian-home" | "apartment" | "iranian-moving" | "apartment-moving";
+type Connection = "connecting" | "connected" | "reconnecting" | "disconnected";
+const STREAM_RETRY_DELAYS = [350, 900] as const;
+const STREAM_FRAME_DEADLINE_MS = 5_000;
 const startupTimeout = 8_000;
 const LIVE_COMMAND_DEADLINE_MS = 8_000;
 
@@ -16,7 +19,8 @@ const missionReasons:Record<string,string>={known_region_exhausted:"فضای آ�
 function LiveRun({lesson,room,restart}:{lesson:Lesson;room:RoomChoice;restart:()=>void}){
   const [snapshot,setSnapshot]=useState<SimulationSnapshot|null>(null);
   const [session,setSession]=useState<string|null>(null);
-  const [connected,setConnected]=useState(false);
+  const [connection,setConnection]=useState<Connection>("connecting");
+  const connected=connection==="connected";
   const [startupFailed,setStartupFailed]=useState(false);
   const [busy,setBusy]=useState(false);
   const [playback,setPlayback]=useState<PlaybackRate|null>(1);
@@ -26,13 +30,65 @@ function LiveRun({lesson,room,restart}:{lesson:Lesson;room:RoomChoice;restart:()
   const commandWait=useRef<AbortController|null>(null);
   const playbackWait=useRef<AbortController|null>(null);
   const alive=useRef(false);
+  const retryStream=useRef<(() => void)|null>(null);
   const accept=(next:SimulationSnapshot)=>setSnapshot(previous=>!previous||next.sequence>previous.sequence?next:previous);
   useEffect(()=>{
     let disposed=false;
     let startupAbandoned=false;
     let id:string|null=null;
     let socket:WebSocket|null=null;
-    let preparedSession=false;
+    let retryTimer:number|undefined;
+    let frameTimer:number|undefined;
+    let failures=0;
+    function dropStream(){
+      window.clearTimeout(frameTimer);
+      const closing=socket;
+      socket=null;
+      if(closing){
+        closing.onclose=closing.onerror=closing.onmessage=null;
+        if(closing.readyState<WebSocket.CLOSING)closing.close();
+      }
+    }
+    function streamLost(){
+      dropStream();
+      if(disposed||!id)return;
+      const delay=STREAM_RETRY_DELAYS[failures++];
+      if(delay===undefined){
+        setConnection("disconnected");
+        return;
+      }
+      setConnection("reconnecting");
+      retryTimer=window.setTimeout(openStream,delay);
+    }
+    function openStream(){
+      retryTimer=undefined;
+      if(disposed||!id)return;
+      try{
+        const watch=()=>{
+          window.clearTimeout(frameTimer);
+          frameTimer=window.setTimeout(lost,STREAM_FRAME_DEADLINE_MS);
+        };
+        const lost=()=>{if(!disposed&&socket===current)streamLost();};
+        const current=connectSessionStream(id,next=>{
+          if(disposed||socket!==current)return;
+          failures=0;
+          watch();
+          accept(next);
+          setConnection("connected");
+        },lost);
+        socket=current;
+        current.onclose=lost;
+        // An open socket alone cannot confirm Python is still measuring.
+        // Paused sessions also deliver frames, so use the same watchdog.
+        watch();
+      }catch{streamLost();}
+    }
+    retryStream.current=()=>{
+      if(disposed||!id||socket||retryTimer!==undefined)return;
+      failures=0;
+      setConnection("reconnecting");
+      openStream();
+    };
     const releaseOwnedSession=()=>{
       const released=id;
       id=null;
@@ -62,23 +118,20 @@ function LiveRun({lesson,room,restart}:{lesson:Lesson;room:RoomChoice;restart:()
           ? await sendCommand(id,"navigate_auto")
           : await sendCommand(id,lesson.prepare,{target:[10,5]});
         if(disposed||startupAbandoned)return;
-        preparedSession=true;accept(prepared);setSession(id);
-        socket=connectSessionStream(id,next=>{if(!disposed)accept(next);},()=>{if(!disposed)setConnected(false);});
-        socket.onopen=()=>{if(!disposed)setConnected(true);};
-        socket.onclose=()=>{if(!disposed)setConnected(false);};
-      }catch(reason){
-        if(!preparedSession)failStartup();
-        else{
-          releaseOwnedSession();
-          if(!disposed)setError(reason instanceof Error?reason.message:"Python session failed");
-        }
+        accept(prepared);setSession(id);
+        openStream();
+      }catch{
+        failStartup();
       }finally{
         window.clearTimeout(startupTimer);
       }
     }
     void prepare();
     return ()=>{
-      disposed=true;alive.current=false;commandWait.current?.abort();playbackWait.current?.abort();socket?.close();
+      disposed=true;alive.current=false;retryStream.current=null;
+      commandWait.current?.abort();playbackWait.current?.abort();
+      dropStream();
+      window.clearTimeout(retryTimer);
       window.clearTimeout(startupTimer);
       releaseOwnedSession();
     };
@@ -161,7 +214,12 @@ function LiveRun({lesson,room,restart}:{lesson:Lesson;room:RoomChoice;restart:()
   return <>
     <div className="final-lab-layout">
       <section className="final-lab-inspector">
-        <p className="final-lab-status" role="status">{startupFailed?<span lang="fa" dir="rtl">آزمایش هنوز آغاز نشده است</span>:connected?"PYTHON CONNECTED":"CONNECTING…"}</p>
+        <p className="final-lab-status" role="status">
+          {connected?<span lang="en" dir="ltr">PYTHON CONNECTED</span>:
+            <span lang="fa" dir="rtl">{startupFailed?"آزمایش هنوز آغاز نشده است":
+              connection==="disconnected"?"ارتباط قطع شد · آخرین وضعیت":
+              connection==="reconnecting"?"تلاش برای اتصال دوباره… · آخرین وضعیت":"در حال اتصال…"}</span>}
+        </p>
         <h2 lang="en" dir="ltr">{lesson.title}</h2>
         <p>{lesson.id==="astar" ? <span lang="fa" aria-label="Automatic demo goal"><PersianText text="مقصد آموزشی خودکار از نقشه سنسوری انتخاب می‌شود."/> {snapshot?.navigation.goal&&<bdi dir="ltr">({snapshot.navigation.goal.join(", ")})</bdi>}</span> : <PersianText text={lesson.takeaway}/>}</p>
         <div className="final-lab-transport">
@@ -175,6 +233,8 @@ function LiveRun({lesson,room,restart}:{lesson:Lesson;room:RoomChoice;restart:()
               <option value={0.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option>
             </select>
           </label>
+          {connection==="disconnected"&&session&&
+            <button type="button" className="deck-button" aria-label="Retry live connection" onClick={()=>retryStream.current?.()}>اتصال دوباره</button>}
         </div>
         {playback===null&&<div className="final-lab-playback">
           <span role={checkingPlayback?"status":"alert"}>{checkingPlayback?"در حال بررسی سرعت نمایش…":"سرعت نمایش تأیید نشد."}</span>
