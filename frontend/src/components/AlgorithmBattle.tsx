@@ -41,7 +41,7 @@ function RunPanel({ snapshot, index, resultsOnly = false, guidedReplay = false }
   </section>;
 }
 
-export default function AlgorithmBattle({guidedStep}:{guidedStep?:number} = {}) {
+export default function AlgorithmBattle({guidedStep,reducedMotion=false}:{guidedStep?:number;reducedMotion?:boolean} = {}) {
   const [duration, setDuration] = useState(20);
   const [moving, setMoving] = useState(false);
   const [battery, setBattery] = useState(100);
@@ -87,10 +87,11 @@ export default function AlgorithmBattle({guidedStep}:{guidedStep?:number} = {}) 
   useEffect(()=>{
     if(guidedStep===undefined || !result)return;
     if(guidedStep===2){setPlaying(false);setIndex(result.frames.length-1);}
-    else if(guidedStep===1){setIndex(0);setPlaying(true);}
+    else if(guidedStep===1){setIndex(reducedMotion?Math.floor((result.frames.length-1)/2):0);setPlaying(!reducedMotion);}
     else {setPlaying(false);setIndex(0);}
-  },[guidedStep,result]);
+  },[guidedStep,result,reducedMotion]);
   const frame = result?.frames[index];
+  const stillFrame=!!result&&guidedStep===1&&reducedMotion&&!playing&&index===Math.floor((result.frames.length-1)/2);
   return <main className={"deck-stage battle-stage"+(guidedStep===2?" guided-battle-results":"")} aria-label="Algorithm Battle">
     <p className="deck-kicker">CONTROLLED EXPERIMENT / PYTHON</p>
     <h1 lang="en" dir="ltr">Algorithm <em>Battle.</em></h1>
@@ -101,7 +102,7 @@ export default function AlgorithmBattle({guidedStep}:{guidedStep?:number} = {}) 
       <label>Initial battery<select aria-label="Benchmark battery" disabled={busy} value={battery} onChange={e=>setBattery(Number(e.target.value))}><option value={100}>100%</option><option value={19}>19%</option></select></label>
       <button className="deck-primary" disabled={busy} onClick={()=>void run()}>{busy?"Running Python…":"Run comparison"}</button>
     </div>
-    <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"نتایج ابتدا با گام زمانی ۰٫۱ ثانیه در Python محاسبه و سپس با نمونه‌های یک‌ثانیه‌ای بازپخش می‌شوند. این بازپخش است، نه اجرای زنده هم‌زمان دو موتور.":"بازپخش داده‌های واقعی Python با زمان مشترک."}/></p>
+    <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"نتایج ابتدا با گام زمانی ۰٫۱ ثانیه در Python محاسبه و سپس با نمونه‌های یک‌ثانیه‌ای بازپخش می‌شوند. این بازپخش است، نه اجرای زنده هم‌زمان دو موتور.":stillFrame?"نمای ثابت از میانهٔ بازپخش داده‌های واقعی Python.":"بازپخش داده‌های واقعی Python با زمان مشترک."}/></p>
     {busy && <p role="status">Computing measured trajectories in Python…</p>}
     {error && <p role="alert">{error}</p>}
     {result && frame && <>

@@ -1,5 +1,9 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Reduced-motion guided comparisons
+
+The existing presentation preference is also passed to both automatic comparison replays. Reduced-motion mode presents an explicitly labeled still frame from the real measured Python trace; final and blocked results remain distinct. The normal-motion timer and explicit inspection controls remain available. No Python/controller, measurements, or slide ordering changes. See [Compact classroom rehearsal](COMPACT_CLASSROOM_REHEARSAL.md).
+
 ## Portable startup when the profile log is blocked
 
 The normal default profile log remains preferred. If opening it fails, use a unique temporary log outside the extracted app and display its actual path. Explicit log overrides still fail visibly if unavailable. The test reproduces the prior exit with a complete app, then exercises real loopback health and frontend delivery. The relocated Windows ZIP smoke includes the same condition; do not call it natively verified until the exact package job passes. No changes to the presentation, Python algorithms or deployment. See [Portable launch reliability](PORTABLE_LAUNCH_RELIABILITY.md).

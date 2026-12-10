@@ -16,7 +16,8 @@ test("a queued replay tick cannot erase the measured result reveal",async({page,
       return Reflect.apply(getContext,this,[name,...args]);
     });
   });
-  await page.emulateMedia({reducedMotion:"reduce"});
+  // Use normal motion so this test continues to exercise a genuinely scheduled replay tick.
+  await page.emulateMedia({reducedMotion:"no-preference"});
   await page.setViewportSize({width:1280,height:720});
   await page.goto("/?view=study");
   await page.getByRole("button",{name:"Open chapter overview"}).click();
