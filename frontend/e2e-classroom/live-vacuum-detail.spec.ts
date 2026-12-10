@@ -1,4 +1,6 @@
 import {expect, test} from "@playwright/test";
+import {robotReadout} from "../src/components/robotReadout";
+import type {SimulationSnapshot} from "../src/types";
 
 test("the detailed vacuum follows the actual Python pose and physical radius",async({page,baseURL},info)=>{
   const origin=new URL(baseURL!).origin;
@@ -48,6 +50,14 @@ test("the detailed vacuum follows the actual Python pose and physical radius",as
     await expect(canvas).toHaveAttribute("data-live-vacuum-"+name+"-rendered","true");
   }
   await checkTransform(initial);
+  const checkReadout=async(snapshot:SimulationSnapshot)=>{
+    const data=robotReadout(snapshot);
+    await expect(canvas).toHaveAttribute("data-live-vacuum-mode",data.mode);
+    await expect(canvas).toHaveAttribute("data-live-vacuum-battery",String(data.battery));
+    await expect(canvas).toHaveAttribute("data-live-vacuum-battery-arc",data.fraction.toFixed(6));
+    await expect(canvas).toHaveAttribute("data-live-vacuum-heading-trim","rendered");
+  };
+  await checkReadout(initial);
   await expect(lab.getByLabel("Live simulation tick")).toHaveText("0");
   const step=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="single_step");
   await lab.getByLabel("Step live run").click();
@@ -55,6 +65,7 @@ test("the detailed vacuum follows the actual Python pose and physical radius",as
   expect(actual.tick).toBe(1);
   await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
   await checkTransform(actual);
+  await checkReadout(actual);
   await lab.getByRole("group",{name:"Room view"}).getByRole("button",{name:"Top",exact:true}).click();
   await expect(canvas).toHaveAttribute("data-live-vacuum-control-detail-rendered","true");
   await checkTransform(actual);
@@ -62,5 +73,11 @@ test("the detailed vacuum follows the actual Python pose and physical radius",as
   await expect(canvas).toHaveAttribute("data-live-vacuum-vent-instances","7");
   await expect(canvas).toHaveAttribute("data-live-vacuum-shell-surface",shellSurface!);
   await page.screenshot({path:info.outputPath("guided-vacuum-detail-top.png"),animations:"disabled"});
+  await lab.getByRole("group",{name:"Room view"}).getByRole("button",{name:"2D",exact:true}).click();
+  const plan=lab.locator("[data-live-robot-mode]"),data=robotReadout(actual);
+  await expect(plan).toHaveAttribute("data-live-robot-mode",data.mode);
+  await expect(plan).toHaveAttribute("data-live-robot-battery",String(data.battery));
+  await expect(plan.locator("[data-live-robot-battery-arc]")).toHaveAttribute("data-live-robot-battery-arc",String(data.fraction));
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
   expect(external).toEqual([]);expect(errors).toEqual([]);
 });

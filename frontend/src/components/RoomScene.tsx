@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { MOUSE, Object3D, Vector3, type InstancedMesh } from "three";
 import "./homeScene.css";
 import LiveVacuum from "./LiveVacuum";
+import {robotReadout,liveTrim} from "./robotReadout";
 import SensorConsole from "./SensorConsole";
 import DecisionConsole from "./DecisionConsole";
 import "./sensorConsole.css";
@@ -198,7 +199,7 @@ function RoomContent({ snapshot, selectedBeam, robotView=false, fitView, ambient
         pose.x + Math.cos(pose.heading + reading.angle_rad) * reading.distance_m, 0.19,
         pose.y + Math.sin(pose.heading + reading.angle_rad) * reading.distance_m
       ]]} color="#fff4b0" lineWidth={4} />}
-      <LiveVacuum snapshot={snapshot} />
+      <LiveVacuum snapshot={snapshot} accent={comparison?.color}/>
       <RoomOrbit width={world.width_m} height={world.height_m} locked={!!comparison} onManualChange={()=>{manualOrbit.current=true;}}/></>}
       {fitView&&!robotView&&<FitRoomCamera world={world} top={fitView==="top"} layout={snapshot.room_layout} manualOrbit={manualOrbit} reset={fitReset} reduced={reduced}/>}
       {robotView&&<RobotViewCamera snapshot={snapshot}/>}
@@ -222,6 +223,7 @@ function PlanRug({apartment}:{apartment:boolean}){
 
 function RoomFallback({snapshot,selectedBeam,manual=false,ambient=false,reduced=false,inspected=null,comparison}: {snapshot:SimulationSnapshot;selectedBeam?:number;manual?:boolean;ambient?:boolean;reduced?:boolean;inspected?:number|null;comparison?:ReplayVisual}) {
   const w=snapshot.world,pose=snapshot.robot.pose,r=snapshot.coverage.resolution_m;
+  const readout=robotReadout(snapshot),radius=snapshot.robot.radius_m;
   useEffect(()=>{
     if(!manual&&comparison&&comparison.view!=="plan")comparison.onFallback();
   },[manual,comparison?.view,comparison?.onFallback]);
@@ -247,8 +249,13 @@ function RoomFallback({snapshot,selectedBeam,manual=false,ambient=false,reduced=
       {inspected!==null&&snapshot.local_planner.decision?.candidates[inspected]?.points.slice(-1).map(([x,y])=><circle key="inspected-endpoint" cx={x} cy={y} r={.065} fill="none" stroke="#e9b5ff" strokeWidth={.03}/>)}
       {comparison?.samples.map(([x,y],i)=><circle key={i} data-replay-sample={i} cx={x} cy={y} r={.065} fill="none" stroke={comparison.color} strokeWidth={.035}/>)}
       {ambient&&<LivingHomePlan snapshot={snapshot} reduced={reduced}/>}
-      <circle cx={pose.x} cy={pose.y} r={snapshot.robot.radius_m} fill="#eef0e9"/>
-      <line x1={pose.x} y1={pose.y} x2={pose.x+Math.cos(pose.heading)*snapshot.robot.radius_m} y2={pose.y+Math.sin(pose.heading)*snapshot.robot.radius_m} stroke="#102722" strokeWidth={.04}/>
+      <g transform={`translate(${pose.x} ${pose.y}) rotate(${pose.heading*180/Math.PI}) scale(${radius})`} data-live-robot-mode={readout.mode} data-live-robot-battery={readout.battery}>
+        <circle r={1} fill="#eef0e9" stroke={comparison?.color??"#253043"} strokeWidth={.07}/>
+        <circle r={(liveTrim.inner+liveTrim.outer)/2} fill="none" stroke="#46566a" strokeWidth={liveTrim.outer-liveTrim.inner}/>
+        <circle data-live-robot-battery-arc={readout.fraction} r={(liveTrim.inner+liveTrim.outer)/2} fill="none" stroke={readout.batteryColor} strokeWidth={liveTrim.outer-liveTrim.inner} pathLength={100} strokeDasharray={`${readout.battery} 100`}/>
+        <circle r={.255} fill="#253043"/>
+        <path d="M.56 -.14 L.73 0 L.56 .14 Z" fill={comparison?.color??readout.statusColor} stroke="#253043" strokeWidth={.045}/>
+      </g>
     </svg>
     <small>{manual ? "Plan view · actual Python state" : "2D fallback · actual Python state · WebGL unavailable"}</small>
   </div>;

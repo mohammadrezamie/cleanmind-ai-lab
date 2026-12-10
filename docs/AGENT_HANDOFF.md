@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Live robot readout and paired visual package extension
+
+Add in-footprint battery arc and forward/status marker to the actual live model and matching 2D view. Controller accent in comparison remains distinct from battery color. Current snapshot status only; no physical motion, extra animation clock or changes to Python. Extend actual 3D draw markers/2D parity and status tests. Work branch remains non-triggering; #181 browser qualification was still running when inspected. No new-head CI or visual review yet.
+
+
 ## Classroom benchmark resilience
 
 Extend work/matched-replay-visuals with a bounded 45-second benchmark deadline, exact-conditions manual retry visible in the guided deck, stale-response ownership, paired replay envelope/primary field validation, and measured cleaned/cleanable denominators. Add actual offline failure/mismatched-response/recovery tests. No fallback invented results and no change to Python algorithms. #181 repair remains four green categories, development browser step passed, offline browser step running at inspection. New head unexecuted; wait for predecessor qualification before opening the next PR. Physical projector and playback review remain separate.
