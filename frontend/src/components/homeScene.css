@@ -1,5 +1,6 @@
 .home-scene-label{position:absolute;inset:auto 15px 15px auto;pointer-events:none;background:#101827e8;color:#f6f3eb;padding:6px 12px;border:1px solid #a8c9ff35;border-radius:6px;font-size:16px;}
 .guided-deck .home-scene-label{font-size:20px;}
+.guided-deck .room-fallback > small{flex:none;max-width:100%;color:#dbe4ef;font-size:23px;line-height:1.35;direction:ltr;text-align:center;overflow-wrap:anywhere;}
 
 .room-viewport canvas{cursor:grab;touch-action:none;}
 .room-viewport canvas:active{cursor:grabbing;}
