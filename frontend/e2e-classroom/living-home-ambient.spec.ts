@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import {expect,test} from "@playwright/test";
 import type {SimulationSnapshot} from "../src/types";
 import {kitchenActivity} from "../src/components/scene/kitchenActivity";
@@ -5,6 +6,12 @@ import {petMotion} from "../src/components/scene/petMotion";
 import {roomToRoomRoute} from "../src/components/scene/roomToRoomActivity";
 import {groundedLeg,gaitGeometry} from "../src/components/scene/groundedGait";
 import {armLengths, kitchenHandTarget, seatedInteraction, solveArm, televisionScene, type Point3} from "../src/components/scene/householdInteraction";
+
+// Use Playwright assertions for DOM retry semantics. The deterministic numeric
+// samples below do not need a Playwright trace entry for every obstacle or pose.
+function close(actual:number,expected:number,precision:number,label:string){
+  assert.ok(Math.abs(actual-expected)<.5*10**(-precision),`${label}: expected ${expected}, got ${actual}`);
+}
 
 test("opt-in decorative household is paused by simulation time and never changes Python state",async({page,baseURL},info)=>{
   test.setTimeout(90000);
@@ -56,14 +63,13 @@ test("opt-in decorative household is paused by simulation time and never changes
       const h=g.hipHeight-g.thigh*Math.cos(p.hip)-g.shin*Math.cos(p.hip+p.knee);
       const z=-g.thigh*Math.sin(p.hip)-g.shin*Math.sin(p.hip+p.knee);
       const sole=h-g.shoeOffset-g.shoeHeight/2;
-      expect(z).toBeCloseTo(p.forward,8);
-      expect(sole).toBeCloseTo(p.lift,8);
-      expect(p.hip+p.knee+p.ankle).toBeCloseTo(0,8);
-      expect(sole).toBeGreaterThanOrEqual(-1e-8);
-      expect(sole).toBeLessThanOrEqual(.05500001);
+      close(z,p.forward,8,`leg stride ${stride}, side ${side}: forward`);
+      close(sole,p.lift,8,`leg stride ${stride}, side ${side}: lift`);
+      close(p.hip+p.knee+p.ankle,0,8,`leg stride ${stride}, side ${side}: sole orientation`);
+      assert.ok(sole>=-1e-8&&sole<=.05500001,`leg stride ${stride}, side ${side}: sole height ${sole}`);
       soles.push(sole);
     }
-    expect(Math.min(...soles)).toBeCloseTo(0,8);
+    close(Math.min(...soles),0,8,`leg stride ${stride}: at least one sole is grounded`);
   }
   await expect(canvas).toHaveAttribute("data-ambient-kitchen-props-rendered","true");
   await expect(canvas).toHaveAttribute("data-ambient-remote-rendered","true");
@@ -78,27 +84,27 @@ test("opt-in decorative household is paused by simulation time and never changes
   // Independent segment length and target checks for the entire activity
   // cycle. Include out-of-reach input to validate finite clamped geometry.
   const length=(a:Point3,b:Point3)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
-  const checkArm=(shoulder:Point3,target:Point3,side:number)=>{
+  const checkArm=(shoulder:Point3,target:Point3,side:number,label:string)=>{
     const pose=solveArm(shoulder,target,side);
-    expect(length(pose.shoulder,pose.elbow)).toBeCloseTo(armLengths.upper,8);
-    expect(length(pose.elbow,pose.hand)).toBeCloseTo(armLengths.lower,8);
+    close(length(pose.shoulder,pose.elbow),armLengths.upper,8,`${label}: upper segment`);
+    close(length(pose.elbow,pose.hand),armLengths.lower,8,`${label}: lower segment`);
     if(length(shoulder,target)<=armLengths.upper+armLengths.lower-.001&&length(shoulder,target)>=.021)
-      expect(length(pose.hand,target)).toBeLessThan(1e-8);
+      assert.ok(length(pose.hand,target)<1e-8,`${label}: reachable hand misses its target`);
   };
   for(let i=0;i<=160;i++){
     const t=i/10;
     for(const side of [-1,1]){
       for(const activity of ["tv","laptop","reading"] as const){
         const motion=seatedInteraction(activity,t,side);
-        checkArm([side*.195,.42,.015],motion.target,side);
-        expect(motion.active).toBeGreaterThanOrEqual(0);
-        expect(motion.active).toBeLessThanOrEqual(1);
+        const label=`${activity} arm at ${t}s, side ${side}`;
+        checkArm([side*.195,.42,.015],motion.target,side,label);
+        assert.ok(motion.active>=0&&motion.active<=1,`${label}: activity weight ${motion.active}`);
       }
-      checkArm([side*.195,1.24,0],kitchenHandTarget(i/160,Math.sin(t),t,side),side);
+      checkArm([side*.195,1.24,0],kitchenHandTarget(i/160,Math.sin(t),t,side),side,`kitchen arm at ${t}s, side ${side}`);
     }
   }
-  checkArm([0,0,0],[10,10,10],1);
-  checkArm([0,0,0],[0,0,0],-1);
+  checkArm([0,0,0],[10,10,10],1,"out-of-reach target");
+  checkArm([0,0,0],[0,0,0],-1,"zero-distance target");
   expect(seatedInteraction("tv",4,1).target[1]).toBeGreaterThan(seatedInteraction("tv",0,1).target[1]+.09);
   expect(televisionScene(0).channel).toBe(0);
   expect(televisionScene(4.5).channel).toBe(1);
@@ -139,9 +145,9 @@ test("opt-in decorative household is paused by simulation time and never changes
     const actor=at(i/10);
     for(const o of snapshot!.world.obstacles){
       const dx=Math.max(o.x-actor.x,0,actor.x-o.x-o.width),dy=Math.max(o.y-actor.z,0,actor.z-o.y-o.height);
-      expect(Math.hypot(dx,dy)).toBeGreaterThanOrEqual(.299);
+      assert.ok(Math.hypot(dx,dy)>=.299,`kitchen clearance at sample ${i}, obstacle ${o.id}`);
     }
-    if(i>0)expect(Math.abs(actor.x-at((i-1)/10).x)).toBeLessThan(.07);
+    if(i>0)assert.ok(Math.abs(actor.x-at((i-1)/10).x)<.07,`kitchen motion jumps at sample ${i}`);
   }
   // The extended itinerary must actually visit the hallway and living room,
   // then return with no center discontinuities or wall intersections.
@@ -156,11 +162,11 @@ test("opt-in decorative household is paused by simulation time and never changes
     if(zone)visited.add(zone.room_id);
     for(const o of snapshot!.world.obstacles){
       const dx=Math.max(o.x-actor.x,0,actor.x-o.x-o.width),dy=Math.max(o.y-actor.z,0,actor.z-o.y-o.height);
-      expect(Math.hypot(dx,dy)).toBeGreaterThanOrEqual(.299);
+      assert.ok(Math.hypot(dx,dy)>=.299,`itinerary clearance at ${t}s, obstacle ${o.id}`);
     }
-    expect(Math.hypot(actor.x-previous.x,actor.z-previous.z)).toBeLessThan(.07);
+    assert.ok(Math.hypot(actor.x-previous.x,actor.z-previous.z)<.07,`itinerary jumps at ${t}s`);
     const delta=actor.heading-previous.heading;
-    expect(Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)))).toBeLessThan(.40);
+    assert.ok(Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)))<.40,`itinerary heading jumps at ${t}s`);
     previous=actor;
   }
   expect([...visited].sort()).toEqual(["hallway","kitchen","living"]);
@@ -177,18 +183,17 @@ test("opt-in decorative household is paused by simulation time and never changes
   for(let i=0;i<=240;i++){
     const actor=petAt(i/20);
     phases.add(actor.phase);
-    expect(actor.crouch).toBeGreaterThanOrEqual(0);
-    expect(actor.crouch).toBeLessThanOrEqual(1);
+    assert.ok(actor.crouch>=0&&actor.crouch<=1,`pet crouch at sample ${i}: ${actor.crouch}`);
     for(const o of snapshot!.world.obstacles){
       const dx=Math.max(o.x-actor.x,0,actor.x-o.x-o.width),dy=Math.max(o.y-actor.z,0,actor.z-o.y-o.height);
-      expect(Math.hypot(dx,dy)).toBeGreaterThanOrEqual(.429);
+      assert.ok(Math.hypot(dx,dy)>=.429,`pet clearance at sample ${i}, obstacle ${o.id}`);
     }
     if(i>0){
       const prev=petAt((i-1)/20);
-      expect(Math.abs(actor.x-prev.x)).toBeLessThan(.025);
+      assert.ok(Math.abs(actor.x-prev.x)<.025,`pet position jumps at sample ${i}`);
       const delta=actor.heading-prev.heading;
-      expect(Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)))).toBeLessThan(.25);
-      expect(Math.abs(actor.crouch-prev.crouch)).toBeLessThan(.08);
+      assert.ok(Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)))<.25,`pet heading jumps at sample ${i}`);
+      assert.ok(Math.abs(actor.crouch-prev.crouch)<.08,`pet crouch jumps at sample ${i}`);
     }
   }
   expect([...phases].sort()).toEqual(["rest","turn","walk"]);

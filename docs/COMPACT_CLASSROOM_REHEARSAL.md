@@ -40,3 +40,7 @@ This isolated follow-up is based on integrated candidate 2c537fa. At inspection 
 The guided replay reveals respect the operating system's reduced-motion preference. The route tournament shows the midpoint of the actual shared expansion sequence, and the controller battle shows the midpoint frame from the same measured Python experiment. Both states are labeled as still frames. The setup and final results use their original measurements and no comparison is recomputed because of the motion preference. Normal-motion guided replay and explicit replay controls in inspection mode are preserved.
 
 Changing the system preference while the opening replay runs stops the replay in the assembled pose. If the presenter is already inspecting a stationary anatomy reveal or a manually separated model, that pose remains visible, including in the 2D fallback.
+
+## Keep numeric verification out of browser tracing
+
+The merged household interaction's combined browser check exceeded its 90-second limit in post-merge CI and on the next integration candidate. The same test now evaluates its synchronous leg, arm, room-clearance, heading and pet-pose samples with ordinary numeric assertions rather than a Playwright trace step for each sample. It still uses actual Python room geometry, the same sample loops and numeric tolerances, and the same DOM retry assertions, timed steps, two renderer screenshots and 90-second limit. This is a gate reliability repair; it changes no simulation, rendering, browser timeout or release requirement.
