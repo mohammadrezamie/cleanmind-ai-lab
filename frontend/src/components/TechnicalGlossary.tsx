@@ -17,13 +17,23 @@ const entries = [
   ["Collision Guard", "سازوکار محافظ شبیه‌ساز برای جلوگیری از هم‌پوشانی غیرمجاز. مداخله آن با موفقیت مستقل الگوریتم تفاوت دارد."]
 ] as const;
 
+// Match common Persian keyboard forms without changing the displayed text.
+function searchKey(text: string) {
+  return text.normalize("NFKC").toLowerCase()
+    .replace(/[يى]/g, "ی").replace(/ك/g, "ک")
+    .replace(/[\u0640\u064b-\u065f\u0670]/gu, "")
+    .replace(/[\s\u200c]+/gu, " ").trim();
+}
+
 export default function TechnicalGlossary() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
+  const key = searchKey(query);
   const matches = entries.filter(([term, explanation]) =>
-    (term + " " + explanation).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+    searchKey(term + " " + explanation).includes(key));
   return <>
-    <button className="deck-button" onClick={() => { setQuery(""); dialog.current?.showModal(); }} aria-label="Open technical glossary"><BookOpen size={17}/> واژه‌نامه</button>
+    <button className="deck-button" onClick={() => { setQuery(""); dialog.current?.showModal(); search.current?.focus(); }} aria-label="Open technical glossary"><BookOpen size={17}/> واژه‌نامه</button>
     <dialog ref={dialog} className="technical-glossary" aria-labelledby="glossary-title" onClick={event => {
       if (event.target === event.currentTarget) dialog.current?.close();
     }} onKeyDown={event => {
@@ -35,7 +45,7 @@ export default function TechnicalGlossary() {
     }}>
       <div className="glossary-panel">
         <header><div><p className="deck-kicker">TECHNICAL GLOSSARY</p><h2 id="glossary-title" lang="fa" dir="rtl">اصطلاحات تخصصی</h2></div><button className="deck-button" aria-label="Close glossary" onClick={() => dialog.current?.close()}><X size={20}/></button></header>
-        <input aria-label="Search terms" type="search" dir="auto" placeholder="جست‌وجوی اصطلاحات" value={query} onChange={event => setQuery(event.target.value)} />
+        <input ref={search} aria-label="Search terms" type="search" dir="auto" placeholder="جست‌وجوی اصطلاحات" value={query} onChange={event => setQuery(event.target.value)} />
         <dl>{matches.map(([term, explanation]) => <div key={term}><dt lang="en" dir="ltr">{term}</dt><dd lang="fa" dir="rtl"><PersianText text={explanation}/></dd></div>)}</dl>
         {matches.length === 0 && <p role="status" lang="fa" dir="rtl"><PersianText text={"اصطلاحی با این عبارت پیدا نشد."}/></p>}
       </div>
