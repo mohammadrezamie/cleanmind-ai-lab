@@ -17,3 +17,7 @@ Playback changes affect only Python session cadence, not fixed-step physics. The
 ### Classroom telemetry readability
 
 The guided final laboratory uses larger readings and labels in its separate sensor dock. The 3D or 2D room remains beside the console, not underneath it; the inspection view and simulation values are unchanged. Browser acceptance checks the five measured values on one line at 1280 × 720 and 1024 × 768 and verifies that stepping advances the actual Python sensor tick. This is a minimum rendered type-size and geometry check, not a substitute for reading the console on the classroom projector.
+
+## Optional live decision evidence lane
+
+The final lab's default LiDAR lane remains unchanged apart from an AI switch. The optional replacement panel plots the actual Python DWA (v, omega) candidate array, counts accepted/rejected samples, marks the Python-selected index, reports its clearance and objective value, and separately shows actual applied velocities. It never ranks, generates, or chooses a candidate in TypeScript. Null decisions and rejected selections are handled without an invented winner; nominal integrated tracking may have no local decision. The plot is a sampled velocity window, not a physical trajectory map or proof of safety. Switching the lane is frontend-only and preserves the paused Python session. New tests cover invalid selection and actual offline API-to-render parity at 720p and XGA, including panel bounds and no command writes. This candidate is not yet qualified.

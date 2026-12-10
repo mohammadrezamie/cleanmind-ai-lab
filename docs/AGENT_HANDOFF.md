@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Optional live decision evidence candidate
+
+Build on #180 exact head f6ec48f (four categories passed, browser pending at inspection) in a non-triggering follow-up branch. Add an opt-in AI decision panel replacing the final-lab sensor lane, not another overlay. It displays the actual Python candidate velocity samples, accepted/rejected counts, selected index, clearance/objective and separately applied velocities; does not implement autonomy in frontend. Added null/invalid selection and real offline API-to-render tests at two projector sizes, preserving session/tick and default LiDAR lane. No tests run on this new head yet. Hold separate full qualification until #180 resolves. No physical safety, FPS, visual score or classroom acceptance claimed; private oral script remains outside GitHub.
+
+
 ## Cinematic projection and camera candidate
 
 #176 (7265280) passed all five workflows: 175 Python tests, 78 development and 65 offline browser tests. Merged as f3b58a9. New coherent candidate alternates identical opacity-only reveal entrances without component remounts; adds deliberate reset of fitted 3D/top overview, with bounded spherical camera arc for normal-motion manual orbit, immediate reduced-motion/initial/resize fit and gesture cancellation. Full-deck motion-style checks and actual camera reset/session-preservation regressions are added. No exact-head tests or physical review at inspection; preserve existing 46-reveal sequence, offline state and private presenter material exclusion.

@@ -71,3 +71,21 @@
 }
 .guided-deck .room-telemetry-dock .sensor-console-events{overflow-wrap:anywhere;}
 .guided-deck .room-telemetry-dock .sensor-console small{line-height:1.55;}
+
+/* Optional decision console replaces, rather than enlarges, the sensor lane. */
+.console-switch{pointer-events:auto;cursor:pointer;background:#24394c;border:1px solid #799ab0;border-radius:5px;color:#e3edf8;font:inherit;font-weight:700;padding:3px 6px;}
+.console-switch:focus-visible{outline:2px solid #fff4b0;outline-offset:2px;}
+.decision-console{direction:rtl;font-family:"Vazirmatn Variable",Tahoma,sans-serif;pointer-events:auto;}
+.decision-console .decision-state{margin:8px 0;color:#dcebf1;font-weight:600;}
+.decision-console .decision-state bdi{float:left;color:#a8c9df;}
+.decision-console svg{display:block;width:100%;height:auto;max-height:200px;}
+.decision-counts{display:flex;justify-content:space-between;gap:8px;padding:5px 0;}
+.decision-counts span:first-child{color:#79c6ec;}.decision-counts span:last-child{color:#f58b8b;}
+.decision-selection{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;padding:8px 0;border-top:1px solid #6989a94c;}
+.decision-selection strong{grid-column:1/-1;color:#8af0bf;}
+.decision-selection bdi,.decision-applied{font-family:var(--mono,monospace);text-align:left;color:#e3edf8;}
+.decision-applied{padding-top:7px;border-top:1px solid #6989a94c;overflow-wrap:anywhere;}
+.guided-deck .room-telemetry-dock .decision-console{font-size:20px;line-height:1.35;}
+.guided-deck .room-telemetry-dock .decision-console svg{max-height:230px;}
+.guided-deck .room-telemetry-dock .decision-console .decision-applied{font-size:17px;}
+.guided-deck .room-telemetry-dock .sensor-console-heading .console-switch{font-size:16px;flex-shrink:0;}

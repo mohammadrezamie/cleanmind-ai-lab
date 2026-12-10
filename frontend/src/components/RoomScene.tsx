@@ -4,6 +4,7 @@ import { MOUSE, Object3D, Vector3, type InstancedMesh } from "three";
 import "./homeScene.css";
 import LiveVacuum from "./LiveVacuum";
 import SensorConsole from "./SensorConsole";
+import DecisionConsole from "./DecisionConsole";
 import "./sensorConsole.css";
 import { Grid, Line, OrbitControls } from "@react-three/drei";
 import type { RangeReading, SimulationSnapshot } from "../types";
@@ -257,6 +258,7 @@ function ContextGuard({onLost}:{onLost:()=>void}) {
 export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOverview=false }: RoomSceneProps) {
   const [view,setView]=useState<"orbit"|"top"|"plan"|"robot">("orbit");
   const [consoleOpen,setConsoleOpen]=useState(telemetry==="default");
+  const [decisionOpen,setDecisionOpen]=useState(false);
   const [lost,setLost]=useState(false);
   const [fitReset,setFitReset]=useState(0);
   const [ambientRequested,setAmbientRequested]=useState(false);
@@ -314,6 +316,6 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
     {view==="robot"&&!lost&&<div className="robot-pov-note" aria-label="Virtual camera notice">نمای مجازی ربات · بدون حسگر تصویر</div>}
     {!docked&&telemetry&&consoleOpen&&<SensorConsole snapshot={snapshot} selectedBeam={selectedBeam}/>}
     </div>
-    {docked&&<div className="room-telemetry-dock"><SensorConsole snapshot={snapshot} selectedBeam={selectedBeam}/></div>}
+    {docked&&<div className="room-telemetry-dock">{decisionOpen?<DecisionConsole snapshot={snapshot} onSensors={()=>setDecisionOpen(false)}/>:<SensorConsole snapshot={snapshot} selectedBeam={selectedBeam} onDecisions={()=>setDecisionOpen(true)}/>}</div>}
   </div>;
 }

@@ -1,6 +1,6 @@
 import type { SimulationSnapshot } from "../types";
 
-export default function SensorConsole({snapshot,selectedBeam}:{snapshot:SimulationSnapshot;selectedBeam?:number}){
+export default function SensorConsole({snapshot,selectedBeam,onDecisions}:{snapshot:SimulationSnapshot;selectedBeam?:number;onDecisions?:()=>void}){
   const valid=snapshot.sensors.range.filter(r=>r.valid&&Number.isFinite(r.distance_m)&&r.distance_m>=0);
   const hits=valid.filter(r=>r.hit);
   const front=valid.filter(r=>Math.abs(Math.atan2(Math.sin(r.angle_rad),Math.cos(r.angle_rad)))<=Math.PI/6);
@@ -19,7 +19,7 @@ export default function SensorConsole({snapshot,selectedBeam}:{snapshot:Simulati
   const fmt=(n:number|null)=>n===null?"—":n.toFixed(2)+" m";
   const recent=snapshot.events.slice(-2).reverse();
   return <aside className="sensor-console" aria-label="Live sensor console" dir="ltr">
-    <div className="sensor-console-heading"><strong>LiDAR / TELEMETRY</strong><span>PYTHON · <b aria-label="Sensor console tick">{snapshot.tick}</b></span></div>
+    <div className="sensor-console-heading"><strong>LiDAR / TELEMETRY</strong><span>PYTHON · <b aria-label="Sensor console tick">{snapshot.tick}</b></span>{onDecisions&&<button type="button" className="console-switch" aria-label="Show decision console" onClick={onDecisions}>AI</button>}</div>
     <div className="sensor-console-grid">
       <svg viewBox="0 0 160 160" aria-label="Measured robot-relative range scan" role="img">
         {[21,42,63].map(r=><circle key={r} cx="80" cy="80" r={r} fill="none" stroke="#68829b" strokeOpacity=".38"/>)}
