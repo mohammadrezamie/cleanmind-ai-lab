@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Matched replay visualization follow-up
+
+#181 repair ce03057 passed Python, frontend, Windows launcher and portable workflows; browser still running at inspection. Accumulate this independent visual follow-up on work/matched-replay-visuals, based on the exact candidate. Shared fitted camera, locked independent orbit, paired 3D/Top/2D controls in focused/inspection mode, controller-colored coverage and actual sampled centre rings. Add real paired-response visual checks without changing benchmark conditions, algorithm decisions, slide count or private script. No new-head tests yet; resolve #181 before opening another qualification. Keep main unchanged until all checks pass.
+
+
 ## #181 qualification repair and paired replay evidence
 
 Exact head d7f0619 failed four build-dependent categories at the same TypeScript TS2322 error (DecisionConsole SVG dir attribute); Python passed 180 tests and lint. Correct SVG direction via supported style, not a weakened type check. Add coherent paired-replay evidence improvements: shared zero-based coverage domain with explicit ticks and distinguishable lines/markers, signed energy and distance differences, real Python chart coordinate parity and domain edge cases. Keep existing coverage and readability assertions. No controller change. Current repair head not yet executed; qualify the same PR once, preserve e823389 as known-green main. No private oral script or physical classroom acceptance claim.

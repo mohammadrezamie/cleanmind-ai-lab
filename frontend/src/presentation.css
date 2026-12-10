@@ -594,3 +594,9 @@ body:has(.guided-deck) {background:#070c16;}
 .battle-extra-differences bdi{display:block;color:#f6f3eb;font:600 19px var(--mono);white-space:nowrap;}
 .guided-deck .guided-battle-results .battle-extra-differences span{font-size:21px;}
 .guided-deck .guided-battle-results .battle-extra-differences bdi{font-size:25px;}
+
+.battle-shared-views{display:flex;gap:4px;direction:ltr;align-items:center;}
+.battle-shared-views button[aria-pressed="true"]{border-color:var(--cm-accent);color:var(--cm-accent);}
+.battle-sample-key{font-size:15px;color:#c5d5e7;white-space:nowrap;}
+.guided-deck .battle-sample-key{font-size:19px;}
+.guided-deck:not([data-simulation-focus="true"]) .battle-shared-views{display:none;}

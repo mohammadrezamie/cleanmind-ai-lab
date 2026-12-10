@@ -1,9 +1,9 @@
 import PersianText from "./PersianText";
 import { useEffect, useRef, useState } from "react";
-import RoomScene from "./RoomScene";
+import RoomScene,{type ComparisonView} from "./RoomScene";
 import { runBenchmark } from "../api";
 import type { BenchmarkResult, SimulationSnapshot } from "../types";
-import {battleDifferences,coverageAxis} from "./battleEvidence";
+import {battleDifferences,coverageAxis,replaySamples} from "./battleEvidence";
 
 const names = ["Reactive baseline", "Integrated mission"] as const;
 const colors = ["#e8b780", "#8dd9ca"] as const;
@@ -30,11 +30,11 @@ function CoverageChart({ result, index }: { result: BenchmarkResult; index: numb
   </svg>;
 }
 
-function RunPanel({ snapshot, index, resultsOnly = false, guidedReplay = false }: { snapshot: SimulationSnapshot; index: 0 | 1; resultsOnly?: boolean; guidedReplay?: boolean }) {
+function RunPanel({ snapshot, index, resultsOnly = false, guidedReplay = false,view,samples }: { snapshot: SimulationSnapshot; index: 0 | 1; resultsOnly?: boolean; guidedReplay?: boolean;view:ComparisonView;samples:[number,number][] }) {
   const m = snapshot.metrics;
   return <section className="battle-run" aria-label={names[index]}>
     <header><h2 style={{color:colors[index]}}>{names[index]}</h2><span>{snapshot.running ? "Active" : "Stopped"}</span></header>
-    {!resultsOnly && <div className="battle-scene"><RoomScene snapshot={snapshot}/></div>}
+    {!resultsOnly && <div className="battle-scene"><RoomScene snapshot={snapshot} comparison={{view,color:colors[index],samples}}/></div>}
     <div className="battle-coverage"><span>Coverage</span><strong>{m.coverage_percent.toFixed(2)}%</strong></div>
     <div className="battle-track"><i style={{width:m.coverage_percent+"%",background:colors[index]}}/></div>
     <dl className="battle-metrics">
@@ -58,6 +58,7 @@ export default function AlgorithmBattle({guidedStep,reducedMotion=false}:{guided
   const [result, setResult] = useState<BenchmarkResult | null>(null);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [comparisonView,setComparisonView]=useState<ComparisonView>("orbit");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const request = useRef<AbortController | null>(null);
@@ -118,8 +119,9 @@ export default function AlgorithmBattle({guidedStep,reducedMotion=false}:{guided
     {error && <p role="alert">{error}</p>}
     {result && frame && <>
       <p className="battle-protocol" aria-label="Benchmark protocol">Seed {result.seed} · {result.beam_count} beams · noise {result.noise_std_m} m · {result.scenario} · {result.initial_battery_percent}% initial · {result.duration_s} s budget</p>
-      <div className="battle-grid"><RunPanel snapshot={frame.snapshots[0]} index={0} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2}/><RunPanel snapshot={frame.snapshots[1]} index={1} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2}/></div>
+      <div className="battle-grid"><RunPanel snapshot={frame.snapshots[0]} index={0} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2} view={comparisonView} samples={replaySamples(result.frames,index,0)}/><RunPanel snapshot={frame.snapshots[1]} index={1} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2} view={comparisonView} samples={replaySamples(result.frames,index,1)}/></div>
       <div className="battle-playback">
+        {guidedStep!==2&&<><span className="battle-sample-key" lang="fa" dir="rtl">○ موقعیت ثبت‌شده هر ثانیه</span><div className="battle-shared-views" role="group" aria-label="Matched comparison view">{(["orbit","top","plan"] as const).map(v=><button type="button" className="deck-button" key={v} aria-pressed={comparisonView===v} onClick={()=>setComparisonView(v)}>{v==="orbit"?"3D":v==="top"?"Top":"2D"}</button>)}</div></>}
         <button className="deck-button" onClick={()=>{if(index===result.frames.length-1)setIndex(0);setPlaying(!playing);}}>{playing?"Pause replay":"Play replay"}</button>
         <input type="range" dir="ltr" min="0" max={result.frames.length-1} step="1" value={index} aria-label="Comparison time" onChange={e=>{setPlaying(false);setIndex(Number(e.target.value));}}/>
         <output aria-label="Comparison clock">{frame.time_s} / {result.duration_s} s</output>

@@ -15,3 +15,11 @@ export function battleDifferences(snapshots:[SimulationSnapshot,SimulationSnapsh
     energy:b.energy_used_percent-a.energy_used_percent,
     distance:b.distance_travelled_m-a.distance_travelled_m};
 }
+
+/** Recorded centres at the benchmark sample times, not an interpolated path. */
+export function replaySamples(frames:BenchmarkResult["frames"],index:number,controller:0|1):[number,number][]{
+  return frames.slice(0,index+1).map(frame=>{
+    const {x,y}=frame.snapshots[controller].robot.pose;
+    return [x,y];
+  });
+}
