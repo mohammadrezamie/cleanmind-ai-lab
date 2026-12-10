@@ -38,6 +38,7 @@ test("opt-in decorative household is paused by simulation time and never changes
   await expect(button).toHaveAttribute("aria-pressed","true");
   await expect(lab.getByLabel("Decorative actors notice")).toBeVisible();
   for(let i=1;i<=3;i++)await expect(canvas).toHaveAttribute("data-ambient-resident"+i,/^(tv|reading|laptop|kitchen),/);
+  for(let i=1;i<=3;i++)await expect(canvas).toHaveAttribute("data-ambient-resident-face"+i,"rendered");
   await expect(canvas).toHaveAttribute("data-home-tv-state","ambient-on");
   await expect(canvas).toHaveAttribute("data-ambient-kitchen-phase","prepare");
   await expect(canvas).toHaveAttribute("data-ambient-kitchen-props-rendered","true");
