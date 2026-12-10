@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import RoomScene,{type ComparisonView} from "./RoomScene";
 import { runBenchmark } from "../api";
 import type { BenchmarkResult, SimulationSnapshot } from "../types";
-import {battleDifferences,coverageAxis,replaySamples} from "./battleEvidence";
+import {battleDifferences,coverageAxis,replaySamples,hasBenchmarkEvidence,type BenchmarkOptions} from "./battleEvidence";
+const BENCHMARK_DEADLINE_MS=45_000;
 
 const names = ["Reactive baseline", "Integrated mission"] as const;
 const colors = ["#e8b780", "#8dd9ca"] as const;
@@ -35,7 +36,7 @@ function RunPanel({ snapshot, index, resultsOnly = false, guidedReplay = false,v
   return <section className="battle-run" aria-label={names[index]}>
     <header><h2 style={{color:colors[index]}}>{names[index]}</h2><span>{snapshot.running ? "Active" : "Stopped"}</span></header>
     {!resultsOnly && <div className="battle-scene"><RoomScene snapshot={snapshot} comparison={{view,color:colors[index],samples,onFallback}}/></div>}
-    <div className="battle-coverage"><span>Coverage</span><strong>{m.coverage_percent.toFixed(2)}%</strong></div>
+    <div className="battle-coverage"><span>Coverage <bdi className="battle-cell-count" aria-label="Measured cleaned cells" dir="ltr">{snapshot.coverage.cleaned_cell_count} / {snapshot.coverage.cleanable_cell_count}</bdi></span><strong>{m.coverage_percent.toFixed(2)}%</strong></div>
     <div className="battle-track"><i style={{width:m.coverage_percent+"%",background:colors[index]}}/></div>
     <dl className="battle-metrics">
       <div><dt>Distance</dt><dd>{m.distance_travelled_m.toFixed(2)} m</dd></div>
@@ -63,9 +64,10 @@ export default function AlgorithmBattle({guidedStep,reducedMotion=false}:{guided
   const pairedFallback=useCallback(()=>{setComparisonFallback(true);setComparisonView("plan");},[]);
   const selectComparisonView=(v:ComparisonView)=>{setComparisonFallback(false);setComparisonView(v);};
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<"timeout"|"unavailable"|"invalid"|null>(null);
   const request = useRef<AbortController | null>(null);
-  useEffect(() => () => request.current?.abort(), []);
+  const lastOptions=useRef<BenchmarkOptions|null>(null);
+  useEffect(() => () => {request.current?.abort();request.current=null;}, []);
   useEffect(() => {
     if (!playing || !result) return;
     const lastFrame = result.frames.length - 1;
@@ -77,19 +79,27 @@ export default function AlgorithmBattle({guidedStep,reducedMotion=false}:{guided
     }, result.sample_interval_s*1000);
     return () => {active = false;window.clearTimeout(timer);};
   }, [playing, result, index]);
-  async function run() {
+  async function run(options:BenchmarkOptions={duration_s:duration,moving_cart:moving,initial_battery_percent:battery}) {
     if (request.current) return;
     const controller = new AbortController();
     request.current = controller;
-    setBusy(true);setError("");setPlaying(false);setResult(null);setIndex(0);
+    lastOptions.current=options;
+    setBusy(true);setError(null);setPlaying(false);setResult(null);setIndex(0);
+    const deadline=window.setTimeout(()=>{
+      if(request.current!==controller)return;
+      request.current=null;controller.abort();setBusy(false);setError("timeout");
+    },BENCHMARK_DEADLINE_MS);
     try {
-      const next = await runBenchmark({duration_s:duration,moving_cart:moving,initial_battery_percent:battery},controller.signal);
-      if (!controller.signal.aborted) setResult(next);
-    } catch (reason) {
-      if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Benchmark failed");
+      const next = await runBenchmark(options,controller.signal);
+      if (request.current===controller&&!controller.signal.aborted){
+        if(hasBenchmarkEvidence(next,options))setResult(next);
+        else setError("invalid");
+      }
+    } catch {
+      if(request.current===controller&&!controller.signal.aborted)setError("unavailable");
     } finally {
-      if (request.current === controller) request.current = null;
-      if (!controller.signal.aborted) setBusy(false);
+      window.clearTimeout(deadline);
+      if(request.current===controller){request.current=null;setBusy(false);}
     }
   }
   const started = useRef(false);
@@ -119,7 +129,7 @@ export default function AlgorithmBattle({guidedStep,reducedMotion=false}:{guided
     </div>
     <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"نتایج ابتدا با گام زمانی ۰٫۱ ثانیه در Python محاسبه و سپس با نمونه‌های یک‌ثانیه‌ای بازپخش می‌شوند. این بازپخش است، نه اجرای زنده هم‌زمان دو موتور.":stillFrame?"نمای ثابت از میانهٔ بازپخش داده‌های واقعی Python.":"بازپخش داده‌های واقعی Python با زمان مشترک."}/></p>
     {busy && <p role="status">Computing measured trajectories in Python…</p>}
-    {error && <p role="alert">{error}</p>}
+    {error&&<div className="battle-recovery" lang="fa" dir="rtl"><p role="alert">{error==="timeout"?"مهلت دریافت نتیجه پایتون تمام شد.":error==="invalid"?"داده مقایسه با شرایط درخواست سازگار نیست.":"محاسبه پایتون در دسترس نیست."} هنوز نتیجه‌ای برای مقایسه نداریم.</p><button className="deck-primary" type="button" aria-label="Retry benchmark" onClick={()=>{if(lastOptions.current)void run(lastOptions.current);}}>محاسبه دوباره همین آزمایش</button></div>}
     {result && frame && <>
       <p className="battle-protocol" aria-label="Benchmark protocol">Seed {result.seed} · {result.beam_count} beams · noise {result.noise_std_m} m · {result.scenario} · {result.initial_battery_percent}% initial · {result.duration_s} s budget</p>
       <div className="battle-grid"><RunPanel snapshot={frame.snapshots[0]} index={0} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2} view={comparisonView} samples={replaySamples(result.frames,index,0)} onFallback={pairedFallback}/><RunPanel snapshot={frame.snapshots[1]} index={1} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2} view={comparisonView} samples={replaySamples(result.frames,index,1)} onFallback={pairedFallback}/></div>

@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Classroom benchmark resilience
+
+Extend work/matched-replay-visuals with a bounded 45-second benchmark deadline, exact-conditions manual retry visible in the guided deck, stale-response ownership, paired replay envelope/primary field validation, and measured cleaned/cleanable denominators. Add actual offline failure/mismatched-response/recovery tests. No fallback invented results and no change to Python algorithms. #181 repair remains four green categories, development browser step passed, offline browser step running at inspection. New head unexecuted; wait for predecessor qualification before opening the next PR. Physical projector and playback review remain separate.
+
+
 ## Matched replay visualization follow-up
 
 #181 repair ce03057 passed Python, frontend, Windows launcher and portable workflows; browser still running at inspection. Accumulate this independent visual follow-up on work/matched-replay-visuals, based on the exact candidate. Shared fitted camera, locked independent orbit, paired 3D/Top/2D controls in focused/inspection mode, controller-colored coverage and actual sampled centre rings. Either renderer fallback moves both panels into the explicitly labelled shared plan, without rerunning Python. Add real paired-response visual checks without changing benchmark conditions, algorithm decisions, slide count or private script. No new-head tests yet; resolve #181 before opening another qualification. Keep main unchanged until all checks pass.

@@ -600,3 +600,10 @@ body:has(.guided-deck) {background:#070c16;}
 .battle-sample-key{font-size:15px;color:#c5d5e7;white-space:nowrap;}
 .guided-deck .battle-sample-key{font-size:19px;}
 .guided-deck:not([data-simulation-focus="true"]) .battle-shared-views{display:none;}
+
+.battle-recovery{border:1px solid #d5b17d66;border-radius:10px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#1f2936;}
+.battle-recovery p{margin:0;color:#f0d8b8;}
+.battle-recovery button{flex:none;}
+.guided-deck .battle-recovery p{font-size:25px;}
+.battle-cell-count{font:500 13px var(--mono);color:#c3d4dc;margin-inline:8px;}
+.guided-deck .battle-cell-count{font-size:19px;}
