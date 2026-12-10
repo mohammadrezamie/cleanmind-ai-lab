@@ -103,7 +103,7 @@ function RoomOrbit({width,height,onManualChange}:{width:number;height:number;onM
     mouseButtons={{LEFT:MOUSE.ROTATE,MIDDLE:MOUSE.DOLLY,RIGHT:MOUSE.ROTATE}}/>;
 }
 
-function RoomContent({ snapshot, selectedBeam, robotView=false, fitView, ambient=false, reduced=false, evening=false, fitReset=0 }: { snapshot: SimulationSnapshot; selectedBeam?: number; robotView?:boolean; fitView?:"orbit"|"top"; ambient?:boolean; reduced?:boolean; evening?:boolean; fitReset?:number }) {
+function RoomContent({ snapshot, selectedBeam, robotView=false, fitView, ambient=false, reduced=false, evening=false, fitReset=0, inspected=null }: { snapshot: SimulationSnapshot; selectedBeam?: number; robotView?:boolean; fitView?:"orbit"|"top"; ambient?:boolean; reduced?:boolean; evening?:boolean; fitReset?:number; inspected?:number|null }) {
   const world = snapshot.world;
   const manualOrbit=useRef(false);
   const resolution = snapshot.coverage.resolution_m;
@@ -173,9 +173,9 @@ function RoomContent({ snapshot, selectedBeam, robotView=false, fitView, ambient
       {snapshot.local_planner.decision?.candidates.map((candidate, i) => (
         <Line key={"dwa-" + i}
           points={candidate.points.map(([x, y]): [number, number, number] => [x, 0.06, y])}
-          color={i === snapshot.local_planner.decision?.selected ? "#6ee7a1" : candidate.score === null ? "#f87171" : "#60a5fa"}
-          lineWidth={i === snapshot.local_planner.decision?.selected ? 3 : 1}
-          transparent opacity={i === snapshot.local_planner.decision?.selected ? 1 : 0.35} />
+          color={i===inspected?"#e9b5ff":i === snapshot.local_planner.decision?.selected ? "#6ee7a1" : candidate.score === null ? "#f87171" : "#60a5fa"}
+          lineWidth={i===inspected?5:i === snapshot.local_planner.decision?.selected ? 3 : 1}
+          transparent opacity={i===inspected?1:inspected!==null?.13:i === snapshot.local_planner.decision?.selected ? 1 : 0.35} />
       ))}
       {snapshot.local_planner.goal && (
         <mesh position={[snapshot.local_planner.goal[0], 0.04, snapshot.local_planner.goal[1]]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -210,7 +210,7 @@ function PlanRug({apartment}:{apartment:boolean}){
   </g>;
 }
 
-function RoomFallback({snapshot,selectedBeam,manual=false,ambient=false,reduced=false}: {snapshot:SimulationSnapshot;selectedBeam?:number;manual?:boolean;ambient?:boolean;reduced?:boolean}) {
+function RoomFallback({snapshot,selectedBeam,manual=false,ambient=false,reduced=false,inspected=null}: {snapshot:SimulationSnapshot;selectedBeam?:number;manual?:boolean;ambient?:boolean;reduced?:boolean;inspected?:number|null}) {
   const w=snapshot.world,pose=snapshot.robot.pose,r=snapshot.coverage.resolution_m;
   const reading=selectedBeam===undefined?undefined:snapshot.sensors.range[selectedBeam];
   return <div className="room-fallback" aria-label="2D simulation fallback">
@@ -230,7 +230,8 @@ function RoomFallback({snapshot,selectedBeam,manual=false,ambient=false,reduced=
       {snapshot.navigation.path.length>1&&<polyline points={snapshot.navigation.path.map(([x,y])=>((x+.5)*snapshot.occupancy.resolution_m)+","+((y+.5)*snapshot.occupancy.resolution_m)).join(" ")} stroke="#fff4b0" strokeWidth={.035} fill="none"/>}
       {snapshot.sensors.range.filter((_,i)=>i%Math.max(1,Math.ceil(snapshot.sensors.range.length/30))===0).map((beam,i)=><line key={i} x1={pose.x} y1={pose.y} x2={pose.x+Math.cos(pose.heading+beam.angle_rad)*beam.distance_m} y2={pose.y+Math.sin(pose.heading+beam.angle_rad)*beam.distance_m} stroke={beam.hit?"#f5a65b":"#38bdf8"} strokeWidth={.015} opacity={.55}/>)}
       {reading&&<line x1={pose.x} y1={pose.y} x2={pose.x+Math.cos(pose.heading+reading.angle_rad)*reading.distance_m} y2={pose.y+Math.sin(pose.heading+reading.angle_rad)*reading.distance_m} stroke="#fff4b0" strokeWidth={.04}/>}
-      {snapshot.local_planner.decision?.candidates.map((c,i)=><polyline key={i} points={c.points.map(([x,y])=>x+","+y).join(" ")} fill="none" stroke={i===snapshot.local_planner.decision?.selected?"#6ee7a1":c.score===null?"#f87171":"#60a5fa"} strokeWidth={.025}/>)}
+      {snapshot.local_planner.decision?.candidates.map((c,i)=><polyline key={i} data-rollout-index={i} data-inspected-candidate={i===inspected?"true":undefined} points={c.points.map(([x,y])=>x+","+y).join(" ")} fill="none" stroke={i===inspected?"#e9b5ff":i===snapshot.local_planner.decision?.selected?"#6ee7a1":c.score===null?"#f87171":"#60a5fa"} strokeWidth={i===inspected?.065:.025} opacity={inspected!==null&&i!==inspected?.15:1}/>)}
+      {inspected!==null&&snapshot.local_planner.decision?.candidates[inspected]?.points.slice(-1).map(([x,y])=><circle key="inspected-endpoint" cx={x} cy={y} r={.065} fill="none" stroke="#e9b5ff" strokeWidth={.03}/>)}
       {ambient&&<LivingHomePlan snapshot={snapshot} reduced={reduced}/>}
       <circle cx={pose.x} cy={pose.y} r={snapshot.robot.radius_m} fill="#eef0e9"/>
       <line x1={pose.x} y1={pose.y} x2={pose.x+Math.cos(pose.heading)*snapshot.robot.radius_m} y2={pose.y+Math.sin(pose.heading)*snapshot.robot.radius_m} stroke="#102722" strokeWidth={.04}/>
@@ -259,6 +260,7 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
   const [view,setView]=useState<"orbit"|"top"|"plan"|"robot">("orbit");
   const [consoleOpen,setConsoleOpen]=useState(telemetry==="default");
   const [decisionOpen,setDecisionOpen]=useState(false);
+  const [inspection,setInspection]=useState<{sequence:number;index:number}|null>(null);
   const [lost,setLost]=useState(false);
   const [fitReset,setFitReset]=useState(0);
   const [ambientRequested,setAmbientRequested]=useState(false);
@@ -285,7 +287,9 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
     return <div className="scene-loading">Preparing the Python simulation…</div>;
   }
 
-  const fallback=<RoomFallback snapshot={snapshot} selectedBeam={selectedBeam} ambient={ambient} reduced={reduced}/>;
+  const inspected=decisionOpen&&consoleOpen&&!snapshot.running&&inspection?.sequence===snapshot.sequence&&snapshot.local_planner.decision?.candidates[inspection.index]?inspection.index:null;
+  const inspect=(index:number|null)=>setInspection(index===null?null:{sequence:snapshot.sequence,index});
+  const fallback=<RoomFallback snapshot={snapshot} selectedBeam={selectedBeam} ambient={ambient} reduced={reduced} inspected={inspected}/>;
 
   const docked=telemetry==="default"&&consoleOpen;
   const fitted=telemetry==="default"||fitOverview;
@@ -300,7 +304,7 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
       {ambient&&view!=="plan"&&view!=="robot"&&!lost&&<button type="button" aria-label="Toggle evening lighting" aria-pressed={evening} onClick={()=>setEveningRequested(v=>!v)} lang="fa">{evening?"نور روز":"نور عصر"}</button>}
       {telemetry&&<button aria-label="Toggle sensor console" aria-pressed={consoleOpen} onClick={()=>setConsoleOpen(value=>!value)}>LiDAR</button>}
     </div>
-    {view==="plan" || lost ? <RoomFallback snapshot={snapshot} selectedBeam={selectedBeam} manual={!lost} ambient={ambient} reduced={reduced}/> :
+    {view==="plan" || lost ? <RoomFallback snapshot={snapshot} selectedBeam={selectedBeam} manual={!lost} ambient={ambient} reduced={reduced} inspected={inspected}/> :
     <RoomBoundary key={view} fallback={fallback}><Canvas fallback={fallback} resize={{offsetSize:true}}
       shadows
       frameloop="demand"
@@ -309,13 +313,13 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
       gl={{ antialias: true, powerPreference: "high-performance" }}
     >
       <ContextGuard onLost={()=>setLost(true)}/>
-      <RoomContent snapshot={snapshot} selectedBeam={selectedBeam} ambient={ambient} reduced={reduced} evening={evening} robotView={view==="robot"} fitView={fitted&&(view==="orbit"||view==="top")?view:undefined} fitReset={fitReset}/>
+      <RoomContent snapshot={snapshot} selectedBeam={selectedBeam} ambient={ambient} reduced={reduced} evening={evening} robotView={view==="robot"} fitView={fitted&&(view==="orbit"||view==="top")?view:undefined} fitReset={fitReset} inspected={inspected}/>
     </Canvas></RoomBoundary>}
     {view==="orbit"&&!lost&&<span className="room-orbit-hint" lang="fa" dir="rtl">کشیدن موس: چرخش · اسکرول: زوم{fitted?" · انتخاب مجدد 3D: بازگشت دوربین":""}</span>}
     {ambient&&<div className="ambient-home-note" lang="fa" dir="rtl" aria-label="Decorative actors notice">{view==="robot"?"شخصیت‌های نمایشی در نمای ربات پنهان‌اند":"خانه زنده · صرفاً نمایشی، خارج از سنجش و کنترل ربات"}</div>}
     {view==="robot"&&!lost&&<div className="robot-pov-note" aria-label="Virtual camera notice">نمای مجازی ربات · بدون حسگر تصویر</div>}
     {!docked&&telemetry&&consoleOpen&&<SensorConsole snapshot={snapshot} selectedBeam={selectedBeam}/>}
     </div>
-    {docked&&<div className="room-telemetry-dock">{decisionOpen?<DecisionConsole snapshot={snapshot} onSensors={()=>setDecisionOpen(false)}/>:<SensorConsole snapshot={snapshot} selectedBeam={selectedBeam} onDecisions={()=>setDecisionOpen(true)}/>}</div>}
+    {docked&&<div className="room-telemetry-dock">{decisionOpen?<DecisionConsole snapshot={snapshot} inspected={inspected} onInspect={inspect} onSensors={()=>{setInspection(null);setDecisionOpen(false);}}/>:<SensorConsole snapshot={snapshot} selectedBeam={selectedBeam} onDecisions={()=>setDecisionOpen(true)}/>}</div>}
   </div>;
 }

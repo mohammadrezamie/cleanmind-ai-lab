@@ -61,6 +61,19 @@ test("actual Python DWA decision evidence and optional sensor lane at "+viewport
     await expect(selected.locator('[data-value="score"]')).toHaveText("J = "+c.score!.toFixed(3));
   }
   await expect(panel.getByLabel("Actual Python velocity")).toHaveText("v = "+state.robot.linear_velocity_mps.toFixed(2)+" m/s · ω = "+state.robot.angular_velocity_rps.toFixed(2)+" rad/s");
+  const index=Math.max(0,decision.candidates.findIndex(c=>c.score===null));
+  const examined=decision.candidates[index];
+  await panel.getByLabel("Inspect Python candidate").selectOption(String(index));
+  const detail=panel.getByLabel("Inspected Python candidate");
+  await expect(detail).toHaveAttribute("data-index",String(index));
+  await expect(detail.locator('[data-value="required-clearance"]')).toHaveText(examined.required_clearance!.toFixed(2)+" m");
+  if(examined.score===null)await expect(detail.getByLabel("Python rejection reasons")).not.toHaveText("");
+  const rollout=lab.locator('[data-inspected-candidate="true"]');
+  await expect(rollout).toHaveAttribute("points",examined.points.map(([x,y])=>x+","+y).join(" "));
+  await expect(rollout).toHaveAttribute("data-rollout-index",String(index));
+  expect(writes).toBe(before);
+  await panel.getByLabel("Inspect Python candidate").selectOption("");
+  await expect(rollout).toHaveCount(0);
   const geometry=await panel.evaluate(el=>{
     const box=el.getBoundingClientRect(),dock=el.closest(".room-telemetry-dock")!.getBoundingClientRect(),room=el.closest(".room-surface")!.querySelector(".room-viewport")!.getBoundingClientRect();
     return {top:box.top-dock.top,bottom:dock.bottom-box.bottom,gap:box.left-room.right};

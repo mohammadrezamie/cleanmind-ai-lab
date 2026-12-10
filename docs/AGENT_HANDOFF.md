@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Linked Python decision explanation candidate
+
+#180 (f6ec48f) passed all five categories, 175 Python and 145 browser cases (78 development +67 offline), and merged unchanged as e823389. Extend the optional decision lane with actual Python required clearance and rejection reason metadata in DWA and the integrated supervisor. Existing control rules remain unchanged. Paused candidate inspection highlights the actual predicted rollout in the room and is scoped to the snapshot sequence, distinct from Python-selected and applied velocity. Added Python regressions and actual API/UI parity at two classroom sizes. No new-head execution or visual acceptance yet. Keep private script excluded; do not claim continuous physical safety.
+
+
 ## Optional live decision evidence candidate
 
 Build on #180 exact head f6ec48f (four categories passed, browser pending at inspection) in a non-triggering follow-up branch. Add an opt-in AI decision panel replacing the final-lab sensor lane, not another overlay. It displays the actual Python candidate velocity samples, accepted/rejected counts, selected index, clearance/objective and separately applied velocities; does not implement autonomy in frontend. Added null/invalid selection and real offline API-to-render tests at two projector sizes, preserving session/tick and default LiDAR lane. No tests run on this new head yet. Hold separate full qualification until #180 resolves. No physical safety, FPS, visual score or classroom acceptance claimed; private oral script remains outside GitHub.

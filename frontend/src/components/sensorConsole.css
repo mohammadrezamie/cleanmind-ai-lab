@@ -89,3 +89,9 @@
 .guided-deck .room-telemetry-dock .decision-console svg{max-height:230px;}
 .guided-deck .room-telemetry-dock .decision-console .decision-applied{font-size:17px;}
 .guided-deck .room-telemetry-dock .sensor-console-heading .console-switch{font-size:16px;flex-shrink:0;}
+
+.decision-inspect{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#c5d5e7;font-size:16px;}
+.decision-inspect select{min-width:0;max-width:62%;background:#22374a;color:#ecf3fa;border:1px solid #799ab0;border-radius:4px;padding:4px;font:inherit;}
+.decision-requirement{grid-column:1/-1;font-size:16px;color:#e5ccad;}
+.guided-deck .room-telemetry-dock .decision-console svg{max-height:180px;}
+.guided-deck .room-telemetry-dock .decision-console small{font-size:15px;line-height:1.35;}
