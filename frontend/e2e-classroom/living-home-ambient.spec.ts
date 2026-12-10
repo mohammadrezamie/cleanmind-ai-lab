@@ -2,6 +2,7 @@ import {expect,test} from "@playwright/test";
 import type {SimulationSnapshot} from "../src/types";
 import {kitchenActivity} from "../src/components/scene/kitchenActivity";
 import {petMotion} from "../src/components/scene/petMotion";
+import {roomToRoomRoute} from "../src/components/scene/roomToRoomActivity";
 
 test("opt-in decorative household is paused by simulation time and never changes Python state",async({page,baseURL},info)=>{
   test.setTimeout(90000);
@@ -78,6 +79,32 @@ test("opt-in decorative household is paused by simulation time and never changes
     }
     if(i>0)expect(Math.abs(actor.x-at((i-1)/10).x)).toBeLessThan(.07);
   }
+  // The extended itinerary must actually visit the hallway and living room,
+  // then return with no center discontinuities or wall intersections.
+  const route=roomToRoomRoute(snapshot!,[startKitchen.x,startKitchen.z]);
+  expect(route).not.toBeNull();
+  const total=20+route!.duration;
+  const visited=new Set<string>();
+  let previous=at(20);
+  for(let t=20.1;t<total;t+=.1){
+    const actor=at(t);
+    const zone=snapshot!.world.zones?.find(z=>actor.x>=z.x&&actor.x<=z.x+z.width&&actor.z>=z.y&&actor.z<=z.y+z.height);
+    if(zone)visited.add(zone.room_id);
+    for(const o of snapshot!.world.obstacles){
+      const dx=Math.max(o.x-actor.x,0,actor.x-o.x-o.width),dy=Math.max(o.y-actor.z,0,actor.z-o.y-o.height);
+      expect(Math.hypot(dx,dy)).toBeGreaterThanOrEqual(.299);
+    }
+    expect(Math.hypot(actor.x-previous.x,actor.z-previous.z)).toBeLessThan(.07);
+    const delta=actor.heading-previous.heading;
+    expect(Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)))).toBeLessThan(.40);
+    previous=actor;
+  }
+  expect([...visited].sort()).toEqual(["hallway","kitchen","living"]);
+  expect(at(total)).toMatchObject({x:startKitchen.x,z:startKitchen.z,phase:"prepare"});
+  expect(at(total,true)).toEqual(startKitchen);
+  const obstructed={...snapshot!,world:{...snapshot!.world,obstacles:[...snapshot!.world.obstacles,{id:"test-blocked-door",label:"Test obstruction",x:4,y:4.7,width:.14,height:1.1}]}};
+  expect(roomToRoomRoute(obstructed,[startKitchen.x,startKitchen.z])).toBeNull();
+  expect(kitchenActivity({...obstructed,simulation_time_s:28},false)).toMatchObject({x:at(8).x,z:at(8).z,phase:"walk"});
   // Inspect the entire pet cycle using the real furnished-world snapshot.
   const petAt=(t:number,reduced=false)=>petMotion({...snapshot!,simulation_time_s:t},reduced)!;
   const first=petAt(0);
