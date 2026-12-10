@@ -128,3 +128,8 @@ Combined exact source heads: robot finish #142 bb18970 (includes #132/#134/#135/
 Follow-up to #126 and #146, based on the verified #155 review source. Keep the existing five enlarged readings and the room/console split. Only the guided dock enlarges the legend, live tick, range configuration, motion, recent events and scientific caveat; the overlay and inspector are unchanged. The Persian caveat remains RTL and keeps enough line height for its glyphs. No physics, readings, font files or presenters' notes changed.
 
 The new offline browser case measures the actual scaled text and checks the room stays separate from the dock while a real Python step updates the sensor tick. Run it at 1024×768 with the 2D fallback and 1280×720 with WebGL, along with the existing numeric floor and compact rehearsal. Automated bounds and screenshots do not prove back-row contrast or the timed physical rehearsal. The previous verified Windows review stays the reference until this follow-up passes its own exact package checks.
+
+
+## Presenter burst qualification on the current classroom preview
+
+The bounded internal-reveal update from #83 is carried forward onto the verified #158 classroom line. A burst of distinct key actions queued during one render cannot move past the current chapter's first or last reveal. A later intentional action at a boundary still enters the appropriate adjacent chapter, and going back restores the final reveal. The two offline browser cases exercise the current compact window key path and the detailed study header key path, then verify the next real Python perception measurement. This does not change scientific data, chapter ordering, fullscreen, physical presenter equipment, or release approval.
