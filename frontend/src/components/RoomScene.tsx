@@ -218,7 +218,7 @@ function RoomFallback({snapshot,selectedBeam,manual=false,ambient=false,reduced=
       {w.zones?.map(z=><rect key={z.room_id} data-room-zone={z.room_id} x={z.x} y={z.y} width={z.width} height={z.height} fill={finishColors[z.finish]}/>)}
       {(snapshot.room_layout==="iranian-home"||snapshot.room_layout==="apartment")&&<PlanRug apartment={snapshot.room_layout==="apartment"}/>}
       {snapshot.coverage.cleaned_cells.map(([x,y])=><rect key={x+":"+y} data-room-coverage="true" x={x*r} y={y*r} width={r} height={r} fill="#3ba68e" opacity={.45}/>)} 
-      {w.obstacles.filter(o=>!o.id.startsWith("outside-floor")).map(o=><rect key={o.id} x={o.x} y={o.y} width={o.width} height={o.height} rx={.025} fill={o.id==="moving-cart"?"#d79459":"#819697"}/>)}
+      {w.obstacles.filter(o=>!o.id.startsWith("outside-floor")).map(o=><rect key={o.id} data-physical-obstacle={o.id} x={o.x} y={o.y} width={o.width} height={o.height} rx={.025} fill={o.id==="moving-cart"?"#d79459":"#819697"}/>)}
       {w.zones?.map(z=><text key={z.room_id} x={z.label_x} y={z.label_y} fontSize={z.room_id==="wc" ? .19 : .23} textAnchor="middle" fill="#243044" stroke="#f4eee5" strokeWidth={.025} paintOrder="stroke" direction="rtl" data-room-label={z.room_id}>{zoneNames[z.room_id]??z.room_id}</text>)}
       <g transform={`translate(${w.dock.x} ${w.dock.y}) rotate(${w.dock.heading*180/Math.PI})`} data-dock-phase={snapshot.battery_mission.phase==="charging"?"charging":"standby"}>
         <circle r={.34} fill="#263b46" stroke="#799aa4" strokeWidth={.024}/>
@@ -268,7 +268,7 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
     change();
     return ()=>query.removeEventListener("change",change);
   },[]);
-  const canAmbient=telemetry==="default"&&(snapshot?.room_layout==="apartment"||snapshot?.room_layout==="iranian-home");
+  const canAmbient=snapshot.scenario!=="moving-room"&&telemetry==="default"&&(snapshot?.room_layout==="apartment"||snapshot?.room_layout==="iranian-home");
   const ambient=canAmbient&&ambientRequested;
   const evening=ambient&&eveningRequested&&view!=="robot"&&view!=="plan"&&!lost;
   const width=snapshot?.world.width_m??8,height=snapshot?.world.height_m??6,layout=snapshot?.room_layout;

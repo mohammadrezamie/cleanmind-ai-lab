@@ -282,7 +282,7 @@ class SimulationEngine:
         world = self.config.world
         if not self.config.moving_cart:
             return world
-        return replace(world, obstacles=world.obstacles + (moving_obstacle(self._cart_time),))
+        return replace(world, obstacles=world.obstacles + (moving_obstacle(self._cart_time, self.config.room_layout),))
 
     def _advance_cart(self, dt: float, candidate: Pose) -> World:
         """Advance the cart or yield; return conservative collision-test geometry.
@@ -293,8 +293,8 @@ class SimulationEngine:
         world = self.config.world
         if not self.config.moving_cart:
             return world
-        before = moving_obstacle(self._cart_time)
-        after = moving_obstacle(self._cart_time + dt)
+        before = moving_obstacle(self._cart_time, self.config.room_layout)
+        after = moving_obstacle(self._cart_time + dt, self.config.room_layout)
         swept = swept_obstacle(before, after)
         radius = self.config.robot_radius_m
         if any(circle_intersects_rect(pose.x, pose.y, radius, swept)
@@ -608,7 +608,7 @@ class SimulationEngine:
     def _mark_cleaned_area(self) -> None:
         resolution = self.config.grid_resolution_m
         radius = self.config.cleaning_radius_m
-        cart = moving_obstacle(self._cart_time) if self.config.moving_cart else None
+        cart = moving_obstacle(self._cart_time, self.config.room_layout) if self.config.moving_cart else None
         for column, row in self._cleanable_cells:
             if (column, row) in self._cleaned_cells:
                 continue

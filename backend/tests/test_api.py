@@ -243,11 +243,18 @@ def test_iranian_home_has_real_furniture_geometry_and_live_engine() -> None:
         assert stepped.status_code == 200
         assert stepped.json()["tick"] == 1
         assert stepped.json()["world"]["obstacles"] == state["world"]["obstacles"]
-    assert client.post(path, json={"command": "moving_room"}).status_code == 400
+    moving_state = client.post(path, json={"command": "moving_room"}).json()
+    assert moving_state["scenario"] == "moving-room"
+    assert moving_state["room_layout"] == state["room_layout"]
+    assert moving_state["world"]["obstacles"][:-1] == state["world"]["obstacles"]
+    assert client.post(path, json={"command": "static_room"}).json()["world"] == state["world"]
     assert client.post("/api/sessions", json={"room_layout": "unknown"}).status_code == 422
-    assert client.post("/api/sessions", json={
+    moving = client.post("/api/sessions", json={
         "room_layout": "iranian-home", "moving_cart": True,
-    }).status_code == 422
+    })
+    assert moving.status_code == 201
+    assert moving.json()["snapshot"]["world"]["obstacles"][-1]["id"] == "moving-cart"
+    assert client.delete("/api/sessions/" + moving.json()["session_id"]).status_code == 204
 
 
 def test_route_comparison_is_bounded_and_isolated() -> None:
@@ -290,10 +297,17 @@ def test_apartment_layout_is_selectable_and_stays_fixed() -> None:
         step = client.post(path, json={"command": "single_step"}).json()
         assert step["tick"] == 1
         assert step["world"] == state["world"]
-    assert client.post(path, json={"command": "moving_room"}).status_code == 400
-    assert client.post("/api/sessions", json={
+    moving_state = client.post(path, json={"command": "moving_room"}).json()
+    assert moving_state["scenario"] == "moving-room"
+    assert moving_state["room_layout"] == state["room_layout"]
+    assert moving_state["world"]["obstacles"][:-1] == state["world"]["obstacles"]
+    assert client.post(path, json={"command": "static_room"}).json()["world"] == state["world"]
+    moving = client.post("/api/sessions", json={
         "room_layout": "apartment", "moving_cart": True,
-    }).status_code == 422
+    })
+    assert moving.status_code == 201
+    assert moving.json()["snapshot"]["world"]["obstacles"][-1]["id"] == "moving-cart"
+    assert client.delete("/api/sessions/" + moving.json()["session_id"]).status_code == 204
 
 
 def test_range_telemetry_reports_actual_sensor_configuration() -> None:

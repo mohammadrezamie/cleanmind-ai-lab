@@ -1,5 +1,9 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Furnished physical obstacle and projection evidence batch
+
+Extend the existing full-deck evidence branch with layout-specific physical cart routes, whole-route validation against static geometry and dock, unchanged baseline timing, actual Python sensing/coverage/collision integration, API enablement for both furnished layouts, final-lab selection and explicit guard telemetry. Decorative actors are intentionally unavailable in physical moving scenarios: they are not yet sensed agents. New backend and offline browser cases cover geometry, ray visibility, deterministic steps, reset and layout switching. These are unexecuted candidate tests, not certified autonomy or human behavior. Keep the prior #172 qualification separate; no new CI before the coherent candidate is ready. Physical review and private oral script remain outstanding.
+
 ## Full-deck projection evidence candidate
 
 Build on cinematic atmosphere candidate #172 (01fcf33). Its Python, frontend, Windows launcher and portable workflows passed at inspection; browser qualification was still running. Main 785cca7 / #171 is the prior fully qualified interaction baseline. This non-triggering work branch adds complete 46-reveal captures at 1024×768 and 1280×720, per-viewport machine-readable evidence, explicit physical RTL navigation and exact Persian counter checks, and artifact retention. Keep all existing tests. No new-head CI yet; do not open a second main-targeting qualification until #172 is resolved and the combined tree is verified against the current main. Physical review, moving-image quality, native laptop performance and private script remain outstanding. No achieved 98/100 claim.

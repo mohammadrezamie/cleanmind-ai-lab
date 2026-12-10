@@ -6,7 +6,7 @@ import RoomScene from "./RoomScene";
 import PersianText from "./PersianText";
 import SimulationFocusControl from "./SimulationFocusControl";
 
-type RoomChoice = "static" | "moving" | "iranian-home" | "apartment";
+type RoomChoice = "static" | "moving" | "iranian-home" | "apartment" | "iranian-moving" | "apartment-moving";
 const startupTimeout = 8_000;
 const LIVE_COMMAND_DEADLINE_MS = 8_000;
 
@@ -50,7 +50,10 @@ function LiveRun({lesson,room,restart}:{lesson:Lesson;room:RoomChoice;restart:()
       try{
         // The dedicated battery lesson still starts low; the final integrated demo starts with a full charge.
         const initialBattery=lesson.id==="integrated-mission"?100:lesson.initialBattery??100;
-        const created=await createSession(7,initialBattery,room==="moving",room==="iranian-home"||room==="apartment"?room:"baseline");
+        const moving=room==="moving"||room==="iranian-moving"||room==="apartment-moving";
+        const layout=room==="iranian-home"||room==="iranian-moving"?"iranian-home":
+          room==="apartment"||room==="apartment-moving"?"apartment":"baseline";
+        const created=await createSession(7,initialBattery,moving,layout);
         id=created.session_id;
         // Observe the response even after the UI deadline so a late-created
         // session can be released without affecting a new attempt.
@@ -186,6 +189,7 @@ function LiveRun({lesson,room,restart}:{lesson:Lesson;room:RoomChoice;restart:()
         </dl>
         <p className="final-lab-tick" dir="ltr">Tick <b aria-label="Live simulation tick">{snapshot?.tick??"—"}</b> · <span aria-label="Live controller">{snapshot?.active_behaviour??"—"}</span></p>
         {snapshot&&<p className="final-lab-detail" dir={isMission?"rtl":"ltr"} aria-label="Algorithm live state">{lesson.id==="occupancy-grid"?`Scans: ${map?.scan_count} · Unknown: ${map?.counts.unknown} · Free: ${map?.counts.free}`:lesson.id==="dwa"?`Candidates: ${decision?.candidates.length??0} · ${snapshot.local_planner.status}`:isMission?`${missionPhases[phase??""]??phase??"—"} · دفعات شارژ: ${snapshot.battery_mission.charge_cycles}${reason?" · "+(missionReasons[reason]??reason):""}`:lesson.id==="astar"?`Route: ${snapshot.navigation.status} · Expanded: ${snapshot.navigation.explored.length}`:`Guards: ${metrics?.blocked_motion_events} · v: ${snapshot.robot.linear_velocity_mps.toFixed(2)} m/s`}</p>}
+        {snapshot?.scenario==="moving-room"&&<p className="final-lab-detail" aria-label="Physical moving obstacle telemetry" lang="fa" dir="rtl">مانع فیزیکی متحرک · توقف مانع: <bdi dir="ltr">{snapshot.dynamic_environment.cart_yields}</bdi> · محافظ ربات: <bdi dir="ltr">{snapshot.dynamic_environment.robot_guard_events}</bdi></p>}
         {snapshot?.room_layout==="iranian-home"&&<p className="final-lab-room-description">نشیمن و ناهارخوری L‌شکل · فرش قابل عبور</p>}
         {snapshot?.room_layout==="apartment"&&<p className="final-lab-room-description">دو اتاق خواب · حمام و سرویس جدا</p>}
         {startupFailed&&<div className="final-lab-startup-error" lang="fa" dir="rtl">
@@ -215,7 +219,7 @@ export default function FinalLiveLab(){
   return <main className="deck-stage final-lab-stage" aria-label="Final live simulation">
     <div className="final-lab-heading"><div><p className="deck-kicker">LIVE SIMULATION / PYTHON</p><h1 lang="fa">آزمایشگاه زنده جاروبرقی هوشمند</h1></div><div className="final-lab-selectors">
       <label>الگوریتم<select aria-label="Live algorithm" value={selected} onChange={event=>setSelected(event.target.value)}>{lessons.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
-      <label>محیط<select aria-label="Live room" value={room} onChange={event=>setRoom(event.target.value as RoomChoice)}><option value="static">اتاق ثابت</option><option value="moving">مانع متحرک</option><option value="iranian-home">نشیمن ایرانی L‌شکل</option><option value="apartment">آپارتمان کامل</option></select></label>
+      <label>محیط<select aria-label="Live room" value={room} onChange={event=>setRoom(event.target.value as RoomChoice)}><option value="static">اتاق ثابت</option><option value="moving">مانع متحرک</option><option value="iranian-home">نشیمن ایرانی L‌شکل</option><option value="apartment">آپارتمان کامل</option><option value="iranian-moving">نشیمن ایرانی با مانع متحرک</option><option value="apartment-moving">آپارتمان با مانع متحرک</option></select></label>
       <button className="deck-button" aria-label="Reset live experiment" onClick={restart}>بازنشانی</button>
     </div></div>
     <LiveRun key={selected+":"+room+":"+reset} lesson={lesson} room={room} restart={restart}/>

@@ -68,3 +68,47 @@ def test_dwa_in_moving_room_replays_and_reports_rejected_candidates() -> None:
         return state, rejected
 
     assert replay() == replay()
+
+
+
+@pytest.mark.parametrize("layout,x,start,end", [
+    ("baseline", 2.2, 0.25, 2.65),
+    ("iranian-home", 1.85, 0.25, 3.35),
+    ("apartment", 4.70, 1.60, 5.60),
+])
+def test_full_cart_route_is_physical_and_reversible(layout, x, start, end) -> None:
+    from cleanmind.geometry import raycast_distance
+
+    config = replace(create_baseline_config(layout), moving_cart=True)
+    duration = (end - start) / 0.30
+    for i in range(201):
+        cart = moving_obstacle(2 * duration * i / 200, layout)
+        assert cart.x == pytest.approx(x)
+        assert start - 1e-9 <= cart.y <= end + 1e-9
+        assert all(cart.right < o.left or cart.left > o.right
+                   or cart.top < o.bottom or cart.bottom > o.top
+                   for o in config.world.obstacles)
+    assert moving_obstacle(duration, layout).y == pytest.approx(end)
+    engine = SimulationEngine(config)
+    initial = engine.snapshot()
+    cart = moving_obstacle(0, layout)
+    # From a point immediately left of the cart, the physical ray hits its face.
+    distance, hit = raycast_distance(cart.x - 0.10, cart.y + 0.175, 0, 0.2,
+                                    engine._current_world())
+    assert hit and distance == pytest.approx(0.10)
+    assert engine.step() == initial
+    step = engine.apply_command("single_step")
+    assert step["world"]["obstacles"][-1]["y"] == pytest.approx(start + 0.03)
+    assert step["coverage"]["cleanable_cell_count"] == initial["coverage"]["cleanable_cell_count"]
+    assert engine.reset() == initial
+
+
+def test_blocked_curated_route_rejected() -> None:
+    from cleanmind.models import RectObstacle
+
+    base = create_baseline_config("apartment")
+    blocked = replace(base.world, obstacles=base.world.obstacles + (
+        RectObstacle("test-block", 4.8, 3.0, 0.2, 0.2),
+    ))
+    with pytest.raises(ValueError, match="route intersects static geometry"):
+        replace(base, world=blocked, moving_cart=True)

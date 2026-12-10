@@ -6,6 +6,7 @@ import math
 from dataclasses import dataclass, field
 from typing import Literal
 
+from cleanmind.dynamic_world import validate_cart_route
 from cleanmind.geometry import pose_collides
 from cleanmind.models import Pose, World
 from cleanmind.scenarios import (
@@ -62,6 +63,8 @@ class SimulationConfig:
             self.world,
         ):
             raise ValueError("initial robot pose collides with the room or an obstacle")
+        if self.moving_cart:
+            validate_cart_route(self.world, self.room_layout, self.initial_pose, self.robot_radius_m)
 
 
 def create_baseline_config(

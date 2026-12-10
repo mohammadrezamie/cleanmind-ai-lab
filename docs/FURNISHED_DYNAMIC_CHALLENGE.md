@@ -1,0 +1,9 @@
+# Furnished physical moving-obstacle challenge
+
+The Python cart now has a curated vertical route in each floor plan: baseline x=2.2, y=0.25–2.65 m (unchanged); Iranian home x=1.85, y=0.25–3.35 m; apartment central hallway x=4.70, y=1.60–5.60 m. Positions refer to the lower-left of a 0.35 m square. Speed is 0.30 m/s, with deterministic endpoint reversal. The full swept rectangle is validated against room bounds, fixed obstacle geometry and the dock; the initial cart is also checked against the robot. The cart is part of the actual Python world, not a frontend actor. It affects range measurements, inferred occupancy and collision checks. Temporary cart occupancy does not change the fixed cleanable-area denominator.
+
+The existing conservative cart yield and robot collision guard remain distinct measured interventions, not evidence that the controller successfully avoids or predicts dynamic obstacles. The controller does not receive a cart trajectory or perfect future information. No new planning algorithm, physical human simulation or proof of collision-free continuous robot dynamics is claimed.
+
+Select either furnished moving environment in the final lab. Its live telemetry shows cart yields and robot guard events. The physical cart is displayed from the Python snapshot, including in the 2D plan. Decorative household animation is deliberately unavailable in these scenarios until a coherent physical/visual actor integration is implemented. Static furnished rooms retain the existing optional decorative mode.
+
+Regression additions cover full route samples, ray hit, fixed denominator, pause/reset, invalid blocked route, API scenario changes and real offline browser single-step measurements. No tests have yet run on the combined candidate; require exact-head qualification and rendered review before merge. Private presenter materials remain outside this public repository.
