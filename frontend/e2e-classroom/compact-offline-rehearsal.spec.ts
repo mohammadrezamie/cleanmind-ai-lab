@@ -68,6 +68,9 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
   await expect(slide).toHaveAttribute("data-slide-number",String(n));
   const name=await stage.getAttribute("aria-label")||"";
   seen.push(name);unique.add(name);
+  await expect(page.locator(".guided-deck")).toHaveAttribute("data-reveal-parity",n%2===0?"even":"odd");
+  const entranceName=await stage.evaluate(el=>getComputedStyle(el).animationName);
+  expect(entranceName).toBe(motion==="reduce"?"none":n%2===0?"guided-reveal-appear":"guided-chapter-appear");
   if(name==="Route planning tournament"){
    arenaPass++;
    await expect(stage.getByRole("status")).toHaveText("PYTHON RESULTS READY");

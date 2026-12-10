@@ -218,9 +218,13 @@
 @media (prefers-reduced-motion:no-preference) {
  .presentation-root > .deck-stage {animation:chapter-appear .24s ease-out both}
  /* A fixed classroom stage shares its boundary with the remote controls. */
- .presentation-root.guided-deck > .deck-stage {animation-name:guided-chapter-appear}
+ /* Alternate equal keyframes on each reveal, even if the chapter component
+    stays mounted. No transform, layout movement, blur or WebGL remount. */
+ .presentation-root.guided-deck > .deck-stage {animation:guided-chapter-appear .22s cubic-bezier(.2,.7,.2,1) both}
+ .presentation-root.guided-deck[data-reveal-parity="even"] > .deck-stage {animation-name:guided-reveal-appear}
  @keyframes chapter-appear {from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
- @keyframes guided-chapter-appear {from{opacity:.55}to{opacity:1}}
+ @keyframes guided-chapter-appear {from{opacity:.78}to{opacity:1}}
+ @keyframes guided-reveal-appear {from{opacity:.78}to{opacity:1}}
 }
 @media(max-width:850px) {.conclusion-layout {grid-template-columns:1fr}.deck-footer{position:static}}
 @media(max-width:520px) {.overview-chapters{grid-template-columns:1fr}}

@@ -102,4 +102,12 @@ test("a presenter-owned orbit and zoom are not reset by fullscreen reframing",as
   await expect.poll(async()=>Math.abs((await canvas.boundingBox())!.width-before.width)).toBeLessThan(2);
   await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
   await expect.poll(camera,{timeout:3500}).toBe(zoomed);
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  const tick=await lab.getByLabel("Live simulation tick").textContent();
+  await canvas.evaluate(el=>{el.dataset.testCamera="same";});
+  await visual.getByRole("button",{name:"3D",exact:true}).click();
+  await expect(canvas).toHaveAttribute("data-room-fit-state","settled");
+  await expect.poll(camera).toBe(original);
+  await expect(canvas).toHaveAttribute("data-test-camera","same");
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText(tick!);
 });
