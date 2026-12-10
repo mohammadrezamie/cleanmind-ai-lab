@@ -175,8 +175,11 @@ function RoomContent({ snapshot, selectedBeam, robotView=false, fitView, ambient
           points={candidate.points.map(([x, y]): [number, number, number] => [x, 0.06, y])}
           color={i===inspected?"#e9b5ff":i === snapshot.local_planner.decision?.selected ? "#6ee7a1" : candidate.score === null ? "#f87171" : "#60a5fa"}
           lineWidth={i===inspected?5:i === snapshot.local_planner.decision?.selected ? 3 : 1}
-          transparent opacity={i===inspected?1:inspected!==null?.13:i === snapshot.local_planner.decision?.selected ? 1 : 0.35} />
+          transparent opacity={i===inspected?1:inspected!==null ? .13 : i === snapshot.local_planner.decision?.selected ? 1 : 0.35} />
       ))}
+      {inspected!==null&&snapshot.local_planner.decision?.candidates[inspected]?.points.slice(-1).map(([x,y])=><mesh key="inspected-rollout-endpoint" position={[x,.075,y]} rotation={[-Math.PI/2,0,0]}>
+        <ringGeometry args={[.045,.075,24]}/><meshBasicMaterial color="#e9b5ff"/>
+      </mesh>)}
       {snapshot.local_planner.goal && (
         <mesh position={[snapshot.local_planner.goal[0], 0.04, snapshot.local_planner.goal[1]]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.14, 0.18, 32]} />
@@ -230,7 +233,7 @@ function RoomFallback({snapshot,selectedBeam,manual=false,ambient=false,reduced=
       {snapshot.navigation.path.length>1&&<polyline points={snapshot.navigation.path.map(([x,y])=>((x+.5)*snapshot.occupancy.resolution_m)+","+((y+.5)*snapshot.occupancy.resolution_m)).join(" ")} stroke="#fff4b0" strokeWidth={.035} fill="none"/>}
       {snapshot.sensors.range.filter((_,i)=>i%Math.max(1,Math.ceil(snapshot.sensors.range.length/30))===0).map((beam,i)=><line key={i} x1={pose.x} y1={pose.y} x2={pose.x+Math.cos(pose.heading+beam.angle_rad)*beam.distance_m} y2={pose.y+Math.sin(pose.heading+beam.angle_rad)*beam.distance_m} stroke={beam.hit?"#f5a65b":"#38bdf8"} strokeWidth={.015} opacity={.55}/>)}
       {reading&&<line x1={pose.x} y1={pose.y} x2={pose.x+Math.cos(pose.heading+reading.angle_rad)*reading.distance_m} y2={pose.y+Math.sin(pose.heading+reading.angle_rad)*reading.distance_m} stroke="#fff4b0" strokeWidth={.04}/>}
-      {snapshot.local_planner.decision?.candidates.map((c,i)=><polyline key={i} data-rollout-index={i} data-inspected-candidate={i===inspected?"true":undefined} points={c.points.map(([x,y])=>x+","+y).join(" ")} fill="none" stroke={i===inspected?"#e9b5ff":i===snapshot.local_planner.decision?.selected?"#6ee7a1":c.score===null?"#f87171":"#60a5fa"} strokeWidth={i===inspected?.065:.025} opacity={inspected!==null&&i!==inspected?.15:1}/>)}
+      {snapshot.local_planner.decision?.candidates.map((c,i)=><polyline key={i} data-rollout-index={i} data-inspected-candidate={i===inspected?"true":undefined} points={c.points.map(([x,y])=>x+","+y).join(" ")} fill="none" stroke={i===inspected?"#e9b5ff":i===snapshot.local_planner.decision?.selected?"#6ee7a1":c.score===null?"#f87171":"#60a5fa"} strokeWidth={i===inspected ? .065 : .025} opacity={inspected!==null&&i!==inspected ? .15 : 1}/>)}
       {inspected!==null&&snapshot.local_planner.decision?.candidates[inspected]?.points.slice(-1).map(([x,y])=><circle key="inspected-endpoint" cx={x} cy={y} r={.065} fill="none" stroke="#e9b5ff" strokeWidth={.03}/>)}
       {ambient&&<LivingHomePlan snapshot={snapshot} reduced={reduced}/>}
       <circle cx={pose.x} cy={pose.y} r={snapshot.robot.radius_m} fill="#eef0e9"/>

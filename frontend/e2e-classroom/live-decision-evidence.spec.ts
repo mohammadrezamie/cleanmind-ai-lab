@@ -84,6 +84,17 @@ test("actual Python DWA decision evidence and optional sensor lane at "+viewport
   await expect(lab.getByRole("complementary",{name:"Live sensor console"})).toBeVisible();
   await expect(lab.getByLabel("Live simulation tick")).toHaveText(String(state.tick));
   expect(writes).toBe(before);
+  await lab.getByRole("button",{name:"Show decision console"}).click();
+  await panel.getByLabel("Inspect Python candidate").selectOption(String(index));
+  await expect(rollout).toHaveCount(1);
+  const updated=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="single_step");
+  await lab.getByRole("button",{name:"Step live run"}).click();
+  const next=await (await updated).json() as SimulationSnapshot;
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText(String(next.tick));
+  expect(next.sequence).toBeGreaterThan(state.sequence);
+  await expect(panel.getByLabel("Inspect Python candidate")).toHaveValue("");
+  await expect(rollout).toHaveCount(0);
+  expect(writes).toBe(before+1);
   expect(external).toEqual([]);expect(errors).toEqual([]);
 });
 }
