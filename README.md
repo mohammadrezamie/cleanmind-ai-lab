@@ -4,7 +4,7 @@
 
 University course: Artificial Intelligence and Digital Transformation. A Persian-first, three-presenter classroom experience combining real Python robotics, interactive 3D, mathematics, actual source code and measured experiments.
 
-> Development candidate, not a stable classroom release. The current qualified review build is commit [`c625ac0`](https://github.com/mohammadrezamie/cleanmind-ai-lab/tree/c625ac03b068dedad6c455fa2488294449078b97), merged in [PR #149](https://github.com/mohammadrezamie/cleanmind-ai-lab/pull/149). All five exact-head workflow categories passed (156 Python tests, 78 development and 37 offline production browser tests). The merged tree at `75435c3` is identical to the qualified source tree. Owner visual approval and a physical offline laptop/projector rehearsal remain open. The expanded living-home and peer classroom-hardening changes in [PR #166](https://github.com/mohammadrezamie/cleanmind-ai-lab/pull/166) are not included in this package.
+> Development candidate, not a stable classroom release. The current qualified review build is commit [`80171c3`](https://github.com/mohammadrezamie/cleanmind-ai-lab/tree/80171c37e2e9ad218cb1ad5dd4d10d2da9b4d2a0), merged in [PR #166](https://github.com/mohammadrezamie/cleanmind-ai-lab/pull/166). All five exact-head workflow categories passed (164 Python tests, 78 development and 56 offline production browser tests); the compact 46-reveal rehearsal passed at five resolutions. The merge at `79c2315` differs from the qualified source only in README. The optional living-home mode includes decorative residents, a kitchen activity and pet motion, explicitly outside robot sensing/control. Owner visual approval and physical offline laptop/projector rehearsal remain open.
 
 ## Open-source Python algorithms
 
@@ -21,14 +21,14 @@ University course: Artificial Intelligence and Digital Transformation. A Persian
 
 | Method | Instructions |
 | --- | --- |
-| Windows portable candidate | Download the [verified Windows x64 review artifact](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/48427097577/artifacts/16345581240) (GitHub sign-in required; expires December 23, 2026). Extract the artifact ZIP, then the contained portable ZIP. Launch `CleanMind.exe` inside the extracted application folder; keep `_internal` beside the EXE. |
-| Complete source | [Download public main source ZIP](https://github.com/mohammadrezamie/cleanmind-ai-lab/archive/refs/heads/main.zip) or [download the exact review source ZIP](https://github.com/mohammadrezamie/cleanmind-ai-lab/archive/c625ac03b068dedad6c455fa2488294449078b97.zip). Source ZIPs are not standalone executables. |
+| Windows portable candidate | Download the [verified Windows x64 review artifact](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/48534848313/artifacts/16400282979) (GitHub sign-in required; expires December 24, 2026). Extract the artifact ZIP, then the contained portable ZIP. Launch `CleanMind.exe` inside the extracted application folder; keep `_internal` beside the EXE. |
+| Complete source | [Download public main source ZIP](https://github.com/mohammadrezamie/cleanmind-ai-lab/archive/refs/heads/main.zip) or [download the exact review source ZIP](https://github.com/mohammadrezamie/cleanmind-ai-lab/archive/80171c37e2e9ad218cb1ad5dd4d10d2da9b4d2a0.zip). Source ZIPs are not standalone executables. |
 | Prepared offline source tree | Run `scripts/prepare-classroom.ps1` once online, then `scripts/start-classroom.ps1` on the same laptop. Repeat preparation after code changes. |
 | Development | From repository root run `.\\scripts\\start-dev.ps1` in PowerShell; initial setup requires internet. See [backend](backend/README.md) and [frontend](frontend/README.md). |
 
 The portable package is unsigned and uses the installed default browser; no separate Python or Node installation is needed on the target machine. If port 8000 is occupied the launcher selects an available loopback port. If startup fails use `DIAGNOSE.cmd` and the log at `%LOCALAPPDATA%/CleanMind/Logs/startup.log`. See [portable instructions](packaging/PORTABLE_README.txt) and [launch reliability](docs/PORTABLE_LAUNCH_RELIABILITY.md).
 
-To verify the downloaded inner portable ZIP, use PowerShell `Get-FileHash -Algorithm SHA256 <path-to-inner-zip>` and compare the result with the adjacent `CleanMind-Windows-x64.sha256` supplied in the same artifact. Do not compare the inner ZIP to the outer workflow artifact digest. See [the portable verification run](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/48427097577) and [the offline browser evidence](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/48427097560).
+To verify the downloaded inner portable ZIP, use PowerShell `Get-FileHash -Algorithm SHA256 <path-to-inner-zip>` and compare the result with the adjacent `CleanMind-Windows-x64.sha256` supplied in the same artifact. Do not compare the inner ZIP to the outer workflow artifact digest. See [the portable verification run](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/48534848313) and [the offline browser evidence](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/48534847331).
 
 ## Explore
 
