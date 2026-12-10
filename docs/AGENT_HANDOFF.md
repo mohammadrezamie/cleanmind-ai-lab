@@ -1,5 +1,9 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Bind Windows review artifacts to their build inputs
+
+Write an unsigned build provenance record alongside the executable, without changing application startup. The relocated ZIP smoke checks source identity and exact file digests. Source archives can still be built locally without Git; CI requires the recorded clean checkout to match the run. This does not pin Python dependencies or approve release. See [Portable launch reliability](PORTABLE_LAUNCH_RELIABILITY.md).
+
 ## Preserve a stationary robot pose when motion preference changes
 
 Stop and reset only an active opening replay when the system requests reduced motion. A stationary anatomy reveal or explicit manual separation keeps its pose; presenter controls and the 2D fallback remain available. No Python, robot geometry, measurements or deck ordering changes. The compact rehearsal and the new projector/inspection regression cover the behavior; exact hosted package verification remains a separate gate.

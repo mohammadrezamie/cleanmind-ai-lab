@@ -10,6 +10,7 @@ import urllib.request
 from pathlib import Path
 
 from cleanmind.api import algorithm_source
+from portable_build_evidence import verify_record
 from websockets.sync.client import connect
 
 base = "http://127.0.0.1:8013"
@@ -53,7 +54,10 @@ def main():
     localized = "\u0627\u0631\u0627\u0626\u0647"
     with tempfile.TemporaryDirectory(prefix=f"CleanMind {localized} ") as directory:
         shutil.unpack_archive(archive, directory)
-        exe = Path(directory) / "CleanMind" / "CleanMind.exe"
+        bundle = Path(directory) / "CleanMind"
+        verify_record(Path(__file__).resolve().parents[1], bundle, os.environ.get("GITHUB_SHA"))
+        print("Relocated portable ZIP: build provenance matches the checkout and extracted files.")
+        exe = bundle / "CleanMind.exe"
         env = dict(os.environ)
         env["PATH"] = str(Path(os.environ["SystemRoot"]) / "System32")
         env.pop("PYTHONPATH", None)

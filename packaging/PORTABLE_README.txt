@@ -21,4 +21,5 @@ No Python, Node.js or package installation is required on the target.
 An installed modern browser with WebGL is recommended; the 2D fallback
 uses actual Python simulation data. Optional reference links need internet.
 This build is unsigned. Verify the SHA-256 checksum and repository.
+BUILD-PROVENANCE.json records build inputs; it is not a digital signature.
 Explicit ports: CleanMind.exe --port 8010
