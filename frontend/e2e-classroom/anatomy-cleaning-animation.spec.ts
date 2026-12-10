@@ -25,6 +25,20 @@ test("conceptual cleaning playback is explicit, pausable and resets when the sub
     const focus=slide.getByRole("button",{name:"Toggle engineering detail view"});
     await focus.click();
     await expect(canvas).toHaveAttribute("data-robot-engineering-focus",part);
+    await expect(canvas).toHaveAttribute("data-reveal-fov",part==="bin"?"24":"32");
+    const markers=slide.locator("[data-engineering-marker]");
+    await expect(markers).toHaveCount(part==="bin"?3:4);
+    const frame=await canvas.boundingBox();
+    expect(frame).not.toBeNull();
+    for(const marker of await markers.all()){
+      await expect(marker).toBeVisible();
+      const bounds=await marker.boundingBox();
+      expect(bounds).not.toBeNull();
+      expect(bounds!.x).toBeGreaterThanOrEqual(frame!.x-1);
+      expect(bounds!.y).toBeGreaterThanOrEqual(frame!.y-1);
+      expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(frame!.x+frame!.width+1);
+      expect(bounds!.y+bounds!.height).toBeLessThanOrEqual(frame!.y+frame!.height+1);
+    }
     const play=slide.getByRole("button",{name:"Toggle conceptual cleaning animation"});
     await expect(play).toHaveAttribute("aria-pressed","false");
     await expect(canvas).toHaveAttribute("data-robot-demo-state","paused");
