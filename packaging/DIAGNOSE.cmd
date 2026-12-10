@@ -18,7 +18,8 @@ if not exist "%~dp0_internal\." (
 set "EXITCODE=%ERRORLEVEL%"
 echo.
 echo CleanMind exited with code %EXITCODE%.
-echo Startup log: %LOCALAPPDATA%\CleanMind\Logs\startup.log
+echo Use the startup log path printed above.
+echo Default log location: %LOCALAPPDATA%\CleanMind\Logs\startup.log
 echo If this file does not exist, copy the error shown above.
 pause
 exit /b %EXITCODE%

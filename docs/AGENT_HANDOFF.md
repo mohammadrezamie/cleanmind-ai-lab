@@ -1,5 +1,22 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Bind Windows review artifacts to their build inputs
+
+Write an unsigned build provenance record alongside the executable, without changing application startup. The relocated ZIP smoke checks source identity and exact file digests. Source archives can still be built locally without Git; CI requires the recorded clean checkout to match the run. This does not pin Python dependencies or approve release. See [Portable launch reliability](PORTABLE_LAUNCH_RELIABILITY.md).
+
+## Preserve a stationary robot pose when motion preference changes
+
+Stop and reset only an active opening replay when the system requests reduced motion. A stationary anatomy reveal or explicit manual separation keeps its pose; presenter controls and the 2D fallback remain available. No Python, robot geometry, measurements or deck ordering changes. The compact rehearsal and the new projector/inspection regression cover the behavior; exact hosted package verification remains a separate gate.
+
+## Reduced-motion guided comparisons
+
+The existing presentation preference is also passed to both automatic comparison replays. Reduced-motion mode presents an explicitly labeled still frame from the real measured Python trace; final and blocked results remain distinct. The normal-motion timer and explicit inspection controls remain available. No Python/controller, measurements, or slide ordering changes. See [Compact classroom rehearsal](COMPACT_CLASSROOM_REHEARSAL.md).
+
+## Portable startup when the profile log is blocked
+
+The normal default profile log remains preferred. If opening it fails, use a unique temporary log outside the extracted app and display its actual path. Explicit log overrides still fail visibly if unavailable. The test reproduces the prior exit with a complete app, then exercises real loopback health and frontend delivery. The relocated Windows ZIP smoke includes the same condition; do not call it natively verified until the exact package job passes. No changes to the presentation, Python algorithms or deployment. See [Portable launch reliability](PORTABLE_LAUNCH_RELIABILITY.md).
+
+
 ## Integrated baseline
 
 - Main inspected: [5f6f857](https://github.com/mohammadrezamie/cleanmind-ai-lab/commit/5f6f8573ead388db9ec1fafc08eab3bd6f571082), after #54 mission-state integration. All five main checks passed: [Python](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47612049758), [frontend](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47612049761), [browser](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47612049721), [launcher](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47612049753), [portable](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47612049803). This is not a stable classroom release.
@@ -122,3 +139,14 @@ Baseline `678645d` (consolidated #117 / #126) passed all five exact-head workflo
 ## Integrated classroom candidate
 
 Combined exact source heads: robot finish #142 bb18970 (includes #132/#134/#135/#136/#129/#140/#141); home #127 892b5a5; furniture #131 f3aabb3; rehearsal #130 9512040; bibliography #133 5e7d3da; font preflight #137 f625a85; recorded route fallback #138 7410917; dock #139 a45503a. Verified all changed paths by comparison with main cb52cb2. Only RoomScene and this handoff overlap. Preserved home floor/coverage layering and inserted the exact dock renderer/plan geometry; appended both handoff histories. Fixed dock regression to use the existing simulation-focus control before selecting 2D and return to 3D before leaving focus. No production presentation navigation change. Independent green checks do not qualify this combined tree; run all five workflows against the exact integrated head, inspect rendered screenshots and perform offline hardware rehearsal. No local execution or stable release claimed. Keep public Python index and living-home roadmap unchanged.
+
+## Projected sensor details
+
+Follow-up to #126 and #146, based on the verified #155 review source. Keep the existing five enlarged readings and the room/console split. Only the guided dock enlarges the legend, live tick, range configuration, motion, recent events and scientific caveat; the overlay and inspector are unchanged. The Persian caveat remains RTL and keeps enough line height for its glyphs. No physics, readings, font files or presenters' notes changed.
+
+The new offline browser case measures the actual scaled text and checks the room stays separate from the dock while a real Python step updates the sensor tick. Run it at 1024×768 with the 2D fallback and 1280×720 with WebGL, along with the existing numeric floor and compact rehearsal. Automated bounds and screenshots do not prove back-row contrast or the timed physical rehearsal. The previous verified Windows review stays the reference until this follow-up passes its own exact package checks.
+
+
+## Presenter burst qualification on the current classroom preview
+
+The bounded internal-reveal update from #83 is carried forward onto the verified #158 classroom line. A burst of distinct key actions queued during one render cannot move past the current chapter's first or last reveal. A later intentional action at a boundary still enters the appropriate adjacent chapter, and going back restores the final reveal. The two offline browser cases exercise the current compact window key path and the detailed study header key path, then verify the next real Python perception measurement. This does not change scientific data, chapter ordering, fullscreen, physical presenter equipment, or release approval.

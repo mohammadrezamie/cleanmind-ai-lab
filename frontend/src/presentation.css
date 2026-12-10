@@ -215,7 +215,13 @@
 .conclusion-findings p {border-inline-start:2px solid var(--cm-accent-strong);padding-inline-start:12px}
 .conclusion-credits {text-align:center;line-height:1.8}
 .conclusion-credits strong {color:var(--cm-accent);font-size:20px}
-@media (prefers-reduced-motion:no-preference) { .presentation-root > .deck-stage {animation:chapter-appear .24s ease-out both} @keyframes chapter-appear {from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}} }
+@media (prefers-reduced-motion:no-preference) {
+ .presentation-root > .deck-stage {animation:chapter-appear .24s ease-out both}
+ /* A fixed classroom stage shares its boundary with the remote controls. */
+ .presentation-root.guided-deck > .deck-stage {animation-name:guided-chapter-appear}
+ @keyframes chapter-appear {from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+ @keyframes guided-chapter-appear {from{opacity:.55}to{opacity:1}}
+}
 @media(max-width:850px) {.conclusion-layout {grid-template-columns:1fr}.deck-footer{position:static}}
 @media(max-width:520px) {.overview-chapters{grid-template-columns:1fr}}
 
@@ -273,6 +279,9 @@
 body:has(.guided-deck) {margin:0;overflow:hidden;background:#080e12;}
 .presentation-root.guided-deck {position:fixed;left:50%;top:50%;width:1920px;height:1080px;min-height:0;max-height:none;overflow:hidden;transform-origin:center;box-sizing:border-box;}
 .guided-deck > .deck-header,.guided-deck > .deck-footer {flex:0 0 64px;box-sizing:border-box;padding:10px 52px;position:static;flex-wrap:nowrap;}
+/* Keep the projected frame fixed even while local font metrics settle. */
+.guided-deck > .deck-header,.guided-deck > .deck-footer {flex-basis:72px;min-block-size:0;}
+
 .guided-deck > .deck-stage {flex:1 1 0;min-height:0;min-width:0;padding:24px 64px;box-sizing:border-box;}
 .guided-deck > .deck-stage h1 {font-size:64px;line-height:1.04;margin:8px 0 18px;letter-spacing:-.045em;}
 .guided-deck .deck-kicker,.guided-deck .visual-index {display:none;}
@@ -283,6 +292,7 @@ body:has(.guided-deck) {margin:0;overflow:hidden;background:#080e12;}
 .guided-deck .deck-header-actions {flex-wrap:nowrap;}
 .guided-deck .deck-header-actions > button:not([aria-label="Toggle fullscreen"]):not([aria-label="Open chapter overview"]) {display:none;}
 .guided-deck .deck-header .deck-course {display:block;font-size:19px;}
+.guided-deck .deck-fullscreen-status {color:var(--cm-warm-text);letter-spacing:0;text-align:center;}
 .guided-deck .deck-footer nav {display:none;}
 .guided-deck .deck-footer .chapter-count {display:block;font-size:20px;}
 .guided-step-count {font:18px var(--mono);direction:ltr;color:var(--cm-accent);}
@@ -367,6 +377,9 @@ body:has(.guided-deck) {margin:0;overflow:hidden;background:#080e12;}
 .guided-deck .battle-stage .battle-playback {margin:6px 0;}
 .guided-deck .battle-stage .battle-protocol {margin:6px 0;}
 .guided-deck .battle-stage:not(.guided-battle-results) .battle-scene {height:300px;}
+/* Reserve room for the study battle's full protocol when the frame bars are fixed. */
+.guided-deck:not([data-simulation-focus="true"]) > .battle-stage:not(.guided-battle-results) {padding-block:18px;}
+
 .guided-deck .guided-battle-results .battle-chart {max-height:180px;}
 .guided-deck .guided-battle-results .battle-metrics div {padding:8px;}
 .guided-deck .guided-battle-results .battle-summary {padding-top:6px;}
@@ -565,13 +578,8 @@ body:has(.guided-deck) {background:#070c16;}
 .guided-deck .guided-battle-results .battle-summary p{font-size:23px;line-height:1.45;}
 .guided-deck .guided-battle-results .battle-delta{font-size:48px;}
 .guided-deck .guided-battle-results .battle-playback{margin:4px 0;}
-/* Recover vertical space from repeated headings and spacing, not measured
-   data or the chart. The result reveal must fit the fixed 16:9 canvas. */
-.guided-deck > .guided-battle-results h1{font-size:52px;line-height:1.04;margin:2px 0 8px;}
-.guided-deck .guided-battle-results .lesson-subtitle{font-size:25px;line-height:1.35;margin:0 0 8px;}
-.guided-deck .guided-battle-results .battle-metrics div{padding:4px 8px;}
-.guided-deck .guided-battle-results .battle-metrics{gap:4px 8px;margin:4px 0;}
-.guided-deck .guided-battle-results .lesson-detail,.guided-deck .guided-battle-results .lesson-limit{margin:4px 0;line-height:1.4;}
-.guided-deck .guided-battle-results .battle-protocol{margin:3px 0;}
-.guided-deck .guided-battle-results .battle-run h2{margin:3px 0 6px;}
 
+/* Recover vertical room for the conclusion without shrinking plotted text. */
+.guided-deck .guided-battle-results .battle-metrics div{padding-block:3px;}
+.guided-deck .guided-battle-results :is(.battle-protocol,.lesson-detail){margin-block:0;}
+.guided-deck .guided-battle-results > :is(h1,.lesson-subtitle){margin-block:0 6px;}

@@ -1,7 +1,10 @@
+import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -138,3 +141,72 @@ def test_incomplete_portable_layout_reports_the_missing_file_without_starting(
     diagnostic = log.read_text(encoding="utf-8")
     assert "/assets/app.js" in diagnostic
     assert "Starting local presentation:" not in diagnostic
+
+
+@pytest.mark.parametrize("explicit", [False, True])
+def test_unavailable_portable_log_directory(
+    tmp_path: Path, prepared_dist: Path, explicit: bool,
+) -> None:
+    bundle = tmp_path / "bundle"
+    presentation = bundle / "presentation"
+    presentation.mkdir(parents=True)
+    (prepared_dist / "assets").rename(presentation / "assets")
+    (prepared_dist / "index.html").rename(presentation / "index.html")
+    blocked = tmp_path / "blocked-profile"
+    blocked.write_text("not a directory", encoding="utf-8")
+    scratch = tmp_path / "launcher-temp"
+    scratch.mkdir()
+    cwd = tmp_path / "working"
+    cwd.mkdir()
+    env = {**os.environ, "LOCALAPPDATA": str(blocked),
+           "TMPDIR": str(scratch), "TEMP": str(scratch), "TMP": str(scratch)}
+    entry = Path(__file__).resolve().parents[2] / "packaging" / "portable_entry.py"
+    launch = (
+        "import runpy, sys; sys._MEIPASS = sys.argv.pop(1); "
+        "runpy.run_path(sys.argv.pop(1), run_name='__main__')"
+    )
+    command = [sys.executable, "-c", launch, str(bundle), str(entry), "--no-browser"]
+    if explicit:
+        result = subprocess.run(
+            [*command, "--log-file", str(blocked / "requested.log")],
+            cwd=cwd, env=env, check=False, capture_output=True, text=True, timeout=10,
+        )
+        assert result.returncode == 1
+        assert "Log initialization failed" in result.stderr
+        assert not list(scratch.iterdir())
+        return
+
+    process = subprocess.Popen(
+        command, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+    )
+    try:
+        deadline = time.monotonic() + 8
+        log = None
+        with httpx.Client(timeout=0.5, trust_env=False) as client:
+            while time.monotonic() < deadline:
+                assert process.poll() is None, "A blocked profile log closed an otherwise complete bundle"
+                logs = list(scratch.glob("CleanMind-*/startup.log"))
+                if logs:
+                    candidate, = logs
+                    content = candidate.read_text(encoding="utf-8")
+                    urls = [line.partition("Starting local presentation: ")[2]
+                            for line in content.splitlines() if "Starting local presentation: " in line]
+                    if urls:
+                        try:
+                            assert client.get(urls[-1] + "/api/health").json()["status"] == "ok"
+                            assert client.get(urls[-1] + "/").text == INDEX
+                            log = candidate
+                            break
+                        except httpx.TransportError:
+                            pass
+                time.sleep(0.05)
+        assert log is not None, "Launcher did not serve the classroom from a fallback log directory"
+        assert "Default startup log unavailable" in log.read_text(encoding="utf-8")
+        assert not list(cwd.iterdir())
+        assert not (bundle / "startup.log").exists()
+        assert blocked.read_text(encoding="utf-8") == "not a directory"
+    finally:
+        if process.poll() is None:
+            process.terminate()
+        output, _ = process.communicate(timeout=10)
+    assert log is not None and f"Startup log: {log}" in output
