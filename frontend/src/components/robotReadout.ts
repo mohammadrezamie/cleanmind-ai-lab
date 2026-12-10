@@ -6,8 +6,9 @@ export function robotReadout(snapshot:SimulationSnapshot){
   const battery=Math.max(0,Math.min(100,snapshot.robot.battery_percent));
   const phase=snapshot.battery_mission.phase;
   const local=snapshot.local_planner.status;
+  const supervisor=snapshot.local_supervisor?.mode;
   const mode=phase==="charging"?"charging":
-    local==="waiting_for_clearance"?"waiting":
+    local==="waiting_for_clearance"||supervisor==="waiting_for_clearance"?"waiting":
     phase==="blocked"||["blocked","dynamic_wait_timeout","collision_guard","recovery_timeout"].includes(local)?"blocked":
     phase==="returning"?"returning":snapshot.running?"active":"paused";
   const batteryColor=battery<=snapshot.battery_mission.low_threshold?"#efbd7c":"#85e0b3";

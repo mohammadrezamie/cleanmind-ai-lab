@@ -611,3 +611,10 @@ body:has(.guided-deck) {background:#070c16;}
 .battle-coverage-difference{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
 .battle-coverage-difference>span{font-size:19px;color:#c5d5e7;}
 .guided-deck .guided-battle-results .battle-coverage-difference>span{font-size:24px;}
+
+/* Recover vertical room for the new sample key without reducing type or
+   scene height. Preserve fixed-stage and focused replay fit. */
+.guided-deck:not([data-simulation-focus="true"]) > .battle-stage:not(.guided-battle-results){padding-block:10px;}
+.guided-deck .battle-stage:not(.guided-battle-results) .battle-playback{margin-block:2px;line-height:1.25;}
+.guided-deck .battle-stage:not(.guided-battle-results) .battle-coverage{margin-block:6px;}
+.guided-deck .battle-sample-key{line-height:1.25;white-space:normal;}

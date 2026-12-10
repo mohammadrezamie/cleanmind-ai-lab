@@ -42,7 +42,7 @@ test("guided benchmark retries the same failed or mismatched experiment without 
   await retry.click();
   await expect(battle.getByRole("alert")).toContainText("سازگار نیست");
   await expect(battle.locator(".battle-run")).toHaveCount(0);
-  await page.screenshot({path:info.outputPath("benchmark-recovery.png"),animations:"disabled"});
+  await page.screenshot({path:info.outputPath("guided-benchmark-recovery.png"),animations:"disabled"});
   const measured=page.waitForResponse(r=>r.url()===origin+"/api/benchmark"&&r.ok(),{timeout:60000});
   await retry.click();
   const result=await (await measured).json() as BenchmarkResult;

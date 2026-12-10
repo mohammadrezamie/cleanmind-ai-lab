@@ -25,6 +25,9 @@ test("paired comparison shares a locked fit and draws only recorded centres",asy
   const battle=page.getByRole("main",{name:"Algorithm Battle"});
   const runs=battle.locator(".battle-run"),canvases=runs.locator("canvas");
   await expect(canvases).toHaveCount(2);
+  // A passive Canvas fallback child must not switch a healthy comparison.
+  await expect(battle.locator('[data-comparison-view="orbit"]')).toHaveCount(2);
+  await expect(battle.getByLabel("Matched fallback notice")).toHaveCount(0);
   const next=page.getByRole("button",{name:"بعدی",exact:true});
   await next.click();
   const mid=Math.floor((result.frames.length-1)/2);
@@ -61,6 +64,16 @@ test("paired comparison shares a locked fit and draws only recorded centres",asy
   }
   await expect(battle.getByLabel("Comparison clock")).toHaveText(result.frames[mid].time_s+" / "+result.duration_s+" s");
   await page.screenshot({path:info.outputPath("guided-matched-plan-replay.png"),animations:"disabled"});
+  await controls.getByRole("button",{name:"3D",exact:true}).click();
+  await expect(canvases).toHaveCount(2);
+  await expect(canvases.nth(0)).toHaveAttribute("data-room-fit-state","settled");
+  // Exercise the actual context-loss handler for only one healthy renderer.
+  // Synthetic event: no claim that physical GPU loss was reproduced.
+  await canvases.nth(0).evaluate(el=>el.dispatchEvent(new Event("webglcontextlost",{cancelable:true})));
+  await expect(battle.locator('[data-comparison-view="plan"]')).toHaveCount(2);
+  await expect(battle.getByLabel("Matched fallback notice")).toBeVisible();
+  await expect(canvases).toHaveCount(0);
+  await expect(battle.getByLabel("Comparison clock")).toHaveText(result.frames[mid].time_s+" / "+result.duration_s+" s");
   expect(requests).toBe(1);expect(external).toEqual([]);expect(errors).toEqual([]);
 });
 

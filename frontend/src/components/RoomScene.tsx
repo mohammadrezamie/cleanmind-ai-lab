@@ -224,9 +224,7 @@ function PlanRug({apartment}:{apartment:boolean}){
 function RoomFallback({snapshot,selectedBeam,manual=false,ambient=false,reduced=false,inspected=null,comparison}: {snapshot:SimulationSnapshot;selectedBeam?:number;manual?:boolean;ambient?:boolean;reduced?:boolean;inspected?:number|null;comparison?:ReplayVisual}) {
   const w=snapshot.world,pose=snapshot.robot.pose,r=snapshot.coverage.resolution_m;
   const readout=robotReadout(snapshot),radius=snapshot.robot.radius_m;
-  useEffect(()=>{
-    if(!manual&&comparison&&comparison.view!=="plan")comparison.onFallback();
-  },[manual,comparison?.view,comparison?.onFallback]);
+  // Canvas fallback children may mount even while WebGL works. Keep this view passive.
   const reading=selectedBeam===undefined?undefined:snapshot.sensors.range[selectedBeam];
   return <div className="room-fallback" aria-label="2D simulation fallback">
     <svg viewBox={`0 0 ${w.width_m} ${w.height_m}`} role="img" aria-label="Actual Python room state in two dimensions">
@@ -249,8 +247,8 @@ function RoomFallback({snapshot,selectedBeam,manual=false,ambient=false,reduced=
       {inspected!==null&&snapshot.local_planner.decision?.candidates[inspected]?.points.slice(-1).map(([x,y])=><circle key="inspected-endpoint" cx={x} cy={y} r={.065} fill="none" stroke="#e9b5ff" strokeWidth={.03}/>)}
       {comparison?.samples.map(([x,y],i)=><circle key={i} data-replay-sample={i} cx={x} cy={y} r={.065} fill="none" stroke={comparison.color} strokeWidth={.035}/>)}
       {ambient&&<LivingHomePlan snapshot={snapshot} reduced={reduced}/>}
+      <circle cx={pose.x} cy={pose.y} r={radius} fill="#eef0e9" data-robot-footprint="true"/>
       <g transform={`translate(${pose.x} ${pose.y}) rotate(${pose.heading*180/Math.PI}) scale(${radius})`} data-live-robot-mode={readout.mode} data-live-robot-battery={readout.battery}>
-        <circle r={1} fill="#eef0e9"/>
         <circle r={.965} fill="none" stroke={comparison?.color??"#253043"} strokeWidth={.07}/>
         <circle r={(liveTrim.inner+liveTrim.outer)/2} fill="none" stroke="#46566a" strokeWidth={liveTrim.outer-liveTrim.inner}/>
         <circle data-live-robot-battery-arc={readout.fraction} r={(liveTrim.inner+liveTrim.outer)/2} fill="none" stroke={readout.batteryColor} strokeWidth={liveTrim.outer-liveTrim.inner} pathLength={100} strokeDasharray={`${readout.battery} 100`}/>
@@ -262,9 +260,10 @@ function RoomFallback({snapshot,selectedBeam,manual=false,ambient=false,reduced=
   </div>;
 }
 
-class RoomBoundary extends Component<{children:ReactNode;fallback:ReactNode},{failed:boolean}> {
+class RoomBoundary extends Component<{children:ReactNode;fallback:ReactNode;onFailure?:()=>void},{failed:boolean}> {
   state={failed:false};
   static getDerivedStateFromError(){return {failed:true};}
+  componentDidCatch(){this.props.onFailure?.();}
   render(){return this.state.failed?this.props.fallback:this.props.children;}
 }
 
@@ -286,7 +285,8 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
   const [inspection,setInspection]=useState<{sequence:number;index:number}|null>(null);
   const [lost,setLost]=useState(false);
   const [fitReset,setFitReset]=useState(0);
-  useEffect(()=>{setLost(false);},[comparison?.view]);
+  // A paired failure switches the parent view, not a local flag that can
+  // survive a deliberate shared 3D retry.
   const [ambientRequested,setAmbientRequested]=useState(false);
   const [eveningRequested,setEveningRequested]=useState(false);
   const [reduced,setReduced]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -314,6 +314,7 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
   const inspected=decisionOpen&&consoleOpen&&!snapshot.running&&inspection?.sequence===snapshot.sequence&&snapshot.local_planner.decision?.candidates[inspection.index]?inspection.index:null;
   const inspect=(index:number|null)=>setInspection(index===null?null:{sequence:snapshot.sequence,index});
   const fallback=<RoomFallback snapshot={snapshot} selectedBeam={selectedBeam} ambient={ambient} reduced={reduced} inspected={inspected} comparison={comparison}/>;
+  const handleContextLoss=()=>{if(comparison)comparison.onFallback();else setLost(true);};
 
   const docked=telemetry==="default"&&consoleOpen;
   const fitted=telemetry==="default"||fitOverview||!!comparison;
@@ -329,14 +330,14 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
       {telemetry&&<button aria-label="Toggle sensor console" aria-pressed={consoleOpen} onClick={()=>setConsoleOpen(value=>!value)}>LiDAR</button>}
     </div>}
     {view==="plan" || lost ? <RoomFallback snapshot={snapshot} selectedBeam={selectedBeam} manual={!lost} ambient={ambient} reduced={reduced} inspected={inspected} comparison={comparison}/> :
-    <RoomBoundary key={view} fallback={fallback}><Canvas fallback={fallback} resize={{offsetSize:true}}
+    <RoomBoundary key={view} fallback={fallback} onFailure={comparison?.onFallback}><Canvas fallback={fallback} resize={{offsetSize:true}}
       shadows
       frameloop="demand"
       dpr={[1, 1.5]}
       camera={camera}
       gl={{ antialias: true, powerPreference: "high-performance" }}
     >
-      <ContextGuard onLost={()=>setLost(true)}/>
+      <ContextGuard onLost={handleContextLoss}/>
       <RoomContent snapshot={snapshot} selectedBeam={selectedBeam} ambient={ambient} reduced={reduced} evening={evening} robotView={view==="robot"} fitView={fitted&&(view==="orbit"||view==="top")?view:undefined} fitReset={fitReset} inspected={inspected} comparison={comparison}/>
     </Canvas></RoomBoundary>}
     {!comparison&&view==="orbit"&&!lost&&<span className="room-orbit-hint" lang="fa" dir="rtl">کشیدن موس: چرخش · اسکرول: زوم{fitted?" · انتخاب مجدد 3D: بازگشت دوربین":""}</span>}

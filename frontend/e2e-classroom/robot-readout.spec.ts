@@ -15,6 +15,7 @@ test("readout uses the current battery and mission status without inferring moti
     expect(readout.fraction).toBe(.19);
     expect(readout.batteryColor).toBe("#efbd7c");
   }
+  expect(robotReadout({...snapshot(19,"returning","idle",true),local_supervisor:{enabled:true,mode:"waiting_for_clearance",recovery_ticks:0}}).mode).toBe("waiting");
   expect(robotReadout(snapshot(100,"idle","idle",false)).fraction).toBe(1);
   expect(robotReadout(snapshot(0,"idle","idle",false)).fraction).toBe(0);
   expect(liveTrim.outer).toBeLessThan(1);
