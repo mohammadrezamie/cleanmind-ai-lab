@@ -1,4 +1,5 @@
 import {test,expect} from "@playwright/test";
+import {writeFile} from "node:fs/promises";
 
 const sizes = [
  {width: 1024, height: 768, webgl: false, motion: "reduce"},
@@ -10,7 +11,10 @@ const sizes = [
 
 for (const {width, height, webgl, motion} of sizes) {
 test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fallback"}, ${motion})`,async({page,baseURL},info)=>{
- test.setTimeout(120000);
+ // Record every reveal at the two classroom reference resolutions, within the same rehearsal.
+ const captureAll=(width===1024&&height===768)||(width===1280&&height===720);
+ test.setTimeout(captureAll?240000:120000);
+ const revealEvidence: Array<Record<string,unknown>>=[];
  const local=new URL(baseURL!).origin;
  const egress:string[]=[], errors:string[]=[], seen:string[]=[], readings:Record<string,unknown>={};
  await page.route(/.*/,r=>{
@@ -35,6 +39,7 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
  const stage=page.locator(".guided-deck > .deck-stage");
  const slide=page.getByLabel("Slide number");
  const next=page.getByRole("button",{name:"بعدی",exact:true});
+ const previous=page.getByRole("button",{name:"قبلی",exact:true});
  if(motion==="no-preference"){
   // Sample the real CSS entrance at deterministic times so a fast or slow
   // runner cannot miss the overlap before the animation settles.
@@ -147,6 +152,26 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
    expect(dimensions.stageBottom-dimensions.footer).toBeLessThanOrEqual(1);
    expect(dimensions.scrollY).toBe(0);
   }catch(e){await page.screenshot({path:info.outputPath("guided-compact-overflow-"+n+".png"),animations:"disabled"});throw new Error(JSON.stringify({n,name,dimensions}),{cause:e});}
+  // Check real navigation affordances, physical RTL placement and the visible page index.
+  if(n===1)await expect(previous).toBeDisabled();else await expect(previous).toBeEnabled();
+  if(n===46)await expect(next).toBeDisabled();else await expect(next).toBeEnabled();
+  const navigation=await page.locator(".deck-footer").evaluate(footer=>{
+   const buttons=footer.querySelectorAll<HTMLButtonElement>(":scope > button");
+   const first=buttons[0].getBoundingClientRect();
+   const last=buttons[buttons.length-1].getBoundingClientRect();
+   const number=footer.querySelector("[data-slide-number]")!;
+   return {previousX:first.x,nextX:last.x,visibleNumber:number.textContent??""};
+  });
+  expect(navigation.previousX).toBeGreaterThan(navigation.nextX);
+  expect(navigation.visibleNumber).toBe("اسلاید "+n.toLocaleString("fa-IR",{useGrouping:false})+" از "+(46).toLocaleString("fa-IR",{useGrouping:false}));
+  let screenshot:string|null=null;
+  if(captureAll){
+   // These are observed frames, not a proof of 3D readiness or motion quality.
+   await page.evaluate(async()=>{await document.fonts.ready;});
+   screenshot=`guided-reveal-${String(n).padStart(2,"0")}.png`;
+   await page.screenshot({path:info.outputPath(screenshot),animations:"disabled",timeout:10000});
+  }
+  revealEvidence.push({slide:n,chapter:name,dimensions,navigation,screenshot});
   if(name==="Thank you"){
    await expect(next).toBeDisabled();
    await page.keyboard.press("PageDown");
@@ -161,5 +186,12 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
  expect(sockets.length).toBeGreaterThan(0);
  expect(sockets.every(url=>new URL(url).host===new URL(local).host)).toBe(true);
  expect(egress).toEqual([]);expect(errors).toEqual([]);
+ expect(revealEvidence.map(record=>record.slide)).toEqual(Array.from({length:46},(_,i)=>i+1));
+ expect(revealEvidence.filter(record=>record.screenshot!==null)).toHaveLength(captureAll?46:0);
+ await writeFile(info.outputPath("guided-reveal-evidence.json"),JSON.stringify({
+  schemaVersion:1,sourceCommit:process.env.GITHUB_SHA??null,viewport:{width,height},webgl,motion,
+  captureAll,reveals:revealEvidence,readings,errors,egress,localSocketCount:sockets.length,
+  limitations:["Observed still frames; no moving-image or photorealism certification","No physical Windows/projector or subjective score certification"],
+ },null,2)+"\n","utf8");
 });
 }

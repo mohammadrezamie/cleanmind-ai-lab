@@ -301,8 +301,6 @@ async def create_session(request: CreateSessionRequest) -> dict[str, object]:
     """Create a fresh Python simulation session."""
 
     session_id = str(uuid4())
-    if request.room_layout != "baseline" and request.moving_cart:
-        raise HTTPException(status_code=422, detail="Moving cart is only supported in the baseline room")
     if request.start_pose == "battery-lesson" and (request.room_layout != "baseline" or request.moving_cart):
         raise HTTPException(status_code=422, detail="Battery lesson start requires the static baseline room")
     config = create_baseline_config(request.room_layout)
@@ -341,8 +339,6 @@ async def session_command(session_id: str, request: CommandRequest) -> dict[str,
     """Apply a command directly to the Python simulation engine."""
 
     engine = get_engine(session_id)
-    if request.command == "moving_room" and engine.config.room_layout != "baseline":
-        raise HTTPException(status_code=400, detail="Moving cart is only supported in the baseline room")
     try:
         snapshot = engine.apply_command(
             request.command,

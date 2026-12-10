@@ -12,6 +12,7 @@ import { ChargingDock } from "./scene/ChargingDock";
 import { HomeRug, homeRugBounds, rugPalette } from "./scene/HomeRug";
 import { FitRoomCamera } from "./scene/FitRoomCamera";
 import { HomeLighting } from "./scene/HomeLighting";
+import { HomeAtmosphere } from "./scene/HomeAtmosphere";
 import { LivingHome, LivingHomePlan } from "./scene/LivingHome";
 import { HomeArchitecture, finishColors, zoneNames } from "./scene/HomeArchitecture";
 
@@ -101,7 +102,7 @@ function RoomOrbit({width,height,onManualChange}:{width:number;height:number;onM
     mouseButtons={{LEFT:MOUSE.ROTATE,MIDDLE:MOUSE.DOLLY,RIGHT:MOUSE.ROTATE}}/>;
 }
 
-function RoomContent({ snapshot, selectedBeam, robotView=false, fitView, ambient=false, reduced=false }: { snapshot: SimulationSnapshot; selectedBeam?: number; robotView?:boolean; fitView?:"orbit"|"top"; ambient?:boolean; reduced?:boolean }) {
+function RoomContent({ snapshot, selectedBeam, robotView=false, fitView, ambient=false, reduced=false, evening=false }: { snapshot: SimulationSnapshot; selectedBeam?: number; robotView?:boolean; fitView?:"orbit"|"top"; ambient?:boolean; reduced?:boolean; evening?:boolean }) {
   const world = snapshot.world;
   const manualOrbit=useRef(false);
   const resolution = snapshot.coverage.resolution_m;
@@ -110,7 +111,7 @@ function RoomContent({ snapshot, selectedBeam, robotView=false, fitView, ambient
   return (
     <>
       <color attach="background" args={["#0b1220"]} />
-      {snapshot.room_layout && snapshot.room_layout!=="baseline" ? <HomeLighting width={world.width_m} depth={world.height_m}/> : <>
+      {snapshot.room_layout && snapshot.room_layout!=="baseline" ? <HomeLighting width={world.width_m} depth={world.height_m} evening={evening&&!robotView}/> : <>
       <hemisphereLight args={["#e5f1f1","#203039",1.45]} />
       <directionalLight position={[4,9,5]} color="#fff1d9" intensity={2.0} castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={7} shadow-camera-bottom={-7} shadow-normalBias={.025}/>
       <directionalLight position={[-5,3,-4]} color="#a9c5ff" intensity={.65}/>
@@ -151,7 +152,7 @@ function RoomContent({ snapshot, selectedBeam, robotView=false, fitView, ambient
       {world.obstacles.filter(o=>!o.id.startsWith("outside-floor")).map(obstacle=><Furniture key={obstacle.id} obstacle={obstacle} tvActive={ambient&&!robotView} tvTime={ambient&&!reduced?snapshot.simulation_time_s:0}/>)}
 
       <ChargingDock snapshot={snapshot}/>
-      {ambient&&!robotView&&<LivingHome snapshot={snapshot} reduced={reduced}/>}
+      {ambient&&!robotView&&<><HomeAtmosphere world={world} evening={evening}/><LivingHome snapshot={snapshot} reduced={reduced}/></>}
 
 
       {!robotView&&<><CoverageInstances snapshot={snapshot}/>
@@ -217,7 +218,7 @@ function RoomFallback({snapshot,selectedBeam,manual=false,ambient=false,reduced=
       {w.zones?.map(z=><rect key={z.room_id} data-room-zone={z.room_id} x={z.x} y={z.y} width={z.width} height={z.height} fill={finishColors[z.finish]}/>)}
       {(snapshot.room_layout==="iranian-home"||snapshot.room_layout==="apartment")&&<PlanRug apartment={snapshot.room_layout==="apartment"}/>}
       {snapshot.coverage.cleaned_cells.map(([x,y])=><rect key={x+":"+y} data-room-coverage="true" x={x*r} y={y*r} width={r} height={r} fill="#3ba68e" opacity={.45}/>)} 
-      {w.obstacles.filter(o=>!o.id.startsWith("outside-floor")).map(o=><rect key={o.id} x={o.x} y={o.y} width={o.width} height={o.height} rx={.025} fill={o.id==="moving-cart"?"#d79459":"#819697"}/>)}
+      {w.obstacles.filter(o=>!o.id.startsWith("outside-floor")).map(o=><rect key={o.id} data-physical-obstacle={o.id} x={o.x} y={o.y} width={o.width} height={o.height} rx={.025} fill={o.id==="moving-cart"?"#d79459":"#819697"}/>)}
       {w.zones?.map(z=><text key={z.room_id} x={z.label_x} y={z.label_y} fontSize={z.room_id==="wc" ? .19 : .23} textAnchor="middle" fill="#243044" stroke="#f4eee5" strokeWidth={.025} paintOrder="stroke" direction="rtl" data-room-label={z.room_id}>{zoneNames[z.room_id]??z.room_id}</text>)}
       <g transform={`translate(${w.dock.x} ${w.dock.y}) rotate(${w.dock.heading*180/Math.PI})`} data-dock-phase={snapshot.battery_mission.phase==="charging"?"charging":"standby"}>
         <circle r={.34} fill="#263b46" stroke="#799aa4" strokeWidth={.024}/>
@@ -258,6 +259,7 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
   const [consoleOpen,setConsoleOpen]=useState(telemetry==="default");
   const [lost,setLost]=useState(false);
   const [ambientRequested,setAmbientRequested]=useState(false);
+  const [eveningRequested,setEveningRequested]=useState(false);
   const [reduced,setReduced]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   useEffect(()=>{
     const query=window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -266,8 +268,9 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
     change();
     return ()=>query.removeEventListener("change",change);
   },[]);
-  const canAmbient=telemetry==="default"&&(snapshot?.room_layout==="apartment"||snapshot?.room_layout==="iranian-home");
+  const canAmbient=snapshot?.scenario!=="moving-room"&&telemetry==="default"&&(snapshot?.room_layout==="apartment"||snapshot?.room_layout==="iranian-home");
   const ambient=canAmbient&&ambientRequested;
+  const evening=ambient&&eveningRequested&&view!=="robot"&&view!=="plan"&&!lost;
   const width=snapshot?.world.width_m??8,height=snapshot?.world.height_m??6,layout=snapshot?.room_layout;
   const camera=useMemo(()=>{
     const position:[number,number,number]=view==="top"
@@ -283,12 +286,13 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
 
   const docked=telemetry==="default"&&consoleOpen;
   return <div className={"room-surface"+(docked?" room-docked-console":"")} dir="ltr">
-    <div className="room-viewport">
+    <div className="room-viewport" data-home-atmosphere={evening?"evening":ambient?"day":"scientific"}>
     <div className="room-view-controls" role="group" aria-label="Room view">
       {(["orbit","top","plan","robot"] as const).filter(mode=>mode!=="robot"||telemetry).map(mode=><button type="button" key={mode}
         aria-pressed={mode===view && !lost || mode==="plan" && lost}
         onClick={()=>{setLost(false);setView(mode);}} aria-label={mode==="robot"?"Virtual robot view":undefined}>{mode==="orbit"?"3D":mode==="top"?"Top":mode==="plan"?"2D":"Robot POV"}</button>)}
       {canAmbient&&<button type="button" aria-label="Toggle decorative living home" aria-pressed={ambient} onClick={()=>setAmbientRequested(v=>!v)} lang="fa">خانه زنده</button>}
+      {ambient&&view!=="plan"&&view!=="robot"&&!lost&&<button type="button" aria-label="Toggle evening lighting" aria-pressed={evening} onClick={()=>setEveningRequested(v=>!v)} lang="fa">{evening?"نور روز":"نور عصر"}</button>}
       {telemetry&&<button aria-label="Toggle sensor console" aria-pressed={consoleOpen} onClick={()=>setConsoleOpen(value=>!value)}>LiDAR</button>}
     </div>
     {view==="plan" || lost ? <RoomFallback snapshot={snapshot} selectedBeam={selectedBeam} manual={!lost} ambient={ambient} reduced={reduced}/> :
@@ -300,7 +304,7 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
       gl={{ antialias: true, powerPreference: "high-performance" }}
     >
       <ContextGuard onLost={()=>setLost(true)}/>
-      <RoomContent snapshot={snapshot} selectedBeam={selectedBeam} ambient={ambient} reduced={reduced} robotView={view==="robot"} fitView={(telemetry==="default"||fitOverview)&&(view==="orbit"||view==="top")?view:undefined}/>
+      <RoomContent snapshot={snapshot} selectedBeam={selectedBeam} ambient={ambient} reduced={reduced} evening={evening} robotView={view==="robot"} fitView={(telemetry==="default"||fitOverview)&&(view==="orbit"||view==="top")?view:undefined}/>
     </Canvas></RoomBoundary>}
     {view==="orbit"&&!lost&&<span className="room-orbit-hint" lang="fa" dir="rtl">کشیدن موس: چرخش · اسکرول: زوم</span>}
     {ambient&&<div className="ambient-home-note" lang="fa" dir="rtl" aria-label="Decorative actors notice">{view==="robot"?"شخصیت‌های نمایشی در نمای ربات پنهان‌اند":"خانه زنده · صرفاً نمایشی، خارج از سنجش و کنترل ربات"}</div>}
