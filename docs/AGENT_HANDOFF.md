@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Portable startup when the profile log is blocked
+
+The normal default profile log remains preferred. If opening it fails, use a unique temporary log outside the extracted app and display its actual path. Explicit log overrides still fail visibly if unavailable. The test reproduces the prior exit with a complete app, then exercises real loopback health and frontend delivery. The relocated Windows ZIP smoke includes the same condition; do not call it natively verified until the exact package job passes. No changes to the presentation, Python algorithms or deployment. See [Portable launch reliability](PORTABLE_LAUNCH_RELIABILITY.md).
+
+
 ## Integrated baseline
 
 - Main inspected: [5f6f857](https://github.com/mohammadrezamie/cleanmind-ai-lab/commit/5f6f8573ead388db9ec1fafc08eab3bd6f571082), after #54 mission-state integration. All five main checks passed: [Python](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47612049758), [frontend](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47612049761), [browser](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47612049721), [launcher](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47612049753), [portable](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/47612049803). This is not a stable classroom release.

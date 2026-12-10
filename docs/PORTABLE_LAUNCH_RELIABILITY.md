@@ -17,3 +17,10 @@ The localized smoke exposed a startup failure when a redirected Windows console 
 ## Fonts in a complete extraction
 
 The classroom launcher checks the local font URLs in the built stylesheet before advertising a URL. An absent or empty packaged font, including the Persian Vazirmatn subset, now points to the exact missing file and a complete ZIP extraction. Inlined fonts require no separate file. This is a startup completeness check for the Vite output, not font binary validation or a guarantee of projector readability. The relocated Windows diagnostic smoke intentionally removes the actual Persian subset and restores it after the check.
+
+
+## Default log directory unavailable
+
+A complete bundle must not exit merely because the default profile log cannot be opened. The launcher writes the same UTF-8 diagnostic record to a fresh folder under the user's temporary directory, prints that actual path with the loopback URL, and never writes a recovery log into the extracted app or working folder. The normal profile log location and explicit `--log-file` behavior are unchanged. If an explicit log path cannot be opened, the launch still fails visibly instead of silently redirecting that request. Keep the actual fallback log before Windows clears temporary files.
+
+The automated cases run against a complete app with the profile path deliberately occupied by a file. The native ZIP smoke also requires the hosted Windows package to serve its actual built presentation and record the recovery in the temporary log. Neither test launches the target laptop's interactive default browser or replaces an offline physical rehearsal.

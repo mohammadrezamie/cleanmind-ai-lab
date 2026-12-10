@@ -7,6 +7,7 @@ import logging
 import os
 import socket
 import sys
+import tempfile
 import threading
 import time
 import webbrowser
@@ -20,16 +21,31 @@ LOG = logging.getLogger("cleanmind.launcher")
 def configure_logging(override: Path | None) -> Path:
     """Keep the log outside the extracted bundle, including read-only folders."""
     root = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "CleanMind" / "Logs"
-    path = override or root / "startup.log"
-    path = path.resolve()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    handler = RotatingFileHandler(path, maxBytes=1_000_000, backupCount=2, encoding="utf-8")
+
+    def open_log(path: Path) -> RotatingFileHandler:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        return RotatingFileHandler(path, maxBytes=1_000_000, backupCount=2, encoding="utf-8")
+
+    path = (override if override is not None else root / "startup.log").resolve()
+    fallback_reason = None
+    try:
+        handler = open_log(path)
+    except OSError as exc:
+        # Keep a caller's explicit path strict. A managed profile's default
+        # directory, however, must not prevent an otherwise healthy launch.
+        if override is not None:
+            raise
+        fallback_reason = exc
+        path = (Path(tempfile.mkdtemp(prefix="CleanMind-")) / "startup.log").resolve()
+        handler = open_log(path)
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
         handlers=[handler, logging.StreamHandler(sys.stderr)],
         force=True,
     )
+    if fallback_reason is not None:
+        LOG.warning("Default startup log unavailable (%s); using %s", fallback_reason, path)
     return path
 
 
