@@ -63,3 +63,38 @@ test("paired comparison shares a locked fit and draws only recorded centres",asy
   await page.screenshot({path:info.outputPath("matched-plan-replay.png"),animations:"disabled"});
   expect(requests).toBe(1);expect(external).toEqual([]);expect(errors).toEqual([]);
 });
+
+
+test("unavailable WebGL puts both recorded controllers into the shared plan without rerunning Python",async({page,baseURL})=>{
+  test.setTimeout(90000);
+  const origin=new URL(baseURL!).origin;
+  let requests=0;
+  page.on("request",r=>{if(r.url()===origin+"/api/benchmark"&&r.method()==="POST")requests++;});
+  await page.addInitScript(()=>{
+    const getContext=HTMLCanvasElement.prototype.getContext;
+    Reflect.set(HTMLCanvasElement.prototype,"getContext",function(this:HTMLCanvasElement,mode:string,...args:unknown[]){
+      if(["webgl","webgl2","experimental-webgl"].includes(mode))return null;
+      return Reflect.apply(getContext,this,[mode,...args]);
+    });
+  });
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1024,height:768});
+  await page.goto("/");
+  const measured=page.waitForResponse(r=>r.url()===origin+"/api/benchmark"&&r.ok(),{timeout:60000});
+  await page.getByRole("button",{name:"Open chapter overview"}).click();
+  await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name:"Algorithm Battle",exact:true}).click();
+  const result=await (await measured).json() as BenchmarkResult;
+  const battle=page.getByRole("main",{name:"Algorithm Battle"});
+  await expect(battle.locator('[data-comparison-view="plan"]')).toHaveCount(2);
+  await expect(battle.getByLabel("Matched fallback notice")).toBeVisible();
+  await expect(battle.locator("canvas")).toHaveCount(0);
+  await page.getByRole("button",{name:"بعدی",exact:true}).click();
+  const mid=Math.floor((result.frames.length-1)/2);
+  await expect(battle.getByLabel("Comparison clock")).toHaveText(result.frames[mid].time_s+" / "+result.duration_s+" s");
+  for(let i=0;i<2;i++){
+    const run=battle.locator(".battle-run").nth(i);
+    await expect(run.locator("[data-replay-sample]")).toHaveCount(mid+1);
+    await expect(run.locator("[data-room-coverage]")).toHaveCount(result.frames[mid].snapshots[i].coverage.cleaned_cells.length);
+  }
+  expect(requests).toBe(1);
+});

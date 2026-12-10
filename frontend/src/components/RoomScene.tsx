@@ -18,7 +18,7 @@ import { LivingHome, LivingHomePlan } from "./scene/LivingHome";
 import { HomeArchitecture, finishColors, zoneNames } from "./scene/HomeArchitecture";
 
 export type ComparisonView="orbit"|"top"|"plan";
-type ReplayVisual={view:ComparisonView;color:string;samples:readonly [number,number][]};
+type ReplayVisual={view:ComparisonView;color:string;samples:readonly [number,number][];onFallback:()=>void};
 
 type RoomSceneProps = {
   snapshot: SimulationSnapshot | null;
@@ -222,6 +222,9 @@ function PlanRug({apartment}:{apartment:boolean}){
 
 function RoomFallback({snapshot,selectedBeam,manual=false,ambient=false,reduced=false,inspected=null,comparison}: {snapshot:SimulationSnapshot;selectedBeam?:number;manual?:boolean;ambient?:boolean;reduced?:boolean;inspected?:number|null;comparison?:ReplayVisual}) {
   const w=snapshot.world,pose=snapshot.robot.pose,r=snapshot.coverage.resolution_m;
+  useEffect(()=>{
+    if(!manual&&comparison&&comparison.view!=="plan")comparison.onFallback();
+  },[manual,comparison?.view,comparison?.onFallback]);
   const reading=selectedBeam===undefined?undefined:snapshot.sensors.range[selectedBeam];
   return <div className="room-fallback" aria-label="2D simulation fallback">
     <svg viewBox={`0 0 ${w.width_m} ${w.height_m}`} role="img" aria-label="Actual Python room state in two dimensions">

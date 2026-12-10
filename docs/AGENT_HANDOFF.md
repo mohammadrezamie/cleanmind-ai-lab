@@ -2,7 +2,7 @@
 
 ## Matched replay visualization follow-up
 
-#181 repair ce03057 passed Python, frontend, Windows launcher and portable workflows; browser still running at inspection. Accumulate this independent visual follow-up on work/matched-replay-visuals, based on the exact candidate. Shared fitted camera, locked independent orbit, paired 3D/Top/2D controls in focused/inspection mode, controller-colored coverage and actual sampled centre rings. Add real paired-response visual checks without changing benchmark conditions, algorithm decisions, slide count or private script. No new-head tests yet; resolve #181 before opening another qualification. Keep main unchanged until all checks pass.
+#181 repair ce03057 passed Python, frontend, Windows launcher and portable workflows; browser still running at inspection. Accumulate this independent visual follow-up on work/matched-replay-visuals, based on the exact candidate. Shared fitted camera, locked independent orbit, paired 3D/Top/2D controls in focused/inspection mode, controller-colored coverage and actual sampled centre rings. Either renderer fallback moves both panels into the explicitly labelled shared plan, without rerunning Python. Add real paired-response visual checks without changing benchmark conditions, algorithm decisions, slide count or private script. No new-head tests yet; resolve #181 before opening another qualification. Keep main unchanged until all checks pass.
 
 
 ## #181 qualification repair and paired replay evidence
