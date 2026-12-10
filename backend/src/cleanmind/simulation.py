@@ -33,6 +33,8 @@ from cleanmind.planning import astar
 from cleanmind.sensors import RangeSensor
 from cleanmind.simulation_config import SimulationConfig, create_baseline_config
 
+DYNAMIC_WAIT_LIMIT_S = 3.0
+
 
 class SimulationEngine:
     """A fixed-step simulation engine independent of any web framework."""
@@ -61,6 +63,11 @@ class SimulationEngine:
         self._cart_time = 0.0
         self._cart_yields = 0
         self._dynamic_guard_events = 0
+        self._dynamic_wait_s = 0.0
+        self._dynamic_wait_streak_s = 0.0
+        self._dynamic_wait_resumes = 0
+        self._dynamic_wait_timeouts = 0
+        self._map_route_replans = 0
         self._distance_travelled_m = 0.0
         self._energy_used_percent = 0.0
         self._blocked_motion_events = 0
@@ -338,6 +345,7 @@ class SimulationEngine:
         self._local_goal = None
         self._local_decision = None
         self._local_status = "idle"
+        self._dynamic_wait_streak_s = 0.0
 
     def plan_local(self, target: tuple[int, int] | None) -> None:
         """Select a local goal and preview the first velocity window."""
@@ -363,7 +371,8 @@ class SimulationEngine:
         )
 
     def _local_command(self, dt: float) -> tuple[float, float]:
-        if self._local_status in ("arrived", "blocked", "collision_guard", "battery_empty"):
+        if self._local_status in ("arrived", "blocked", "collision_guard", "battery_empty",
+                                   "dynamic_wait_timeout"):
             self.pause()
             return 0.0, 0.0
         if self._battery_percent <= 0:
@@ -377,9 +386,27 @@ class SimulationEngine:
             return 0.0, 0.0
         self._local_decision = self._evaluate_local(dt)
         if self._local_decision.selected is None:
+            if self.config.moving_cart:
+                # The controller only knows that no sampled command was safe
+                # in the current scan. It does not know the cart's trajectory.
+                if self._dynamic_wait_streak_s == 0:
+                    self._add_event("dynamic_wait_started", {"reason": "no_safe_sample"})
+                self._dynamic_wait_streak_s += dt
+                self._dynamic_wait_s += dt
+                self._local_status = "waiting_for_clearance"
+                if self._dynamic_wait_streak_s >= DYNAMIC_WAIT_LIMIT_S - 1e-9:
+                    self._dynamic_wait_timeouts += 1
+                    self._local_status = "dynamic_wait_timeout"
+                    self._add_event("dynamic_wait_timeout", {"limit_s": DYNAMIC_WAIT_LIMIT_S})
+                    self.pause()
+                return 0.0, 0.0
             self._local_status = "blocked"
             self.pause()
             return 0.0, 0.0
+        if self._dynamic_wait_streak_s > 0:
+            self._dynamic_wait_resumes += 1
+            self._add_event("dynamic_wait_resumed", {"wait_s": round(self._dynamic_wait_streak_s, 4)})
+            self._dynamic_wait_streak_s = 0.0
         self._local_status = "tracking"
         candidate = self._local_decision.candidates[self._local_decision.selected]
         return candidate.linear, candidate.angular
@@ -497,6 +524,7 @@ class SimulationEngine:
         safe = traversable_cells(self._occupancy, self.config.robot_radius_m)
         current = self._occupancy.cell_at(self._pose.x, self._pose.y)
         if current not in safe or not set(self._route[self._route_index:]) <= safe:
+            self._map_route_replans += 1
             if self._coverage_mode:
                 self._coverage_replans += 1
                 self._plan_coverage(safe)
@@ -642,6 +670,10 @@ class SimulationEngine:
                 "cart_time_s": round(self._cart_time, 4),
                 "cart_yields": self._cart_yields,
                 "robot_guard_events": self._dynamic_guard_events,
+                "wait_s": round(self._dynamic_wait_s, 4),
+                "wait_resumes": self._dynamic_wait_resumes,
+                "wait_timeouts": self._dynamic_wait_timeouts,
+                "map_replans": self._map_route_replans,
             },
             "tick": self._tick,
             "simulation_time_s": round(self._elapsed_time_s, 4),

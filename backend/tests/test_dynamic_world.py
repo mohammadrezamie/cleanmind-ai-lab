@@ -112,3 +112,57 @@ def test_blocked_curated_route_rejected() -> None:
     ))
     with pytest.raises(ValueError, match="route intersects static geometry"):
         replace(base, world=blocked, moving_cart=True)
+
+
+
+def test_dynamic_dwa_waits_for_real_scan_clearance_and_resumes() -> None:
+    base = create_baseline_config()
+    config = replace(base, initial_pose=Pose(2.0, 0.425, 0), moving_cart=True,
+                     sensor=replace(base.sensor, beam_count=180))
+    engine = SimulationEngine(config)
+    initial = engine.apply_command("dwa", target=(5, 2))
+    assert initial["local_planner"]["decision"]["selected"] is None
+    engine.start()
+    first = engine.step(0.1)
+    assert first["local_planner"]["status"] == "waiting_for_clearance"
+    assert first["running"]
+    assert first["robot"]["pose"] == initial["robot"]["pose"]
+    assert first["dynamic_environment"]["wait_s"] == pytest.approx(0.1)
+    for _ in range(29):
+        state = engine.step(0.1)
+        assert not pose_collides(engine._pose.x, engine._pose.y,
+                                 config.robot_radius_m, engine._current_world())
+        if state["dynamic_environment"]["wait_resumes"]:
+            break
+    assert state["dynamic_environment"]["wait_resumes"] == 1
+    assert state["dynamic_environment"]["wait_timeouts"] == 0
+    assert state["dynamic_environment"]["robot_guard_events"] == 0
+    assert state["local_planner"]["status"] == "tracking"
+    assert state["local_planner"]["decision"]["selected"] is not None
+    assert engine.reset()["dynamic_environment"]["wait_s"] == 0
+
+
+@pytest.mark.parametrize("moving", [False, True])
+def test_dynamic_wait_is_bounded_and_static_mode_still_stops(moving) -> None:
+    from cleanmind.dwa import Decision
+
+    class BlockedEngine(SimulationEngine):
+        def _evaluate_local(self, dt):
+            return Decision((), None)
+
+    engine = BlockedEngine(replace(create_baseline_config(), moving_cart=moving))
+    initial = engine.apply_command("dwa", target=(10, 5))
+    engine.start()
+    for _ in range(40):
+        state = engine.step(0.1)
+        assert state["robot"]["pose"] == initial["robot"]["pose"]
+        if not state["running"]:
+            break
+    assert not state["running"]
+    assert state["local_planner"]["status"] == ("dynamic_wait_timeout" if moving else "blocked")
+    assert state["dynamic_environment"]["wait_s"] == pytest.approx(3.0 if moving else 0)
+    assert state["dynamic_environment"]["wait_timeouts"] == int(moving)
+    assert state["dynamic_environment"]["wait_resumes"] == 0
+    assert engine.step() == state
+    engine.start()
+    assert not engine.step()["running"]
