@@ -148,7 +148,7 @@ function RoomContent({ snapshot, selectedBeam, robotView=false, fitView, ambient
       </mesh>
 
       </>}
-      {world.obstacles.filter(o=>!o.id.startsWith("outside-floor")).map(obstacle=><Furniture key={obstacle.id} obstacle={obstacle} tvActive={ambient}/>)}
+      {world.obstacles.filter(o=>!o.id.startsWith("outside-floor")).map(obstacle=><Furniture key={obstacle.id} obstacle={obstacle} tvActive={ambient&&!robotView} tvTime={ambient&&!reduced?snapshot.simulation_time_s:0}/>)}
 
       <ChargingDock snapshot={snapshot}/>
       {ambient&&!robotView&&<LivingHome snapshot={snapshot} reduced={reduced}/>}
@@ -303,7 +303,7 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
       <RoomContent snapshot={snapshot} selectedBeam={selectedBeam} ambient={ambient} reduced={reduced} robotView={view==="robot"} fitView={(telemetry==="default"||fitOverview)&&(view==="orbit"||view==="top")?view:undefined}/>
     </Canvas></RoomBoundary>}
     {view==="orbit"&&!lost&&<span className="room-orbit-hint" lang="fa" dir="rtl">کشیدن موس: چرخش · اسکرول: زوم</span>}
-    {ambient&&<div className="ambient-home-note" lang="fa" dir="rtl" aria-label="Decorative actors notice">خانه زنده · صرفاً نمایشی، خارج از سنجش و کنترل ربات</div>}
+    {ambient&&<div className="ambient-home-note" lang="fa" dir="rtl" aria-label="Decorative actors notice">{view==="robot"?"شخصیت‌های نمایشی در نمای ربات پنهان‌اند":"خانه زنده · صرفاً نمایشی، خارج از سنجش و کنترل ربات"}</div>}
     {view==="robot"&&!lost&&<div className="robot-pov-note" aria-label="Virtual camera notice">نمای مجازی ربات · بدون حسگر تصویر</div>}
     {!docked&&telemetry&&consoleOpen&&<SensorConsole snapshot={snapshot} selectedBeam={selectedBeam}/>}
     </div>

@@ -3,6 +3,8 @@ import type {SimulationSnapshot} from "../src/types";
 import {kitchenActivity} from "../src/components/scene/kitchenActivity";
 import {petMotion} from "../src/components/scene/petMotion";
 import {roomToRoomRoute} from "../src/components/scene/roomToRoomActivity";
+import {groundedLeg,gaitGeometry} from "../src/components/scene/groundedGait";
+import {armLengths, kitchenHandTarget, seatedInteraction, solveArm, televisionScene, type Point3} from "../src/components/scene/householdInteraction";
 
 test("opt-in decorative household is paused by simulation time and never changes Python state",async({page,baseURL},info)=>{
   test.setTimeout(90000);
@@ -38,9 +40,71 @@ test("opt-in decorative household is paused by simulation time and never changes
   await expect(button).toHaveAttribute("aria-pressed","true");
   await expect(lab.getByLabel("Decorative actors notice")).toBeVisible();
   for(let i=1;i<=3;i++)await expect(canvas).toHaveAttribute("data-ambient-resident"+i,/^(tv|reading|laptop|kitchen),/);
+  for(let i=1;i<=3;i++)await expect(canvas).toHaveAttribute("data-ambient-resident-face"+i,"rendered");
   await expect(canvas).toHaveAttribute("data-home-tv-state","ambient-on");
   await expect(canvas).toHaveAttribute("data-ambient-kitchen-phase","prepare");
+  await expect(canvas).toHaveAttribute("data-ambient-sole-left",/^-?0\.00000$/);
+  await expect(canvas).toHaveAttribute("data-ambient-sole-right",/^-?0\.00000$/);
+  // Forward kinematics independent of the inverse solution, for every
+  // sampled stride and both legs. Check actual neutral render above.
+  const g=gaitGeometry;
+  for(let i=0;i<=200;i++){
+    const stride=-1+i/100;
+    const soles:number[]=[];
+    for(const side of [-1,1]){
+      const p=groundedLeg(stride,side);
+      const h=g.hipHeight-g.thigh*Math.cos(p.hip)-g.shin*Math.cos(p.hip+p.knee);
+      const z=-g.thigh*Math.sin(p.hip)-g.shin*Math.sin(p.hip+p.knee);
+      const sole=h-g.shoeOffset-g.shoeHeight/2;
+      expect(z).toBeCloseTo(p.forward,8);
+      expect(sole).toBeCloseTo(p.lift,8);
+      expect(p.hip+p.knee+p.ankle).toBeCloseTo(0,8);
+      expect(sole).toBeGreaterThanOrEqual(-1e-8);
+      expect(sole).toBeLessThanOrEqual(.05500001);
+      soles.push(sole);
+    }
+    expect(Math.min(...soles)).toBeCloseTo(0,8);
+  }
   await expect(canvas).toHaveAttribute("data-ambient-kitchen-props-rendered","true");
+  await expect(canvas).toHaveAttribute("data-ambient-remote-rendered","true");
+  await expect(canvas).toHaveAttribute("data-ambient-tv-channel","0");
+  await expect(canvas).toHaveAttribute("data-ambient-laptop-screen","rendered");
+  await expect(canvas).toHaveAttribute("data-ambient-utensil-rendered","true");
+  for(let id=1;id<=3;id++){
+    for(const side of ["left","right"]){
+      await expect(canvas).toHaveAttribute("data-ambient-hand"+id+"-"+side,/^-?\d+\.\d+,-?\d+\.\d+,-?\d+\.\d+$/);
+    }
+  }
+  // Independent segment length and target checks for the entire activity
+  // cycle. Include out-of-reach input to validate finite clamped geometry.
+  const length=(a:Point3,b:Point3)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+  const checkArm=(shoulder:Point3,target:Point3,side:number)=>{
+    const pose=solveArm(shoulder,target,side);
+    expect(length(pose.shoulder,pose.elbow)).toBeCloseTo(armLengths.upper,8);
+    expect(length(pose.elbow,pose.hand)).toBeCloseTo(armLengths.lower,8);
+    if(length(shoulder,target)<=armLengths.upper+armLengths.lower-.001&&length(shoulder,target)>=.021)
+      expect(length(pose.hand,target)).toBeLessThan(1e-8);
+  };
+  for(let i=0;i<=160;i++){
+    const t=i/10;
+    for(const side of [-1,1]){
+      for(const activity of ["tv","laptop","reading"] as const){
+        const motion=seatedInteraction(activity,t,side);
+        checkArm([side*.195,.42,.015],motion.target,side);
+        expect(motion.active).toBeGreaterThanOrEqual(0);
+        expect(motion.active).toBeLessThanOrEqual(1);
+      }
+      checkArm([side*.195,1.24,0],kitchenHandTarget(i/160,Math.sin(t),t,side),side);
+    }
+  }
+  checkArm([0,0,0],[10,10,10],1);
+  checkArm([0,0,0],[0,0,0],-1);
+  expect(seatedInteraction("tv",4,1).target[1]).toBeGreaterThan(seatedInteraction("tv",0,1).target[1]+.09);
+  expect(televisionScene(0).channel).toBe(0);
+  expect(televisionScene(4.5).channel).toBe(1);
+  expect(televisionScene(12.5).channel).toBe(0);
+  expect(seatedInteraction("reading",8,1).pageAngle).toBeGreaterThan(2);
+  expect(seatedInteraction("reading",9,1).pageAngle).toBe(0);
   await expect(canvas).toHaveAttribute("data-ambient-pet-position",/^[\d.]+,[\d.]+$/);
   expect(writes).toBe(before);
   const start=(await canvas.getAttribute("data-ambient-pet-position"))!;
