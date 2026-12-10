@@ -19,7 +19,7 @@ export default function SensorConsole({snapshot,selectedBeam}:{snapshot:Simulati
   const fmt=(n:number|null)=>n===null?"—":n.toFixed(2)+" m";
   const recent=snapshot.events.slice(-2).reverse();
   return <aside className="sensor-console" aria-label="Live sensor console" dir="ltr">
-    <div className="sensor-console-heading"><strong>LiDAR / TELEMETRY</strong><span>PYTHON · <b aria-label="Sensor console tick">{snapshot.tick}</b></span></div>
+    <div className="sensor-console-heading"><strong>LiDAR</strong><span>PYTHON · <b aria-label="Sensor console tick">{snapshot.tick}</b></span></div>
     <div className="sensor-console-grid">
       <svg viewBox="0 0 160 160" aria-label="Measured robot-relative range scan" role="img">
         {[21,42,63].map(r=><circle key={r} cx="80" cy="80" r={r} fill="none" stroke="#68829b" strokeOpacity=".38"/>)}
@@ -50,6 +50,6 @@ export default function SensorConsole({snapshot,selectedBeam}:{snapshot:Simulati
       <span>ω <b>{w.toFixed(2)} rad/s</b></span>
     </div>
     <div className="sensor-console-events" aria-label="Latest Python events">{recent.length?recent.map((e,i)=><div key={i}><span>T{e.tick}</span> {e.type}</div>):<div>No events yet</div>}</div>
-    <small lang="fa" dir="rtl">اسکن دوبعدی شبیه‌ساز؛ مرز اتاق الزاماً hit نیست. موقعیت از موتور، نه SLAM مستقل.</small>
+    <small lang="fa" dir="rtl">اسکن دوبعدی شبیه‌ساز؛ رسیدن به مرز لزوماً برخورد نیست. موقعیت از موتور است، نه SLAM.</small>
   </aside>;
 }

@@ -42,32 +42,45 @@
 .guided-deck .final-lab-inspector .final-lab-room-description{font-size:19px;}
 @media(max-width:850px){.presentation-root:not(.guided-deck) .room-docked-console{grid-template-columns:minmax(0,1fr) minmax(170px,36%);}.presentation-root:not(.guided-deck) .room-telemetry-dock{padding:3px;}.presentation-root:not(.guided-deck) .room-telemetry-dock .sensor-console{padding:3px;}.presentation-root:not(.guided-deck) .room-telemetry-dock .sensor-console-grid{grid-template-columns:1fr;}.presentation-root:not(.guided-deck) .room-telemetry-dock .sensor-console-grid svg{max-height:90px;}.presentation-root:not(.guided-deck) .room-telemetry-dock .sensor-console dl{grid-template-columns:1fr 1fr;}.presentation-root:not(.guided-deck) .room-telemetry-dock .sensor-console-events{display:none;}}
 
-/* In the dedicated console lane, favor projector-readable numbers and a
-   full-width scan instead of the tiny side-by-side overlay layout. */
-.guided-deck .room-telemetry-dock .sensor-console{padding:10px 12px;}
-.guided-deck .room-telemetry-dock .sensor-console-grid{grid-template-columns:1fr;gap:8px;}
-.guided-deck .room-telemetry-dock .sensor-console-grid svg{width:100%;height:182px;}
-.guided-deck .room-telemetry-dock .sensor-console-grid svg text{font-size:13px;}
-.guided-deck .room-telemetry-dock .sensor-console dl{grid-template-columns:1fr 1fr;gap:8px 10px;}
-.guided-deck .room-telemetry-dock .sensor-console dt{font-size:17px;}
-.guided-deck .room-telemetry-dock .sensor-console dd{font-size:27px;line-height:1.16;letter-spacing:-.02em;}
-.guided-deck .room-telemetry-dock .sensor-console-heading strong{font-size:19px;}
-.guided-deck .room-telemetry-dock .sensor-console-heading span{font-size:16px;}
-.guided-deck .room-telemetry-dock .sensor-console-legend{font-size:12px;flex-wrap:wrap;gap:4px 10px;margin-top:8px;}
-.guided-deck .room-telemetry-dock .sensor-console-motion{font-size:13px;}
-.guided-deck .room-telemetry-dock .sensor-console small{font-size:12px;line-height:1.45;}
-
-/* These details explain the real scan on the projector. Increase their
-   scale only in the dedicated guided dock, not in the inspector overlay. */
-.guided-deck .room-telemetry-dock .sensor-console-heading span,
-.guided-deck .room-telemetry-dock .sensor-console-legend,
-.guided-deck .room-telemetry-dock .sensor-console-config,
-.guided-deck .room-telemetry-dock .sensor-console-selected,
-.guided-deck .room-telemetry-dock .sensor-console-motion,
-.guided-deck .room-telemetry-dock .sensor-console-events,
-.guided-deck .room-telemetry-dock .sensor-console small{
-  font-size:18px;
-  line-height:1.28;
+/* Projection layout for the guided dock only. Keep the viewport, full scan
+   and measured values visible; reserve vertical space by tightening gaps. */
+.guided-deck .room-telemetry-dock .sensor-console{padding:9px 12px;}
+.guided-deck .room-telemetry-dock .sensor-console-grid{grid-template-columns:1fr;gap:6px;}
+.guided-deck .room-telemetry-dock .sensor-console-grid svg{width:100%;height:136px;}
+.guided-deck .room-telemetry-dock .sensor-console-grid svg text{font-size:15px;}
+.guided-deck .room-telemetry-dock .sensor-console dl{grid-template-columns:1fr 1fr;gap:5px 10px;}
+/* Keep the definition list semantic while nesting its rows in the scan grid. */
+@supports (grid-template-columns:subgrid){
+  .guided-deck .room-telemetry-dock .sensor-console-grid{
+    grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+    grid-template-rows:repeat(4,auto);
+    gap:4px 12px;
+  }
+  .guided-deck .room-telemetry-dock .sensor-console-grid svg{
+    grid-column:1;grid-row:1 / span 3;height:auto;align-self:center;
+  }
+  .guided-deck .room-telemetry-dock .sensor-console dl{
+    grid-area:1 / 1 / 5 / 3;
+    grid-template-columns:subgrid;grid-template-rows:subgrid;
+  }
+  .guided-deck .room-telemetry-dock .sensor-console dl>div:nth-child(-n+3){grid-column:2;}
+  .guided-deck .room-telemetry-dock .sensor-console dl>div:nth-child(1){grid-row:1;}
+  .guided-deck .room-telemetry-dock .sensor-console dl>div:nth-child(2){grid-row:2;}
+  .guided-deck .room-telemetry-dock .sensor-console dl>div:nth-child(3){grid-row:3;}
+  .guided-deck .room-telemetry-dock .sensor-console dl>div:nth-child(4){grid-area:4 / 1;}
+  .guided-deck .room-telemetry-dock .sensor-console dl>div:nth-child(5){grid-area:4 / 2;}
 }
+.guided-deck .room-telemetry-dock .sensor-console dd{font-size:27px;line-height:1.16;letter-spacing:-.02em;}
+.guided-deck .room-telemetry-dock .sensor-console :is(.sensor-console-heading strong,
+  .sensor-console-heading span,dt,.sensor-console-legend,.sensor-console-config,
+  .sensor-console-selected,.sensor-console-motion,.sensor-console-events,small){
+  font-size:22px;
+  line-height:1.22;
+}
+.guided-deck .room-telemetry-dock .sensor-console-heading span{white-space:nowrap;}
+.guided-deck .room-telemetry-dock .sensor-console-legend{flex-wrap:wrap;gap:3px 10px;margin-top:5px;}
+.guided-deck .room-telemetry-dock .sensor-console-config,
+.guided-deck .room-telemetry-dock .sensor-console-motion,
+.guided-deck .room-telemetry-dock .sensor-console-events{padding-top:4px;margin-top:4px;}
 .guided-deck .room-telemetry-dock .sensor-console-events{overflow-wrap:anywhere;}
-.guided-deck .room-telemetry-dock .sensor-console small{line-height:1.55;}
+.guided-deck .room-telemetry-dock .sensor-console small[lang]{line-height:1.72;}
