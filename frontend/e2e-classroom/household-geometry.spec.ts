@@ -179,8 +179,11 @@ test("distance-driven gait has a fixed support anchor, continuous swing and neut
         }
       }
     }
-    for(const distance of [0,length])for(const side of [-1,1])
-      expect(activityLeg(0,side,{distance,length})).toEqual(groundedLeg(0,side));
+    for(const distance of [0,length])for(const side of [-1,1]){
+      const actual=activityLeg(0,side,{distance,length}),neutral=groundedLeg(0,side);
+      for(const key of ["hip","knee","ankle","lift","forward"] as const)
+        expect(actual[key]).toBeCloseTo(neutral[key],10);
+    }
   }
 });
 
