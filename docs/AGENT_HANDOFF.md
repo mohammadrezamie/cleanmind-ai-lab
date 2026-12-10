@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Integrated dynamic recovery extension
+
+Extend the standalone wait candidate on the same non-triggering work branch with shared wait accounting and bounded integrated-supervisor clearance retry. A known route and fresh scan remain prerequisites. The returning mission checks the modeled idle-energy cost against the existing return reserve before waiting; a new route or battery return clears the consecutive wait without falsely counting a resume. Static behavior remains fail-closed. Add integrated return/resume, timeout, reserve and static-mode regressions using injected supervisor rejection (not actual human motion), and verify final-lab metrics against the actual Python step response. No new-head CI or local execution yet. #174 has four green workflow categories and browser pending at inspection. No separate PR until previous qualification is resolved.
+
+
 ## Sensor-driven dynamic recovery candidate
 
 Build on #174 exact candidate 55b1aa5, whose Python, frontend, launcher and portable workflows passed; browser is running at inspection. This isolated non-triggering follow-up introduces a bounded 3-second stationary wait for standalone DWA when every current scan-based candidate is rejected in a moving environment; each fresh scan re-evaluates the window. Resume only on a surviving candidate, otherwise stop with a distinct timeout. Static mode and integrated controller policy are unchanged. Report cumulative wait, resumes, timeouts and actual map-invalidated route replans separately from simulator guards. Tests include a real cart moving away from a close robot, injected persistent rejection and unchanged static behavior; no new-head execution or certified recovery claimed. This is reactive waiting, not velocity tracking or physical emergency-braking certification. Keep #174 independent and do not open a second qualification before its resolution.

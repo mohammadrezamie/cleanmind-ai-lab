@@ -370,6 +370,24 @@ class SimulationEngine:
             (self.config.max_linear_speed_mps, self.config.max_angular_speed_rps),
         )
 
+    def _record_clearance_wait(self, dt: float) -> bool:
+        """Count a rejected scan interval; return whether the wait may continue."""
+        if self._dynamic_wait_streak_s == 0:
+            self._add_event("dynamic_wait_started", {"reason": "no_safe_sample"})
+        self._dynamic_wait_streak_s += dt
+        self._dynamic_wait_s += dt
+        if self._dynamic_wait_streak_s >= DYNAMIC_WAIT_LIMIT_S - 1e-9:
+            self._dynamic_wait_timeouts += 1
+            self._add_event("dynamic_wait_timeout", {"limit_s": DYNAMIC_WAIT_LIMIT_S})
+            return False
+        return True
+
+    def _record_clearance_resume(self) -> None:
+        if self._dynamic_wait_streak_s > 0:
+            self._dynamic_wait_resumes += 1
+            self._add_event("dynamic_wait_resumed", {"wait_s": round(self._dynamic_wait_streak_s, 4)})
+            self._dynamic_wait_streak_s = 0.0
+
     def _local_command(self, dt: float) -> tuple[float, float]:
         if self._local_status in ("arrived", "blocked", "collision_guard", "battery_empty",
                                    "dynamic_wait_timeout"):
@@ -389,24 +407,15 @@ class SimulationEngine:
             if self.config.moving_cart:
                 # The controller only knows that no sampled command was safe
                 # in the current scan. It does not know the cart's trajectory.
-                if self._dynamic_wait_streak_s == 0:
-                    self._add_event("dynamic_wait_started", {"reason": "no_safe_sample"})
-                self._dynamic_wait_streak_s += dt
-                self._dynamic_wait_s += dt
                 self._local_status = "waiting_for_clearance"
-                if self._dynamic_wait_streak_s >= DYNAMIC_WAIT_LIMIT_S - 1e-9:
-                    self._dynamic_wait_timeouts += 1
+                if not self._record_clearance_wait(dt):
                     self._local_status = "dynamic_wait_timeout"
-                    self._add_event("dynamic_wait_timeout", {"limit_s": DYNAMIC_WAIT_LIMIT_S})
                     self.pause()
                 return 0.0, 0.0
             self._local_status = "blocked"
             self.pause()
             return 0.0, 0.0
-        if self._dynamic_wait_streak_s > 0:
-            self._dynamic_wait_resumes += 1
-            self._add_event("dynamic_wait_resumed", {"wait_s": round(self._dynamic_wait_streak_s, 4)})
-            self._dynamic_wait_streak_s = 0.0
+        self._record_clearance_resume()
         self._local_status = "tracking"
         candidate = self._local_decision.candidates[self._local_decision.selected]
         return candidate.linear, candidate.angular
@@ -421,6 +430,7 @@ class SimulationEngine:
             self._mission_stop(self._plan_status)
 
     def _begin_return(self) -> None:
+        self._dynamic_wait_streak_s = 0.0
         self._coverage_mode = False
         dock = self.config.world.dock  # Known dock coordinates, not obstacle geometry.
         goal = self._occupancy.cell_at(dock.x, dock.y)
@@ -525,6 +535,9 @@ class SimulationEngine:
         current = self._occupancy.cell_at(self._pose.x, self._pose.y)
         if current not in safe or not set(self._route[self._route_index:]) <= safe:
             self._map_route_replans += 1
+            # A different route is not proof the previously rejected local
+            # window recovered; reset the consecutive wait without a resume.
+            self._dynamic_wait_streak_s = 0.0
             if self._coverage_mode:
                 self._coverage_replans += 1
                 self._plan_coverage(safe)
@@ -555,8 +568,23 @@ class SimulationEngine:
                 self._supervisor_goal = waypoint
                 self._supervisor_decision = result.decision
                 if result.mode == "blocked":
+                    if self.config.moving_cart:
+                        # Keep a known route, but never proceed on a rejected
+                        # local decision. Do not spend the estimated dock reserve.
+                        if (self._mission_phase == "returning"
+                                and (self._return_estimate is None
+                                     or self._battery_percent - energy_cost(dt, 0, 0)
+                                     < self._return_estimate)):
+                            self._mission_stop("insufficient_reserve")
+                            return 0.0, 0.0
+                        self._supervisor_mode = "waiting_for_clearance"
+                        if not self._record_clearance_wait(dt):
+                            self._supervisor_mode = "dynamic_wait_timeout"
+                            self._mission_stop("dynamic_wait_timeout")
+                        return 0.0, 0.0
                     self._mission_stop("local_recovery_blocked")
                     return 0.0, 0.0
+                self._record_clearance_resume()
                 if result.mode == "dwa_recovery":
                     self._consecutive_recovery += 1
                     if self._consecutive_recovery > 40:
