@@ -4,6 +4,7 @@ import {kitchenActivity} from "../src/components/scene/kitchenActivity";
 import {petMotion} from "../src/components/scene/petMotion";
 import {roomToRoomRoute} from "../src/components/scene/roomToRoomActivity";
 import {activityLeg,groundedLeg,gaitGeometry,walkFootTarget} from "../src/components/scene/groundedGait";
+import {petExpression,residentPosture} from "../src/components/scene/actorPosture";
 import {armLengths, kitchenHandTarget, seatedInteraction, solveArm, televisionScene, type Point3} from "../src/components/scene/householdInteraction";
 
 test("household geometric motion invariants use real furnished Python geometry without a live WebGL canvas",async({request})=>{
@@ -181,4 +182,23 @@ test("distance-driven gait has a fixed support anchor, continuous swing and neut
     for(const distance of [0,length])for(const side of [-1,1])
       expect(activityLeg(0,side,{distance,length})).toEqual(groundedLeg(0,side));
   }
+});
+
+test("secondary actor poses remain bounded, continuous and static in reduced motion",()=>{
+  for(let i=0;i<=600;i++){
+    const t=i/50,p=petExpression(t,7,.5,false);
+    expect(p.breath).toBeGreaterThanOrEqual(.981);
+    expect(p.breath).toBeLessThanOrEqual(1.019);
+    expect(Math.abs(p.headYaw)).toBeLessThanOrEqual(.16);
+    expect(p.eye).toBeGreaterThanOrEqual(.12-1e-8);
+    expect(p.eye).toBeLessThanOrEqual(1);
+    expect(petExpression(t,7,.5,true)).toEqual(petExpression(0,7,1,true));
+    const distance=1.55*i/600;
+    const a=residentPosture({x:0,z:0,heading:0,stride:0,preparationWeight:0,phase:"walk",time:t,walk:{distance,length:1.55}});
+    expect(Math.abs(a.yaw)).toBeLessThanOrEqual(.075);
+    expect(Math.abs(a.roll)).toBeLessThanOrEqual(.035);
+    expect(Math.abs(a.armStride)).toBeLessThanOrEqual(1);
+    if(i===0||i===600)expect(Math.abs(a.yaw)).toBe(0);
+  }
+  expect(petExpression(0,7,.5,false)).toEqual(petExpression(12,7,.5,false));
 });

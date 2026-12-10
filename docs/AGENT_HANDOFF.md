@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Integrated recovery and grounded household qualification candidate
+
+#174 (55b1aa5) passed all five categories, 168 Python and 139 browser cases (78 development +61 offline), and merged unchanged as e60458e. The tested and merged trees match. Visual evidence artifact 16413319366 contains 241 files; native review artifact 16411417150 is available. The next substantial candidate combines standalone/integrated dynamic recovery, return reserve, telemetry, grounded walking and coordinated upper-body/cat expressions. Preserve all earlier assertions; no new dependencies. New numerical and renderer checks are unexecuted at inspection. No physical human AI, visual score or classroom stable claim. Private script remains separate.
+
+
 ## Distance-driven resident walking extension
 
 The same non-triggering recovery work branch now includes an independent visual improvement: straight kitchen and inter-room walks use distance-driven alternating support anchors and continuous swing targets solved by the existing two-link leg geometry. Both feet meet neutral at segment endpoints; turns remain decorative. Keep actual Python time, itinerary, reduced-motion pose, room clearance rules and scientific state unchanged. Added independent contact/continuity/forward-kinematics tests and actual submitted shoe world-position checks to the live itinerary regression. No exact-head testing or visual review yet; this is not physical character dynamics. #174 has four green workflow categories and browser pending at inspection. No separate qualification until resolved.
