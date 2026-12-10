@@ -51,6 +51,11 @@ for (const { path, width, height, webgl } of frames) {
     await expect(anatomy).toBeVisible();
 
     await header.focus();
+    await header.evaluate(button => button.dispatchEvent(new KeyboardEvent("keydown", {
+      key: "PageDown", bubbles: true, cancelable: true, repeat: true,
+    })));
+    await expect(slide).toHaveAttribute("data-slide-number", String(end));
+    await expect(header).toBeFocused();
     await page.keyboard.press("PageDown");
     const perception = page.getByRole("main", { name: "Perception experiment" });
     await expect(perception).toBeVisible();
