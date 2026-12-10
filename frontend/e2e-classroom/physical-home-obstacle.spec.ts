@@ -27,8 +27,14 @@ test("furnished dynamic homes display the actual Python obstacle and pause/reset
     await expect(lab.getByLabel("Physical moving obstacle telemetry")).toBeVisible();
     await expect(lab.getByRole("button",{name:"Toggle decorative living home"})).toHaveCount(0);
     expect(Number(await cart.getAttribute("y"))).toBeCloseTo(y,5);
+    const response=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="single_step");
     await lab.getByRole("button",{name:"Step live run"}).click();
+    const state=await (await response).json();
     await expect(lab.getByLabel("Live simulation tick")).toHaveText("1");
+    const measured=state.dynamic_environment;
+    const displayed=lab.getByLabel("Physical moving obstacle telemetry").locator("bdi");
+    await expect(displayed).toHaveText([String(measured.cart_yields),String(measured.robot_guard_events),
+      measured.wait_s.toFixed(1)+" s",String(measured.wait_resumes),String(measured.wait_timeouts),String(measured.map_replans)]);
     expect(Number(await cart.getAttribute("y"))).toBeCloseTo(y+0.03,5);
     await page.screenshot({path:info.outputPath("guided-"+layout+"-physical-obstacle.png")});
     await lab.getByRole("button",{name:"Reset live experiment"}).click();

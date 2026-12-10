@@ -112,3 +112,85 @@ def test_engine_executes_selected_recovery_on_fresh_sensor_observation(monkeypat
     assert state["robot"]["angular_velocity_rps"] == pytest.approx(selected["angular"], abs=1e-6)
     assert state["metrics"]["distance_travelled_m"] > 0
     assert state["metrics"]["blocked_motion_events"] == 0
+
+
+
+@pytest.mark.parametrize("moving", [False, True])
+def test_integrated_supervisor_waits_only_in_dynamic_mode(monkeypatch, moving) -> None:
+    from cleanmind.dwa import Decision
+    from cleanmind.hybrid import SupervisorResult
+
+    base = create_baseline_config()
+    config = replace(base, moving_cart=moving, initial_battery_percent=19,
+                     sensor=replace(base.sensor, beam_count=180))
+    engine = SimulationEngine(config)
+    initial = engine.apply_command("integrated_mission")
+    assert initial["battery_mission"]["phase"] == "returning"
+    assert initial["navigation"]["status"] == "found"
+    monkeypatch.setattr("cleanmind.simulation.supervise_waypoint",
+                        lambda *args: SupervisorResult((0, 0), "blocked", Decision((), None)))
+    engine.start()
+    state = engine.step(0.1)
+    assert state["robot"]["pose"] == initial["robot"]["pose"]
+    if not moving:
+        assert state["battery_mission"]["reason"] == "local_recovery_blocked"
+        assert not state["running"]
+        assert state["dynamic_environment"]["wait_s"] == 0
+        return
+    assert state["local_supervisor"]["mode"] == "waiting_for_clearance"
+    assert state["battery_mission"]["phase"] == "returning"
+    assert state["running"]
+    assert state["dynamic_environment"]["wait_s"] == pytest.approx(0.1)
+    assert state["battery_mission"]["return_estimate"] == initial["battery_mission"]["return_estimate"]
+    assert state["robot"]["battery_percent"] < initial["robot"]["battery_percent"]
+    for _ in range(29):
+        state = engine.step(0.1)
+        assert state["robot"]["pose"] == initial["robot"]["pose"]
+    assert state["battery_mission"]["reason"] == "dynamic_wait_timeout"
+    assert state["dynamic_environment"]["wait_timeouts"] == 1
+    assert state["dynamic_environment"]["wait_s"] == pytest.approx(3.0)
+    assert not state["running"]
+
+
+def test_integrated_wait_resumes_only_on_admissible_scan_decision(monkeypatch) -> None:
+    from cleanmind.dwa import Decision
+    from cleanmind.hybrid import SupervisorResult
+
+    base = create_baseline_config()
+    engine = SimulationEngine(replace(base, moving_cart=True, initial_battery_percent=19,
+                                      sensor=replace(base.sensor, beam_count=180)))
+    initial = engine.apply_command("integrated_mission")
+    engine.start()
+    with monkeypatch.context() as patch:
+        patch.setattr("cleanmind.simulation.supervise_waypoint",
+                      lambda *args: SupervisorResult((0, 0), "blocked", Decision((), None)))
+        state = engine.step(0.1)
+        assert state["local_supervisor"]["mode"] == "waiting_for_clearance"
+    state = engine.step(0.1)
+    assert state["local_supervisor"]["mode"] in ("tracking", "dwa_recovery")
+    assert state["dynamic_environment"]["wait_resumes"] == 1
+    assert state["dynamic_environment"]["wait_timeouts"] == 0
+    assert state["battery_mission"]["phase"] == "returning"
+    assert state["navigation"]["goal"] == initial["navigation"]["goal"]
+    assert state["metrics"]["blocked_motion_events"] == 0
+
+
+def test_integrated_wait_preserves_return_reserve(monkeypatch) -> None:
+    from cleanmind.dwa import Decision
+    from cleanmind.hybrid import SupervisorResult
+
+    base = create_baseline_config()
+    engine = SimulationEngine(replace(base, moving_cart=True, initial_battery_percent=19,
+                                      sensor=replace(base.sensor, beam_count=180)))
+    initial = engine.apply_command("integrated_mission")
+    assert initial["battery_mission"]["phase"] == "returning"
+    # Isolate a near-reserve condition after a valid route has been planned.
+    engine._battery_percent = engine._return_estimate
+    monkeypatch.setattr("cleanmind.simulation.supervise_waypoint",
+                        lambda *args: SupervisorResult((0, 0), "blocked", Decision((), None)))
+    engine.start()
+    state = engine.step(0.1)
+    assert state["battery_mission"]["reason"] == "insufficient_reserve"
+    assert not state["running"]
+    assert state["dynamic_environment"]["wait_s"] == 0
+    assert state["robot"]["pose"] == initial["robot"]["pose"]

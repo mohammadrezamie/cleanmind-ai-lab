@@ -39,6 +39,7 @@ test("opt-in decorative household is paused by simulation time and never changes
   for(let i=1;i<=3;i++)await expect(canvas).toHaveAttribute("data-ambient-resident-face"+i,"rendered");
   await expect(canvas).toHaveAttribute("data-home-tv-state","ambient-on");
   await expect(canvas).toHaveAttribute("data-ambient-kitchen-phase","prepare");
+  await expect(canvas).toHaveAttribute("data-ambient-upper-body",/^-?0\.00000,-?0\.00000,-?0\.00000,-?0\.00000$/);
   await expect(canvas).toHaveAttribute("data-ambient-sole-left",/^-?0\.00000$/);
   await expect(canvas).toHaveAttribute("data-ambient-sole-right",/^-?0\.00000$/);
   await expect(canvas).toHaveAttribute("data-ambient-kitchen-props-rendered","true");
@@ -54,12 +55,15 @@ test("opt-in decorative household is paused by simulation time and never changes
   await expect(canvas).toHaveAttribute("data-ambient-pet-position",/^[\d.]+,[\d.]+$/);
   expect(writes).toBe(before);
   const start=(await canvas.getAttribute("data-ambient-pet-position"))!;
+  const expression=await canvas.getAttribute("data-ambient-pet-expression");
+  expect(expression).toMatch(/^-?\d+\.\d+(,-?\d+\.\d+){4}$/);
   const tick=await lab.getByLabel("Live simulation tick").textContent();
   // A deliberately paused robot does not advance the decorative time either.
   await page.evaluate(()=>new Promise<void>(resolve=>{
     let n=12;const next=()=>{if(--n===0)resolve();else requestAnimationFrame(next);};requestAnimationFrame(next);
   }));
   expect(await canvas.getAttribute("data-ambient-pet-position")).toBe(start);
+  expect(await canvas.getAttribute("data-ambient-pet-expression")).toBe(expression);
   expect(await lab.getByLabel("Live simulation tick").textContent()).toBe(tick);
   let snapshot:SimulationSnapshot|undefined;
   for(let i=0;i<16;i++){
@@ -69,6 +73,7 @@ test("opt-in decorative household is paused by simulation time and never changes
     await expect(lab.getByLabel("Live simulation tick")).toHaveText(String(snapshot.tick));
   }
   await expect(canvas).not.toHaveAttribute("data-ambient-pet-position",start);
+  await expect(canvas).not.toHaveAttribute("data-ambient-pet-expression",expression!);
   expect(snapshot!.world.obstacles.every(o=>!o.id.startsWith("resident-")&&!o.id.startsWith("ambient-"))).toBe(true);
   await expect(canvas).toHaveAttribute("data-ambient-pet-phase",/^(rest|turn|walk)$/);
   await expect(canvas).toHaveAttribute("data-ambient-pet-crouch",/^[\d.]+$/);

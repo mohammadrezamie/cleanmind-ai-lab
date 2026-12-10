@@ -1,8 +1,9 @@
 import type { SimulationSnapshot } from "../../types";
+import {petExpression} from "./actorPosture";
 
 export type PetMotion={
   x:number; z:number; heading:number; stride:number; crouch:number; tail:number;
-  phase:"rest"|"walk"|"turn";
+  phase:"rest"|"walk"|"turn"; expression:ReturnType<typeof petExpression>;
 };
 const smooth=(u:number)=>{const t=Math.max(0,Math.min(1,u));return t*t*(3-2*t);};
 
@@ -41,5 +42,5 @@ export function petMotion(snapshot:SimulationSnapshot,reduced:boolean):PetMotion
     heading=3*Math.PI/2+Math.PI*smooth(cycle-11);
     crouch=smooth(cycle-11);phase="turn";
   }
-  return {x,z,heading,stride,crouch,phase,tail:reduced?0:Math.sin(t*2.7)*(.10+.14*(1-crouch))};
+  return {x,z,heading,stride,crouch,phase,expression:petExpression(t,snapshot.seed,crouch,reduced),tail:reduced?0:Math.sin(t*2.7)*(.10+.14*(1-crouch))};
 }

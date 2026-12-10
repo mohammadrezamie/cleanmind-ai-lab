@@ -1,5 +1,25 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Integrated recovery and grounded household qualification candidate
+
+#174 (55b1aa5) passed all five categories, 168 Python and 139 browser cases (78 development +61 offline), and merged unchanged as e60458e. The tested and merged trees match. Visual evidence artifact 16413319366 contains 241 files; native review artifact 16411417150 is available. The next substantial candidate combines standalone/integrated dynamic recovery, return reserve, telemetry, grounded walking and coordinated upper-body/cat expressions. Preserve all earlier assertions; no new dependencies. New numerical and renderer checks are unexecuted at inspection. No physical human AI, visual score or classroom stable claim. Private script remains separate.
+
+
+## Distance-driven resident walking extension
+
+The same non-triggering recovery work branch now includes an independent visual improvement: straight kitchen and inter-room walks use distance-driven alternating support anchors and continuous swing targets solved by the existing two-link leg geometry. Both feet meet neutral at segment endpoints; turns remain decorative. Keep actual Python time, itinerary, reduced-motion pose, room clearance rules and scientific state unchanged. Added independent contact/continuity/forward-kinematics tests and actual submitted shoe world-position checks to the live itinerary regression. No exact-head testing or visual review yet; this is not physical character dynamics. #174 has four green workflow categories and browser pending at inspection. No separate qualification until resolved.
+
+
+## Integrated dynamic recovery extension
+
+Extend the standalone wait candidate on the same non-triggering work branch with shared wait accounting and bounded integrated-supervisor clearance retry. A known route and fresh scan remain prerequisites. The returning mission checks the modeled idle-energy cost against the existing return reserve before waiting; a new route or battery return clears the consecutive wait without falsely counting a resume. Static behavior remains fail-closed. Add integrated return/resume, timeout, reserve and static-mode regressions using injected supervisor rejection (not actual human motion), and verify final-lab metrics against the actual Python step response. No new-head CI or local execution yet. #174 has four green workflow categories and browser pending at inspection. No separate PR until previous qualification is resolved.
+
+
+## Sensor-driven dynamic recovery candidate
+
+Build on #174 exact candidate 55b1aa5, whose Python, frontend, launcher and portable workflows passed; browser is running at inspection. This isolated non-triggering follow-up introduces a bounded 3-second stationary wait for standalone DWA when every current scan-based candidate is rejected in a moving environment; each fresh scan re-evaluates the window. Resume only on a surviving candidate, otherwise stop with a distinct timeout. Static mode and integrated controller policy are unchanged. Report cumulative wait, resumes, timeouts and actual map-invalidated route replans separately from simulator guards. Tests include a real cart moving away from a close robot, injected persistent rejection and unchanged static behavior; no new-head execution or certified recovery claimed. This is reactive waiting, not velocity tracking or physical emergency-braking certification. Keep #174 independent and do not open a second qualification before its resolution.
+
+
 ## Consolidated atmosphere, physical home and projection qualification
 
 #172 exact head 01fcf33 passed Python, frontend, Windows launcher/portable and the development browser stage. Offline production had 58 passes and one failure: living-home-ambient.spec.ts hit its 90-second total timeout at the first screenshot, after numerical and render assertions. The new atmosphere regression and both itinerary cases passed. Evidence: job 149180639345, artifact 16410962898. Do not merge #172 separately. The combined work branch retains all assertions but separates the large synchronous numeric geometry checks into an independent test using a real Python apartment API session, which is deleted in finally. The visual test retains actual render, pause, 16 steps, exact pose and 2D parity, plus both screenshots and offline/error checks. Its bounded total budget is 120 seconds, and the 3D screenshot has a 20-second deadline. This addresses a demonstrated timeout, not a proven performance fix. Full fresh qualification is required for the combined branch, which also includes physical furnished obstacles and full-deck evidence. Keep main 785cca7 as known-green fallback. No physical rehearsal or quality score claim.
