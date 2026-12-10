@@ -1,5 +1,9 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Preserve a stationary robot pose when motion preference changes
+
+Stop and reset only an active opening replay when the system requests reduced motion. A stationary anatomy reveal or explicit manual separation keeps its pose; presenter controls and the 2D fallback remain available. No Python, robot geometry, measurements or deck ordering changes. The compact rehearsal and the new projector/inspection regression cover the behavior; exact hosted package verification remains a separate gate.
+
 ## Reduced-motion guided comparisons
 
 The existing presentation preference is also passed to both automatic comparison replays. Reduced-motion mode presents an explicitly labeled still frame from the real measured Python trace; final and blocked results remain distinct. The normal-motion timer and explicit inspection controls remain available. No Python/controller, measurements, or slide ordering changes. See [Compact classroom rehearsal](COMPACT_CLASSROOM_REHEARSAL.md).

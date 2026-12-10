@@ -38,3 +38,5 @@ This isolated follow-up is based on integrated candidate 2c537fa. At inspection 
 ## Reduced-motion comparisons
 
 The guided replay reveals respect the operating system's reduced-motion preference. The route tournament shows the midpoint of the actual shared expansion sequence, and the controller battle shows the midpoint frame from the same measured Python experiment. Both states are labeled as still frames. The setup and final results use their original measurements and no comparison is recomputed because of the motion preference. Normal-motion guided replay and explicit replay controls in inspection mode are preserved.
+
+Changing the system preference while the opening replay runs stops the replay in the assembled pose. If the presenter is already inspecting a stationary anatomy reveal or a manually separated model, that pose remains visible, including in the 2D fallback.

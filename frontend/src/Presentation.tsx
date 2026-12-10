@@ -169,10 +169,17 @@ export default function Presentation() {
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const change = () => { setReduced(query.matches); if (query.matches) { setPlaying(false); setProgress(0); } };
+    const change = () => setReduced(query.matches);
     query.addEventListener("change", change);
     return () => query.removeEventListener("change", change);
   }, []);
+
+  useEffect(() => {
+    if (!reduced || !playing) return;
+    // Stop only the opening replay, not an already stable inspection pose.
+    setPlaying(false);
+    setProgress(0);
+  }, [reduced, playing]);
 
   useEffect(() => {
     if (!playing || chapter !== 0 || reduced) return;
