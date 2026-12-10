@@ -1,5 +1,5 @@
 import { useMemo, useRef } from "react";
-import { MeshStandardMaterial, RingGeometry, Vector2, type Group } from "three";
+import { MeshStandardMaterial, RingGeometry, Vector2, Vector3, type Group, type Mesh } from "three";
 import {robotReadout,liveTrim} from "./robotReadout";
 import { RoundedBox } from "@react-three/drei";
 import { robotFinish as finish, robotSurface } from "./robotDesign";
@@ -12,6 +12,8 @@ import type { SimulationSnapshot } from "../types";
 export default function LiveVacuum({snapshot,accent}:{snapshot:SimulationSnapshot;accent?:string}){
   const {pose,radius_m:radius}=snapshot.robot;
   const body=useRef<Group>(null);
+  const headingTrim=useRef<Mesh>(null);
+  const headingTip=useMemo(()=>new Vector3(),[]);
   const profile=useMemo(()=>[
     [0,.16],[.83,.16],[.95,.19],[.99,.23],[1,.30],[1,.58],
     [.985,.65],[.96,.69],[.93,.71],[0,.71]
@@ -54,8 +56,16 @@ export default function LiveVacuum({snapshot,accent}:{snapshot:SimulationSnapsho
     {readout.fraction===0&&<mesh position={[0,.728,0]} rotation={[-Math.PI/2,0,0]} onAfterRender={r=>{r.domElement.dataset.liveVacuumBatteryArc="0.000000";}}>
       <ringGeometry args={[liveTrim.inner,liveTrim.outer,48]}/><meshBasicMaterial color="#46566a"/>
     </mesh>}
-    <mesh position={[.685,.735,0]} rotation={[-Math.PI/2,0,-Math.PI/2]} onAfterRender={r=>{r.domElement.dataset.liveVacuumHeadingTrim="rendered";}}>
-      <circleGeometry args={[.067,3]}/><meshBasicMaterial color={accent??readout.statusColor}/>
+    <mesh ref={headingTrim} position={[(liveTrim.headingRear*2+liveTrim.headingTip)/3,.735,0]} rotation={[-Math.PI/2,0,0]} onAfterRender={(r,_s,_c,geometry)=>{
+      r.domElement.dataset.liveVacuumHeadingTrim="rendered";
+      const vertices=geometry.getAttribute("position");
+      if(headingTrim.current&&vertices.count>1){
+        headingTip.fromBufferAttribute(vertices,1);
+        headingTrim.current.localToWorld(headingTip);
+        r.domElement.dataset.liveVacuumHeadingTip=[headingTip.x,headingTip.z].join(",");
+      }
+    }}>
+      <circleGeometry args={[(liveTrim.headingTip-liveTrim.headingRear)*2/3,3]}/><meshBasicMaterial color={accent??readout.statusColor}/>
     </mesh>
     {accent&&<mesh position={[0,.721,0]} rotation={[-Math.PI/2,0,0]}>
       <ringGeometry args={[.925,.946,48]}/><meshBasicMaterial color={accent}/>

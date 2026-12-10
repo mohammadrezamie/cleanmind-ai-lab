@@ -250,11 +250,12 @@ function RoomFallback({snapshot,selectedBeam,manual=false,ambient=false,reduced=
       {comparison?.samples.map(([x,y],i)=><circle key={i} data-replay-sample={i} cx={x} cy={y} r={.065} fill="none" stroke={comparison.color} strokeWidth={.035}/>)}
       {ambient&&<LivingHomePlan snapshot={snapshot} reduced={reduced}/>}
       <g transform={`translate(${pose.x} ${pose.y}) rotate(${pose.heading*180/Math.PI}) scale(${radius})`} data-live-robot-mode={readout.mode} data-live-robot-battery={readout.battery}>
-        <circle r={1} fill="#eef0e9" stroke={comparison?.color??"#253043"} strokeWidth={.07}/>
+        <circle r={1} fill="#eef0e9"/>
+        <circle r={.965} fill="none" stroke={comparison?.color??"#253043"} strokeWidth={.07}/>
         <circle r={(liveTrim.inner+liveTrim.outer)/2} fill="none" stroke="#46566a" strokeWidth={liveTrim.outer-liveTrim.inner}/>
         <circle data-live-robot-battery-arc={readout.fraction} r={(liveTrim.inner+liveTrim.outer)/2} fill="none" stroke={readout.batteryColor} strokeWidth={liveTrim.outer-liveTrim.inner} pathLength={100} strokeDasharray={`${readout.battery} 100`}/>
         <circle r={.255} fill="#253043"/>
-        <path d="M.56 -.14 L.73 0 L.56 .14 Z" fill={comparison?.color??readout.statusColor} stroke="#253043" strokeWidth={.045}/>
+        <path d={`M${liveTrim.headingRear} -.052 L${liveTrim.headingTip} 0 L${liveTrim.headingRear} .052 Z`} fill={comparison?.color??readout.statusColor} stroke="#253043" strokeWidth={.045}/>
       </g>
     </svg>
     <small>{manual ? "Plan view · actual Python state" : "2D fallback · actual Python state · WebGL unavailable"}</small>

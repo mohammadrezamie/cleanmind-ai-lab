@@ -1,5 +1,5 @@
 import {expect, test} from "@playwright/test";
-import {robotReadout} from "../src/components/robotReadout";
+import {robotReadout,liveTrim} from "../src/components/robotReadout";
 import type {SimulationSnapshot} from "../src/types";
 
 test("the detailed vacuum follows the actual Python pose and physical radius",async({page,baseURL},info)=>{
@@ -56,6 +56,13 @@ test("the detailed vacuum follows the actual Python pose and physical radius",as
     await expect(canvas).toHaveAttribute("data-live-vacuum-battery",String(data.battery));
     await expect(canvas).toHaveAttribute("data-live-vacuum-battery-arc",data.fraction.toFixed(6));
     await expect(canvas).toHaveAttribute("data-live-vacuum-heading-trim","rendered");
+    const {pose,radius_m}=snapshot.robot;
+    const x=pose.x+Math.cos(pose.heading)*radius_m*liveTrim.headingTip;
+    const y=pose.y+Math.sin(pose.heading)*radius_m*liveTrim.headingTip;
+    await expect.poll(async()=>{
+      const p=(await canvas.getAttribute("data-live-vacuum-heading-tip"))?.split(",").map(Number);
+      return p?.length===2?Math.hypot(p[0]-x,p[1]-y):Infinity;
+    }).toBeLessThan(1e-5);
   };
   await checkReadout(initial);
   await expect(lab.getByLabel("Live simulation tick")).toHaveText("0");
