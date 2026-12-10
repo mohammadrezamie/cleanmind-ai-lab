@@ -1,7 +1,8 @@
-import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { MOUSE, Object3D, Vector3, type InstancedMesh } from "three";
 import "./homeScene.css";
+import PythonVisualState from "./PythonVisualState";
 import LiveVacuum from "./LiveVacuum";
 import SensorConsole from "./SensorConsole";
 import "./sensorConsole.css";
@@ -21,6 +22,7 @@ type RoomSceneProps = {
   selectedBeam?: number;
   telemetry?: "default" | "optional";
   fitOverview?: boolean;
+  showFirstFrameStatus?: boolean;
 };
 
 function SensorRays({ snapshot }: { snapshot: SimulationSnapshot }) {
@@ -209,7 +211,8 @@ function PlanRug({apartment}:{apartment:boolean}){
   </g>;
 }
 
-function RoomFallback({snapshot,selectedBeam,manual=false,ambient=false,reduced=false}: {snapshot:SimulationSnapshot;selectedBeam?:number;manual?:boolean;ambient?:boolean;reduced?:boolean}) {
+function RoomFallback({snapshot,selectedBeam,manual=false,ambient=false,reduced=false,onReady}: {snapshot:SimulationSnapshot;selectedBeam?:number;manual?:boolean;ambient?:boolean;reduced?:boolean;onReady?:()=>void}) {
+  useLayoutEffect(()=>{onReady?.();},[onReady]);
   const w=snapshot.world,pose=snapshot.robot.pose,r=snapshot.coverage.resolution_m;
   const reading=selectedBeam===undefined?undefined:snapshot.sensors.range[selectedBeam];
   return <div className="room-fallback" aria-label="2D simulation fallback">
@@ -254,7 +257,21 @@ function ContextGuard({onLost}:{onLost:()=>void}) {
   return null;
 }
 
-export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOverview=false }: RoomSceneProps) {
+// React Three Fiber invokes useFrame before drawing; the next animation frame
+// is the first point after that draw at which the overlay can be removed.
+function FirstRoomFrame({onReady}:{onReady:()=>void}) {
+  const request=useRef<number|null>(null);
+  useFrame(()=>{
+    if(request.current===null)request.current=requestAnimationFrame(onReady);
+  });
+  useEffect(()=>()=>{if(request.current!==null)cancelAnimationFrame(request.current);},[]);
+  return null;
+}
+
+export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOverview=false,showFirstFrameStatus=false }: RoomSceneProps) {
+  const [firstFrameReady,setFirstFrameReady]=useState(false);
+  const markFirstFrame=useCallback(()=>setFirstFrameReady(true),[]);
+  const onReady=showFirstFrameStatus&&!firstFrameReady?markFirstFrame:undefined;
   const [view,setView]=useState<"orbit"|"top"|"plan"|"robot">("orbit");
   const [consoleOpen,setConsoleOpen]=useState(telemetry==="default");
   const [lost,setLost]=useState(false);
@@ -282,7 +299,11 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
     return <div className="scene-loading">Preparing the Python simulation…</div>;
   }
 
-  const fallback=<RoomFallback snapshot={snapshot} selectedBeam={selectedBeam} ambient={ambient} reduced={reduced}/>;
+  const fallbackProps={snapshot,selectedBeam,ambient,reduced};
+  const fallback=<RoomFallback {...fallbackProps}/>;
+  // Canvas fallback children are mounted inside the canvas even in WebGL.
+  // Only the visible error-boundary fallback may report that a plan is ready.
+  const visibleFallback=<RoomFallback {...fallbackProps} onReady={onReady}/>;
 
   const docked=telemetry==="default"&&consoleOpen;
   return <div className={"room-surface"+(docked?" room-docked-console":"")} dir="ltr">
@@ -295,8 +316,8 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
       {ambient&&view!=="plan"&&view!=="robot"&&!lost&&<button type="button" aria-label="Toggle evening lighting" aria-pressed={evening} onClick={()=>setEveningRequested(v=>!v)} lang="fa">{evening?"نور روز":"نور عصر"}</button>}
       {telemetry&&<button aria-label="Toggle sensor console" aria-pressed={consoleOpen} onClick={()=>setConsoleOpen(value=>!value)}>LiDAR</button>}
     </div>
-    {view==="plan" || lost ? <RoomFallback snapshot={snapshot} selectedBeam={selectedBeam} manual={!lost} ambient={ambient} reduced={reduced}/> :
-    <RoomBoundary key={view} fallback={fallback}><Canvas fallback={fallback} resize={{offsetSize:true}}
+    {view==="plan" || lost ? <RoomFallback snapshot={snapshot} selectedBeam={selectedBeam} manual={!lost} ambient={ambient} reduced={reduced} onReady={onReady}/> :
+    <RoomBoundary key={view} fallback={visibleFallback}><Canvas fallback={fallback} resize={{offsetSize:true}}
       shadows
       frameloop="demand"
       dpr={[1, 1.5]}
@@ -304,8 +325,10 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
       gl={{ antialias: true, powerPreference: "high-performance" }}
     >
       <ContextGuard onLost={()=>setLost(true)}/>
+      {onReady&&<FirstRoomFrame onReady={onReady}/>}
       <RoomContent snapshot={snapshot} selectedBeam={selectedBeam} ambient={ambient} reduced={reduced} evening={evening} robotView={view==="robot"} fitView={(telemetry==="default"||fitOverview)&&(view==="orbit"||view==="top")?view:undefined}/>
     </Canvas></RoomBoundary>}
+    {onReady&&<div className="python-render-overlay"><PythonVisualState subject="نمای شبیه‌سازی" failed={false} rendering/></div>}
     {view==="orbit"&&!lost&&<span className="room-orbit-hint" lang="fa" dir="rtl">کشیدن موس: چرخش · اسکرول: زوم</span>}
     {ambient&&<div className="ambient-home-note" lang="fa" dir="rtl" aria-label="Decorative actors notice">{view==="robot"?"شخصیت‌های نمایشی در نمای ربات پنهان‌اند":"خانه زنده · صرفاً نمایشی، خارج از سنجش و کنترل ربات"}</div>}
     {view==="robot"&&!lost&&<div className="robot-pov-note" aria-label="Virtual camera notice">نمای مجازی ربات · بدون حسگر تصویر</div>}
