@@ -1,5 +1,5 @@
 import { useMemo, useRef } from "react";
-import { Vector3, type Group } from "three";
+import { Vector3, type Group, type Mesh } from "three";
 import { RoundedBox } from "@react-three/drei";
 import type { SimulationSnapshot } from "../../types";
 import { kitchenActivity, type KitchenActivity } from "./kitchenActivity";
@@ -93,6 +93,22 @@ function ResidentModel({person,time}:{person:Resident;time:number}){
     </group>}
   </group>;
 }
+function GroundedLeg({side,stride}:{side:number;stride:number}){
+  const pose=groundedLeg(stride,side),shoe=useRef<Mesh>(null);
+  return <group position={[side*.096,gait.hipHeight,0]} rotation={[pose.hip,0,0]}>
+    <mesh position={[0,-gait.thigh/2,0]}><capsuleGeometry args={[.065,gait.thigh-.13,4,10]}/><meshStandardMaterial color="#354553" roughness={.9}/></mesh>
+    <group position={[0,-gait.thigh,0]} rotation={[pose.knee,0,0]}>
+      <mesh position={[0,-gait.shin/2,0]}><capsuleGeometry args={[.055,gait.shin-.11,4,10]}/><meshStandardMaterial color="#354553" roughness={.9}/></mesh>
+      <group position={[0,-gait.shin,0]} rotation={[pose.ankle,0,0]}>
+        <RoundedBox ref={shoe} args={[.14,gait.shoeHeight,.20]} radius={.028} smoothness={2} position={[0,-gait.shoeOffset,.045]} onAfterRender={r=>{
+          if(!shoe.current)return;
+          const center=shoe.current.getWorldPosition(new Vector3());
+          r.domElement.dataset[side<0?"ambientSoleLeft":"ambientSoleRight"]=(center.y-gait.shoeHeight/2).toFixed(5);
+        }}><meshStandardMaterial color="#27313a" roughness={.85}/></RoundedBox>
+      </group>
+    </group>
+  </group>;
+}
 function KitchenResident({person:p,activity:a}:{person:Resident;activity:KitchenActivity}){
   const root=useRef<Group>(null);
   const cooking=a.preparationWeight;
@@ -111,17 +127,7 @@ function KitchenResident({person:p,activity:a}:{person:Resident;activity:Kitchen
     <RoundedBox args={[.25,.34,.025]} radius={.01} smoothness={2} position={[0,1.06,.12]}><meshStandardMaterial color="#d4c7a8" roughness={.95}/></RoundedBox>
     <RoundedBox args={[.31,.14,.21]} radius={.04} smoothness={3} position={[0,.85,0]}><meshStandardMaterial color="#354553" roughness={.9}/></RoundedBox>
     {[-1,1].map(side=><group key={side}>
-      <group position={[side*.096,gait.hipHeight,0]} rotation={[groundedLeg(a.stride,side).hip,0,0]}>
-        <mesh position={[0,-gait.thigh/2,0]}><capsuleGeometry args={[.065,gait.thigh-.13,4,10]}/><meshStandardMaterial color="#354553" roughness={.9}/></mesh>
-        <group position={[0,-gait.thigh,0]} rotation={[groundedLeg(a.stride,side).knee,0,0]}>
-          <mesh position={[0,-gait.shin/2,0]}><capsuleGeometry args={[.055,gait.shin-.11,4,10]}/><meshStandardMaterial color="#354553" roughness={.9}/></mesh>
-          <group position={[0,-gait.shin,0]} rotation={[groundedLeg(a.stride,side).ankle,0,0]}>
-            <RoundedBox args={[.14,gait.shoeHeight,.20]} radius={.028} smoothness={2} position={[0,-gait.shoeOffset,.045]}>
-              <meshStandardMaterial color="#27313a" roughness={.85}/>
-            </RoundedBox>
-          </group>
-        </group>
-      </group>
+      <GroundedLeg side={side} stride={a.stride}/>
       <group position={[side*.195,1.24,0]} rotation={[-.40*cooking+side*gesture-side*a.stride*.33*(1-cooking),0,side*.12]}>
         <mesh position={[0,-.13,0]}><capsuleGeometry args={[.055,.18,4,10]}/><meshStandardMaterial color={p.shirt} roughness={.88}/></mesh>
         <group position={[0,-.26,0]} rotation={[-.16-.89*cooking,0,0]}>
