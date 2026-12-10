@@ -1,10 +1,12 @@
 import { useMemo, useRef } from "react";
-import { Vector3, type Group } from "three";
+import { Vector3, Quaternion, type Group, type Mesh } from "three";
 import { RoundedBox } from "@react-three/drei";
 import type { SimulationSnapshot } from "../../types";
 import { kitchenActivity, type KitchenActivity } from "./kitchenActivity";
 
 import { petMotion, type PetMotion } from "./petMotion";
+import { groundedLeg, gaitGeometry as gait } from "./groundedGait";
+import { seatedInteraction, solveArm, kitchenHandTarget, type ArmPose, type Point3 } from "./householdInteraction";
 type Activity="tv"|"laptop"|"reading"|"kitchen";
 type Resident={id:string;activity:Activity;x:number;z:number;seat:number;heading:number;shirt:string;skin:string;hair:string};
 type Household={kitchen:KitchenActivity|null;residents:Resident[];pet:PetMotion|null;time:number};
@@ -39,9 +41,58 @@ export function householdState(snapshot:SimulationSnapshot,reduced:boolean):Hous
   return {residents,pet,time:t,kitchen};
 }
 
+/** Shared original stylized head. All detail is attached to one animated
+ * head transform, with no external assets or independent wall-clock timer. */
+function ResidentHead({person:p,height,time,pitch=0,yaw=0}:{person:Resident;height:number;time:number;pitch?:number;yaw?:number}){
+  const cycle=(time+Number(p.id.slice(-1))*.83)%4.8;
+  const blink=Math.max(.12,1-.88*Math.max(0,1-Math.abs(cycle-4.45)/.15));
+  return <group position={[0,height,.01]} rotation={[pitch,yaw,0]}>
+    <mesh scale={[.92,1.10,.94]} onAfterRender={r=>{r.domElement.dataset["ambientResidentFace"+p.id.slice(-1)]="rendered";}}>
+      <sphereGeometry args={[.122,24,16]}/><meshStandardMaterial color={p.skin} roughness={.8}/>
+    </mesh>
+    <mesh position={[0,.045,-.038]} scale={[1,.68,.90]}><sphereGeometry args={[.126,24,14]}/><meshStandardMaterial color={p.hair} roughness={.94}/></mesh>
+    {[-1,1].map(side=><group key={side}>
+      <mesh position={[side*.107,-.013,-.009]} scale={[.026,.041,.022]}><sphereGeometry args={[1,12,10]}/><meshStandardMaterial color={p.skin} roughness={.82}/></mesh>
+      <mesh position={[side*.043,.012,.102]} scale={[.025,.012*blink,.010]}><sphereGeometry args={[1,12,8]}/><meshStandardMaterial color="#eee5d9" roughness={.64}/></mesh>
+      <mesh position={[side*.043,.012,.112]} scale={[.009,.010*blink,.005]}><sphereGeometry args={[1,10,8]}/><meshStandardMaterial color="#352e2b" roughness={.58}/></mesh>
+      <mesh position={[side*.044,.035,.103]} rotation={[0,side*.12,side*.07]}><boxGeometry args={[.046,.009,.009]}/><meshStandardMaterial color={p.hair} roughness={.9}/></mesh>
+    </group>)}
+    <mesh position={[0,-.013,.111]} scale={[.019,.028,.022]}><sphereGeometry args={[1,12,10]}/><meshStandardMaterial color={p.skin} roughness={.83}/></mesh>
+    <mesh position={[0,-.050,.102]} scale={[.027,.007,.008]}><sphereGeometry args={[1,12,8]}/><meshStandardMaterial color="#83594c" roughness={.86}/></mesh>
+  </group>;
+}
+function ArmSegment({from,to,radius,color}:{from:Point3;to:Point3;radius:number;color:string}){
+  const a=new Vector3(...from),b=new Vector3(...to),direction=b.clone().sub(a);
+  const length=direction.length();
+  const orientation=new Quaternion().setFromUnitVectors(new Vector3(0,1,0),direction.normalize());
+  return <mesh position={a.add(b).multiplyScalar(.5)} quaternion={orientation}>
+    <capsuleGeometry args={[radius,Math.max(.01,length-2*radius),4,10]}/><meshStandardMaterial color={color} roughness={.88}/>
+  </mesh>;
+}
+function ReachingArm({person:p,side,pose,prop,weight=1}:{person:Resident;side:number;pose:ArmPose;prop?:"remote"|"utensil";weight?:number}){
+  const hand=useRef<Mesh>(null);
+  return <group>
+    <ArmSegment from={pose.shoulder} to={pose.elbow} radius={.055} color={p.shirt}/>
+    <ArmSegment from={pose.elbow} to={pose.hand} radius={.042} color={p.skin}/>
+    <mesh ref={hand} position={pose.hand} scale={[.040,.033,.049]} onAfterRender={r=>{
+      if(!hand.current)return;
+      const point=hand.current.getWorldPosition(new Vector3());
+      r.domElement.dataset["ambientHand"+p.id.slice(-1)+(side<0?"Left":"Right")]=point.toArray().map(v=>v.toFixed(5)).join(",");
+    }}><sphereGeometry args={[1,14,10]}/><meshStandardMaterial color={p.skin} roughness={.82}/></mesh>
+    {prop==="remote"&&<group position={pose.hand}>
+      <RoundedBox args={[.044,.018,.105]} radius={.006} smoothness={2} position={[0,.017,.025]} onAfterRender={r=>{r.domElement.dataset.ambientRemoteRendered="true";}}><meshStandardMaterial color="#222d37" roughness={.7}/></RoundedBox>
+      <mesh position={[0,.028,.055]}><sphereGeometry args={[.008,10,8]}/><meshStandardMaterial color="#d78371" roughness={.7}/></mesh>
+    </group>}
+    {prop==="utensil"&&weight>.95&&<group position={pose.hand}>
+      <mesh position={[0,0,.045]}><boxGeometry args={[.021,.021,.075]}/><meshStandardMaterial color="#554232" roughness={.85}/></mesh>
+      <mesh position={[0,-.015,.12]} onAfterRender={r=>{r.domElement.dataset.ambientUtensilRendered="true";}}><boxGeometry args={[.012,.025,.10]}/><meshStandardMaterial color="#bdc6c7" metalness={.55} roughness={.45}/></mesh>
+    </group>}
+  </group>;
+}
 function ResidentModel({person,time}:{person:Resident;time:number}){
   const root=useRef<Group>(null);
-  const p=person,gesture=Math.sin(time*1.7)*.075;
+  const p=person,activity=p.activity==="kitchen"?"reading":p.activity;
+  const interaction=seatedInteraction(activity,time,1);
   return <group ref={root} position={[p.x,p.seat,p.z]} rotation={[0,p.heading,0]}>
     <RoundedBox args={[.34,.40,.22]} radius={.065} smoothness={3} position={[0,.30,-.015]} onAfterRender={r=>{
       if(!root.current)return;
@@ -49,33 +100,54 @@ function ResidentModel({person,time}:{person:Resident;time:number}){
       r.domElement.dataset["ambientResident"+p.id.slice(-1)]=[p.activity,point.x.toFixed(5),point.y.toFixed(5),point.z.toFixed(5)].join(",");
     }}><meshStandardMaterial color={p.shirt} roughness={.88}/></RoundedBox>
     <mesh position={[0,.58,0]}><cylinderGeometry args={[.055,.065,.09,16]}/><meshStandardMaterial color={p.skin} roughness={.8}/></mesh>
-    <mesh position={[0,.72,.01]} scale={[.92,1.1,.94]}><sphereGeometry args={[.122,24,16]}/><meshStandardMaterial color={p.skin} roughness={.8}/></mesh>
-    <mesh position={[0,.765,-.028]} scale={[1,.68,.90]}><sphereGeometry args={[.126,24,14]}/><meshStandardMaterial color={p.hair} roughness={.94}/></mesh>
+    <ResidentHead person={p} height={.72} time={time} pitch={p.activity==="tv"?.03:.24} yaw={Math.sin(time*.7)*.07}/>
+    <mesh position={[0,.512,.103]} rotation={[0,0,Math.PI/4]}><boxGeometry args={[.085,.085,.014]}/><meshStandardMaterial color="#ded9ce" roughness={.95}/></mesh>
     {[-1,1].map(side=><group key={side}>
       <RoundedBox args={[.145,.145,.32]} radius={.04} smoothness={2} position={[side*.096,.067,.145]}><meshStandardMaterial color="#354553" roughness={.9}/></RoundedBox>
-      <RoundedBox args={[.128,.30,.135]} radius={.04} smoothness={2} position={[side*.096,-.095,.27]}><meshStandardMaterial color="#354553" roughness={.9}/></RoundedBox>
+      <RoundedBox args={[.128,p.seat-.035,.135]} radius={.04} smoothness={2} position={[side*.096,.0725-p.seat/2,.27]}><meshStandardMaterial color="#354553" roughness={.9}/></RoundedBox>
       <RoundedBox args={[.14,.085,.23]} radius={.028} smoothness={2} position={[side*.096,-p.seat+.052,.32]}><meshStandardMaterial color="#27313a" roughness={.85}/></RoundedBox>
-      <group position={[side*.195,.42,.015]} rotation={[.22+side*gesture,0,side*.18]}>
-        <mesh position={[0,-.115,0]}><capsuleGeometry args={[.058,.16,4,10]}/><meshStandardMaterial color={p.shirt} roughness={.88}/></mesh>
-        <group position={[0,-.23,0]} rotation={[-1.10,0,0]}>
-          <mesh position={[0,-.09,0]}><capsuleGeometry args={[.045,.13,4,10]}/><meshStandardMaterial color={p.skin} roughness={.8}/></mesh>
-          <mesh position={[0,-.18,0]}><sphereGeometry args={[.048,12,10]}/><meshStandardMaterial color={p.skin} roughness={.8}/></mesh>
-        </group>
-      </group>
+      <ReachingArm person={p} side={side} pose={solveArm([side*.195,.42,.015],seatedInteraction(activity,time,side).target,side)} prop={activity==="tv"&&side>0?"remote":undefined}/>
     </group>)}
     {p.activity==="laptop"&&<group position={[0,.18,.23]}>
       <RoundedBox args={[.30,.025,.23]} radius={.008} smoothness={2}><meshStandardMaterial color="#8998a1" metalness={.35} roughness={.6}/></RoundedBox>
       <mesh position={[0,.103,.106]} rotation={[-.15,0,0]}><boxGeometry args={[.30,.20,.018]}/><meshStandardMaterial color="#415f73" emissive="#234a67" emissiveIntensity={.35}/></mesh>
+      <group position={[0,.014,-.015]}>
+        {[-1,0,1].map(row=><mesh key={row} position={[0,0,row*.037]}><boxGeometry args={[.244,.006,.020]}/><meshStandardMaterial color="#354553" roughness={.75}/></mesh>)}
+      </group>
+      <mesh position={[0,.021,-.088]}><boxGeometry args={[.095,.004,.046]}/><meshStandardMaterial color="#6e7c86" roughness={.75}/></mesh>
+      <group position={[0,.103,.095]} rotation={[-.15,0,0]}>
+        <mesh onAfterRender={r=>{r.domElement.dataset.ambientLaptopScreen="rendered";}}><planeGeometry args={[.26,.15]}/><meshBasicMaterial color="#233a51" side={2}/></mesh>
+        {[-1,0,1].map(i=><mesh key={i} position={[-.035,i*.036,-.002]}><planeGeometry args={[.16+(i+1)*.025,.015]}/><meshBasicMaterial color={i===0?"#a8c9d4":"#6293ad"} side={2}/></mesh>)}
+      </group>
     </group>}
     {p.activity==="reading"&&<group position={[0,.175,.245]} rotation={[-.18,0,0]}>
       {[-1,1].map(side=><mesh key={side} position={[side*.08,0,0]} rotation={[0,0,side*.12]}><boxGeometry args={[.16,.024,.20]}/><meshStandardMaterial color="#e1d7bc" roughness={.9}/></mesh>)}
+      <group position={[0,.016,0]} rotation={[0,0,interaction.pageAngle]}>
+        <mesh position={[.076,0,0]} onAfterRender={r=>{r.domElement.dataset.ambientBookPage=interaction.pageAngle.toFixed(5);}}><boxGeometry args={[.15,.003,.195]}/><meshStandardMaterial color="#f0e5cf" roughness={.95}/></mesh>
+      </group>
     </group>}
+  </group>;
+}
+function GroundedLeg({side,stride}:{side:number;stride:number}){
+  const pose=groundedLeg(stride,side),shoe=useRef<Mesh>(null);
+  return <group position={[side*.096,gait.hipHeight,0]} rotation={[pose.hip,0,0]}>
+    <mesh position={[0,-gait.thigh/2,0]}><capsuleGeometry args={[.065,gait.thigh-.13,4,10]}/><meshStandardMaterial color="#354553" roughness={.9}/></mesh>
+    <group position={[0,-gait.thigh,0]} rotation={[pose.knee,0,0]}>
+      <mesh position={[0,-gait.shin/2,0]}><capsuleGeometry args={[.055,gait.shin-.11,4,10]}/><meshStandardMaterial color="#354553" roughness={.9}/></mesh>
+      <group position={[0,-gait.shin,0]} rotation={[pose.ankle,0,0]}>
+        <RoundedBox ref={shoe} args={[.14,gait.shoeHeight,.20]} radius={.028} smoothness={2} position={[0,-gait.shoeOffset,.045]} onAfterRender={r=>{
+          if(!shoe.current)return;
+          const center=shoe.current.getWorldPosition(new Vector3());
+          r.domElement.dataset[side<0?"ambientSoleLeft":"ambientSoleRight"]=(center.y-gait.shoeHeight/2).toFixed(5);
+        }}><meshStandardMaterial color="#27313a" roughness={.85}/></RoundedBox>
+      </group>
+    </group>
   </group>;
 }
 function KitchenResident({person:p,activity:a}:{person:Resident;activity:KitchenActivity}){
   const root=useRef<Group>(null);
   const cooking=a.preparationWeight;
-  const gesture=Math.sin(a.time*3)*.10*cooking;
+
   return <group ref={root} position={[a.x,0,a.z]} rotation={[0,a.heading,0]}>
     <RoundedBox args={[.34,.43,.22]} radius={.065} smoothness={3} position={[0,1.10,0]} onAfterRender={r=>{
       if(!root.current)return;
@@ -85,34 +157,23 @@ function KitchenResident({person:p,activity:a}:{person:Resident;activity:Kitchen
       r.domElement.dataset.ambientKitchenStride=String(a.stride);
     }}><meshStandardMaterial color={p.shirt} roughness={.87}/></RoundedBox>
     <mesh position={[0,1.365,0]}><cylinderGeometry args={[.055,.065,.09,16]}/><meshStandardMaterial color={p.skin} roughness={.8}/></mesh>
-    <mesh position={[0,1.51,.01]} scale={[.92,1.1,.94]}><sphereGeometry args={[.122,24,16]}/><meshStandardMaterial color={p.skin} roughness={.8}/></mesh>
-    <mesh position={[0,1.555,-.028]} scale={[1,.68,.90]}><sphereGeometry args={[.126,24,14]}/><meshStandardMaterial color={p.hair} roughness={.94}/></mesh>
+    <ResidentHead person={p} height={1.51} time={a.time} pitch={.22*cooking} yaw={Math.sin(a.time*.8)*.055*(1-cooking)}/>
+    <mesh position={[0,1.32,.103]} rotation={[0,0,Math.PI/4]}><boxGeometry args={[.075,.075,.014]}/><meshStandardMaterial color="#ded9ce" roughness={.95}/></mesh>
     <RoundedBox args={[.25,.34,.025]} radius={.01} smoothness={2} position={[0,1.06,.12]}><meshStandardMaterial color="#d4c7a8" roughness={.95}/></RoundedBox>
+    <RoundedBox args={[.31,.14,.21]} radius={.04} smoothness={3} position={[0,.85,0]}><meshStandardMaterial color="#354553" roughness={.9}/></RoundedBox>
     {[-1,1].map(side=><group key={side}>
-      <group position={[side*.096,.87,0]} rotation={[side*a.stride*.38,0,0]}>
-        <mesh position={[0,-.205,0]}><capsuleGeometry args={[.065,.27,4,10]}/><meshStandardMaterial color="#354553" roughness={.9}/></mesh>
-        <group position={[0,-.405,0]} rotation={[Math.max(0,-side*a.stride)*.35,0,0]}>
-          <mesh position={[0,-.18,0]}><capsuleGeometry args={[.055,.25,4,10]}/><meshStandardMaterial color="#354553" roughness={.9}/></mesh>
-          <RoundedBox args={[.14,.085,.23]} radius={.028} smoothness={2} position={[0,-.38,.05]}><meshStandardMaterial color="#27313a" roughness={.85}/></RoundedBox>
-        </group>
-      </group>
-      <group position={[side*.195,1.24,0]} rotation={[-.40*cooking+side*gesture-side*a.stride*.33*(1-cooking),0,side*.12]}>
-        <mesh position={[0,-.13,0]}><capsuleGeometry args={[.055,.18,4,10]}/><meshStandardMaterial color={p.shirt} roughness={.88}/></mesh>
-        <group position={[0,-.26,0]} rotation={[-.16-.89*cooking,0,0]}>
-          <mesh position={[0,-.10,0]}><capsuleGeometry args={[.044,.14,4,10]}/><meshStandardMaterial color={p.skin} roughness={.8}/></mesh>
-          <mesh position={[0,-.21,0]}><sphereGeometry args={[.047,12,10]}/><meshStandardMaterial color={p.skin} roughness={.8}/></mesh>
-        </group>
-      </group>
+      <GroundedLeg side={side} stride={a.stride}/>
+      <ReachingArm person={p} side={side} pose={solveArm([side*.195,1.24,0],kitchenHandTarget(cooking,a.stride,a.time,side),side)} prop={side>0?"utensil":undefined} weight={cooking}/>
     </group>)}
   </group>;
 }
 function KitchenProps({snapshot}:{snapshot:SimulationSnapshot}){
   const counter=snapshot.world.obstacles.find(o=>o.id==="kitchen-counter");
   if(!counter)return null;
-  return <group position={[counter.x+counter.width*.62,.902,counter.y+counter.height-.15]}>
-    <RoundedBox args={[.25,.018,.20]} radius={.008} smoothness={2} onAfterRender={r=>{r.domElement.dataset.ambientKitchenPropsRendered="true";}}><meshStandardMaterial color="#a47c51" roughness={.8}/></RoundedBox>
-    {[-1,1].map(side=><mesh key={side} position={[side*.060,.036,0]}><sphereGeometry args={[.034,12,10]}/><meshStandardMaterial color={side<0?"#bc6545":"#81994d"} roughness={.7}/></mesh>)}
-    <mesh position={[.01,.018,.068]} rotation={[0,.3,0]}><boxGeometry args={[.14,.012,.018]}/><meshStandardMaterial color="#b4bbc1" metalness={.6} roughness={.42}/></mesh>
+  return <group position={[counter.x+counter.width*.85,.902,counter.y+counter.height-.15]}>
+    <RoundedBox args={[.16,.018,.23]} radius={.008} smoothness={2} onAfterRender={r=>{r.domElement.dataset.ambientKitchenPropsRendered="true";}}><meshStandardMaterial color="#a47c51" roughness={.8}/></RoundedBox>
+    {[-1,1].map(side=><mesh key={side} position={[0,.036,side*.065]}><sphereGeometry args={[.034,12,10]}/><meshStandardMaterial color={side<0?"#bc6545":"#81994d"} roughness={.7}/></mesh>)}
+
   </group>;
 }
 function Cat({pet}:{pet:NonNullable<Household["pet"]>}){
@@ -148,5 +209,5 @@ export function LivingHome({snapshot,reduced}:{snapshot:SimulationSnapshot;reduc
 
 export function LivingHomePlan({snapshot,reduced}:{snapshot:SimulationSnapshot;reduced:boolean}){
   const state=householdState(snapshot,reduced);
-  return <g aria-label="Decorative household actors">{state.residents.map(p=><circle key={p.id} data-ambient-actor={p.id} data-ambient-activity={p.activity} cx={p.x} cy={p.z} r={.19} fill={p.shirt} stroke="#f4e3bf" strokeWidth={.04}/>)}{state.pet&&<circle data-ambient-actor="pet" data-ambient-phase={state.pet.phase} cx={state.pet.x} cy={state.pet.z} r={.14} fill="#bca187" stroke="#f4e3bf" strokeWidth={.035}/>}</g>;
+  return <g aria-label="Decorative household actors">{state.residents.map(p=><g key={p.id}><circle data-ambient-actor={p.id} data-ambient-activity={p.activity} cx={p.x} cy={p.z} r={.19} fill={p.shirt} stroke="#f4e3bf" strokeWidth={.04}/><line x1={p.x} y1={p.z} x2={p.x+Math.sin(p.heading)*.16} y2={p.z+Math.cos(p.heading)*.16} stroke="#f4e3bf" strokeWidth={.035}/></g>)}{state.pet&&<circle data-ambient-actor="pet" data-ambient-phase={state.pet.phase} cx={state.pet.x} cy={state.pet.z} r={.14} fill="#bca187" stroke="#f4e3bf" strokeWidth={.035}/>}</g>;
 }
