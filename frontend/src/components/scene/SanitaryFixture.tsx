@@ -1,4 +1,5 @@
 import { RoundedBox } from "@react-three/drei";
+import {supportHeight} from "./surfaceLayout";
 
 export const isSanitaryFixture=(id:string)=>id==="bath-shower"||id.endsWith("-basin")||id==="wc-toilet";
 const porcelain="#e8ece8", chrome="#a4b2bb", dark="#52666c";
@@ -25,7 +26,7 @@ export function SanitaryFixture({id,width:w,depth:d}:{id:string;width:number;dep
   </group>;
   if(id.endsWith("-basin")) return <group>
     <RoundedBox args={[w,.67,d]} radius={.035} smoothness={3} position={[0,.34,0]} castShadow><meshStandardMaterial color="#819a96" roughness={.7}/></RoundedBox>
-    <RoundedBox args={[w,.12,d]} radius={.04} smoothness={3} position={[0,.73,0]} castShadow><meshStandardMaterial color={porcelain} roughness={.32}/></RoundedBox>
+    <RoundedBox args={[w,.12,d]} radius={.04} smoothness={3} position={[0,supportHeight.basin-.06,0]} castShadow><meshStandardMaterial color={porcelain} roughness={.32}/></RoundedBox>
     <mesh position={[0,.792,d*.08]} rotation={[-Math.PI/2,0,0]} scale={[w*.36,d*.29,1]}>
       <circleGeometry args={[1,40]}/><meshStandardMaterial color="#a8b8ba" roughness={.34}/>
     </mesh>
