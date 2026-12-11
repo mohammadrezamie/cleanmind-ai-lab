@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Coupled hand/prop motion extension
+
+Extend held work/resident-turn-support with shared book geometry and leaf-local hand-centre anchors, matching the actual moving page and upper-body pivot in both seated and rise models; keyboard-height typing and distinct break/rest pose. Add matrix-based independent target tests, arm reach and actual draw marker parity. No new Python state or physical grasp/finger-contact claims. #189 is still running browser qualification; all other categories green. No new-head CI yet; maintain single substantial follow-up package.
+
+
 ## Reader sit-rise and angular support follow-up
 
 Extend the held work/resident-turn-support branch with a geometry-validated Iranian sofa reader rise/stand/sit cycle, fixed shoe anchors, two-link leg geometry, continuous hip and shared upper-body/book pivot, matching 2D root and reduced-motion rest. Reject blocked standing placement and retain seated fallback. Tests include actual Python layout, rendered hip/shoe centers and 2D parity. #189 still four green categories and browser running at inspection. No separate heavy qualification until predecessor resolves. No full-body/inter-actor collision, physical balance or visual certification.

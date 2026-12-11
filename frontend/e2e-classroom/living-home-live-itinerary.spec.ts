@@ -135,6 +135,15 @@ test("Iranian living room renders reading and holds a reduced-motion pose",async
   const toggle=lab.getByLabel("Toggle live run");
   await toggle.press("Enter");
   await expect.poll(async()=>Number(await canvas.getAttribute("data-ambient-book-page")),{timeout:30_000}).toBeGreaterThan(1.5);
+  const gripError=()=>canvas.evaluate(el=>{
+    const distance=(side:string)=>{
+      const hand=el.getAttribute("data-ambient-hand2-"+side)?.split(",").map(Number);
+      const grip=el.getAttribute("data-ambient-book-grip-"+side)?.split(",").map(Number);
+      return hand?.length===3&&grip?.length===3?Math.hypot(...hand.map((n,i)=>n-grip[i])):Infinity;
+    };
+    return Math.max(distance("left"),distance("right"));
+  });
+  await expect.poll(gripError).toBeLessThan(3e-5);
   await page.screenshot({path:info.outputPath("guided-ambient-reading-page.png"),animations:"disabled"});
   await expect(canvas).toHaveAttribute("data-ambient-reader-phase","standing",{timeout:30000});
   const pause=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="pause");
@@ -149,6 +158,7 @@ test("Iranian living room renders reading and holds a reduced-motion pose",async
     return point?.length===3?Math.hypot(...point.map((n,k)=>n-target[k])):Infinity;
   }).toBeLessThan(2e-5);
   await check("data-ambient-reader-hip",expectedHip);
+  await expect.poll(gripError).toBeLessThan(3e-5);
   for(const side of [-1,1]){
     const shoe=seatedRiseLeg(reader,side).shoe;
     await check("data-ambient-reader-shoe-"+(side<0?"left":"right"),[reader.x+shoe[0],shoe[1],reader.z+shoe[2]]);
@@ -161,6 +171,7 @@ test("Iranian living room renders reading and holds a reduced-motion pose",async
   await lab.getByRole("button",{name:"3D",exact:true}).click();
   await page.emulateMedia({reducedMotion:"reduce"});
   await expect(canvas).toHaveAttribute("data-ambient-reader-phase","seated");
+  await expect.poll(gripError).toBeLessThan(3e-5);
   await expect(canvas).toHaveAttribute("data-ambient-book-page","0.00000");
   await expect(canvas).toHaveAttribute("data-ambient-tv-channel","0");
   const hand=await canvas.getAttribute("data-ambient-hand2-right");

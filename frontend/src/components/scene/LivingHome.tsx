@@ -11,7 +11,7 @@ import {residentPosture} from "./actorPosture";
 import {turningLeg,type TurnProgress} from "./turningGait";
 import {readerSeatRise,seatedRiseLeg,type SeatRise} from "./seatRise";
 import {attentionYaw} from "./householdAttention";
-import { seatedInteraction, solveArm, kitchenHandTarget, type ArmPose, type Point3 } from "./householdInteraction";
+import { seatedInteraction, solveArm, kitchenHandTarget, bookGeometry,bookGripLocal,laptopGeometry,type ArmPose, type Point3 } from "./householdInteraction";
 type Activity="tv"|"laptop"|"reading"|"kitchen";
 type Resident={id:string;activity:Activity;x:number;z:number;seat:number;heading:number;shirt:string;skin:string;hair:string;attention:number;rise?:SeatRise};
 type Household={kitchen:KitchenActivity|null;residents:Resident[];pet:PetMotion|null;time:number};
@@ -105,6 +105,27 @@ function ReachingArm({person:p,side,pose,prop,weight=1}:{person:Resident;side:nu
     </group>}
   </group>;
 }
+/** Shared book geometry for seated fallback and rising reader. The render
+ * markers are actual leaf-local anchors transformed by the submitted meshes. */
+function ReaderBook({pageAngle}:{pageAngle:number}){
+  const left=useRef<Mesh>(null),right=useRef<Group>(null),point=useMemo(()=>new Vector3(),[]);
+  return <group position={bookGeometry.position} rotation={[bookGeometry.tilt,0,0]}>
+    <mesh ref={left} position={[bookGeometry.leftCenter,0,0]} rotation={[0,0,bookGeometry.leftAngle]} onAfterRender={r=>{
+      if(!left.current)return;
+      point.set(...bookGripLocal.left);left.current.localToWorld(point);
+      r.domElement.dataset.ambientBookGripLeft=point.toArray().map(n=>n.toFixed(5)).join(",");
+    }}><boxGeometry args={[.16,.024,.20]}/><meshStandardMaterial color="#e1d7bc" roughness={.9}/></mesh>
+    <mesh position={[.08,0,0]} rotation={[0,0,.12]}><boxGeometry args={[.16,.024,.20]}/><meshStandardMaterial color="#e1d7bc" roughness={.9}/></mesh>
+    <group ref={right} position={[0,bookGeometry.pageLift,0]} rotation={[0,0,pageAngle]}>
+      <mesh position={[.076,0,0]} onAfterRender={r=>{
+        r.domElement.dataset.ambientBookPage=pageAngle.toFixed(5);
+        if(!right.current)return;
+        point.set(...bookGripLocal.right);right.current.localToWorld(point);
+        r.domElement.dataset.ambientBookGripRight=point.toArray().map(n=>n.toFixed(5)).join(",");
+      }}><boxGeometry args={[.15,.003,.195]}/><meshStandardMaterial color="#f0e5cf" roughness={.95}/></mesh>
+    </group>
+  </group>;
+}
 function ResidentModel({person,time}:{person:Resident;time:number}){
   const root=useRef<Group>(null);
   const p=person,activity=p.activity==="kitchen"?"reading":p.activity;
@@ -124,11 +145,11 @@ function ResidentModel({person,time}:{person:Resident;time:number}){
       <RoundedBox args={[.14,.085,.23]} radius={.028} smoothness={2} position={[side*.096,-p.seat+.052,.32]}><meshStandardMaterial color="#27313a" roughness={.85}/></RoundedBox>
       <ReachingArm person={p} side={side} pose={solveArm([side*.195,.42,.015],seatedInteraction(activity,time,side).target,side)} prop={activity==="tv"&&side>0?"remote":undefined}/>
     </group>)}
-    {p.activity==="laptop"&&<group position={[0,.18,.23]}>
+    {p.activity==="laptop"&&<group position={laptopGeometry.position}>
       <RoundedBox args={[.30,.025,.23]} radius={.008} smoothness={2}><meshStandardMaterial color="#8998a1" metalness={.35} roughness={.6}/></RoundedBox>
       <mesh position={[0,.103,.106]} rotation={[-.15,0,0]}><boxGeometry args={[.30,.20,.018]}/><meshStandardMaterial color="#415f73" emissive="#234a67" emissiveIntensity={.35}/></mesh>
       <group position={[0,.014,-.015]}>
-        {[-1,0,1].map(row=><mesh key={row} position={[0,0,row*.037]}><boxGeometry args={[.244,.006,.020]}/><meshStandardMaterial color="#354553" roughness={.75}/></mesh>)}
+        {[-1,0,1].map(row=><mesh key={row} position={[0,0,row*.037]}><boxGeometry args={[.244,.006,laptopGeometry.keyDepth]}/><meshStandardMaterial color="#354553" roughness={.75}/></mesh>)}
       </group>
       <mesh position={[0,.021,-.088]}><boxGeometry args={[.095,.004,.046]}/><meshStandardMaterial color="#6e7c86" roughness={.75}/></mesh>
       <group position={[0,.103,.095]} rotation={[-.15,0,0]}>
@@ -136,12 +157,7 @@ function ResidentModel({person,time}:{person:Resident;time:number}){
         {[-1,0,1].map(i=><mesh key={i} position={[-.035,i*.036,-.002]}><planeGeometry args={[.16+(i+1)*.025,.015]}/><meshBasicMaterial color={i===0?"#a8c9d4":"#6293ad"} side={2}/></mesh>)}
       </group>
     </group>}
-    {p.activity==="reading"&&<group position={[0,.175,.245]} rotation={[-.18,0,0]}>
-      {[-1,1].map(side=><mesh key={side} position={[side*.08,0,0]} rotation={[0,0,side*.12]}><boxGeometry args={[.16,.024,.20]}/><meshStandardMaterial color="#e1d7bc" roughness={.9}/></mesh>)}
-      <group position={[0,.016,0]} rotation={[0,0,interaction.pageAngle]}>
-        <mesh position={[.076,0,0]} onAfterRender={r=>{r.domElement.dataset.ambientBookPage=interaction.pageAngle.toFixed(5);}}><boxGeometry args={[.15,.003,.195]}/><meshStandardMaterial color="#f0e5cf" roughness={.95}/></mesh>
-      </group>
-    </group>}
+    {p.activity==="reading"&&<ReaderBook pageAngle={interaction.pageAngle}/>} 
   </group>;
 }
 function RisingReader({person:p,time}:{person:Resident;time:number}){
@@ -164,12 +180,7 @@ function RisingReader({person:p,time}:{person:Resident;time:number}){
         <mesh position={[0,.58,0]}><cylinderGeometry args={[.055,.065,.09,16]}/><meshStandardMaterial color={p.skin} roughness={.8}/></mesh>
         <ResidentHead person={p} height={.72} time={time} pitch={.24} yaw={Math.sin(time*.7)*.07}/>
         {[-1,1].map(side=><ReachingArm key={side} person={p} side={side} pose={solveArm([side*.195,.42,.015],seatedInteraction("reading",time,side).target,side)}/>)}
-        <group position={[0,.175,.245]} rotation={[-.18,0,0]}>
-          {[-1,1].map(side=><mesh key={side} position={[side*.08,0,0]} rotation={[0,0,side*.12]}><boxGeometry args={[.16,.024,.20]}/><meshStandardMaterial color="#e1d7bc" roughness={.9}/></mesh>)}
-          <group position={[0,.016,0]} rotation={[0,0,interaction.pageAngle]}>
-            <mesh position={[.076,0,0]} onAfterRender={r=>{r.domElement.dataset.ambientBookPage=interaction.pageAngle.toFixed(5);}}><boxGeometry args={[.15,.003,.195]}/><meshStandardMaterial color="#f0e5cf" roughness={.95}/></mesh>
-          </group>
-        </group>
+        <ReaderBook pageAngle={interaction.pageAngle}/>
       </group>
     </group>
   </group>;
