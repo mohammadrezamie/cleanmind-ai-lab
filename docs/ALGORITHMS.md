@@ -229,3 +229,25 @@ If a comparison Canvas falls back or loses its WebGL context, both panels select
 ## Paired replay recovery and coverage denominator
 
 A benchmark request now has a bounded 45-second client deadline, an explicit guided retry on timeout, unavailability or incompatible replay evidence, and request ownership that discards abandoned responses. The retry repeats the exact requested conditions; there is no fabricated result or automatic rerun. Validate the paired replay envelope and primary rendering fields before displaying it. This validation is not full schema verification or a second simulation. Display the measured cleaned/cleanable cell counts alongside coverage, so the percentage denominator is visible. Offline tests exercise server error, mismatched data, real retry and equal request payloads. Timeout behavior is implemented but not yet exercised by a dedicated timer regression. No exact-head qualification yet.
+
+### Classroom range-sensor validation
+
+The rectangular teaching cases compare all 11,340 simulated beams with an
+independent ray/line-segment intersection calculation. The grid of cases
+varies pose, heading, beam count, maximum range and furniture. Room edges
+and range limits stop a beam but are not reported as furniture hits. A separate
+scripted-noise case checks both distance bounds without changing the geometric
+hit flag. These are digital simulation checks, not sensor calibration or evidence
+about a physical robot or an arbitrary room.
+
+### Classroom occupancy-map validation
+
+An independent oracle clips each finite beam against every half-open grid cell
+and accumulates ordinary odds, rather than reusing the production grid walk or
+log-odds accumulator. It checks all 96 cells at every step of 256 scans:
+corner crossings, conflicting and duplicate beams, invalid and out-of-range
+readings, saturation, revision after contrary evidence, and measured noisy scans
+from three seeded trajectories. Each probability, class, count, and scan index
+is checked. A return contributes at most one hit per cell per scan and wins over
+free evidence from that scan. This validates known-pose mapping in the simulator,
+not pose estimation, SLAM, or real robot performance.
