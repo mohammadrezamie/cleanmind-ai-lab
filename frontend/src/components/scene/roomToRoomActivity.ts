@@ -10,7 +10,7 @@ const distance=(a:Point,b:Point)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
 /** Authored ambient itinerary through actual apartment openings, not AI
  * navigation. Reject the entire itinerary when its geometry is invalid. */
 export function roomToRoomRoute(snapshot:SimulationSnapshot,start:Point):{legs:Leg[];duration:number}|null{
-  if(snapshot.room_layout!=="apartment")return null;
+  if(snapshot.room_layout!=="apartment"&&snapshot.room_layout!=="iranian-apartment")return null;
   const w=snapshot.world,kitchen=w.zones?.find(z=>z.room_id==="kitchen"),hall=w.zones?.find(z=>z.room_id==="hallway"),living=w.zones?.find(z=>z.room_id==="living");
   const wall=(id:string)=>w.obstacles.find(o=>o.id===id);
   const a=wall("wall-partition-west-1"),b=wall("wall-partition-west-2"),c=wall("wall-partition-west-3");

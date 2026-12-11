@@ -57,7 +57,11 @@ function FurnitureModel({obstacle:o,tvActive=false,tvTime=0}:{obstacle:Obstacle;
         <mesh><boxGeometry args={[w*.47,1.30,cabinetFace.doorThickness]}/><meshStandardMaterial color="#b59a7d" roughness={.84}/></mesh>
         <mesh position={[-side*w*.10,0,-cabinetFace.handleOffset]}><boxGeometry args={[.023,.20,cabinetFace.handleDepth]}/><meshStandardMaterial color="#d3c4a8" metalness={.5}/></mesh>
       </group>)}
-    </group>:o.id.startsWith("wall-partition")?<mesh position={[0,.45,0]} castShadow receiveShadow><boxGeometry args={[w,.9,d]}/><meshStandardMaterial color="#c2b9a9" roughness={.96}/></mesh>:tv?<group>
+    </group>:o.id.startsWith("wall-partition")?<group>
+      <mesh position={[0,.055,0]} castShadow receiveShadow><boxGeometry args={[w,.11,d]}/><meshStandardMaterial color="#938777" roughness={.9}/></mesh>
+      <mesh position={[0,.435,0]} castShadow receiveShadow><boxGeometry args={[w,.65,d]}/><meshStandardMaterial color="#c7bfb0" roughness={.94}/></mesh>
+      <mesh position={[0,.83,0]} castShadow receiveShadow onAfterRender={r=>{r.domElement.dataset.homePartitionTrimRendered="true";}}><boxGeometry args={[w,.14,d]}/><meshStandardMaterial color="#e5ddce" roughness={.87}/></mesh>
+    </group>:tv?<group>
       <RoundedBox args={[w,.43,consoleShell.depth]} radius={.025} smoothness={3} position={[0,.25,consoleShell.center]} castShadow receiveShadow><meshStandardMaterial color="#76533a" roughness={.63}/></RoundedBox>
       {[-1,0,1].map(i=><mesh key={i} position={[i*w*.31,.26,-d/2+cabinetFace.consoleInset]}><boxGeometry args={[w*.29,.31,cabinetFace.doorThickness]}/><meshStandardMaterial color={i===0?"#3a302a":"#a27b50"}/></mesh>)}
       <mesh position={[0,.49,0]}><boxGeometry args={[w*.28,.04,d*.62]}/><meshStandardMaterial color="#252a31" metalness={.45}/></mesh>
