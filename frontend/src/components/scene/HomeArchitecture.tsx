@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo } from "react";
 import {sameArchitecture} from "./sceneGeometryEquality";
+import {doorThresholds} from "./doorThresholds";
 import { CanvasTexture, DirectionalLight, PointLight, RepeatWrapping, Shape, SRGBColorSpace } from "three";
 import type { SimulationSnapshot } from "../../types";
 
@@ -91,6 +92,7 @@ function HomeArchitectureModel({world}:{world:SimulationSnapshot["world"]}){
       <extrudeGeometry args={[shape,{depth:.10,bevelEnabled:false}]}/><meshStandardMaterial color="#a59a87" roughness={.95}/>
     </mesh>
     {world.zones?.map(zone=><ZoneSurface key={zone.room_id} zone={zone}/>)}
+    {doorThresholds(world).map(t=><mesh key={t.id} name={"home-threshold-"+t.id} position={[t.x+t.width/2,-.063,t.z+t.depth/2]} rotation={[-Math.PI/2,0,0]} receiveShadow onAfterRender={r=>{r.domElement.dataset["homeThreshold"+t.id.replace(/(^|-)([a-z0-9])/g,(_m,_sep,c:string)=>c.toUpperCase())]="true";}}><planeGeometry args={[t.width,t.depth]}/><meshStandardMaterial color="#a28d71" roughness={.73}/></mesh>)}
     {outline.map(([x,y],i)=>{
       const [nx,ny]=outline[(i+1)%outline.length];
       const dx=nx-x,dy=ny-y,len=Math.hypot(dx,dy);

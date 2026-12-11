@@ -13,3 +13,7 @@ The preceding #190 candidate 884583a passed the four non-browser workflows, 78 d
 ## Living-home follow-up
 
 Move the lower dining chair to the right of the table in the new independent layout only, allowing the existing authored kitchen route to reach the central corridor and living room. Minimum exact segment-to-rectangle clearance in a source calculation is 0.30 m; the corridor and living endpoints are unchanged by animation. Enable decorative residents and cat only for static complete Iranian apartment, reusing existing articulated motion, furniture-supported poses and snapshot clock. Moving-cart mode continues to exclude the decorative household. Add actual layout route checks, sampled root-to-cat separation, reduced-motion and actual offline draw-marker/2D checks. No full actor collision, physical behavior or visual acceptance claims. New head held separately until #190 resolves.
+
+## Doorway and partition detailing
+
+Derive flat floor transitions from adjacent numbered wall sections, without adding obstacles, raised thresholds or inferred doorways. Render matching thresholds in 3D and plan before coverage; interior partitions now have three material bands within the previous exact 0.9 m solid envelope. The architecture memo includes partition geometry. Offline tests check six threshold draw markers and actual plan bounds. This is a material/geometry enhancement, not photorealistic lighting or completed visual acceptance.

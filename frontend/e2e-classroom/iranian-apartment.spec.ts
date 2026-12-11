@@ -30,6 +30,8 @@ test("independent complete Iranian home uses actual Python zones, geometry and m
     await expect(canvas).toHaveAttribute("data-room-fit-state","settled");
     await expect(canvas).toHaveAttribute("data-home-rug-rendered","true");
     for(const key of ["wood","stone","tile"])await expect(canvas).toHaveAttribute("data-home-"+key+"-rendered","true");
+    await expect(canvas).toHaveAttribute("data-home-partition-trim-rendered","true");
+    for(const side of ["west","east"])for(const n of [1,2,3])await expect(canvas).toHaveAttribute("data-home-threshold-"+side+"-"+n,"true");
     const projection=(await canvas.getAttribute("data-room-fit-projection"))!.split(",").map(Number);
     expect(Math.max(...projection)).toBeLessThanOrEqual(.95);
     if(choice==="iranian-apartment"){
@@ -45,6 +47,14 @@ test("independent complete Iranian home uses actual Python zones, geometry and m
     const svg=lab.getByRole("img",{name:"Actual Python room state in two dimensions"});
     await expect(svg).toHaveAttribute("viewBox","0 0 12 9");
     await expect(svg.locator("[data-room-zone]")).toHaveCount(7);
+    await expect(svg.locator("[data-door-threshold]")).toHaveCount(6);
+    for(const side of ["west","east"])for(const [i,z] of [1.45,5,7.4].entries()){
+      const threshold=svg.locator(`[data-door-threshold="${side}-${i+1}"]`);
+      expect(Number(await threshold.getAttribute("x"))).toBeCloseTo(side==="west"?5:6.85,8);
+      expect(Number(await threshold.getAttribute("y"))).toBeCloseTo(z,8);
+      expect(Number(await threshold.getAttribute("width"))).toBeCloseTo(.14,8);
+      expect(Number(await threshold.getAttribute("height"))).toBeCloseTo(1.2,8);
+    }
     for(const zone of state.world.zones!){
       const shape=svg.locator('[data-room-zone="'+zone.room_id+'"]');
       for(const [key,value] of [["x",zone.x],["y",zone.y],["width",zone.width],["height",zone.height]] as const)

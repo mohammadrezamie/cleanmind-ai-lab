@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Doorway detailing extension
+
+Extend held work/iranian-household-life with six doorway floor transitions derived from actual numbered partition gaps and three finish bands inside existing partition volume, matching plan and 3D. No new Python obstacles or raised thresholds; verify actual renderer markers and plan extents. #190 exact head 1f969f8 remains in browser qualification, four other workflows green. New follow-up unqualified; no visual acceptance.
+
+
 ## Complete Iranian apartment living-home follow-up
 
 #190 1f969f8 initially had Python/frontend/launcher green; portable and browser still running. On a non-triggering follow-up, reposition only the new independent layout's lower dining chair to the right of its table; the original blocked human route now has exact segment clearance >=0.30 m. Reuse authored kitchen-to-living itinerary and enable opt-in decorative household for the static new layout only; preserve physical cart isolation. Add actual layout route, sampled root-to-cat separation and draw-marker/plan parity tests, extend surface-envelope checks. Unqualified new head; no visual or full-body collision claims. Keep original scenarios and ongoing gate untouched.
