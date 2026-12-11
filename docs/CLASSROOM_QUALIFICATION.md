@@ -9,14 +9,21 @@ This record identifies an automatically qualified, unsigned Windows rehearsal bu
 | PR head | [0196c6f](https://github.com/mohammadrezamie/cleanmind-ai-lab/commit/0196c6f90cd2d8db62245f54b8d5e36bd86ba43a) |
 | CI checkout | `21ab6404df0737815d7c27c62b3545f286c98207` |
 | Merged baseline | [d779880](https://github.com/mohammadrezamie/cleanmind-ai-lab/commit/d779880cc82f96d1aea81e0886299c8f20e9bc14); comparison against PR head shows zero changed files |
-| Windows package | [16568891544](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/48873153872/artifacts/16568891544); expires 2026-12-25 20:53 UTC |
+| Main Windows package (preferred) | [16570112053](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/48877367480/artifacts/16570112053); expires 2026-12-25 21:17 UTC |
+| Qualified PR Windows package | [16568891544](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/48873153872/artifacts/16568891544); expires 2026-12-25 20:53 UTC |
 | Previous qualified fallback | [16564616360](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/48863978373/artifacts/16564616360); expires 2026-12-25 20:01 UTC |
 | Real rendered evidence | [16570616397](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/48873153606/artifacts/16570616397); expires 2026-12-18 21:14 UTC |
 | Public source | [Exact merged source archive](https://github.com/mohammadrezamie/cleanmind-ai-lab/archive/d779880cc82f96d1aea81e0886299c8f20e9bc14.zip) |
 
 Artifact downloads require GitHub sign-in. Download both packages and visual evidence while available; the source archive is not a standalone executable.
 
-The outer Windows artifact SHA-256 is `46f76779d8f424c433db81b89550ed0c7dc719823301f1295001bd47065abbc2`. The inner portable ZIP SHA-256 is `51979ddd1d7d18125dda04ba804453f1d8aa988d36cc82810219136628bd32f5`. Do not interchange these checksums. The visual archive SHA-256 is `13a572b3804e7cb6af96cdb498e69a6f1d1971908fb64ef52d4e16fa051c5562`.
+For the PR package, the outer Windows artifact SHA-256 is `46f76779d8f424c433db81b89550ed0c7dc719823301f1295001bd47065abbc2`. The inner portable ZIP SHA-256 is `51979ddd1d7d18125dda04ba804453f1d8aa988d36cc82810219136628bd32f5`. Do not interchange these checksums. The visual archive SHA-256 is `13a572b3804e7cb6af96cdb498e69a6f1d1971908fb64ef52d4e16fa051c5562`.
+
+## Main requalification and exact main artifact
+
+All five post-merge workflows passed on `d779880cc82f96d1aea81e0886299c8f20e9bc14`; the browser log confirms that checkout, 78 development and 98 offline tests. [Main browser run](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/48877367497), [main native package run](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/48877367480). A separate [main visual artifact](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/48877367497/artifacts/16570109621) expires 2026-12-18 21:36 UTC; the prior contact-sheet review refers to the PR visual artifact, not this new one.
+
+The independently downloaded preferred main package has outer SHA-256 `70550ba9d401cf8d6c03ec9766795641d7472ffde185eec01ad776bf509bf500` and inner ZIP SHA-256 `d542930c18c83700b20caaefeeac3d3b383ebc3538515502d6a8034b1cb0ba0d`, matching the GitHub outer digest and the included inner checksum respectively. All 431 archive entries pass CRC; all three recorded bundle hashes match; provenance identifies clean source commit `d779880cc82f96d1aea81e0886299c8f20e9bc14`, tree `ae9ae1e983596035c0d6f419af2f851654fdc566`. The executable is unsigned AMD64. The main and PR archives have the same 352 file paths, with 348 byte-identical files; BUILD-PROVENANCE.json, CleanMind.exe, base_library.zip and the websockets RECORD differ. This is independent byte inspection, not proof of bit-for-bit reproducible builds or a second local Windows execution.
 
 ## Independent and automated evidence
 
