@@ -1,5 +1,9 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Current qualified classroom baseline: #192
+
+Merged `d779880cc82f96d1aea81e0886299c8f20e9bc14`; exact PR head `0196c6f90cd2d8db62245f54b8d5e36bd86ba43a`, tested merge checkout `21ab6404df0737815d7c27c62b3545f286c98207`. Five PR workflows passed (199 Python, 78 development and 98 offline browser tests). Independent archive and screenshot review recorded in [CLASSROOM_QUALIFICATION.md](CLASSROOM_QUALIFICATION.md) and issue #30. New Windows package 16568891544; retain #191 package 16564616360 as fallback. Main push requalification is separate from completed PR verification. No stable release or physical acceptance yet. Keep scope frozen until actual laptop, screen-sharing and motion review; any later runtime changes require a separate exact candidate. Graphify does not expose this repository in the connected index. Older sections below record historical candidates only.
+
 ## Qualified classroom baseline and final visual follow-up
 
 #191 exact head 633ac97199f63771fd8daaf315fbf86b14957cbc passed all five workflows: 199 Python tests (one warning), 78 development and 98 offline browser tests, 255 visual artifacts. Merged as 477af8bdde5a30d8b0ed7b3be8b51f106040f3fe with identical tree. Pinned Windows artifact 16564616360, run 48863978373, expires 2026-12-25 20:01 UTC. Preserve this qualified baseline. The new candidate consolidates the conclusion schematic fallback, public closing source address, scientific study guide, and redesigned three estimation reveals with explicit input/output roles and implementation status. All new changes require exact-head qualification; actual rendering review and native playback remain outstanding. No new Python algorithms or simulated measurements added.

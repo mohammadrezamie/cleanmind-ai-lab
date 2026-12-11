@@ -81,6 +81,8 @@ Research and media sourcing notes live in [research/](research/).
 
 | Document | Purpose |
 | --- | --- |
+| [CLASSROOM_QUALIFICATION](CLASSROOM_QUALIFICATION.md) | Exact qualified download, independent verification, visual limitations and remaining acceptance |
+| [COMPACT_CLASSROOM_REHEARSAL](COMPACT_CLASSROOM_REHEARSAL.md) | Technical rehearsal and recovery checks |
 | [ROADMAP](ROADMAP.md) | Milestones and remaining gates |
 | [PORTABLE_LAUNCH_RELIABILITY](PORTABLE_LAUNCH_RELIABILITY.md) | Windows portable launch and recovery |
 
