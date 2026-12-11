@@ -21,7 +21,7 @@ export function sameArchitecture(a:World,b:World){
   return a.width_m===b.width_m&&a.height_m===b.height_m
     &&JSON.stringify(a.floor_outline)===JSON.stringify(b.floor_outline)
     &&JSON.stringify(a.zones)===JSON.stringify(b.zones)
-    &&JSON.stringify(a.obstacles.filter(o=>o.id.startsWith("wall-partition")))===JSON.stringify(b.obstacles.filter(o=>o.id.startsWith("wall-partition")));
+    &&JSON.stringify(a.obstacles.filter(o=>o.id!=="moving-cart"))===JSON.stringify(b.obstacles.filter(o=>o.id!=="moving-cart"));
 }
 export function sameAtmosphere(a:World,b:World){
   return sameArchitecture(a,b)&&a.obstacles.length===b.obstacles.length
