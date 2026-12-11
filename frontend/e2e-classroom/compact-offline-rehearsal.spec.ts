@@ -15,7 +15,7 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
  // Record every reveal at the two classroom reference resolutions, within the same rehearsal.
  const captureAll=(width===1024&&height===768)||(width===1280&&height===720);
  test.setTimeout(captureAll?240000:120000);
- const revealEvidence: Array<Record<string,unknown>>=[];
+ const revealEvidence: Array<{slide:number;screenshot:string|null;sceneEvidence:Record<string,string|number>;[key:string]:unknown}>=[];
  const local=new URL(baseURL!).origin;
  const egress:string[]=[], errors:string[]=[], seen:string[]=[], readings:Record<string,unknown>={};
  await page.route(/.*/,r=>{
@@ -217,6 +217,27 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
    sceneEvidence.comparison=webgl?"matched WebGL":"matched 2D";
    sceneEvidence.measuredTime=sample.time_s;
   }
+  if(captureAll&&["Perception experiment","Simulation guide","Occupancy Grid Mapping"].includes(name)){
+   // A numeric reading or a map may arrive before the adjacent room draws.
+   // Require the visible renderer, not merely a mounted canvas or container.
+   if(name==="Perception experiment"){
+    await expect(stage.getByLabel("Measured range reading")).toBeVisible();
+   }else if(name==="Simulation guide"){
+    await expect(stage.getByRole("img",{name:"Actual inferred map"})).toBeVisible();
+   }else{
+    await expect(stage.getByRole("region",{name:"Python occupancy map evidence"})).toBeVisible();
+   }
+   if(webgl){
+    await expect(stage.locator("canvas[data-live-vacuum-rendered=true]")).toBeVisible();
+   }else{
+    const plan=stage.getByRole("img",{name:"Actual Python room state in two dimensions"});
+    await expect(plan).toBeVisible();
+    await expect(plan.locator("[data-room-floor-outline=true]")).toHaveCount(1);
+    await expect(plan.locator("[data-robot-footprint=true]")).toHaveCount(1);
+   }
+   await expect(stage.locator("[data-python-visual]")).toHaveCount(0);
+   sceneEvidence.localRoom=webgl?"rendered WebGL robot and room":"visible Python plan with floor and robot";
+  }
   const dimensions=await stage.evaluate(e=>({contentWidth:e.scrollWidth-e.clientWidth,contentHeight:e.scrollHeight-e.clientHeight,stageBottom:e.getBoundingClientRect().bottom,footer:document.querySelector(".deck-footer")?.getBoundingClientRect().top??innerHeight,scrollY:window.scrollY}));
   try{
    expect(dimensions.contentWidth).toBeLessThanOrEqual(1);
@@ -261,6 +282,7 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
  expect(egress).toEqual([]);expect(errors).toEqual([]);
  expect(revealEvidence.map(record=>record.slide)).toEqual(Array.from({length:46},(_,i)=>i+1));
  expect(revealEvidence.filter(record=>record.screenshot!==null)).toHaveLength(captureAll?46:0);
+ expect(revealEvidence.filter(record=>record.sceneEvidence.localRoom).map(record=>record.slide)).toEqual(captureAll?[17,18,23,24,25]:[]);
  await writeFile(info.outputPath("guided-reveal-evidence.json"),JSON.stringify({
   schemaVersion:1,sourceCommit:process.env.GITHUB_SHA??null,viewport:{width,height},webgl,motion,
   captureAll,reveals:revealEvidence,readings,errors,egress,localSocketCount:sockets.length,

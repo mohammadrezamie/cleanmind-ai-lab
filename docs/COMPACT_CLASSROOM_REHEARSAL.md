@@ -73,3 +73,7 @@ The 5b099b3 development run passed 74/78 tests; two battle fit failures measured
 ## Projector mode and renderer changes during the live lab
 
 The offline browser suite also changes an already-open live lab between widescreen, 1024×768, a short laptop browser window, and 1366×768. It checks that the same paused Python session, manually chosen camera, readable focus exit and reveal survive. A separate simulated WebGL context-loss test requires the live 2D plan to show the same reported Python pose, accept exactly one subsequent step, and keep the original session. These checks do not qualify physical HDMI switching, real GPU recovery, or projector legibility.
+
+## Room frames in sensor and mapping evidence
+
+Visual review of the exported frames found that several captures showed the measured reading or map before the adjacent room scene had actually drawn. For the two sensor reveals, the paused simulation guide, and both occupancy-map reveals, require the relevant local measurement or map and then verify the visible renderer before taking the screenshot. In WebGL, the robot mesh must have reached its actual render hook; in 2D, the visible Python SVG must contain the floor and robot footprint. Record the observed renderer on each of the five reveal entries. Pending/loading states still belong in the dedicated recovery tests, not in this steady-state evidence. This change only affects test capture and does not change the live simulation.
