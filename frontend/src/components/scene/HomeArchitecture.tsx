@@ -84,6 +84,8 @@ function HomeArchitectureModel({world}:{world:SimulationSnapshot["world"]}){
       if(key instanceof DirectionalLight && key.shadow.map){
         renderer.domElement.dataset.homeShadowTarget=key.target.position.toArray().join(",");
         renderer.domElement.dataset.homeShadowExtent=String(key.shadow.camera.right);
+        renderer.domElement.dataset.homeShadowBounds=[key.shadow.camera.left,key.shadow.camera.right,key.shadow.camera.bottom,key.shadow.camera.top].join(",");
+        renderer.domElement.dataset.homeShadowMapSize=key.shadow.mapSize.toArray().join(",");
         renderer.domElement.dataset.homeKeyLight=key.color.getHexString()+":"+key.intensity.toFixed(2);
         const lamp=scene.getObjectByName("home-console-lamp");
         renderer.domElement.dataset.homeAccentLight=lamp instanceof PointLight&&!lamp.castShadow?"on":"off";

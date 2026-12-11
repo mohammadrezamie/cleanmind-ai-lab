@@ -41,6 +41,18 @@ test("independent complete Iranian home uses actual Python zones, geometry and m
       await expect(canvas).toHaveAttribute("data-ambient-pet-position",/^[0-9.]+,[0-9.]+$/);
       await expect(canvas).toHaveAttribute("data-home-kitchen-jar-rendered","true");
       await expect(canvas).toHaveAttribute("data-home-bed-throw-rendered","true");
+      await expect(canvas).toHaveAttribute("data-home-key-light",/:1\.88$/);
+      await expect(canvas).toHaveAttribute("data-home-shadow-map-size","1024,1024");
+      const dayBounds=await canvas.getAttribute("data-home-shadow-bounds");
+      const lighting=lab.getByRole("button",{name:"Toggle evening lighting"});
+      await lighting.click();
+      await expect(canvas).toHaveAttribute("data-home-key-light",/:1\.30$/);
+      await expect(canvas).toHaveAttribute("data-home-accent-light","on");
+      await expect(canvas).not.toHaveAttribute("data-home-shadow-bounds",dayBounds!);
+      await expect(lab.getByLabel("Live simulation tick")).toHaveText("0");
+      await page.screenshot({path:info.outputPath("guided-iranian-apartment-evening.png"),animations:"disabled"});
+      await lighting.click();
+      await expect(canvas).toHaveAttribute("data-home-shadow-bounds",dayBounds!);
     }else await expect(lab.getByRole("button",{name:"Toggle decorative living home"})).toHaveCount(0);
     await page.screenshot({path:info.outputPath("guided-"+choice+"-3d.png"),animations:"disabled"});
     await lab.getByRole("button",{name:"2D",exact:true}).click();

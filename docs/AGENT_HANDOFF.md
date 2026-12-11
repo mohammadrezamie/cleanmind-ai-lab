@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Family-home light rig extension
+
+Extend held work/iranian-household-life with independent projected shadow bounds for day/evening on the larger home, distinct warm/cool balance, one unchanged 1024² shadow map, actual render markers and independent orthographic projection checks. Preserve existing layout lights, sensors, camera and robot state. Exact-head tests and visual approval pending. No new PR while #190 runs.
+
+
 ## Doorway detailing extension
 
 Extend held work/iranian-household-life with six doorway floor transitions derived from actual numbered partition gaps and three finish bands inside existing partition volume, matching plan and 3D. No new Python obstacles or raised thresholds; verify actual renderer markers and plan extents. #190 exact head 1f969f8 remains in browser qualification, four other workflows green. New follow-up unqualified; no visual acceptance.

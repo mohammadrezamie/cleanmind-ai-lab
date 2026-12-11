@@ -119,7 +119,7 @@ function RoomContent({ snapshot, selectedBeam, robotView=false, fitView, ambient
   return (
     <>
       <color attach="background" args={["#0b1220"]} />
-      {snapshot.room_layout && snapshot.room_layout!=="baseline" ? <HomeLighting width={world.width_m} depth={world.height_m} evening={evening&&!robotView}/> : <>
+      {snapshot.room_layout && snapshot.room_layout!=="baseline" ? <HomeLighting width={world.width_m} depth={world.height_m} evening={evening&&!robotView} family={snapshot.room_layout==="iranian-apartment"}/> : <>
       <hemisphereLight args={["#e5f1f1","#203039",1.45]} />
       <directionalLight position={[4,9,5]} color="#fff1d9" intensity={2.0} castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={7} shadow-camera-bottom={-7} shadow-normalBias={.025}/>
       <directionalLight position={[-5,3,-4]} color="#a9c5ff" intensity={.65}/>
