@@ -1,6 +1,7 @@
 import {expect,test} from "@playwright/test";
 import type {SimulationSnapshot} from "../src/types";
 import {petMotion} from "../src/components/scene/petMotion";
+import {petLeg,petTail,pawOrder} from "../src/components/scene/petGait";
 
 test("opt-in decorative household is paused by simulation time and never changes Python state",async({page,baseURL},info)=>{
   test.setTimeout(120000);
@@ -56,6 +57,8 @@ test("opt-in decorative household is paused by simulation time and never changes
   expect(writes).toBe(before);
   const start=(await canvas.getAttribute("data-ambient-pet-position"))!;
   const expression=await canvas.getAttribute("data-ambient-pet-expression");
+  const restingPaws=await Promise.all(pawOrder.map(([s,e])=>canvas.getAttribute("data-ambient-pet-paw-"+(s<0?"left":"right")+"-"+(e<0?"rear":"front"))));
+  expect(restingPaws.every(p=>p!==null)).toBe(true);
   expect(expression).toMatch(/^-?\d+\.\d+(,-?\d+\.\d+){4}$/);
   const tick=await lab.getByLabel("Live simulation tick").textContent();
   // A deliberately paused robot does not advance the decorative time either.
@@ -64,6 +67,7 @@ test("opt-in decorative household is paused by simulation time and never changes
   }));
   expect(await canvas.getAttribute("data-ambient-pet-position")).toBe(start);
   expect(await canvas.getAttribute("data-ambient-pet-expression")).toBe(expression);
+  expect(await Promise.all(pawOrder.map(([s,e])=>canvas.getAttribute("data-ambient-pet-paw-"+(s<0?"left":"right")+"-"+(e<0?"rear":"front"))))).toEqual(restingPaws);
   expect(await lab.getByLabel("Live simulation tick").textContent()).toBe(tick);
   let snapshot:SimulationSnapshot|undefined;
   for(let i=0;i<16;i++){
@@ -83,6 +87,18 @@ test("opt-in decorative household is paused by simulation time and never changes
   expect(expected).not.toBeNull();
   const marker=[expected!.x.toFixed(5),expected!.z.toFixed(5)].join(",");
   await expect(canvas).toHaveAttribute("data-ambient-pet-position",marker);
+  const p=expected!;
+  const world=(v:number[])=>[p.x+v[0]*Math.cos(p.heading)+v[2]*Math.sin(p.heading),v[1],p.z-v[0]*Math.sin(p.heading)+v[2]*Math.cos(p.heading)];
+  const checkPoint=async(name:string,v:number[])=>{
+    const target=world(v);
+    await expect.poll(async()=>{const actual=(await canvas.getAttribute(name))?.split(",").map(Number);return actual?.length===3?Math.hypot(...actual.map((n,k)=>n-target[k])):Infinity;}).toBeLessThan(2e-5);
+  };
+  for(const [side,end] of pawOrder){
+    const leg=petLeg(p.walk,p.crouch,side,end),name="data-ambient-pet-paw-"+(side<0?"left":"right")+"-"+(end<0?"rear":"front");
+    await checkPoint(name,leg.paw);
+    await expect(canvas).toHaveAttribute(name+"-support",String(leg.foot.support));
+  }
+  await checkPoint("data-ambient-pet-tail-tip",petTail(p.crouch,p.tail).at(-1)!);
   const position=(await canvas.getAttribute("data-ambient-pet-position"))!.split(",").map(Number);
   for(const o of snapshot!.world.obstacles){
     const dx=Math.max(o.x-position[0],0,position[0]-o.x-o.width),dy=Math.max(o.y-position[1],0,position[1]-o.y-o.height);

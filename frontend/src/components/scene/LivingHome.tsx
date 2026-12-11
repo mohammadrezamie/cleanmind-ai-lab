@@ -5,6 +5,7 @@ import type { SimulationSnapshot } from "../../types";
 import { kitchenActivity, type KitchenActivity } from "./kitchenActivity";
 
 import { petMotion, type PetMotion } from "./petMotion";
+import {petLeg,petTail,pawOrder,petGeometry} from "./petGait";
 import { activityLeg, gaitGeometry as gait, type WalkProgress } from "./groundedGait";
 import {residentPosture} from "./actorPosture";
 import {attentionYaw} from "./householdAttention";
@@ -187,8 +188,25 @@ function KitchenProps({snapshot}:{snapshot:SimulationSnapshot}){
 
   </group>;
 }
+function CatPaw({pet,side,end}:{pet:PetMotion;side:number;end:number}){
+  const pose=petLeg(pet.walk,pet.crouch,side,end),paw=useRef<Mesh>(null);
+  const point=useMemo(()=>new Vector3(),[]);
+  const marker="ambientPetPaw"+(side<0?"Left":"Right")+(end<0?"Rear":"Front");
+  return <group>
+    <ArmSegment from={pose.hip} to={pose.joint} radius={.027} color="#aa896e"/>
+    <ArmSegment from={pose.joint} to={pose.paw} radius={.023} color="#b99b80"/>
+    <mesh ref={paw} position={pose.paw} scale={[.028,petGeometry.pawHeight,.039]} castShadow onAfterRender={r=>{
+      if(paw.current){
+        paw.current.getWorldPosition(point);
+        r.domElement.dataset[marker]=[point.x,point.y,point.z].map(n=>n.toFixed(5)).join(",");
+        r.domElement.dataset[marker+"Support"]=String(pose.foot.support);
+      }
+    }}><sphereGeometry args={[1,12,8]}/><meshStandardMaterial color="#d1b49a" roughness={.95}/></mesh>
+  </group>;
+}
 function Cat({pet}:{pet:NonNullable<Household["pet"]>}){
   const root=useRef<Group>(null),expression=pet.expression;
+  const tail=petTail(pet.crouch,pet.tail),tailTip=useRef<Mesh>(null),tip=useMemo(()=>new Vector3(),[]);
   return <group ref={root} position={[pet.x,0,pet.z]} rotation={[0,pet.heading,0]}>
     <mesh castShadow position={[0,.19-.065*pet.crouch,0]} scale={[.13*expression.breath,.14*expression.breath,.24]} onAfterRender={r=>{
       if(!root.current)return;
@@ -208,10 +226,16 @@ function Cat({pet}:{pet:NonNullable<Household["pet"]>}){
       </group>)}
       <mesh position={[0,-.017,.119]}><sphereGeometry args={[.015,10,8]}/><meshStandardMaterial color="#784d47" roughness={.85}/></mesh>
     </group>
-    {[-1,1].flatMap(side=>[-1,1].map(end=><group key={side+":"+end} position={[side*.085,.15-.055*pet.crouch,end*.13]} rotation={[side*end*pet.stride*.34+end*.65*pet.crouch,0,0]}>
-      <mesh position={[0,-.07,0]}><capsuleGeometry args={[.032,.085,3,8]}/><meshStandardMaterial color="#b99b80" roughness={.94}/></mesh>
-    </group>))}
-    <mesh position={[0,.24,-.26]} rotation={[.9+pet.stride*.11+.45*pet.crouch,pet.tail,0]}><capsuleGeometry args={[.026,.22,4,10]}/><meshStandardMaterial color="#a18067" roughness={.92}/></mesh>
+    {pawOrder.map(([side,end])=><CatPaw key={side+":"+end} pet={pet} side={side} end={end}/>)}
+    {tail.slice(1).map((p,i)=><group key={i}>
+      <ArmSegment from={tail[i]} to={p} radius={.025-i*.004} color="#a18067"/>
+      <mesh position={p} ref={i===2?tailTip:undefined} onAfterRender={r=>{
+        if(i===2&&tailTip.current){
+          tailTip.current.getWorldPosition(tip);
+          r.domElement.dataset.ambientPetTailTip=tip.toArray().map(n=>n.toFixed(5)).join(",");
+        }
+      }}><sphereGeometry args={[.025-i*.004,10,8]}/><meshStandardMaterial color="#a18067" roughness={.92}/></mesh>
+    </group>)}
   </group>;
 }
 export function LivingHome({snapshot,reduced}:{snapshot:SimulationSnapshot;reduced:boolean}){
