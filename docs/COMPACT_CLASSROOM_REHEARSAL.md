@@ -17,6 +17,20 @@ This is a technical rehearsal for the Persian-first compact deck. It is not a pr
 - In the final lab, choose the Iranian home and A*. Step once and confirm that the Python session reports tick 1 and moves only when instructed. Confirm the telemetry panel does not cover the room.
 - Verify all four reference pages open locally and read left to right. Rehearse speaking handoffs and time the full class run with the actual team. Classroom lighting, browser startup behavior, physical projector legibility and the 25–30 minute target require a human rehearsal.
 
+## Record the physical run
+
+Use the [README download and exact source pair](../README.md#run-the-application). Record the package SHA-256, Windows and browser versions, projector resolution, room-lighting conditions, total elapsed time, and whether WebGL or the labeled 2D fallback was used. Keep names, presenter narration, and any classroom images private.
+
+| Checkpoint | Pass evidence to record |
+| --- | --- |
+| Cold launch | Network disconnected before launch; presentation, Persian fonts, and math load from loopback. |
+| Robot anatomy | From the farthest occupied seat, identify the bin, underside intake, wheels, board, wiring, and battery. Use the cutaway and close-up, then return to the wide view. |
+| Measured comparisons | Distinguish the A*/Dijkstra pathfinding result from the separate controller battle. Both views in the controller battle use one scale and playback clock; if using the supported 2D fallback, both switch together. |
+| Live lab | Pause and step once; tick and telemetry follow the actual Python session. Verify failure/recovery behavior only in a separate disposable rehearsal, not during the audience run. |
+| Navigation and timing | All 46 reveals, including four offline reference pages; remote/keyboard in both directions; no clipped stage; final 25–30 minutes with actual handoffs. |
+
+For a failure, record the reveal number, symptom, renderer, and whether it is reproducible. Geometry checks and static frames do not establish back-row legibility or full motion quality.
+
 ## Automated coverage
 
 From `frontend/`, build with `npm run build` and run the test below after installing the project's Python and browser test dependencies:
@@ -55,3 +69,19 @@ Exact head ce03057 passed Python (180), frontend and both Windows categories, pl
 ## Consolidated browser fit and paired-fallback repair
 
 The 5b099b3 development run passed 74/78 tests; two battle fit failures measured 4 px overflow, the floor-axis test found a local-origin robot body instead of a world-space circle, and the study battle saw no canvases. Restore explicit world-coordinate physical footprint in the plan while retaining transformed decorative trim. Keep Canvas fallback content passive and invoke paired fallback only from the actual error boundary or context-loss handler; healthy canvas fallback children must not change the shared view. Recover vertical margins and padding without reducing projected font or scene height, and retain every previous fit assertion. Extend the paired test to assert healthy 3D retention, synthetic single-canvas context loss and unchanged measured replay. Offline full-deck tests were skipped by the failed development step; all repairs remain unqualified at inspection.
+
+## Projector mode and renderer changes during the live lab
+
+The offline browser suite also changes an already-open live lab between widescreen, 1024×768, a short laptop browser window, and 1366×768. It checks that the same paused Python session, manually chosen camera, readable focus exit and reveal survive. A separate simulated WebGL context-loss test requires the live 2D plan to show the same reported Python pose, accept exactly one subsequent step, and keep the original session. These checks do not qualify physical HDMI switching, real GPU recovery, or projector legibility.
+
+## Room frames in sensor and mapping evidence
+
+Visual review of the exported frames found that several captures showed the measured reading or map before the adjacent room scene had actually drawn. For the two sensor reveals, the paused simulation guide, and both occupancy-map reveals, require the relevant local measurement or map and then verify the visible renderer before taking the screenshot. In WebGL, the robot mesh must have reached its actual render hook; in 2D, the visible Python SVG must contain the floor and robot footprint. Record the observed renderer on each of the five reveal entries. Pending/loading states still belong in the dedicated recovery tests, not in this steady-state evidence. This change only affects test capture and does not change the live simulation.
+
+## Industry example frames
+
+The first four industry examples show the conceptual teaching model, not the commercial robot. At both full-capture projector resolutions, wait for the teaching model's first camera frame or its visible 2D component diagram. The first example uses the underside view; the next three use the overview. The final four examples instead require a visible three-stage conceptual learning pipeline. Record both groups in the machine-readable evidence so a blank pre-render frame or a missing diagram cannot satisfy the capture check. No commercial-product, runtime, or physical-rehearsal claim changes.
+
+## Online presentation freeze and fallback (2026-12-11)
+
+The qualified fallback is exact head 2357b040e3b26fe9700be5dc2b40e760bb4031d9, merged 145acccb9753ac4b3fe167c840c94e17f797e188 with identical tree. Five workflows passed; 199 Python, 78 development, 92 offline browser tests. [Windows portable artifact](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/48855108832/artifacts/16561785087) expires 2026-12-25 19:11 UTC. Download and unpack both ZIP layers; verify the inner archive hash, keep `_internal` adjacent to CleanMind.exe. Practice from the qualified local build; do not rely on internet or a hosted deployment to run the experiment. Share the browser window at 1280x720 or 1920x1080, verify readable text from the meeting's receiving device, and rehearse a switch from WebGL to the real 2D plan. Keep a second copy of the exact portable build and the numbered visual evidence locally. Test launch, one full deck run, one representative Python step in the final lab, and a return from detailed study. Do not run a long unscripted mission as a prerequisite to the next slide. No new unrelated features before the deadline. The new integrated candidate is not yet qualified. Private presenter script is excluded.
