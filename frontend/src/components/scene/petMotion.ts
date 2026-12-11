@@ -1,9 +1,11 @@
 import type { SimulationSnapshot } from "../../types";
 import {petExpression} from "./actorPosture";
+import type {WalkProgress} from "./groundedGait";
 
 export type PetMotion={
   x:number; z:number; heading:number; stride:number; crouch:number; tail:number;
   phase:"rest"|"walk"|"turn"; expression:ReturnType<typeof petExpression>;
+  walk?:WalkProgress;
 };
 const smooth=(u:number)=>{const t=Math.max(0,Math.min(1,u));return t*t*(3-2*t);};
 
@@ -22,11 +24,13 @@ export function petMotion(snapshot:SimulationSnapshot,reduced:boolean):PetMotion
   const t=reduced?0:snapshot.simulation_time_s;
   const cycle=reduced?0:((t+snapshot.seed%3)%12+12)%12;
   let x=left,heading=Math.PI/2,stride=0,crouch=0,phase:PetMotion["phase"]="rest";
+  let walk:WalkProgress|undefined;
   if(cycle<1){
     crouch=1-smooth(cycle);
   }else if(cycle<5){
     const u=(cycle-1)/4;
     x=left+2*span*smooth(u);
+    walk={distance:x-left,length:2*span};
     stride=Math.sin(u*8*Math.PI)*Math.sin(Math.PI*u);
     phase="walk";
   }else if(cycle<6){
@@ -37,10 +41,11 @@ export function petMotion(snapshot:SimulationSnapshot,reduced:boolean):PetMotion
   }else if(cycle<11){
     const u=(cycle-7)/4;
     x=right-2*span*smooth(u);heading=3*Math.PI/2;
+    walk={distance:right-x,length:2*span};
     stride=Math.sin(u*8*Math.PI)*Math.sin(Math.PI*u);phase="walk";
   }else{
     heading=3*Math.PI/2+Math.PI*smooth(cycle-11);
     crouch=smooth(cycle-11);phase="turn";
   }
-  return {x,z,heading,stride,crouch,phase,expression:petExpression(t,snapshot.seed,crouch,reduced),tail:reduced?0:Math.sin(t*2.7)*(.10+.14*(1-crouch))};
+  return {x,z,heading,stride,crouch,phase,walk,expression:petExpression(t,snapshot.seed,crouch,reduced),tail:reduced?0:Math.sin(t*2.7)*(.10+.14*(1-crouch))};
 }
