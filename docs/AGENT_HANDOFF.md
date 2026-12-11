@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Resident-motion consolidated qualification
+
+#189 exact head 694202b passed all five categories: 180 Python tests (one warning), 78 development and 82 offline browser tests, 249 visual files. Merged as 7e08bde with identical tree. Consolidate the held angular support steps, reader sit-rise, shared hand/book anchors, typing/rest and static reader/pet reservation on the qualified base. The reservation clips the pet route independently of animation time, without changing Python world geometry. Tests cover actual Iranian furniture, whole-cycle reservation clearance and paused renderer evidence. This new head requires full qualification. Physical projector review, whole-body collision and naturalness remain unverified. Private narration excluded.
+
+
 ## Coupled hand/prop motion extension
 
 Extend held work/resident-turn-support with shared book geometry and leaf-local hand-centre anchors, matching the actual moving page and upper-body pivot in both seated and rise models; keyboard-height typing and distinct break/rest pose. Add matrix-based independent target tests, arm reach and actual draw marker parity. No new Python state or physical grasp/finger-contact claims. #189 is still running browser qualification; all other categories green. No new-head CI yet; maintain single substantial follow-up package.

@@ -32,3 +32,11 @@ export function seatedRiseLeg(p:SeatRise,side:number){
   const shoe:Point3=[ankle[0],g.shoeHeight/2,ankle[2]+.045];
   return {hip,knee,ankle,shoe};
 }
+
+/** Conservative authored activity reservation across the entire rise cycle.
+ * Not a measured actor obstacle, and never sent to the Python world. */
+export function readerReservation(world:SimulationSnapshot["world"]){
+  const seated=readerSeatRise(world,0),standing=readerSeatRise(world,12);
+  if(!seated||!standing)return null;
+  return {x:seated.x-.35,z:seated.z-.20,width:.70,depth:standing.z+.40-(seated.z-.20)};
+}

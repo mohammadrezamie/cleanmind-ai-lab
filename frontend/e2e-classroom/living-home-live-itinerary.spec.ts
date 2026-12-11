@@ -4,7 +4,7 @@ import {kitchenActivity} from "../src/components/scene/kitchenActivity";
 import {activityLeg,gaitGeometry} from "../src/components/scene/groundedGait";
 import {attentionYaw} from "../src/components/scene/householdAttention";
 import {turningLeg} from "../src/components/scene/turningGait";
-import {readerSeatRise,seatedRiseLeg} from "../src/components/scene/seatRise";
+import {readerSeatRise,seatedRiseLeg,readerReservation} from "../src/components/scene/seatRise";
 
 test("the actual offline renderer shows a resident walking between rooms and holds the paused pose",async({page,baseURL},info)=>{
   test.setTimeout(180_000);
@@ -159,6 +159,11 @@ test("Iranian living room renders reading and holds a reduced-motion pose",async
   }).toBeLessThan(2e-5);
   await check("data-ambient-reader-hip",expectedHip);
   await expect.poll(gripError).toBeLessThan(3e-5);
+  const reserved=readerReservation(held.world)!;
+  await expect.poll(async()=>{
+    const p=(await canvas.getAttribute("data-ambient-pet-position"))?.split(",").map(Number);
+    return p?.length===2?Math.hypot(Math.max(reserved.x-p[0],0,p[0]-reserved.x-reserved.width),Math.max(reserved.z-p[1],0,p[1]-reserved.z-reserved.depth)):0;
+  }).toBeGreaterThanOrEqual(.43-2e-5);
   for(const side of [-1,1]){
     const shoe=seatedRiseLeg(reader,side).shoe;
     await check("data-ambient-reader-shoe-"+(side<0?"left":"right"),[reader.x+shoe[0],shoe[1],reader.z+shoe[2]]);
