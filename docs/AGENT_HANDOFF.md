@@ -1,5 +1,30 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Independent complete Iranian-inspired apartment candidate
+
+#190 884583a passed all four non-browser categories, 78/78 development and 87/88 offline browser tests. The only failure was the exact neutral-yaw assertion (Object.is distinguishes -0 from +0 for negative turn angles). Canonicalize neutral yaw in production, retaining the exact test. All reader/prop/clearance browser cases passed. Consolidate the new layout into the existing PR rather than launch a separate heavyweight gate: introducing `iranian-apartment` (12 × 9 m, two cutouts, six rooms and hall), a dedicated physical cart route, real Python geometry, actual zones, new final-lab choices and matching plan/rug/camera. Preserve old scenario and benchmark inputs; new layout deliberately disables decorative actors until independently validated. Source arithmetic found all seven representative targets reachable, 1310/1317 sampled free centers connected. Add Python physical and browser actual state regressions; no exact-head execution or physical acceptance yet. See docs/IRANIAN_APARTMENT.md. Exact-head requalification of the combined PR is required; main remains 7e08bde.
+
+
+## Resident-motion consolidated qualification
+
+#189 exact head 694202b passed all five categories: 180 Python tests (one warning), 78 development and 82 offline browser tests, 249 visual files. Merged as 7e08bde with identical tree. Consolidate the held angular support steps, reader sit-rise, shared hand/book anchors, typing/rest and static reader/pet reservation on the qualified base. The reservation clips the pet route independently of animation time, without changing Python world geometry. Tests cover actual Iranian furniture, whole-cycle reservation clearance and paused renderer evidence. This new head requires full qualification. Physical projector review, whole-body collision and naturalness remain unverified. Private narration excluded.
+
+
+## Coupled hand/prop motion extension
+
+Extend held work/resident-turn-support with shared book geometry and leaf-local hand-centre anchors, matching the actual moving page and upper-body pivot in both seated and rise models; keyboard-height typing and distinct break/rest pose. Add matrix-based independent target tests, arm reach and actual draw marker parity. No new Python state or physical grasp/finger-contact claims. #189 is still running browser qualification; all other categories green. No new-head CI yet; maintain single substantial follow-up package.
+
+
+## Reader sit-rise and angular support follow-up
+
+Extend the held work/resident-turn-support branch with a geometry-validated Iranian sofa reader rise/stand/sit cycle, fixed shoe anchors, two-link leg geometry, continuous hip and shared upper-body/book pivot, matching 2D root and reduced-motion rest. Reject blocked standing placement and retain seated fallback. Tests include actual Python layout, rendered hip/shoe centers and 2D parity. #189 still four green categories and browser running at inspection. No separate heavy qualification until predecessor resolves. No full-body/inter-actor collision, physical balance or visual certification.
+
+
+## Resident angular support-step follow-up
+
+#189 694202b is still qualifying (Python/frontend/portable successful; browser and launcher running at initial inspection). On a non-triggering follow-up branch add alternating angular shoe anchors during the kitchen and room itinerary turns, geometric 3D leg links and neutral transition endpoints. Preserve authored root route, scientific Python state and reduced motion. Numeric support, reach, continuity and actual room-clearance tests plus paused renderer parity. No new-head execution or physical balance/visual claims. Resolve #189 before opening a second full gate.
+
+
 ## Articulated pet locomotion candidate
 
 #184 bd26a81 passed all five categories, 180 Python +78 development +80 offline browser tests, 249 visual files; merged unchanged as d5db2e0. Replace the decorative cat's single-link swinging legs with four-beat distance-driven targets, fixed straight-segment support anchors and two-link geometric legs, plus connected three-segment tail. Route, authoritative geometry, Python and reduced-motion behavior preserved; in-place turns remain stylized. Add numeric invariants and actual paw/tail draw markers with world-coordinate parity. New head not yet executed or visually approved. Private narration excluded.

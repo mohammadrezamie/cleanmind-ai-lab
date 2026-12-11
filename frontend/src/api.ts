@@ -1,6 +1,6 @@
 import type { PerceptionResult, BenchmarkResult, AlgorithmSource, SessionCreated, SimulationCommand, SimulationSnapshot } from "./types";
 
-export async function createSession(seed = 7, initialBattery = 100, movingCart = false, roomLayout: "baseline" | "iranian-home" | "apartment" = "baseline", startPose?: "battery-lesson"): Promise<SessionCreated> {
+export async function createSession(seed = 7, initialBattery = 100, movingCart = false, roomLayout: "baseline" | "iranian-home" | "apartment" | "iranian-apartment" = "baseline", startPose?: "battery-lesson"): Promise<SessionCreated> {
   const response = await fetch("/api/sessions", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

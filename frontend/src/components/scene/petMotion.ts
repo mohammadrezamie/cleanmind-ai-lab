@@ -1,6 +1,7 @@
 import type { SimulationSnapshot } from "../../types";
 import {petExpression} from "./actorPosture";
 import type {WalkProgress} from "./groundedGait";
+import {readerReservation} from "./seatRise";
 
 export type PetMotion={
   x:number; z:number; heading:number; stride:number; crouch:number; tail:number;
@@ -15,8 +16,24 @@ export function petMotion(snapshot:SimulationSnapshot,reduced:boolean):PetMotion
   const w=snapshot.world,sofa=w.obstacles.find(o=>o.id==="living-sofa");
   if(!sofa)return null;
   const center=sofa.x+sofa.width*.5,z=sofa.y+sofa.height+.62;
-  const span=Math.min(.48,sofa.width*.24),left=center-span,right=center+span;
+  const span=Math.min(.48,sofa.width*.24);
+  let left=center-span,right=center+span;
   const margin=.43;
+  // Reserve the entire reader activity area, not its instantaneous pose.
+  // This keeps pet route endpoints independent of animation time and avoids
+  // a teleport or change of stride when the reader starts standing up.
+  const reservation=snapshot.room_layout==="iranian-home"?readerReservation(w):null;
+  if(reservation){
+    const dz=Math.max(reservation.z-z,0,z-reservation.z-reservation.depth);
+    if(dz<margin){
+      const padding=Math.sqrt(margin*margin-dz*dz);
+      const west=Math.min(right,reservation.x-padding);
+      const east=Math.max(left,reservation.x+reservation.width+padding);
+      if(west-left>=right-east)right=west;else left=east;
+      if(right-left<.15)return null;
+    }
+  }
+  const length=right-left;
   if(left<margin||right>w.width_m-margin||z<margin||z>w.height_m-margin)return null;
   const gap=(x:number,y:number,width:number,height:number)=>
     Math.hypot(Math.max(x-right,0,left-x-width),Math.max(y-z,0,z-y-height));
@@ -29,8 +46,8 @@ export function petMotion(snapshot:SimulationSnapshot,reduced:boolean):PetMotion
     crouch=1-smooth(cycle);
   }else if(cycle<5){
     const u=(cycle-1)/4;
-    x=left+2*span*smooth(u);
-    walk={distance:x-left,length:2*span};
+    x=left+length*smooth(u);
+    walk={distance:x-left,length};
     stride=Math.sin(u*8*Math.PI)*Math.sin(Math.PI*u);
     phase="walk";
   }else if(cycle<6){
@@ -40,8 +57,8 @@ export function petMotion(snapshot:SimulationSnapshot,reduced:boolean):PetMotion
     x=right;heading=3*Math.PI/2;crouch=1-smooth(cycle-6);
   }else if(cycle<11){
     const u=(cycle-7)/4;
-    x=right-2*span*smooth(u);heading=3*Math.PI/2;
-    walk={distance:right-x,length:2*span};
+    x=right-length*smooth(u);heading=3*Math.PI/2;
+    walk={distance:right-x,length};
     stride=Math.sin(u*8*Math.PI)*Math.sin(Math.PI*u);phase="walk";
   }else{
     heading=3*Math.PI/2+Math.PI*smooth(cycle-11);

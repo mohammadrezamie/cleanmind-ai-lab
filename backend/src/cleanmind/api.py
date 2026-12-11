@@ -65,7 +65,7 @@ class CreateSessionRequest(BaseModel):
     beam_count: int = Field(default=24, ge=24, le=180)
     initial_battery_percent: float = Field(default=100.0, ge=0.0, le=100.0)
     moving_cart: bool = False
-    room_layout: Literal["baseline", "iranian-home", "apartment"] = "baseline"
+    room_layout: Literal["baseline", "iranian-home", "apartment", "iranian-apartment"] = "baseline"
     start_pose: Literal["battery-lesson"] | None = None
 
 

@@ -14,6 +14,7 @@ from cleanmind.scenarios import (
     baseline_sensor_config,
     baseline_start_pose,
     baseline_world,
+    iranian_apartment_world,
     iranian_home_world,
 )
 from cleanmind.sensors import RangeSensorConfig
@@ -33,7 +34,7 @@ class SimulationConfig:
     max_angular_speed_rps: float = 1.2
     sensor: RangeSensorConfig = field(default_factory=RangeSensorConfig)
     moving_cart: bool = False
-    room_layout: Literal["baseline", "iranian-home", "apartment"] = "baseline"
+    room_layout: Literal["baseline", "iranian-home", "apartment", "iranian-apartment"] = "baseline"
 
     def __post_init__(self) -> None:
         numeric_values = (
@@ -68,13 +69,13 @@ class SimulationConfig:
 
 
 def create_baseline_config(
-    room_layout: Literal["baseline", "iranian-home", "apartment"] = "baseline",
+    room_layout: Literal["baseline", "iranian-home", "apartment", "iranian-apartment"] = "baseline",
 ) -> SimulationConfig:
     """Create the initial furnished-room configuration."""
 
     return SimulationConfig(
         world={"baseline": baseline_world, "iranian-home": iranian_home_world,
-               "apartment": apartment_world}[room_layout](),
+               "apartment": apartment_world, "iranian-apartment": iranian_apartment_world}[room_layout](),
         room_layout=room_layout,
         initial_pose=baseline_start_pose(),
         sensor=baseline_sensor_config(),
