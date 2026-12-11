@@ -8,10 +8,12 @@ import { petMotion, type PetMotion } from "./petMotion";
 import {petLeg,petTail,pawOrder,petGeometry} from "./petGait";
 import { activityLeg, gaitGeometry as gait, type WalkProgress } from "./groundedGait";
 import {residentPosture} from "./actorPosture";
+import {turningLeg,type TurnProgress} from "./turningGait";
+import {readerSeatRise,seatedRiseLeg,type SeatRise} from "./seatRise";
 import {attentionYaw} from "./householdAttention";
-import { seatedInteraction, solveArm, kitchenHandTarget, type ArmPose, type Point3 } from "./householdInteraction";
+import { seatedInteraction, solveArm, kitchenHandTarget, bookGeometry,bookGripLocal,laptopGeometry,type ArmPose, type Point3 } from "./householdInteraction";
 type Activity="tv"|"laptop"|"reading"|"kitchen";
-type Resident={id:string;activity:Activity;x:number;z:number;seat:number;heading:number;shirt:string;skin:string;hair:string;attention:number};
+type Resident={id:string;activity:Activity;x:number;z:number;seat:number;heading:number;shirt:string;skin:string;hair:string;attention:number;rise?:SeatRise};
 type Household={kitchen:KitchenActivity|null;residents:Resident[];pet:PetMotion|null;time:number};
 const palette=["#5b8394","#b9775a","#758663"];
 const skin=["#c99a78","#e1b695","#a97d5c"];
@@ -33,7 +35,11 @@ export function householdState(snapshot:SimulationSnapshot,reduced:boolean):Hous
   if(sofa){
     add("tv",sofa.x+sofa.width*.25,sofa.y+sofa.height*.72,.4025);
     if(kitchen)add("kitchen",kitchen.x,kitchen.z,0,kitchen.heading);
-    else add("reading",sofa.x+sofa.width*.75,sofa.y+sofa.height*.72,.4025);
+    else {
+      add("reading",sofa.x+sofa.width*.75,sofa.y+sofa.height*.72,.4025);
+      const rise=readerSeatRise(w,t);
+      if(rise){const p=residents[residents.length-1];p.rise=rise;p.x=rise.x;p.z=rise.z;}
+    }
   }
   if(bed){
     add("laptop",bed.x+bed.width-.10,bed.y+bed.height*.72,.5275,Math.PI/2);
@@ -99,6 +105,27 @@ function ReachingArm({person:p,side,pose,prop,weight=1}:{person:Resident;side:nu
     </group>}
   </group>;
 }
+/** Shared book geometry for seated fallback and rising reader. The render
+ * markers are actual leaf-local anchors transformed by the submitted meshes. */
+function ReaderBook({pageAngle}:{pageAngle:number}){
+  const left=useRef<Mesh>(null),right=useRef<Group>(null),point=useMemo(()=>new Vector3(),[]);
+  return <group position={bookGeometry.position} rotation={[bookGeometry.tilt,0,0]}>
+    <mesh ref={left} position={[bookGeometry.leftCenter,0,0]} rotation={[0,0,bookGeometry.leftAngle]} onAfterRender={r=>{
+      if(!left.current)return;
+      point.set(...bookGripLocal.left);left.current.localToWorld(point);
+      r.domElement.dataset.ambientBookGripLeft=point.toArray().map(n=>n.toFixed(5)).join(",");
+    }}><boxGeometry args={[.16,.024,.20]}/><meshStandardMaterial color="#e1d7bc" roughness={.9}/></mesh>
+    <mesh position={[.08,0,0]} rotation={[0,0,.12]}><boxGeometry args={[.16,.024,.20]}/><meshStandardMaterial color="#e1d7bc" roughness={.9}/></mesh>
+    <group ref={right} position={[0,bookGeometry.pageLift,0]} rotation={[0,0,pageAngle]}>
+      <mesh position={[.076,0,0]} onAfterRender={r=>{
+        r.domElement.dataset.ambientBookPage=pageAngle.toFixed(5);
+        if(!right.current)return;
+        point.set(...bookGripLocal.right);right.current.localToWorld(point);
+        r.domElement.dataset.ambientBookGripRight=point.toArray().map(n=>n.toFixed(5)).join(",");
+      }}><boxGeometry args={[.15,.003,.195]}/><meshStandardMaterial color="#f0e5cf" roughness={.95}/></mesh>
+    </group>
+  </group>;
+}
 function ResidentModel({person,time}:{person:Resident;time:number}){
   const root=useRef<Group>(null);
   const p=person,activity=p.activity==="kitchen"?"reading":p.activity;
@@ -118,11 +145,11 @@ function ResidentModel({person,time}:{person:Resident;time:number}){
       <RoundedBox args={[.14,.085,.23]} radius={.028} smoothness={2} position={[side*.096,-p.seat+.052,.32]}><meshStandardMaterial color="#27313a" roughness={.85}/></RoundedBox>
       <ReachingArm person={p} side={side} pose={solveArm([side*.195,.42,.015],seatedInteraction(activity,time,side).target,side)} prop={activity==="tv"&&side>0?"remote":undefined}/>
     </group>)}
-    {p.activity==="laptop"&&<group position={[0,.18,.23]}>
+    {p.activity==="laptop"&&<group position={laptopGeometry.position}>
       <RoundedBox args={[.30,.025,.23]} radius={.008} smoothness={2}><meshStandardMaterial color="#8998a1" metalness={.35} roughness={.6}/></RoundedBox>
       <mesh position={[0,.103,.106]} rotation={[-.15,0,0]}><boxGeometry args={[.30,.20,.018]}/><meshStandardMaterial color="#415f73" emissive="#234a67" emissiveIntensity={.35}/></mesh>
       <group position={[0,.014,-.015]}>
-        {[-1,0,1].map(row=><mesh key={row} position={[0,0,row*.037]}><boxGeometry args={[.244,.006,.020]}/><meshStandardMaterial color="#354553" roughness={.75}/></mesh>)}
+        {[-1,0,1].map(row=><mesh key={row} position={[0,0,row*.037]}><boxGeometry args={[.244,.006,laptopGeometry.keyDepth]}/><meshStandardMaterial color="#354553" roughness={.75}/></mesh>)}
       </group>
       <mesh position={[0,.021,-.088]}><boxGeometry args={[.095,.004,.046]}/><meshStandardMaterial color="#6e7c86" roughness={.75}/></mesh>
       <group position={[0,.103,.095]} rotation={[-.15,0,0]}>
@@ -130,12 +157,44 @@ function ResidentModel({person,time}:{person:Resident;time:number}){
         {[-1,0,1].map(i=><mesh key={i} position={[-.035,i*.036,-.002]}><planeGeometry args={[.16+(i+1)*.025,.015]}/><meshBasicMaterial color={i===0?"#a8c9d4":"#6293ad"} side={2}/></mesh>)}
       </group>
     </group>}
-    {p.activity==="reading"&&<group position={[0,.175,.245]} rotation={[-.18,0,0]}>
-      {[-1,1].map(side=><mesh key={side} position={[side*.08,0,0]} rotation={[0,0,side*.12]}><boxGeometry args={[.16,.024,.20]}/><meshStandardMaterial color="#e1d7bc" roughness={.9}/></mesh>)}
-      <group position={[0,.016,0]} rotation={[0,0,interaction.pageAngle]}>
-        <mesh position={[.076,0,0]} onAfterRender={r=>{r.domElement.dataset.ambientBookPage=interaction.pageAngle.toFixed(5);}}><boxGeometry args={[.15,.003,.195]}/><meshStandardMaterial color="#f0e5cf" roughness={.95}/></mesh>
+    {p.activity==="reading"&&<ReaderBook pageAngle={interaction.pageAngle}/>} 
+  </group>;
+}
+function RisingReader({person:p,time}:{person:Resident;time:number}){
+  const rise=p.rise!,root=useRef<Group>(null),pelvis=useRef<Mesh>(null),point=useMemo(()=>new Vector3(),[]);
+  const interaction=seatedInteraction("reading",time,1);
+  // Upper body, book and arm targets share a single authored pivot.
+  return <group ref={root} position={[rise.x,0,rise.z]}>
+    {[-1,1].map(side=><ReaderLeg key={side} side={side} rise={rise}/>)}
+    <RoundedBox ref={pelvis} args={[.31,.14,.21]} radius={.04} smoothness={3} position={[0,rise.hipHeight,0]} onAfterRender={r=>{
+      if(!root.current||!pelvis.current)return;
+      root.current.getWorldPosition(point);
+      r.domElement.dataset.ambientResident2=["reading",point.x.toFixed(5),rise.hipHeight.toFixed(5),point.z.toFixed(5)].join(",");
+      pelvis.current.getWorldPosition(point);
+      r.domElement.dataset.ambientReaderHip=point.toArray().map(n=>n.toFixed(5)).join(",");
+      r.domElement.dataset.ambientReaderPhase=rise.phase;
+    }}><meshStandardMaterial color="#354553" roughness={.9}/></RoundedBox>
+    <group position={[0,rise.hipHeight,0]} rotation={[rise.lean,0,0]}>
+      <group position={[0,-.07,0]}>
+        <RoundedBox castShadow args={[.34,.40,.22]} radius={.065} smoothness={3} position={[0,.30,-.015]}><meshStandardMaterial color={p.shirt} roughness={.88}/></RoundedBox>
+        <mesh position={[0,.58,0]}><cylinderGeometry args={[.055,.065,.09,16]}/><meshStandardMaterial color={p.skin} roughness={.8}/></mesh>
+        <ResidentHead person={p} height={.72} time={time} pitch={.24} yaw={Math.sin(time*.7)*.07}/>
+        {[-1,1].map(side=><ReachingArm key={side} person={p} side={side} pose={solveArm([side*.195,.42,.015],seatedInteraction("reading",time,side).target,side)}/>)}
+        <ReaderBook pageAngle={interaction.pageAngle}/>
       </group>
-    </group>}
+    </group>
+  </group>;
+}
+function ReaderLeg({side,rise}:{side:number;rise:SeatRise}){
+  const p=seatedRiseLeg(rise,side),shoe=useRef<Mesh>(null),point=useMemo(()=>new Vector3(),[]);
+  return <group>
+    <ArmSegment from={p.hip} to={p.knee} radius={.065} color="#354553"/>
+    <ArmSegment from={p.knee} to={p.ankle} radius={.055} color="#354553"/>
+    <RoundedBox ref={shoe} args={[.14,gait.shoeHeight,.20]} radius={.028} smoothness={2} position={p.shoe} onAfterRender={r=>{
+      if(!shoe.current)return;
+      shoe.current.getWorldPosition(point);
+      r.domElement.dataset[side<0?"ambientReaderShoeLeft":"ambientReaderShoeRight"]=point.toArray().map(n=>n.toFixed(5)).join(",");
+    }}><meshStandardMaterial color="#27313a" roughness={.85}/></RoundedBox>
   </group>;
 }
 function GroundedLeg({side,stride,walk}:{side:number;stride:number;walk?:WalkProgress}){
@@ -153,6 +212,21 @@ function GroundedLeg({side,stride,walk}:{side:number;stride:number;walk?:WalkPro
         }}><meshStandardMaterial color="#27313a" roughness={.85}/></RoundedBox>
       </group>
     </group>
+  </group>;
+}
+function TurningLeg({side,turn}:{side:number;turn:TurnProgress}){
+  const pose=turningLeg(turn,side),shoe=useRef<Mesh>(null),point=useMemo(()=>new Vector3(),[]);
+  return <group>
+    <ArmSegment from={pose.hip} to={pose.knee} radius={.065} color="#354553"/>
+    <ArmSegment from={pose.knee} to={pose.ankle} radius={.055} color="#354553"/>
+    <RoundedBox ref={shoe} args={[.14,gait.shoeHeight,.20]} radius={.028} smoothness={2} position={pose.shoe} rotation={[0,pose.yaw,0]} onAfterRender={r=>{
+      if(!shoe.current)return;
+      shoe.current.getWorldPosition(point);
+      r.domElement.dataset[side<0?"ambientSoleLeft":"ambientSoleRight"]=(point.y-gait.shoeHeight/2).toFixed(5);
+      r.domElement.dataset[side<0?"ambientFootLeft":"ambientFootRight"]=point.toArray().map(v=>v.toFixed(5)).join(",");
+      r.domElement.dataset[side<0?"ambientTurnSupportLeft":"ambientTurnSupportRight"]=String(pose.support);
+      r.domElement.dataset[side<0?"ambientTurnYawLeft":"ambientTurnYawRight"]=String(pose.yaw);
+    }}><meshStandardMaterial color="#27313a" roughness={.85}/></RoundedBox>
   </group>;
 }
 function KitchenResident({person:p,activity:a}:{person:Resident;activity:KitchenActivity}){
@@ -176,7 +250,7 @@ function KitchenResident({person:p,activity:a}:{person:Resident;activity:Kitchen
     {[-1,1].map(side=><ReachingArm key={side} person={p} side={side} pose={solveArm([side*.195,1.24,0],kitchenHandTarget(cooking,posture.armStride,a.time,side),side)} prop={side>0?"utensil":undefined} weight={cooking}/>)}
     </group></group>
     <RoundedBox args={[.31,.14,.21]} radius={.04} smoothness={3} position={[0,.85,0]}><meshStandardMaterial color="#354553" roughness={.9}/></RoundedBox>
-    {[-1,1].map(side=><GroundedLeg key={side} side={side} stride={a.stride} walk={a.walk}/> )}
+    {[-1,1].map(side=>a.turn?<TurningLeg key={side} side={side} turn={a.turn}/>:<GroundedLeg key={side} side={side} stride={a.stride} walk={a.walk}/>)}
   </group>;
 }
 function KitchenProps({snapshot}:{snapshot:SimulationSnapshot}){
@@ -240,10 +314,10 @@ function Cat({pet}:{pet:NonNullable<Household["pet"]>}){
 }
 export function LivingHome({snapshot,reduced}:{snapshot:SimulationSnapshot;reduced:boolean}){
   const state=useMemo(()=>householdState(snapshot,reduced),[snapshot,reduced]);
-  return <group>{state.residents.map(person=>person.activity==="kitchen"&&state.kitchen?<KitchenResident key={person.id} person={person} activity={state.kitchen}/>:<ResidentModel key={person.id} person={person} time={state.time}/>)}{state.kitchen&&<KitchenProps snapshot={snapshot}/>} {state.pet&&<Cat pet={state.pet}/>}</group>;
+  return <group>{state.residents.map(person=>person.activity==="kitchen"&&state.kitchen?<KitchenResident key={person.id} person={person} activity={state.kitchen}/>:person.rise?<RisingReader key={person.id} person={person} time={state.time}/>:<ResidentModel key={person.id} person={person} time={state.time}/>)}{state.kitchen&&<KitchenProps snapshot={snapshot}/>} {state.pet&&<Cat pet={state.pet}/>}</group>;
 }
 
 export function LivingHomePlan({snapshot,reduced}:{snapshot:SimulationSnapshot;reduced:boolean}){
   const state=householdState(snapshot,reduced);
-  return <g aria-label="Decorative household actors">{state.residents.map(p=><g key={p.id}><circle data-ambient-actor={p.id} data-ambient-activity={p.activity} cx={p.x} cy={p.z} r={.19} fill={p.shirt} stroke="#f4e3bf" strokeWidth={.04}/><line x1={p.x} y1={p.z} x2={p.x+Math.sin(p.heading)*.16} y2={p.z+Math.cos(p.heading)*.16} stroke="#f4e3bf" strokeWidth={.035}/></g>)}{state.pet&&<circle data-ambient-actor="pet" data-ambient-phase={state.pet.phase} cx={state.pet.x} cy={state.pet.z} r={.14} fill="#bca187" stroke="#f4e3bf" strokeWidth={.035}/>}</g>;
+  return <g aria-label="Decorative household actors">{state.residents.map(p=><g key={p.id}><circle data-ambient-actor={p.id} data-ambient-activity={p.activity} data-ambient-reader-phase={p.rise?.phase} cx={p.x} cy={p.z} r={.19} fill={p.shirt} stroke="#f4e3bf" strokeWidth={.04}/><line x1={p.x} y1={p.z} x2={p.x+Math.sin(p.heading)*.16} y2={p.z+Math.cos(p.heading)*.16} stroke="#f4e3bf" strokeWidth={.035}/></g>)}{state.pet&&<circle data-ambient-actor="pet" data-ambient-phase={state.pet.phase} cx={state.pet.x} cy={state.pet.z} r={.14} fill="#bca187" stroke="#f4e3bf" strokeWidth={.035}/>}</g>;
 }

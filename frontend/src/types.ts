@@ -23,7 +23,7 @@ export type Obstacle = {
 export type SimulationSnapshot = {
   sequence: number;
   scenario: "baseline-room" | "moving-room";
-  room_layout?: "baseline" | "iranian-home" | "apartment";
+  room_layout?: "baseline" | "iranian-home" | "apartment" | "iranian-apartment";
   dynamic_environment: { cart_time_s: number; cart_yields: number; robot_guard_events: number; wait_s?: number; wait_resumes?: number; wait_timeouts?: number; map_replans?: number };
   tick: number;
   simulation_time_s: number;

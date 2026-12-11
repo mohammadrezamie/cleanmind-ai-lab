@@ -10,6 +10,7 @@ _ROUTES = {
     "baseline": (2.2, 0.25, 2.4),
     "iranian-home": (1.85, 0.25, 3.10),
     "apartment": (4.70, 1.60, 4.0),
+    "iranian-apartment": (5.65, 1.60, 5.5),
 }
 CART_SPEED_MPS = 0.30
 

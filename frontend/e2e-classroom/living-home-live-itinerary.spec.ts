@@ -3,6 +3,8 @@ import type {SimulationSnapshot} from "../src/types";
 import {kitchenActivity} from "../src/components/scene/kitchenActivity";
 import {activityLeg,gaitGeometry} from "../src/components/scene/groundedGait";
 import {attentionYaw} from "../src/components/scene/householdAttention";
+import {turningLeg} from "../src/components/scene/turningGait";
+import {readerSeatRise,seatedRiseLeg,readerReservation} from "../src/components/scene/seatRise";
 
 test("the actual offline renderer shows a resident walking between rooms and holds the paused pose",async({page,baseURL},info)=>{
   test.setTimeout(180_000);
@@ -67,11 +69,12 @@ test("the actual offline renderer shows a resident walking between rooms and hol
   for(const side of [-1,1]){
     const attribute=side<0?"data-ambient-sole-left":"data-ambient-sole-right";
     const leg=activityLeg(expected!.stride,side,expected!.walk);
-    await expect.poll(async()=>Math.abs(Number(await canvas.getAttribute(attribute))-leg.lift)).toBeLessThan(.0001);
+    const turn=expected!.turn?turningLeg(expected!.turn,side):null;
+    await expect.poll(async()=>Math.abs(Number(await canvas.getAttribute(attribute))-(turn?.lift??leg.lift))).toBeLessThan(.0001);
     // Compare submitted world-space shoe geometry with the deterministic pose.
-    const forward=leg.forward+.045,lateral=side*.096,heading=expected!.heading;
+    const forward=turn?.shoe[2]??leg.forward+.045,lateral=turn?.shoe[0]??side*.096,heading=expected!.heading;
     const target=[expected!.x+lateral*Math.cos(heading)+forward*Math.sin(heading),
-      leg.lift+gaitGeometry.shoeHeight/2,
+      (turn?.lift??leg.lift)+gaitGeometry.shoeHeight/2,
       expected!.z-lateral*Math.sin(heading)+forward*Math.cos(heading)];
     const foot=side<0?"data-ambient-foot-left":"data-ambient-foot-right";
     await expect.poll(async()=>{
@@ -132,12 +135,48 @@ test("Iranian living room renders reading and holds a reduced-motion pose",async
   const toggle=lab.getByLabel("Toggle live run");
   await toggle.press("Enter");
   await expect.poll(async()=>Number(await canvas.getAttribute("data-ambient-book-page")),{timeout:30_000}).toBeGreaterThan(1.5);
+  const gripError=()=>canvas.evaluate(el=>{
+    const distance=(side:string)=>{
+      const hand=el.getAttribute("data-ambient-hand2-"+side)?.split(",").map(Number);
+      const grip=el.getAttribute("data-ambient-book-grip-"+side)?.split(",").map(Number);
+      return hand?.length===3&&grip?.length===3?Math.hypot(...hand.map((n,i)=>n-grip[i])):Infinity;
+    };
+    return Math.max(distance("left"),distance("right"));
+  });
+  await expect.poll(gripError).toBeLessThan(3e-5);
   await page.screenshot({path:info.outputPath("guided-ambient-reading-page.png"),animations:"disabled"});
+  await expect(canvas).toHaveAttribute("data-ambient-reader-phase","standing",{timeout:30000});
   const pause=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="pause");
   await toggle.press("Enter");
   const held=await (await pause).json() as SimulationSnapshot;
   await expect(lab.getByLabel("Live simulation tick")).toHaveText(String(held.tick));
+  const reader=readerSeatRise(held.world,held.simulation_time_s)!;
+  await expect(canvas).toHaveAttribute("data-ambient-reader-phase",reader.phase);
+  const expectedHip=[reader.x,reader.hipHeight,reader.z];
+  const check=async(name:string,target:number[])=>await expect.poll(async()=>{
+    const point=(await canvas.getAttribute(name))?.split(",").map(Number);
+    return point?.length===3?Math.hypot(...point.map((n,k)=>n-target[k])):Infinity;
+  }).toBeLessThan(2e-5);
+  await check("data-ambient-reader-hip",expectedHip);
+  await expect.poll(gripError).toBeLessThan(3e-5);
+  const reserved=readerReservation(held.world)!;
+  await expect.poll(async()=>{
+    const p=(await canvas.getAttribute("data-ambient-pet-position"))?.split(",").map(Number);
+    return p?.length===2?Math.hypot(Math.max(reserved.x-p[0],0,p[0]-reserved.x-reserved.width),Math.max(reserved.z-p[1],0,p[1]-reserved.z-reserved.depth)):0;
+  }).toBeGreaterThanOrEqual(.43-2e-5);
+  for(const side of [-1,1]){
+    const shoe=seatedRiseLeg(reader,side).shoe;
+    await check("data-ambient-reader-shoe-"+(side<0?"left":"right"),[reader.x+shoe[0],shoe[1],reader.z+shoe[2]]);
+  }
+  await page.screenshot({path:info.outputPath("guided-ambient-reader-rise.png"),animations:"disabled"});
+  await lab.getByRole("button",{name:"2D",exact:true}).click();
+  const actor=lab.locator('[data-ambient-actor="resident-2"]');
+  await expect(actor).toHaveAttribute("data-ambient-reader-phase",reader.phase);
+  expect(Number(await actor.getAttribute("cy"))).toBeCloseTo(reader.z,5);
+  await lab.getByRole("button",{name:"3D",exact:true}).click();
   await page.emulateMedia({reducedMotion:"reduce"});
+  await expect(canvas).toHaveAttribute("data-ambient-reader-phase","seated");
+  await expect.poll(gripError).toBeLessThan(3e-5);
   await expect(canvas).toHaveAttribute("data-ambient-book-page","0.00000");
   await expect(canvas).toHaveAttribute("data-ambient-tv-channel","0");
   const hand=await canvas.getAttribute("data-ambient-hand2-right");

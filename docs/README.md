@@ -55,6 +55,7 @@ Implementation notes are grouped in [simulation/](simulation/). Older issue comm
 | --- | --- |
 | [APARTMENT_ARCHITECTURE](simulation/APARTMENT_ARCHITECTURE.md) | Complete apartment layout |
 | [IRANIAN_HOME_SCENARIO](simulation/IRANIAN_HOME_SCENARIO.md) | L-shaped home |
+| [IRANIAN_APARTMENT](IRANIAN_APARTMENT.md) | Independent complete Iranian-inspired family apartment |
 | [ARCHITECTURAL_FINISHES](simulation/ARCHITECTURAL_FINISHES.md) | Materials and finishes |
 | [INTERIOR_DETAILING](simulation/INTERIOR_DETAILING.md) | Furniture and details |
 | [KITCHEN_FURNITURE_DETAIL](simulation/KITCHEN_FURNITURE_DETAIL.md) | Dimension-aware kitchen cabinetry |

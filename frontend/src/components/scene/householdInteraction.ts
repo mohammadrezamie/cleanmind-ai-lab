@@ -4,15 +4,33 @@ export type Point3=[number,number,number];
 export type SeatedActivity="tv"|"laptop"|"reading";
 const smooth=(x:number)=>{const u=Math.max(0,Math.min(1,x));return u*u*(3-2*u);};
 const pulse=(t:number,start:number,end:number)=>smooth((t-start)/.45)*smooth((end-t)/.45);
+export const bookGeometry={position:[0,.175,.245] as Point3,tilt:-.18,pageLift:.016,leftAngle:-.12,leftCenter:-.08} as const;
+export const bookGripLocal={left:[-.045,.033,-.045] as Point3,right:[.115,.034,.045] as Point3};
+const rotateZ=(p:Point3,a:number):Point3=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a),p[2]];
+/** Hand-centre anchor offset from each actual book leaf. The right anchor
+ * follows the moving page; this is authored geometric proximity, not contact physics. */
+export function bookHandTarget(pageAngle:number,side:number):Point3{
+  const g=bookGeometry;
+  const p=rotateZ(side<0?bookGripLocal.left:bookGripLocal.right,side<0?g.leftAngle:pageAngle);
+  if(side<0)p[0]+=g.leftCenter;else p[1]+=g.pageLift;
+  return [g.position[0]+p[0],g.position[1]+p[1]*Math.cos(g.tilt)-p[2]*Math.sin(g.tilt),
+    g.position[2]+p[1]*Math.sin(g.tilt)+p[2]*Math.cos(g.tilt)];
+}
+export const laptopGeometry={position:[0,.18,.23] as Point3,keyboardY:.017,keyDepth:.020} as const;
+export function laptopHandTarget(time:number,side:number,active:number):Point3{
+  const g=laptopGeometry;
+  const typing:Point3=[side*.09,g.position[1]+g.keyboardY+.033+.018*(1+Math.sin(time*9+side*2))/2,g.position[2]-.015+.025*Math.sin(time*5+side)];
+  const rest:Point3=[side*.20,.17,.13];
+  return typing.map((v,i)=>rest[i]+(v-rest[i])*active) as Point3;
+}
 export function seatedInteraction(activity:SeatedActivity,time:number,side:number){
   const cycle=((time%16)+16)%16;
   const active=activity==="tv"?pulse(cycle,3,5.4):activity==="reading"?pulse(cycle,7,9):1-pulse(cycle,10,14);
+  const pageAngle=activity==="reading"?active*Math.PI*.85:0;
   const target:Point3=activity==="tv"
     ?[side*.105,.19+.11*active,.22+.10*active]
-    :activity==="laptop"
-      ?[side*.09,.235+(.014*Math.sin(time*9+side*2)+.014)*active,.23+.025*Math.sin(time*5+side)*active]
-      :[side*.09,.225+.09*active*(side>0?1:0),.24];
-  return {target,active,pageAngle:activity==="reading"?active*Math.PI*.85:0};
+    :activity==="laptop"?laptopHandTarget(time,side,active):bookHandTarget(pageAngle,side);
+  return {target,active,pageAngle};
 }
 export function televisionScene(time:number){
   const cycle=((time%16)+16)%16;

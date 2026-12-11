@@ -2,14 +2,15 @@ import { memo, useEffect, useMemo } from "react";
 import { CanvasTexture, SRGBColorSpace } from "three";
 
 /** Shared visual footprint in world metres. The rug is not a collider. */
-export function homeRugBounds(apartment:boolean) {
+export function homeRugBounds(apartment:boolean,iranianApartment=false) {
+  if(iranianApartment)return {x:1.55,y:1.22,width:3.0,depth:2.08};
   return apartment ? {x:1.025,y:.845,width:2.65,depth:1.75} : {x:2.32,y:1.47,width:2.8,depth:2.1};
 }
 export const rugPalette={field:"#743b3b",border:"#d0b181",ink:"#263b48",accent:"#a96c4b",cream:"#e8d2a6"} as const;
 
 /** Original geometric carpet ornament; a visual-only flat surface below
  * the actual coverage overlay. No external texture, or rug collision model. */
-function HomeRugModel({apartment=false}:{apartment?:boolean}={}){
+function HomeRugModel({apartment=false,iranianApartment=false}:{apartment?:boolean;iranianApartment?:boolean}={}){
   const texture=useMemo(()=>{
     const canvas=document.createElement("canvas");
     canvas.width=1024;canvas.height=768;
@@ -49,7 +50,7 @@ function HomeRugModel({apartment=false}:{apartment?:boolean}={}){
     const result=new CanvasTexture(canvas);result.colorSpace=SRGBColorSpace;result.anisotropy=4;return result;
   },[]);
   useEffect(()=>()=>{texture?.dispose();},[texture]);
-  const b=homeRugBounds(apartment);
+  const b=homeRugBounds(apartment,iranianApartment);
   return <mesh position={[b.x+b.width/2,-.060,b.y+b.depth/2]} rotation={[-Math.PI/2,0,0]} receiveShadow onAfterRender={renderer=>{renderer.domElement.dataset.homeRugRendered="true";}}>
     <planeGeometry args={[b.width,b.depth]}/><meshStandardMaterial map={texture??undefined} color={texture?"#ffffff":rugPalette.field} roughness={1}/>
   </mesh>;
