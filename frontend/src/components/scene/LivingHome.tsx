@@ -8,6 +8,7 @@ import { petMotion, type PetMotion } from "./petMotion";
 import {petLeg,petTail,pawOrder,petGeometry} from "./petGait";
 import { activityLeg, gaitGeometry as gait, type WalkProgress } from "./groundedGait";
 import {residentPosture} from "./actorPosture";
+import {turningLeg,type TurnProgress} from "./turningGait";
 import {attentionYaw} from "./householdAttention";
 import { seatedInteraction, solveArm, kitchenHandTarget, type ArmPose, type Point3 } from "./householdInteraction";
 type Activity="tv"|"laptop"|"reading"|"kitchen";
@@ -155,6 +156,21 @@ function GroundedLeg({side,stride,walk}:{side:number;stride:number;walk?:WalkPro
     </group>
   </group>;
 }
+function TurningLeg({side,turn}:{side:number;turn:TurnProgress}){
+  const pose=turningLeg(turn,side),shoe=useRef<Mesh>(null),point=useMemo(()=>new Vector3(),[]);
+  return <group>
+    <ArmSegment from={pose.hip} to={pose.knee} radius={.065} color="#354553"/>
+    <ArmSegment from={pose.knee} to={pose.ankle} radius={.055} color="#354553"/>
+    <RoundedBox ref={shoe} args={[.14,gait.shoeHeight,.20]} radius={.028} smoothness={2} position={pose.shoe} rotation={[0,pose.yaw,0]} onAfterRender={r=>{
+      if(!shoe.current)return;
+      shoe.current.getWorldPosition(point);
+      r.domElement.dataset[side<0?"ambientSoleLeft":"ambientSoleRight"]=(point.y-gait.shoeHeight/2).toFixed(5);
+      r.domElement.dataset[side<0?"ambientFootLeft":"ambientFootRight"]=point.toArray().map(v=>v.toFixed(5)).join(",");
+      r.domElement.dataset[side<0?"ambientTurnSupportLeft":"ambientTurnSupportRight"]=String(pose.support);
+      r.domElement.dataset[side<0?"ambientTurnYawLeft":"ambientTurnYawRight"]=String(pose.yaw);
+    }}><meshStandardMaterial color="#27313a" roughness={.85}/></RoundedBox>
+  </group>;
+}
 function KitchenResident({person:p,activity:a}:{person:Resident;activity:KitchenActivity}){
   const root=useRef<Group>(null);
   const cooking=a.preparationWeight,posture=residentPosture(a);
@@ -176,7 +192,7 @@ function KitchenResident({person:p,activity:a}:{person:Resident;activity:Kitchen
     {[-1,1].map(side=><ReachingArm key={side} person={p} side={side} pose={solveArm([side*.195,1.24,0],kitchenHandTarget(cooking,posture.armStride,a.time,side),side)} prop={side>0?"utensil":undefined} weight={cooking}/>)}
     </group></group>
     <RoundedBox args={[.31,.14,.21]} radius={.04} smoothness={3} position={[0,.85,0]}><meshStandardMaterial color="#354553" roughness={.9}/></RoundedBox>
-    {[-1,1].map(side=><GroundedLeg key={side} side={side} stride={a.stride} walk={a.walk}/> )}
+    {[-1,1].map(side=>a.turn?<TurningLeg key={side} side={side} turn={a.turn}/>:<GroundedLeg key={side} side={side} stride={a.stride} walk={a.walk}/>)}
   </group>;
 }
 function KitchenProps({snapshot}:{snapshot:SimulationSnapshot}){

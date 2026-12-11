@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Resident angular support-step follow-up
+
+#189 694202b is still qualifying (Python/frontend/portable successful; browser and launcher running at initial inspection). On a non-triggering follow-up branch add alternating angular shoe anchors during the kitchen and room itinerary turns, geometric 3D leg links and neutral transition endpoints. Preserve authored root route, scientific Python state and reduced motion. Numeric support, reach, continuity and actual room-clearance tests plus paused renderer parity. No new-head execution or physical balance/visual claims. Resolve #189 before opening a second full gate.
+
+
 ## Articulated pet locomotion candidate
 
 #184 bd26a81 passed all five categories, 180 Python +78 development +80 offline browser tests, 249 visual files; merged unchanged as d5db2e0. Replace the decorative cat's single-link swinging legs with four-beat distance-driven targets, fixed straight-segment support anchors and two-link geometric legs, plus connected three-segment tail. Route, authoritative geometry, Python and reduced-motion behavior preserved; in-place turns remain stylized. Add numeric invariants and actual paw/tail draw markers with world-coordinate parity. New head not yet executed or visually approved. Private narration excluded.

@@ -3,6 +3,7 @@ import type {SimulationSnapshot} from "../src/types";
 import {kitchenActivity} from "../src/components/scene/kitchenActivity";
 import {activityLeg,gaitGeometry} from "../src/components/scene/groundedGait";
 import {attentionYaw} from "../src/components/scene/householdAttention";
+import {turningLeg} from "../src/components/scene/turningGait";
 
 test("the actual offline renderer shows a resident walking between rooms and holds the paused pose",async({page,baseURL},info)=>{
   test.setTimeout(180_000);
@@ -67,11 +68,12 @@ test("the actual offline renderer shows a resident walking between rooms and hol
   for(const side of [-1,1]){
     const attribute=side<0?"data-ambient-sole-left":"data-ambient-sole-right";
     const leg=activityLeg(expected!.stride,side,expected!.walk);
-    await expect.poll(async()=>Math.abs(Number(await canvas.getAttribute(attribute))-leg.lift)).toBeLessThan(.0001);
+    const turn=expected!.turn?turningLeg(expected!.turn,side):null;
+    await expect.poll(async()=>Math.abs(Number(await canvas.getAttribute(attribute))-(turn?.lift??leg.lift))).toBeLessThan(.0001);
     // Compare submitted world-space shoe geometry with the deterministic pose.
-    const forward=leg.forward+.045,lateral=side*.096,heading=expected!.heading;
+    const forward=turn?.shoe[2]??leg.forward+.045,lateral=turn?.shoe[0]??side*.096,heading=expected!.heading;
     const target=[expected!.x+lateral*Math.cos(heading)+forward*Math.sin(heading),
-      leg.lift+gaitGeometry.shoeHeight/2,
+      (turn?.lift??leg.lift)+gaitGeometry.shoeHeight/2,
       expected!.z-lateral*Math.sin(heading)+forward*Math.cos(heading)];
     const foot=side<0?"data-ambient-foot-left":"data-ambient-foot-right";
     await expect.poll(async()=>{
