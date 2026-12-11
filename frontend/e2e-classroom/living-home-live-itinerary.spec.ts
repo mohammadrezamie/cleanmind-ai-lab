@@ -4,6 +4,7 @@ import {kitchenActivity} from "../src/components/scene/kitchenActivity";
 import {activityLeg,gaitGeometry} from "../src/components/scene/groundedGait";
 import {attentionYaw} from "../src/components/scene/householdAttention";
 import {turningLeg} from "../src/components/scene/turningGait";
+import {readerSeatRise,seatedRiseLeg} from "../src/components/scene/seatRise";
 
 test("the actual offline renderer shows a resident walking between rooms and holds the paused pose",async({page,baseURL},info)=>{
   test.setTimeout(180_000);
@@ -135,11 +136,31 @@ test("Iranian living room renders reading and holds a reduced-motion pose",async
   await toggle.press("Enter");
   await expect.poll(async()=>Number(await canvas.getAttribute("data-ambient-book-page")),{timeout:30_000}).toBeGreaterThan(1.5);
   await page.screenshot({path:info.outputPath("guided-ambient-reading-page.png"),animations:"disabled"});
+  await expect(canvas).toHaveAttribute("data-ambient-reader-phase","standing",{timeout:30000});
   const pause=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="pause");
   await toggle.press("Enter");
   const held=await (await pause).json() as SimulationSnapshot;
   await expect(lab.getByLabel("Live simulation tick")).toHaveText(String(held.tick));
+  const reader=readerSeatRise(held.world,held.simulation_time_s)!;
+  await expect(canvas).toHaveAttribute("data-ambient-reader-phase",reader.phase);
+  const expectedHip=[reader.x,reader.hipHeight,reader.z];
+  const check=async(name:string,target:number[])=>await expect.poll(async()=>{
+    const point=(await canvas.getAttribute(name))?.split(",").map(Number);
+    return point?.length===3?Math.hypot(...point.map((n,k)=>n-target[k])):Infinity;
+  }).toBeLessThan(2e-5);
+  await check("data-ambient-reader-hip",expectedHip);
+  for(const side of [-1,1]){
+    const shoe=seatedRiseLeg(reader,side).shoe;
+    await check("data-ambient-reader-shoe-"+(side<0?"left":"right"),[reader.x+shoe[0],shoe[1],reader.z+shoe[2]]);
+  }
+  await page.screenshot({path:info.outputPath("guided-ambient-reader-rise.png"),animations:"disabled"});
+  await lab.getByRole("button",{name:"2D",exact:true}).click();
+  const actor=lab.locator('[data-ambient-actor="resident-2"]');
+  await expect(actor).toHaveAttribute("data-ambient-reader-phase",reader.phase);
+  expect(Number(await actor.getAttribute("cy"))).toBeCloseTo(reader.z,5);
+  await lab.getByRole("button",{name:"3D",exact:true}).click();
   await page.emulateMedia({reducedMotion:"reduce"});
+  await expect(canvas).toHaveAttribute("data-ambient-reader-phase","seated");
   await expect(canvas).toHaveAttribute("data-ambient-book-page","0.00000");
   await expect(canvas).toHaveAttribute("data-ambient-tv-channel","0");
   const hand=await canvas.getAttribute("data-ambient-hand2-right");

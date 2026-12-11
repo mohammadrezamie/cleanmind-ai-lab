@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Reader sit-rise and angular support follow-up
+
+Extend the held work/resident-turn-support branch with a geometry-validated Iranian sofa reader rise/stand/sit cycle, fixed shoe anchors, two-link leg geometry, continuous hip and shared upper-body/book pivot, matching 2D root and reduced-motion rest. Reject blocked standing placement and retain seated fallback. Tests include actual Python layout, rendered hip/shoe centers and 2D parity. #189 still four green categories and browser running at inspection. No separate heavy qualification until predecessor resolves. No full-body/inter-actor collision, physical balance or visual certification.
+
+
 ## Resident angular support-step follow-up
 
 #189 694202b is still qualifying (Python/frontend/portable successful; browser and launcher running at initial inspection). On a non-triggering follow-up branch add alternating angular shoe anchors during the kitchen and room itinerary turns, geometric 3D leg links and neutral transition endpoints. Preserve authored root route, scientific Python state and reduced motion. Numeric support, reach, continuity and actual room-clearance tests plus paused renderer parity. No new-head execution or physical balance/visual claims. Resolve #189 before opening a second full gate.
