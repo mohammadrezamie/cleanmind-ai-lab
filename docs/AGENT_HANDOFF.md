@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Qualified classroom baseline and final visual follow-up
+
+#191 exact head 633ac97199f63771fd8daaf315fbf86b14957cbc passed all five workflows: 199 Python tests (one warning), 78 development and 98 offline browser tests, 255 visual artifacts. Merged as 477af8bdde5a30d8b0ed7b3be8b51f106040f3fe with identical tree. Pinned Windows artifact 16564616360, run 48863978373, expires 2026-12-25 20:01 UTC. Preserve this qualified baseline. The new candidate consolidates the conclusion schematic fallback, public closing source address, scientific study guide, and redesigned three estimation reveals with explicit input/output roles and implementation status. All new changes require exact-head qualification; actual rendering review and native playback remain outstanding. No new Python algorithms or simulated measurements added.
+
+
 ## Student-facing source and conclusion rendering
 
 The public study guide indexes actual Python implementations, formulas, reproducible experiments and the separate procedural household animation code. The closing reveal displays the repository address as text, with no external navigation. The guided conclusion uses the labeled assembled schematic when WebGL is unavailable; complete capture checks now include that reveal and the closing source address. The follow-up is held on a non-triggering branch until the preceding exact-head qualification resolves. No new-head test success is claimed.
