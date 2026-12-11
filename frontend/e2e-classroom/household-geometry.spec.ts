@@ -7,6 +7,7 @@ import {activityLeg,groundedLeg,gaitGeometry,walkFootTarget} from "../src/compon
 import {petExpression,residentPosture} from "../src/components/scene/actorPosture";
 import {attentionYaw} from "../src/components/scene/householdAttention";
 import {sameArchitecture,sameAtmosphere,sameFurniture} from "../src/components/scene/sceneGeometryEquality";
+import {doorThresholds} from "../src/components/scene/doorThresholds";
 import {armLengths, kitchenHandTarget, seatedInteraction, solveArm, televisionScene, type Point3} from "../src/components/scene/householdInteraction";
 
 test("household geometric motion invariants use real furnished Python geometry without a live WebGL canvas",async({request})=>{
@@ -261,4 +262,32 @@ test("static scene equality ignores snapshot identity but invalidates changed ge
   }finally{
     expect((await request.delete("/api/sessions/"+payload.session_id)).status()).toBe(204);
   }
+});
+
+test("architecture memo follows actual doorway finishes, not unrelated furnishings or moving carts",async({request})=>{
+  const response=await request.post("/api/sessions",{data:{room_layout:"iranian-apartment",seed:7}});
+  expect(response.status()).toBe(201);
+  const {snapshot,session_id}=await response.json() as {snapshot:SimulationSnapshot;session_id:string};
+  try{
+    const world=snapshot.world;
+    const thresholds=doorThresholds(world);
+    expect(thresholds).toHaveLength(6);
+    const first=thresholds[0];
+    const blocker={id:"test-blocker",label:"Test blocker",x:first.x,y:first.z+.2,width:first.width,height:.2};
+    const withObstacle=(obstacle:typeof world.obstacles[number])=>({...world,obstacles:[...world.obstacles,obstacle]});
+    const blocked=withObstacle(blocker);
+    expect(doorThresholds(blocked)).toHaveLength(5);
+    expect(sameArchitecture(world,blocked)).toBe(false);
+    const cart=withObstacle({...blocker,id:"moving-cart"});
+    expect(doorThresholds(cart)).toEqual(thresholds);
+    expect(sameArchitecture(world,cart)).toBe(true);
+    expect(sameAtmosphere(world,cart)).toBe(false);
+    const movedPartition={...world,obstacles:world.obstacles.map(o=>o.id==="wall-partition-west-1"?{...o,height:o.height-.1}:o)};
+    expect(doorThresholds(movedPartition)).not.toEqual(thresholds);
+    expect(sameArchitecture(world,movedPartition)).toBe(false);
+    const widenedSofa={...world,obstacles:world.obstacles.map(o=>o.id==="living-sofa"?{...o,width:o.width+.01}:o)};
+    expect(doorThresholds(widenedSofa)).toEqual(thresholds);
+    expect(sameArchitecture(world,widenedSofa)).toBe(true);
+    expect(sameAtmosphere(world,widenedSofa)).toBe(false);
+  }finally{await request.delete("/api/sessions/"+session_id);}
 });

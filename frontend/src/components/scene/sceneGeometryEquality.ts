@@ -1,4 +1,5 @@
 import type {SimulationSnapshot} from "../../types";
+import {doorThresholds} from "./doorThresholds";
 type World=SimulationSnapshot["world"];
 type Obstacle=World["obstacles"][number];
 type FurnitureProps={obstacle:Obstacle;tvActive?:boolean;tvTime?:number};
@@ -20,7 +21,10 @@ export function sameFurniture(a:FurnitureProps,b:FurnitureProps){
 export function sameArchitecture(a:World,b:World){
   return a.width_m===b.width_m&&a.height_m===b.height_m
     &&JSON.stringify(a.floor_outline)===JSON.stringify(b.floor_outline)
-    &&JSON.stringify(a.zones)===JSON.stringify(b.zones);
+    &&JSON.stringify(a.zones)===JSON.stringify(b.zones)
+    // The architecture consumes the derived floor transitions, not every
+    // furniture rectangle. A blocker that changes a threshold still invalidates it.
+    &&JSON.stringify(doorThresholds(a))===JSON.stringify(doorThresholds(b));
 }
 export function sameAtmosphere(a:World,b:World){
   return sameArchitecture(a,b)&&a.obstacles.length===b.obstacles.length

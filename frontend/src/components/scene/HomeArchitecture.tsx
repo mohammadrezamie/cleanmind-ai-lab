@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo } from "react";
 import {sameArchitecture} from "./sceneGeometryEquality";
+import {doorThresholds} from "./doorThresholds";
 import { CanvasTexture, DirectionalLight, PointLight, RepeatWrapping, Shape, SRGBColorSpace } from "three";
 import type { SimulationSnapshot } from "../../types";
 
@@ -83,6 +84,8 @@ function HomeArchitectureModel({world}:{world:SimulationSnapshot["world"]}){
       if(key instanceof DirectionalLight && key.shadow.map){
         renderer.domElement.dataset.homeShadowTarget=key.target.position.toArray().join(",");
         renderer.domElement.dataset.homeShadowExtent=String(key.shadow.camera.right);
+        renderer.domElement.dataset.homeShadowBounds=[key.shadow.camera.left,key.shadow.camera.right,key.shadow.camera.bottom,key.shadow.camera.top].join(",");
+        renderer.domElement.dataset.homeShadowMapSize=key.shadow.mapSize.toArray().join(",");
         renderer.domElement.dataset.homeKeyLight=key.color.getHexString()+":"+key.intensity.toFixed(2);
         const lamp=scene.getObjectByName("home-console-lamp");
         renderer.domElement.dataset.homeAccentLight=lamp instanceof PointLight&&!lamp.castShadow?"on":"off";
@@ -91,6 +94,7 @@ function HomeArchitectureModel({world}:{world:SimulationSnapshot["world"]}){
       <extrudeGeometry args={[shape,{depth:.10,bevelEnabled:false}]}/><meshStandardMaterial color="#a59a87" roughness={.95}/>
     </mesh>
     {world.zones?.map(zone=><ZoneSurface key={zone.room_id} zone={zone}/>)}
+    {doorThresholds(world).map(t=><mesh key={t.id} name={"home-threshold-"+t.id} position={[t.x+t.width/2,-.063,t.z+t.depth/2]} rotation={[-Math.PI/2,0,0]} receiveShadow onAfterRender={r=>{r.domElement.setAttribute("data-home-threshold-"+t.id,"true");}}><planeGeometry args={[t.width,t.depth]}/><meshStandardMaterial color="#a28d71" roughness={.73}/></mesh>)}
     {outline.map(([x,y],i)=>{
       const [nx,ny]=outline[(i+1)%outline.length];
       const dx=nx-x,dy=ny-y,len=Math.hypot(dx,dy);

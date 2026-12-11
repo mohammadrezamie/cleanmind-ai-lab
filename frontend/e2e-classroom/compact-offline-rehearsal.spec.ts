@@ -15,7 +15,7 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
  // Record every reveal at the two classroom reference resolutions, within the same rehearsal.
  const captureAll=(width===1024&&height===768)||(width===1280&&height===720);
  test.setTimeout(captureAll?240000:120000);
- const revealEvidence: Array<Record<string,unknown>>=[];
+ const revealEvidence: Array<{slide:number;screenshot:string|null;sceneEvidence:Record<string,string|number>;[key:string]:unknown}>=[];
  const local=new URL(baseURL!).origin;
  const egress:string[]=[], errors:string[]=[], seen:string[]=[], readings:Record<string,unknown>={};
  await page.route(/.*/,r=>{
@@ -170,6 +170,83 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
    if(refs===4)await page.screenshot({path:info.outputPath("guided-compact-reference-last.png"),animations:"disabled"});
   }
   await expect(stage.locator("a[href]")).toHaveCount(0);
+  // Verify content readiness before recording fit and the frame. The old
+  // counter-only capture could show an empty stage while Python or WebGL loaded.
+  const sceneEvidence:Record<string,string|number>={};
+  const industryModel=name==="Real-world evolution"&&n<=6;
+  if(captureAll&&name==="Real-world evolution"&&!industryModel){
+   const pipeline=stage.getByLabel("Conceptual learning technology pipeline");
+   await expect(pipeline).toBeVisible();
+   await expect(pipeline.locator(".industry-ai-step")).toHaveCount(3);
+   await expect(stage.locator(".industry-model")).toHaveCount(0);
+   sceneEvidence.industry="three-stage conceptual learning diagram";
+  }
+  if(captureAll&&(industryModel||name==="Opening"||name==="Robot anatomy")){
+   const robot=stage.locator(industryModel?".industry-model":".robot-reveal");
+   await expect(robot).toBeVisible();
+   if(webgl){
+    const drawn=robot.locator("canvas[data-robot-anatomy-camera]");
+    await expect(drawn).toBeVisible();
+    const activePart=name==="Robot anatomy"?await stage.locator(".anatomy-sequence [aria-current=step]").getAttribute("data-part"):null;
+    await expect(drawn).toHaveAttribute("data-robot-anatomy-view",(activePart==="drive"||(industryModel&&n===3))?"underside":"overview");
+    sceneEvidence.robot="rendered WebGL camera";
+   }else{
+    const diagram=robot.getByRole("img",{name:"Simplified vacuum component diagram"});
+    await expect(diagram).toBeVisible();
+    await expect(robot.locator("canvas")).toHaveCount(0);
+    sceneEvidence.robot="visible 2D component diagram";
+   }
+  }
+  if(captureAll&&name==="Algorithm Battle"&&battlePass<3){
+   await expect(stage.getByLabel("Benchmark protocol")).toBeVisible({timeout:55_000});
+   expect(benchmarkResponses).toHaveLength(1);
+   const measured=await benchmarkResponses[0];
+   const index=battlePass===1?0:Math.floor((measured.frames.length-1)/2);
+   const sample=measured.frames[index];
+   await expect(stage.getByLabel("Comparison clock")).toHaveText(sample.time_s+" / "+measured.duration_s+" s");
+   const runs=stage.locator(".battle-run");
+   await expect(runs).toHaveCount(2);
+   for(let controller=0;controller<2;controller++){
+    const run=runs.nth(controller);
+    const {x,y}=sample.snapshots[controller].robot.pose;
+    if(webgl){
+     const canvas=run.locator("canvas");
+     await expect(canvas).toBeVisible();
+     await expect(canvas).toHaveAttribute("data-room-fit-state","settled");
+     await expect(canvas).toHaveAttribute("data-replay-sample-count",String(index+1));
+     await expect(canvas).toHaveAttribute("data-replay-last-sample",[x,y].join(","));
+    }else{
+     await expect(run.locator('[data-comparison-view="plan"]')).toBeVisible();
+     const samples=run.locator("[data-replay-sample]");
+     await expect(samples).toHaveCount(index+1);
+     await expect(samples.last()).toHaveAttribute("cx",String(x));
+     await expect(samples.last()).toHaveAttribute("cy",String(y));
+    }
+   }
+   sceneEvidence.comparison=webgl?"matched WebGL":"matched 2D";
+   sceneEvidence.measuredTime=sample.time_s;
+  }
+  if(captureAll&&["Perception experiment","Simulation guide","Occupancy Grid Mapping"].includes(name)){
+   // A numeric reading or a map may arrive before the adjacent room draws.
+   // Require the visible renderer, not merely a mounted canvas or container.
+   if(name==="Perception experiment"){
+    await expect(stage.getByLabel("Measured range reading")).toBeVisible();
+   }else if(name==="Simulation guide"){
+    await expect(stage.getByRole("img",{name:"Actual inferred map"})).toBeVisible();
+   }else{
+    await expect(stage.getByRole("region",{name:"Python occupancy map evidence"})).toBeVisible();
+   }
+   if(webgl){
+    await expect(stage.locator("canvas[data-live-vacuum-rendered=true]")).toBeVisible();
+   }else{
+    const plan=stage.getByRole("img",{name:"Actual Python room state in two dimensions"});
+    await expect(plan).toBeVisible();
+    await expect(plan.locator("[data-room-floor-outline=true]")).toHaveCount(1);
+    await expect(plan.locator("[data-robot-footprint=true]")).toHaveCount(1);
+   }
+   await expect(stage.locator("[data-python-visual]")).toHaveCount(0);
+   sceneEvidence.localRoom=webgl?"rendered WebGL robot and room":"visible Python plan with floor and robot";
+  }
   const dimensions=await stage.evaluate(e=>({contentWidth:e.scrollWidth-e.clientWidth,contentHeight:e.scrollHeight-e.clientHeight,stageBottom:e.getBoundingClientRect().bottom,footer:document.querySelector(".deck-footer")?.getBoundingClientRect().top??innerHeight,scrollY:window.scrollY}));
   try{
    expect(dimensions.contentWidth).toBeLessThanOrEqual(1);
@@ -191,12 +268,13 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
   expect(navigation.visibleNumber).toBe("اسلاید "+n.toLocaleString("fa-IR",{useGrouping:false})+" از "+(46).toLocaleString("fa-IR",{useGrouping:false}));
   let screenshot:string|null=null;
   if(captureAll){
-   // These are observed frames, not a proof of 3D readiness or motion quality.
+   // In the selected scenes, frame markers above establish observed content.
+   // A still cannot verify physical legibility or full motion quality.
    await page.evaluate(async()=>{await document.fonts.ready;});
    screenshot=`guided-reveal-${String(n).padStart(2,"0")}.png`;
    await page.screenshot({path:info.outputPath(screenshot),animations:"disabled",timeout:10000});
   }
-  revealEvidence.push({slide:n,chapter:name,dimensions,navigation,screenshot});
+  revealEvidence.push({slide:n,chapter:name,dimensions,navigation,screenshot,sceneEvidence});
   if(name==="Thank you"){
    await expect(next).toBeDisabled();
    await page.keyboard.press("PageDown");
@@ -213,6 +291,9 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
  expect(egress).toEqual([]);expect(errors).toEqual([]);
  expect(revealEvidence.map(record=>record.slide)).toEqual(Array.from({length:46},(_,i)=>i+1));
  expect(revealEvidence.filter(record=>record.screenshot!==null)).toHaveLength(captureAll?46:0);
+ expect(revealEvidence.filter(record=>record.sceneEvidence.robot).map(record=>record.slide)).toEqual(captureAll?[1,3,4,5,6,11,12,13,14,15,16]:[]);
+ expect(revealEvidence.filter(record=>record.sceneEvidence.industry).map(record=>record.slide)).toEqual(captureAll?[7,8,9,10]:[]);
+ expect(revealEvidence.filter(record=>record.sceneEvidence.localRoom).map(record=>record.slide)).toEqual(captureAll?[17,18,23,24,25]:[]);
  await writeFile(info.outputPath("guided-reveal-evidence.json"),JSON.stringify({
   schemaVersion:1,sourceCommit:process.env.GITHUB_SHA??null,viewport:{width,height},webgl,motion,
   captureAll,reveals:revealEvidence,readings,errors,egress,localSocketCount:sockets.length,

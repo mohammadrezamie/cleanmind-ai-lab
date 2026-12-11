@@ -18,6 +18,7 @@ import { HomeLighting } from "./scene/HomeLighting";
 import { HomeAtmosphere } from "./scene/HomeAtmosphere";
 import { LivingHome, LivingHomePlan } from "./scene/LivingHome";
 import { HomeArchitecture, finishColors, zoneNames } from "./scene/HomeArchitecture";
+import {doorThresholds} from "./scene/doorThresholds";
 
 export type ComparisonView="orbit"|"top"|"plan";
 type ReplayVisual={view:ComparisonView;color:string;samples:readonly [number,number][];onFallback:()=>void};
@@ -118,7 +119,7 @@ function RoomContent({ snapshot, selectedBeam, robotView=false, fitView, ambient
   return (
     <>
       <color attach="background" args={["#0b1220"]} />
-      {snapshot.room_layout && snapshot.room_layout!=="baseline" ? <HomeLighting width={world.width_m} depth={world.height_m} evening={evening&&!robotView}/> : <>
+      {snapshot.room_layout && snapshot.room_layout!=="baseline" ? <HomeLighting width={world.width_m} depth={world.height_m} evening={evening&&!robotView} family={snapshot.room_layout==="iranian-apartment"}/> : <>
       <hemisphereLight args={["#e5f1f1","#203039",1.45]} />
       <directionalLight position={[4,9,5]} color="#fff1d9" intensity={2.0} castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={7} shadow-camera-bottom={-7} shadow-normalBias={.025}/>
       <directionalLight position={[-5,3,-4]} color="#a9c5ff" intensity={.65}/>
@@ -231,6 +232,7 @@ function RoomFallback({snapshot,selectedBeam,manual=false,ambient=false,reduced=
     <svg viewBox={`0 0 ${w.width_m} ${w.height_m}`} role="img" aria-label="Actual Python room state in two dimensions">
       <polygon data-room-floor-outline="true" points={(w.floor_outline??[[0,0],[w.width_m,0],[w.width_m,w.height_m],[0,w.height_m]]).map(([x,y])=>x+","+y).join(" ")} fill="#655d51" stroke="#c2b9a9" strokeWidth={.05}/>
       {w.zones?.map(z=><rect key={z.room_id} data-room-zone={z.room_id} x={z.x} y={z.y} width={z.width} height={z.height} fill={finishColors[z.finish]}/>)}
+      {doorThresholds(w).map(t=><rect key={t.id} data-door-threshold={t.id} x={t.x} y={t.z} width={t.width} height={t.depth} fill="#a28d71"/>)}
       {snapshot.room_layout&&snapshot.room_layout!=="baseline"&&<PlanRug apartment={snapshot.room_layout==="apartment"} iranianApartment={snapshot.room_layout==="iranian-apartment"}/>}
       {snapshot.coverage.cleaned_cells.map(([x,y])=><rect key={x+":"+y} data-room-coverage="true" x={x*r} y={y*r} width={r} height={r} fill={comparison?.color??"#3ba68e"} opacity={.45}/>)} 
       {w.obstacles.filter(o=>!o.id.startsWith("outside-floor")).map(o=><rect key={o.id} data-physical-obstacle={o.id} x={o.x} y={o.y} width={o.width} height={o.height} rx={.025} fill={o.id==="moving-cart"?"#d79459":"#819697"}/>)}
@@ -302,7 +304,7 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
     change();
     return ()=>query.removeEventListener("change",change);
   },[]);
-  const canAmbient=snapshot?.scenario!=="moving-room"&&telemetry==="default"&&(snapshot?.room_layout==="apartment"||snapshot?.room_layout==="iranian-home");
+  const canAmbient=snapshot?.scenario!=="moving-room"&&telemetry==="default"&&(snapshot?.room_layout==="apartment"||snapshot?.room_layout==="iranian-home"||snapshot?.room_layout==="iranian-apartment");
   const ambient=canAmbient&&ambientRequested;
   const evening=ambient&&eveningRequested&&view!=="robot"&&view!=="plan"&&!lost;
   const width=snapshot?.world.width_m??8,height=snapshot?.world.height_m??6,layout=snapshot?.room_layout;
