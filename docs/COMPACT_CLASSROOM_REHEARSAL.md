@@ -77,3 +77,7 @@ The offline browser suite also changes an already-open live lab between widescre
 ## Room frames in sensor and mapping evidence
 
 Visual review of the exported frames found that several captures showed the measured reading or map before the adjacent room scene had actually drawn. For the two sensor reveals, the paused simulation guide, and both occupancy-map reveals, require the relevant local measurement or map and then verify the visible renderer before taking the screenshot. In WebGL, the robot mesh must have reached its actual render hook; in 2D, the visible Python SVG must contain the floor and robot footprint. Record the observed renderer on each of the five reveal entries. Pending/loading states still belong in the dedicated recovery tests, not in this steady-state evidence. This change only affects test capture and does not change the live simulation.
+
+## Industry example frames
+
+The first four industry examples show the conceptual teaching model, not the commercial robot. At both full-capture projector resolutions, wait for the teaching model's first camera frame or its visible 2D component diagram. The first example uses the underside view; the next three use the overview. The final four examples instead require a visible three-stage conceptual learning pipeline. Record both groups in the machine-readable evidence so a blank pre-render frame or a missing diagram cannot satisfy the capture check. No commercial-product, runtime, or physical-rehearsal claim changes.

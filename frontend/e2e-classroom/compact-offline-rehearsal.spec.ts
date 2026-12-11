@@ -173,13 +173,22 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
   // Verify content readiness before recording fit and the frame. The old
   // counter-only capture could show an empty stage while Python or WebGL loaded.
   const sceneEvidence:Record<string,string|number>={};
-  if(captureAll&&await stage.locator(".robot-reveal").count()){
-   const robot=stage.locator(".robot-reveal");
+  const industryModel=name==="Real-world evolution"&&n<=6;
+  if(captureAll&&name==="Real-world evolution"&&!industryModel){
+   const pipeline=stage.getByLabel("Conceptual learning technology pipeline");
+   await expect(pipeline).toBeVisible();
+   await expect(pipeline.locator(".industry-ai-step")).toHaveCount(3);
+   await expect(stage.locator(".industry-model")).toHaveCount(0);
+   sceneEvidence.industry="three-stage conceptual learning diagram";
+  }
+  if(captureAll&&(industryModel||name==="Opening"||name==="Robot anatomy")){
+   const robot=stage.locator(industryModel?".industry-model":".robot-reveal");
+   await expect(robot).toBeVisible();
    if(webgl){
     const drawn=robot.locator("canvas[data-robot-anatomy-camera]");
     await expect(drawn).toBeVisible();
     const activePart=name==="Robot anatomy"?await stage.locator(".anatomy-sequence [aria-current=step]").getAttribute("data-part"):null;
-    await expect(drawn).toHaveAttribute("data-robot-anatomy-view",activePart==="drive"?"underside":"overview");
+    await expect(drawn).toHaveAttribute("data-robot-anatomy-view",(activePart==="drive"||(industryModel&&n===3))?"underside":"overview");
     sceneEvidence.robot="rendered WebGL camera";
    }else{
     const diagram=robot.getByRole("img",{name:"Simplified vacuum component diagram"});
@@ -282,6 +291,8 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
  expect(egress).toEqual([]);expect(errors).toEqual([]);
  expect(revealEvidence.map(record=>record.slide)).toEqual(Array.from({length:46},(_,i)=>i+1));
  expect(revealEvidence.filter(record=>record.screenshot!==null)).toHaveLength(captureAll?46:0);
+ expect(revealEvidence.filter(record=>record.sceneEvidence.robot).map(record=>record.slide)).toEqual(captureAll?[1,3,4,5,6,11,12,13,14,15,16]:[]);
+ expect(revealEvidence.filter(record=>record.sceneEvidence.industry).map(record=>record.slide)).toEqual(captureAll?[7,8,9,10]:[]);
  expect(revealEvidence.filter(record=>record.sceneEvidence.localRoom).map(record=>record.slide)).toEqual(captureAll?[17,18,23,24,25]:[]);
  await writeFile(info.outputPath("guided-reveal-evidence.json"),JSON.stringify({
   schemaVersion:1,sourceCommit:process.env.GITHUB_SHA??null,viewport:{width,height},webgl,motion,
