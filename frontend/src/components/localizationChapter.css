@@ -1,0 +1,35 @@
+/* Large, explicitly labeled conceptual flow; the shared slide shell remains fixed. */
+.estimation-editorial h1[lang=fa]{font-family:"Vazirmatn Variable",Tahoma,sans-serif;letter-spacing:normal;line-height:1.35;text-align:right}
+.estimation-editorial .industry-tabs{margin-bottom:20px;gap:12px}
+.estimate-tab{border:1px solid #ffffff24;border-radius:8px;padding:10px 20px;color:var(--cm-muted);font:500 18px var(--mono)}
+.estimate-tab[aria-current=step]{color:var(--cm-accent);background:#78d8c815;border-color:var(--cm-accent)}
+.estimation-editorial .estimate-flow{gap:12px;padding:24px;min-height:0;border:1px solid #ffffff20;background:var(--cm-inset);border-radius:16px;align-content:stretch}
+.estimation-editorial .estimate-flow>div{display:block;padding:0;border:0;border-radius:0;color:var(--cm-text)}
+.estimate-label{display:block;color:var(--cm-text-soft);font-size:20px;font-weight:600;margin-bottom:12px}
+.estimate-tiles{display:flex;gap:10px}
+.estimate-tile{flex:1;min-width:0;display:grid;place-items:center;gap:8px;padding:18px 8px;border:1px solid #78d8c84d;background:#78d8c80a;border-radius:12px;text-align:center}
+.estimate-tile bdi{font:600 36px var(--mono);color:var(--cm-accent)}
+.estimate-tile span{font-size:18px;line-height:1.45;color:var(--cm-text-soft)}
+.estimate-output .estimate-tile{border-color:var(--cm-warm);background:#f1bb7810}
+.estimate-output .estimate-tile bdi{color:var(--cm-warm)}
+.estimation-editorial .estimate-flow>.estimate-process{display:grid;grid-template-columns:32px 1fr 32px;align-items:center;text-align:center;gap:12px;color:var(--cm-muted)}
+.estimate-process svg{width:32px;height:28px}
+.estimation-editorial .estimate-flow>small{text-align:center;font-size:16px;color:var(--cm-muted)}
+.estimate-explanation .math-formula{margin:18px 0;padding:24px 12px;text-align:center}
+.estimate-status{border-inline-start:3px solid var(--cm-warm);padding:16px;background:#f1bb780d;border-radius:8px}
+.estimate-status[data-implemented=true]{border-color:var(--cm-accent);background:#78d8c80d}
+.estimate-status strong{color:var(--cm-warm);font-size:22px}
+.estimate-status[data-implemented=true] strong{color:var(--cm-accent)}
+.estimate-status p{font-size:18px;line-height:1.65;color:var(--cm-text-soft);margin:8px 0 0}
+.guided-deck .estimation-editorial h1[lang=fa]{font-size:56px;letter-spacing:normal;line-height:1.35}
+.guided-deck .estimate-tab{font-size:24px}
+.guided-deck .estimation-editorial .estimate-flow{padding:30px;gap:18px}
+.guided-deck .estimate-label{font-size:27px}
+.guided-deck .estimate-tile{padding:22px 10px}
+.guided-deck .estimate-tile bdi{font-size:52px}
+.guided-deck .estimate-tile span{font-size:24px}
+.guided-deck .estimate-process strong{font:600 27px "Vazirmatn Variable",Tahoma,sans-serif;margin:0}
+.guided-deck .estimation-editorial .estimate-flow>small{font-size:21px}
+.guided-deck .estimate-explanation .math-formula{font-size:36px}
+.guided-deck .estimate-status strong{font-size:28px}
+.guided-deck .estimate-status p{font-size:24px}

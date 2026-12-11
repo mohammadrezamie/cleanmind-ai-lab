@@ -37,3 +37,5 @@ Smooth interpolation uses `s(u)=3u²-2u³` for clamped progress. For equal links
 Follow the [run instructions](../README.md) to start the local application. The [Python source index](../PYTHON_ALGORITHMS.md) also explains standalone setup and testing. Compare search methods on identical grid inputs; compare cleaning policies on the same stated seed, duration, sensor configuration and initial battery. Read the actual measured values rather than treating one run as proof of general superiority. Frontend replay uses measured snapshots, not a second decision engine. The detailed study view exposes additional formula/code lessons beyond the compact sequence.
 
 The public repository contains the implementation and educational documentation. Use the linked source files and reproducible experiments to investigate each result.
+
+The compact estimation chapter distinguishes known inputs and estimated outputs for mapping, localization and SLAM. Its probability expressions are conceptual; only known-pose occupancy mapping is executed in the current Python engine. The guided display preserves this distinction explicitly.

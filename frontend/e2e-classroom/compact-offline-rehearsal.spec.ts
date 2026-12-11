@@ -74,6 +74,19 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
   await expect(page.locator(".guided-deck")).toHaveAttribute("data-reveal-parity",n%2===0?"even":"odd");
   const entranceName=await stage.evaluate(el=>getComputedStyle(el).animationName);
   expect(entranceName).toBe(motion==="reduce"?"none":n%2===0?"guided-reveal-appear":"guided-chapter-appear");
+  if(name==="Mapping localization and SLAM"){
+   const expected=n===26?{name:"Mapping",inputs:["x","z"],outputs:["m"],implemented:"true"}:n===27?{name:"Localization",inputs:["m","z","u"],outputs:["x"],implemented:"false"}:{name:"SLAM",inputs:["z","u"],outputs:["x","m"],implemented:"false"};
+   const diagram=stage.getByRole("img",{name:"Conceptual estimation dependencies"});
+   await expect(diagram).toHaveAttribute("data-estimation",expected.name);
+   for(const [role,ids] of [["input",expected.inputs],["output",expected.outputs]] as const){
+    const tiles=diagram.locator('[data-estimate-role="'+role+'"]');
+    await expect(tiles).toHaveCount(ids.length);
+    for(let i=0;i<ids.length;i++)await expect(tiles.nth(i)).toHaveAttribute("data-estimate-symbol",ids[i]);
+   }
+   await expect(stage.getByLabel("Implementation status")).toHaveAttribute("data-implemented",expected.implemented);
+   const layout=await stage.getByLabel("Estimation formula").evaluate(el=>({width:el.scrollWidth-el.clientWidth,height:el.scrollHeight-el.clientHeight}));
+   expect(layout.width).toBeLessThanOrEqual(1);expect(layout.height).toBeLessThanOrEqual(1);
+  }
   if(name==="Route planning tournament"){
    arenaPass++;
    await expect(stage.getByRole("status")).toHaveText("PYTHON RESULTS READY");
