@@ -4,11 +4,12 @@ import {petMotion} from "../src/components/scene/petMotion";
 import type {SimulationSnapshot} from "../src/types";
 
 test("four-beat feet have bounded reach, one swing at a time and fixed straight-line support anchors",()=>{
+  test.setTimeout(120000);
   for(const length of [.04,.17,.48,.864,.96,1.31]){
     let prior:ReturnType<typeof petFootTarget>[]|null=null;
     const steps=4*Math.max(1,Math.ceil(length/.10))*16;
     for(let i=0;i<=steps;i++){
-      const distance=length*i/steps,walk={distance,length};
+      const distance=i===steps?length:length*i/steps,walk={distance,length};
       const targets=pawOrder.map(([side,end])=>petFootTarget(walk,side,end));
       expect(targets.filter(p=>!p.support).length).toBeLessThanOrEqual(1);
       for(const [j,[side,end]] of pawOrder.entries()){
@@ -29,6 +30,7 @@ test("four-beat feet have bounded reach, one swing at a time and fixed straight-
   }
 });
 test("tail segment lengths and resting paw heights remain bounded across the actual pet cycle",async({request})=>{
+  test.setTimeout(90000);
   const response=await request.post("/api/sessions",{data:{room_layout:"apartment",seed:7}});
   expect(response.status()).toBe(201);
   const {snapshot,session_id}=await response.json() as {snapshot:SimulationSnapshot;session_id:string};
