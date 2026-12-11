@@ -1,0 +1,7 @@
+# Complete Iranian-inspired family apartment
+
+The independent `iranian-apartment` scenario is a synthetic 12 × 9 m bounding rectangle with two exterior voids (102 m² enclosed floor before walls). It adds a living room, kitchen/dining room, two bedrooms, separate bathroom/WC and a central hallway. All physical walls/furnishing rectangles originate in Python. The original L-shaped `iranian-home`, canonical apartment and benchmark inputs are unchanged.
+
+The optional physical cart runs on a dedicated validated central-hall route. Both choices are available in the final live lab, with shared Python-derived zones, camera fitting, 2D plan and traversable decorative rug. Household actors remain unavailable in this new layout until route and support geometry are separately validated; they remain available in the existing static furnished scenarios.
+
+Source arithmetic on a 0.2 m grid with 0.18 m robot radius found paths from the initial cell to one independent point in every zone. It found 1,310 of 1,317 sampled free centres in the same four-connected component; this is a design diagnostic, not measured robot coverage or an inferred-map guarantee. Tests check physical access to each room, cutouts, openings, ray geometry, actual session motion and 2D/3D offline rendering. New head has not yet been executed. Physical visual review, full mission coverage, and actor motion are not claimed.

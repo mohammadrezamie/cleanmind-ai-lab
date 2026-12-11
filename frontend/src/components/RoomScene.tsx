@@ -123,7 +123,7 @@ function RoomContent({ snapshot, selectedBeam, robotView=false, fitView, ambient
       <directionalLight position={[4,9,5]} color="#fff1d9" intensity={2.0} castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={7} shadow-camera-bottom={-7} shadow-normalBias={.025}/>
       <directionalLight position={[-5,3,-4]} color="#a9c5ff" intensity={.65}/>
       </>}
-      {snapshot.room_layout&&snapshot.room_layout!=="baseline"?<><HomeArchitecture world={world}/>{(snapshot.room_layout==="iranian-home"||snapshot.room_layout==="apartment")&&<HomeRug apartment={snapshot.room_layout==="apartment"}/>}</>:<>
+      {snapshot.room_layout&&snapshot.room_layout!=="baseline"?<><HomeArchitecture world={world}/>{<HomeRug apartment={snapshot.room_layout==="apartment"} iranianApartment={snapshot.room_layout==="iranian-apartment"}/>}</>:<>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[world.width_m / 2, -0.07, world.height_m / 2]} receiveShadow>
         <planeGeometry args={[world.width_m, world.height_m]} />
         <meshStandardMaterial color="#857b69" roughness={0.92} />
@@ -208,8 +208,8 @@ function RoomContent({ snapshot, selectedBeam, robotView=false, fitView, ambient
   );
 }
 
-function PlanRug({apartment}:{apartment:boolean}){
-  const b=homeRugBounds(apartment);
+function PlanRug({apartment,iranianApartment=false}:{apartment:boolean;iranianApartment?:boolean}){
+  const b=homeRugBounds(apartment,iranianApartment);
   const x=b.x,y=b.y,w=b.width,d=b.depth,cx=x+w/2,cy=y+d/2;
   const diamond=(rx:number,ry:number)=>`${cx},${cy-ry} ${cx+rx},${cy} ${cx},${cy+ry} ${cx-rx},${cy}`;
   return <g data-room-rug="true" aria-hidden="true">
@@ -231,7 +231,7 @@ function RoomFallback({snapshot,selectedBeam,manual=false,ambient=false,reduced=
     <svg viewBox={`0 0 ${w.width_m} ${w.height_m}`} role="img" aria-label="Actual Python room state in two dimensions">
       <polygon data-room-floor-outline="true" points={(w.floor_outline??[[0,0],[w.width_m,0],[w.width_m,w.height_m],[0,w.height_m]]).map(([x,y])=>x+","+y).join(" ")} fill="#655d51" stroke="#c2b9a9" strokeWidth={.05}/>
       {w.zones?.map(z=><rect key={z.room_id} data-room-zone={z.room_id} x={z.x} y={z.y} width={z.width} height={z.height} fill={finishColors[z.finish]}/>)}
-      {(snapshot.room_layout==="iranian-home"||snapshot.room_layout==="apartment")&&<PlanRug apartment={snapshot.room_layout==="apartment"}/>}
+      {snapshot.room_layout&&snapshot.room_layout!=="baseline"&&<PlanRug apartment={snapshot.room_layout==="apartment"} iranianApartment={snapshot.room_layout==="iranian-apartment"}/>}
       {snapshot.coverage.cleaned_cells.map(([x,y])=><rect key={x+":"+y} data-room-coverage="true" x={x*r} y={y*r} width={r} height={r} fill={comparison?.color??"#3ba68e"} opacity={.45}/>)} 
       {w.obstacles.filter(o=>!o.id.startsWith("outside-floor")).map(o=><rect key={o.id} data-physical-obstacle={o.id} x={o.x} y={o.y} width={o.width} height={o.height} rx={.025} fill={o.id==="moving-cart"?"#d79459":"#819697"}/>)}
       {w.zones?.map(z=><text key={z.room_id} x={z.label_x} y={z.label_y} fontSize={z.room_id==="wc" ? .19 : .23} textAnchor="middle" fill="#243044" stroke="#f4eee5" strokeWidth={.025} paintOrder="stroke" direction="rtl" data-room-label={z.room_id}>{zoneNames[z.room_id]??z.room_id}</text>)}
@@ -309,7 +309,7 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
   const camera=useMemo(()=>{
     const position:[number,number,number]=view==="top"
       ?[width/2,Math.max(width,height)*1.6,height/2+.001]
-      :layout==="apartment"?[14,15,-9]:layout==="iranian-home"?[10.1,10.2,-5.6]:[9.6,10.4,11.3];
+      :layout==="iranian-apartment"?[17,18,-11]:layout==="apartment"?[14,15,-9]:layout==="iranian-home"?[10.1,10.2,-5.6]:[9.6,10.4,11.3];
     return {position,fov:view==="robot"?72:42,near:view==="robot"?.025:.1,far:80};
   },[view,width,height,layout]);
   if (!snapshot) {

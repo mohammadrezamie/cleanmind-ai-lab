@@ -111,3 +111,59 @@ def apartment_world() -> World:
             RoomZone("hallway", 4.14, 0.0, 1.71, 8.0, "stone", 5.0, 4.0),
         ),
     )
+
+
+
+def iranian_apartment_world() -> World:
+    """Independent 12 by 9 metre furnished synthetic family apartment.
+
+    Preserve the original L-shaped living/dining benchmark and apartment
+    unchanged. The central corridor links six rooms with 1.2 m openings.
+    """
+    return World(
+        width=12.0,
+        height=9.0,
+        obstacles=(
+            RectObstacle("outside-floor", 0.0, 7.0, 1.5, 2.0, "Exterior void"),
+            RectObstacle("outside-floor-right", 10.5, 7.0, 1.5, 2.0, "Exterior void"),
+            RectObstacle("wall-partition-west-1", 5.0, 0.0, 0.14, 1.45, "Wall"),
+            RectObstacle("wall-partition-west-2", 5.0, 2.65, 0.14, 2.35, "Wall"),
+            RectObstacle("wall-partition-west-3", 5.0, 6.2, 0.14, 1.2, "Wall"),
+            RectObstacle("wall-partition-west-4", 5.0, 8.6, 0.14, 0.4, "Wall"),
+            RectObstacle("wall-partition-east-1", 6.85, 0.0, 0.14, 1.45, "Wall"),
+            RectObstacle("wall-partition-east-2", 6.85, 2.65, 0.14, 2.35, "Wall"),
+            RectObstacle("wall-partition-east-3", 6.85, 6.2, 0.14, 1.2, "Wall"),
+            RectObstacle("wall-partition-east-4", 6.85, 8.6, 0.14, 0.4, "Wall"),
+            RectObstacle("wall-partition-living", 0.0, 4.0, 5.0, 0.14, "Wall"),
+            RectObstacle("wall-partition-bedroom", 6.99, 4.0, 5.01, 0.14, "Wall"),
+            RectObstacle("wall-partition-bath", 1.5, 7.0, 3.5, 0.14, "Wall"),
+            RectObstacle("wall-partition-wc", 6.99, 7.0, 3.51, 0.14, "Wall"),
+            RectObstacle("living-sofa", 2.3, 0.25, 2.4, 0.85, "Sofa"),
+            RectObstacle("coffee-table", 2.5, 2.35, 1.2, 0.65, "Coffee table"),
+            RectObstacle("tv-console", 2.2, 3.45, 2.0, 0.48, "TV and console"),
+            RectObstacle("accent-chair", 0.35, 2.65, 0.8, 0.8, "Armchair"),
+            RectObstacle("kitchen-counter", 0.15, 4.35, 0.65, 2.3, "Kitchen counter"),
+            RectObstacle("dining-table", 2.1, 5.0, 1.4, 0.9, "Dining table"),
+            RectObstacle("dining-chair-left", 1.55, 5.2, 0.45, 0.5, "Dining chair"),
+            RectObstacle("dining-chair-upper", 2.55, 4.45, 0.45, 0.45, "Dining chair"),
+            RectObstacle("dining-chair-lower", 2.55, 6.0, 0.45, 0.45, "Dining chair"),
+            RectObstacle("bed-main", 9.1, 0.35, 1.65, 2.1, "Double bed"),
+            RectObstacle("wardrobe-main", 11.35, 2.7, 0.55, 0.95, "Wardrobe"),
+            RectObstacle("bed-guest", 9.0, 4.35, 1.2, 2.1, "Guest bed"),
+            RectObstacle("wardrobe-guest", 11.0, 4.4, 0.8, 1.4, "Wardrobe"),
+            RectObstacle("bath-shower", 1.7, 8.0, 0.95, 0.8, "Shower tray"),
+            RectObstacle("bath-basin", 1.7, 7.25, 0.55, 0.45, "Wash basin"),
+            RectObstacle("wc-toilet", 9.55, 8.0, 0.55, 0.65, "Toilet"),
+            RectObstacle("wc-basin", 9.55, 7.25, 0.55, 0.4, "Wash basin"),
+        ),
+        dock=Dock(x=0.7, y=0.7, heading=0.0),
+        zones=(
+            RoomZone("living", 0.0, 0.0, 5.0, 4.0, "wood", 1.9, 1.7),
+            RoomZone("kitchen", 0.0, 4.14, 5.0, 2.86, "stone", 4.25, 5.55),
+            RoomZone("main-bedroom", 6.99, 0.0, 5.01, 4.0, "wood", 7.9, 2.5),
+            RoomZone("guest-bedroom", 6.99, 4.14, 5.01, 2.86, "wood", 7.9, 5.5),
+            RoomZone("bathroom", 1.5, 7.14, 3.5, 1.86, "tile", 4.1, 8.1),
+            RoomZone("wc", 6.99, 7.14, 3.51, 1.86, "tile", 7.7, 8.1),
+            RoomZone("hallway", 5.14, 0.0, 1.71, 9.0, "stone", 5.995, 4.5),
+        ),
+    )

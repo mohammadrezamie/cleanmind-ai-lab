@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Independent complete Iranian-inspired apartment candidate
+
+#190 884583a has four non-browser categories green and production offline browser step running. Hold a non-triggering follow-up branch introducing `iranian-apartment` (12 × 9 m, two cutouts, six rooms and hall), a dedicated physical cart route, real Python geometry, actual zones, new final-lab choices and matching plan/rug/camera. Preserve old scenario and benchmark inputs; new layout deliberately disables decorative actors until independently validated. Source arithmetic found all seven representative targets reachable, 1310/1317 sampled free centers connected. Add Python physical and browser actual state regressions; no exact-head execution or physical acceptance yet. See docs/IRANIAN_APARTMENT.md. Resolve #190 before another full gate.
+
+
 ## Resident-motion consolidated qualification
 
 #189 exact head 694202b passed all five categories: 180 Python tests (one warning), 78 development and 82 offline browser tests, 249 visual files. Merged as 7e08bde with identical tree. Consolidate the held angular support steps, reader sit-rise, shared hand/book anchors, typing/rest and static reader/pet reservation on the qualified base. The reservation clips the pet route independently of animation time, without changing Python world geometry. Tests cover actual Iranian furniture, whole-cycle reservation clearance and paused renderer evidence. This new head requires full qualification. Physical projector review, whole-body collision and naturalness remain unverified. Private narration excluded.
