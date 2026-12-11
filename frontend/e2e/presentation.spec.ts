@@ -215,8 +215,37 @@ test("industry, perception and localization chapters distinguish evidence from c
   await page.getByRole("button",{name:"Show Python source"}).click();
   await expect(page.getByLabel("Actual range sensor source")).toContainText("def scan");
   await nav.getByRole("button",{name:"Localization and SLAM",exact:true}).click();
-  await page.getByRole("button",{name:"SLAM",exact:true}).click();
-  await expect(page.getByText("Concept only · not implemented",{exact:true})).toBeVisible();
+  const estimation=page.getByRole("main",{name:"Mapping localization and SLAM"});
+  const cases=[
+    {name:"Mapping",inputs:["x","z"],outputs:["m"],formula:"p(m | z₁:ₜ, x₁:ₜ)",implemented:true},
+    {name:"Localization",inputs:["m","z","u"],outputs:["x"],formula:"p(xₜ | z₁:ₜ, u₁:ₜ, m)",implemented:false},
+    {name:"SLAM",inputs:["z","u"],outputs:["x","m"],formula:"p(x₁:ₜ, m | z₁:ₜ, u₁:ₜ)",implemented:false},
+    {name:"Mapping",inputs:["x","z"],outputs:["m"],formula:"p(m | z₁:ₜ, x₁:ₜ)",implemented:true},
+  ];
+  for(const entry of cases){
+    const tab=estimation.getByRole("button",{name:entry.name,exact:true});
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-pressed","true");
+    const diagram=estimation.getByRole("img",{name:"Conceptual estimation dependencies"});
+    await expect(diagram).toBeVisible();
+    await expect(diagram).toHaveAttribute("data-estimation",entry.name);
+    for(const [role,ids] of [["input",entry.inputs],["output",entry.outputs]] as const){
+      const tiles=diagram.locator('[data-estimate-role="'+role+'"]');
+      await expect(tiles).toHaveCount(ids.length);
+      for(let i=0;i<ids.length;i++){
+        await expect(tiles.nth(i)).toBeVisible();
+        await expect(tiles.nth(i)).toHaveAttribute("data-estimate-symbol",ids[i]);
+      }
+    }
+    const status=estimation.getByLabel("Implementation status");
+    await expect(status).toBeVisible();
+    await expect(status).toHaveAttribute("data-implemented",String(entry.implemented));
+    await expect(status.getByText(entry.implemented?"پیاده‌سازی شده در CleanMind":"مفهوم پژوهشی · پیاده‌سازی نشده",{exact:true})).toBeVisible();
+    const formula=estimation.getByLabel("Estimation formula");
+    await expect(formula).toBeVisible();
+    await expect(formula).toHaveText(entry.formula);
+    await expect(formula).toHaveCSS("direction","ltr");
+  }
 });
 
 

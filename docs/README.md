@@ -33,6 +33,7 @@ Detailed teaching and experiment notes live in [algorithms/](algorithms/). The c
 
 | Document | Purpose |
 | --- | --- |
+| [SCIENTIFIC_STUDY_GUIDE](SCIENTIFIC_STUDY_GUIDE.md) | Student-facing source, equations, evidence and household motion boundaries |
 | [ALGORITHMS](ALGORITHMS.md) | Algorithm catalogue and teaching contract |
 | [ALGORITHM_TEACHING_EXPANSION](algorithms/ALGORITHM_TEACHING_EXPANSION.md) | Math, code and teaching scope |
 | [ALGORITHM_TOURNAMENT_AND_REFERENCES](algorithms/ALGORITHM_TOURNAMENT_AND_REFERENCES.md) | Comparison and bibliography policy |

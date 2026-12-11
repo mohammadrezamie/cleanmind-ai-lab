@@ -25,7 +25,7 @@ export default function ConclusionChapter({onLab,guided=false}:{onLab:()=>void;g
         {!guided&&<button className="deck-primary" onClick={onLab}>ورود به شبیه‌سازی نهایی</button>}
       </section>
       <section className="conclusion-visual" aria-label="Robot model and live simulation transition">
-        <div className="industry-model"><RobotReveal guided={guided} progress={0} selected={null}/></div>
+        <div className="industry-model"><RobotReveal guided={guided} classroomSchematic={guided} progress={0} selected={null}/></div>
         <div className="conclusion-next" lang="fa" dir="rtl"><strong>گام بعد: آزمایش زنده</strong><span>مشاهده رفتار ربات در آپارتمان، سپس منابع</span></div>
         <div className="conclusion-credits" lang="fa" dir="rtl">
           <strong>با سپاس از {presentationCredits.instructor}</strong>
