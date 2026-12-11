@@ -170,6 +170,53 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
    if(refs===4)await page.screenshot({path:info.outputPath("guided-compact-reference-last.png"),animations:"disabled"});
   }
   await expect(stage.locator("a[href]")).toHaveCount(0);
+  // Verify content readiness before recording fit and the frame. The old
+  // counter-only capture could show an empty stage while Python or WebGL loaded.
+  const sceneEvidence:Record<string,string|number>={};
+  if(captureAll&&await stage.locator(".robot-reveal").count()){
+   const robot=stage.locator(".robot-reveal");
+   if(webgl){
+    const drawn=robot.locator("canvas[data-robot-anatomy-camera]");
+    await expect(drawn).toBeVisible();
+    const activePart=name==="Robot anatomy"?await stage.locator(".anatomy-sequence [aria-current=step]").getAttribute("data-part"):null;
+    await expect(drawn).toHaveAttribute("data-robot-anatomy-view",activePart==="drive"?"underside":"overview");
+    sceneEvidence.robot="rendered WebGL camera";
+   }else{
+    const diagram=robot.getByRole("img",{name:"Simplified vacuum component diagram"});
+    await expect(diagram).toBeVisible();
+    await expect(robot.locator("canvas")).toHaveCount(0);
+    sceneEvidence.robot="visible 2D component diagram";
+   }
+  }
+  if(captureAll&&name==="Algorithm Battle"&&battlePass<3){
+   await expect(stage.getByLabel("Benchmark protocol")).toBeVisible({timeout:55_000});
+   expect(benchmarkResponses).toHaveLength(1);
+   const measured=await benchmarkResponses[0];
+   const index=battlePass===1?0:Math.floor((measured.frames.length-1)/2);
+   const sample=measured.frames[index];
+   await expect(stage.getByLabel("Comparison clock")).toHaveText(sample.time_s+" / "+measured.duration_s+" s");
+   const runs=stage.locator(".battle-run");
+   await expect(runs).toHaveCount(2);
+   for(let controller=0;controller<2;controller++){
+    const run=runs.nth(controller);
+    const {x,y}=sample.snapshots[controller].robot.pose;
+    if(webgl){
+     const canvas=run.locator("canvas");
+     await expect(canvas).toBeVisible();
+     await expect(canvas).toHaveAttribute("data-room-fit-state","settled");
+     await expect(canvas).toHaveAttribute("data-replay-sample-count",String(index+1));
+     await expect(canvas).toHaveAttribute("data-replay-last-sample",[x,y].join(","));
+    }else{
+     await expect(run.locator('[data-comparison-view="plan"]')).toBeVisible();
+     const samples=run.locator("[data-replay-sample]");
+     await expect(samples).toHaveCount(index+1);
+     await expect(samples.last()).toHaveAttribute("cx",String(x));
+     await expect(samples.last()).toHaveAttribute("cy",String(y));
+    }
+   }
+   sceneEvidence.comparison=webgl?"matched WebGL":"matched 2D";
+   sceneEvidence.measuredTime=sample.time_s;
+  }
   const dimensions=await stage.evaluate(e=>({contentWidth:e.scrollWidth-e.clientWidth,contentHeight:e.scrollHeight-e.clientHeight,stageBottom:e.getBoundingClientRect().bottom,footer:document.querySelector(".deck-footer")?.getBoundingClientRect().top??innerHeight,scrollY:window.scrollY}));
   try{
    expect(dimensions.contentWidth).toBeLessThanOrEqual(1);
@@ -191,12 +238,13 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
   expect(navigation.visibleNumber).toBe("اسلاید "+n.toLocaleString("fa-IR",{useGrouping:false})+" از "+(46).toLocaleString("fa-IR",{useGrouping:false}));
   let screenshot:string|null=null;
   if(captureAll){
-   // These are observed frames, not a proof of 3D readiness or motion quality.
+   // In the selected scenes, frame markers above establish observed content.
+   // A still cannot verify physical legibility or full motion quality.
    await page.evaluate(async()=>{await document.fonts.ready;});
    screenshot=`guided-reveal-${String(n).padStart(2,"0")}.png`;
    await page.screenshot({path:info.outputPath(screenshot),animations:"disabled",timeout:10000});
   }
-  revealEvidence.push({slide:n,chapter:name,dimensions,navigation,screenshot});
+  revealEvidence.push({slide:n,chapter:name,dimensions,navigation,screenshot,sceneEvidence});
   if(name==="Thank you"){
    await expect(next).toBeDisabled();
    await page.keyboard.press("PageDown");

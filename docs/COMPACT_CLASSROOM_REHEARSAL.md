@@ -17,6 +17,20 @@ This is a technical rehearsal for the Persian-first compact deck. It is not a pr
 - In the final lab, choose the Iranian home and A*. Step once and confirm that the Python session reports tick 1 and moves only when instructed. Confirm the telemetry panel does not cover the room.
 - Verify all four reference pages open locally and read left to right. Rehearse speaking handoffs and time the full class run with the actual team. Classroom lighting, browser startup behavior, physical projector legibility and the 25–30 minute target require a human rehearsal.
 
+## Record the physical run
+
+Use the [README download and exact source pair](../README.md#run-the-application). Record the package SHA-256, Windows and browser versions, projector resolution, room-lighting conditions, total elapsed time, and whether WebGL or the labeled 2D fallback was used. Keep names, presenter narration, and any classroom images private.
+
+| Checkpoint | Pass evidence to record |
+| --- | --- |
+| Cold launch | Network disconnected before launch; presentation, Persian fonts, and math load from loopback. |
+| Robot anatomy | From the farthest occupied seat, identify the bin, underside intake, wheels, board, wiring, and battery. Use the cutaway and close-up, then return to the wide view. |
+| Measured comparisons | Distinguish the A*/Dijkstra pathfinding result from the separate controller battle. Both views in the controller battle use one scale and playback clock; if using the supported 2D fallback, both switch together. |
+| Live lab | Pause and step once; tick and telemetry follow the actual Python session. Verify failure/recovery behavior only in a separate disposable rehearsal, not during the audience run. |
+| Navigation and timing | All 46 reveals, including four offline reference pages; remote/keyboard in both directions; no clipped stage; final 25–30 minutes with actual handoffs. |
+
+For a failure, record the reveal number, symptom, renderer, and whether it is reproducible. Geometry checks and static frames do not establish back-row legibility or full motion quality.
+
 ## Automated coverage
 
 From `frontend/`, build with `npm run build` and run the test below after installing the project's Python and browser test dependencies:
