@@ -31,6 +31,11 @@ def estimate_return_energy(
     )
 
 
+def charging_increment(battery: float, dt: float) -> float:
+    """Return the charge credited this tick in percentage points."""
+    return min(CHARGE_TARGET - battery, CHARGE_RATE * dt)
+
+
 def battery_decision(battery: float, return_estimate: float | None) -> str:
     """Decide when to clean, return, or stop if the known route is unaffordable."""
     if battery <= 0:
