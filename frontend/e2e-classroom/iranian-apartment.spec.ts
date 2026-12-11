@@ -32,6 +32,14 @@ test("independent complete Iranian home uses actual Python zones, geometry and m
     for(const key of ["wood","stone","tile"])await expect(canvas).toHaveAttribute("data-home-"+key+"-rendered","true");
     const projection=(await canvas.getAttribute("data-room-fit-projection"))!.split(",").map(Number);
     expect(Math.max(...projection)).toBeLessThanOrEqual(.95);
+    if(choice==="iranian-apartment"){
+      await lab.getByRole("button",{name:"Toggle decorative living home"}).click();
+      await expect(canvas).toHaveAttribute("data-ambient-resident2",/^kitchen,/);
+      await expect(canvas).toHaveAttribute("data-ambient-resident3",/^laptop,/);
+      await expect(canvas).toHaveAttribute("data-ambient-pet-position",/^[0-9.]+,[0-9.]+$/);
+      await expect(canvas).toHaveAttribute("data-home-kitchen-jar-rendered","true");
+      await expect(canvas).toHaveAttribute("data-home-bed-throw-rendered","true");
+    }else await expect(lab.getByRole("button",{name:"Toggle decorative living home"})).toHaveCount(0);
     await page.screenshot({path:info.outputPath("guided-"+choice+"-3d.png"),animations:"disabled"});
     await lab.getByRole("button",{name:"2D",exact:true}).click();
     const svg=lab.getByRole("img",{name:"Actual Python room state in two dimensions"});
@@ -44,6 +52,7 @@ test("independent complete Iranian home uses actual Python zones, geometry and m
     }
     await expect(svg.locator("[data-room-floor-outline]")).toHaveAttribute("points",state.world.floor_outline!.map(([x,y])=>x+","+y).join(" "));
     await expect(svg.locator("[data-room-rug]")).toHaveCount(1);
+    if(choice==="iranian-apartment")await expect(svg.locator("[data-ambient-actor=\"resident-2\"]")).toHaveAttribute("data-ambient-activity","kitchen");
     const step=page.waitForResponse(r=>r.url().endsWith("/commands")&&r.request().method()==="POST"&&r.request().postDataJSON().command==="single_step");
     await lab.getByRole("button",{name:"Step live run"}).click();
     const next=await (await step).json() as SimulationSnapshot;

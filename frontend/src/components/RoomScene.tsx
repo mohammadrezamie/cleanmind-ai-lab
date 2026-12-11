@@ -302,7 +302,7 @@ export default function RoomScene({ snapshot, selectedBeam, telemetry, fitOvervi
     change();
     return ()=>query.removeEventListener("change",change);
   },[]);
-  const canAmbient=snapshot?.scenario!=="moving-room"&&telemetry==="default"&&(snapshot?.room_layout==="apartment"||snapshot?.room_layout==="iranian-home");
+  const canAmbient=snapshot?.scenario!=="moving-room"&&telemetry==="default"&&(snapshot?.room_layout==="apartment"||snapshot?.room_layout==="iranian-home"||snapshot?.room_layout==="iranian-apartment");
   const ambient=canAmbient&&ambientRequested;
   const evening=ambient&&eveningRequested&&view!=="robot"&&view!=="plan"&&!lost;
   const width=snapshot?.world.width_m??8,height=snapshot?.world.height_m??6,layout=snapshot?.room_layout;

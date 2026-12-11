@@ -2,7 +2,7 @@ import {test,expect} from "@playwright/test";
 import type {SimulationSnapshot} from "../src/types";
 import {insideSurface,separateSurface,diningLayout,lampLayout,kitchenDecorLayout,basinSoapLayout,cabinetFace,cabinetShell} from "../src/components/scene/surfaceLayout";
 
-for(const room_layout of ["iranian-home","apartment"]){
+for(const room_layout of ["iranian-home","apartment","iranian-apartment"]){
   test("interior surface envelopes respect actual "+room_layout+" furniture",async({request})=>{
     const response=await request.post("/api/sessions",{data:{room_layout,seed:7}});
     expect(response.status()).toBe(201);

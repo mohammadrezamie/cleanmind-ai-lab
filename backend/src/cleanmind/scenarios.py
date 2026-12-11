@@ -146,7 +146,7 @@ def iranian_apartment_world() -> World:
             RectObstacle("dining-table", 2.1, 5.0, 1.4, 0.9, "Dining table"),
             RectObstacle("dining-chair-left", 1.55, 5.2, 0.45, 0.5, "Dining chair"),
             RectObstacle("dining-chair-upper", 2.55, 4.45, 0.45, 0.45, "Dining chair"),
-            RectObstacle("dining-chair-lower", 2.55, 6.0, 0.45, 0.45, "Dining chair"),
+            RectObstacle("dining-chair-right", 3.6, 5.2, 0.45, 0.45, "Dining chair"),
             RectObstacle("bed-main", 9.1, 0.35, 1.65, 2.1, "Double bed"),
             RectObstacle("wardrobe-main", 11.35, 2.7, 0.55, 0.95, "Wardrobe"),
             RectObstacle("bed-guest", 9.0, 4.35, 1.2, 2.1, "Guest bed"),

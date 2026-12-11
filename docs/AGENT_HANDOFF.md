@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Complete Iranian apartment living-home follow-up
+
+#190 1f969f8 initially had Python/frontend/launcher green; portable and browser still running. On a non-triggering follow-up, reposition only the new independent layout's lower dining chair to the right of its table; the original blocked human route now has exact segment clearance >=0.30 m. Reuse authored kitchen-to-living itinerary and enable opt-in decorative household for the static new layout only; preserve physical cart isolation. Add actual layout route, sampled root-to-cat separation and draw-marker/plan parity tests, extend surface-envelope checks. Unqualified new head; no visual or full-body collision claims. Keep original scenarios and ongoing gate untouched.
+
+
 ## Independent complete Iranian-inspired apartment candidate
 
 #190 884583a passed all four non-browser categories, 78/78 development and 87/88 offline browser tests. The only failure was the exact neutral-yaw assertion (Object.is distinguishes -0 from +0 for negative turn angles). Canonicalize neutral yaw in production, retaining the exact test. All reader/prop/clearance browser cases passed. Consolidate the new layout into the existing PR rather than launch a separate heavyweight gate: introducing `iranian-apartment` (12 × 9 m, two cutouts, six rooms and hall), a dedicated physical cart route, real Python geometry, actual zones, new final-lab choices and matching plan/rug/camera. Preserve old scenario and benchmark inputs; new layout deliberately disables decorative actors until independently validated. Source arithmetic found all seven representative targets reachable, 1310/1317 sampled free centers connected. Add Python physical and browser actual state regressions; no exact-head execution or physical acceptance yet. See docs/IRANIAN_APARTMENT.md. Exact-head requalification of the combined PR is required; main remains 7e08bde.
