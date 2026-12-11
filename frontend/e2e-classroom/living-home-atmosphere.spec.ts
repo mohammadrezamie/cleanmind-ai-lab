@@ -40,6 +40,12 @@ test("living home day and evening scenes preserve the paused Python experiment a
   for(const marker of ["window-inlay","coffee-books","dining-center","console-lamp","bed-throw","kitchen-jar","basin-soap","wardrobe-storage"])
     await expect(canvas).toHaveAttribute("data-home-"+marker+"-rendered","true");
   await expect(canvas).toHaveAttribute("data-home-accent-light","off");
+  for(const [marker,height] of [["coffee",.5775],["lamp",.465],["jar",.8875],["throw",.5275]] as const){
+    await expect.poll(async()=>{
+      const p=(await canvas.getAttribute("data-home-"+marker+"-contact"))?.split(",").map(Number);
+      return p?.length===3?Math.abs(p[1]-height):Infinity;
+    }).toBeLessThan(1e-5);
+  }
   await expect(canvas).toHaveAttribute("data-ambient-resident2",/^kitchen,/);
   const pose=await canvas.getAttribute("data-ambient-resident2");
   const shadow=await canvas.getAttribute("data-home-shadow-target");
