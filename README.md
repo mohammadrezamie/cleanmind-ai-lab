@@ -6,6 +6,10 @@ University course: Artificial Intelligence and Digital Transformation. A Persian
 
 > **Windows rehearsal build — qualified, not a Stable release.** [Merged commit 145accc](https://github.com/mohammadrezamie/cleanmind-ai-lab/tree/145acccb9753ac4b3fe167c840c94e17f797e188) ([#186](https://github.com/mohammadrezamie/cleanmind-ai-lab/pull/186)) has the identical tree of exact tested head 2357b04. All five workflows passed: 199 Python, 78 development and 92 offline browser tests. Native Windows portable verification passed. Download this pinned build for practice and as the fallback for the online presentation; any later candidate requires separate exact-head qualification. Owner visual review, local laptop and screen-sharing rehearsal, and timed delivery remain open.
 
+## Interactive project and source for students
+
+CleanMind integrates the technical project and its scientific presentation in one local application. The same Python implementation generates the sensor readings, decisions and numerical experiments shown in the interactive slides. The public [scientific study guide](docs/SCIENTIFIC_STUDY_GUIDE.md) connects each topic to its implementation, equations, test evidence and limits, including the independent geometric household animation layer.
+
 ## Open-source Python algorithms
 
 **[Browse every Python algorithm and its complete source code](PYTHON_ALGORITHMS.md)** — a public study index with implementation files, key functions, verification tests and commands for running the algorithms independently of the 3D presentation.

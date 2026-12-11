@@ -4,6 +4,8 @@ CleanMind AI Lab is an open-source educational implementation of a robotic vacuu
 
 The implementation uses classical AI search, mapping, planning and control. No LLM, hosted AI API or separate JavaScript decision engine is needed. The frontend visualizes the Python results.
 
+For the equations, experiment design and the separate procedural human/pet animation implementation, see the [scientific study guide](docs/SCIENTIFIC_STUDY_GUIDE.md).
+
 ## 1. Intelligence algorithms
 
 | Method | Complete implementation | Where to start | Verification |

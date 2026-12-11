@@ -624,3 +624,9 @@ body:has(.guided-deck) {background:#070c16;}
 .guided-deck .localization-stage .lesson-result,
 .guided-deck .perception-readout :is(span,small),
 .guided-deck .guided-battle-results :is(.battle-protocol,.battle-cell-count) {font-size:25px;line-height:1.3;}
+
+/* Public source address remains text: no external navigation during the deck. */
+.closing-source{display:grid;gap:8px;justify-items:center;margin-top:26px;color:var(--cm-text-soft);font-size:clamp(16px,1.5vw,25px);}
+.closing-source bdi{font-family:var(--mono);font-size:clamp(14px,1.45vw,26px);color:var(--cm-accent);overflow-wrap:anywhere;}
+.guided-deck .closing-source{font-size:28px;}
+.guided-deck .closing-source bdi{font-size:25px;}

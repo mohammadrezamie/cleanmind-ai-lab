@@ -181,8 +181,8 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
    await expect(stage.locator(".industry-model")).toHaveCount(0);
    sceneEvidence.industry="three-stage conceptual learning diagram";
   }
-  if(captureAll&&(industryModel||name==="Opening"||name==="Robot anatomy")){
-   const robot=stage.locator(industryModel?".industry-model":".robot-reveal");
+  if(captureAll&&(industryModel||name==="Opening"||name==="Robot anatomy"||name==="Conclusion")){
+   const robot=stage.locator(industryModel||name==="Conclusion"?".industry-model":".robot-reveal");
    await expect(robot).toBeVisible();
    if(webgl){
     const drawn=robot.locator("canvas[data-robot-anatomy-camera]");
@@ -194,6 +194,10 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
     const diagram=robot.getByRole("img",{name:"Simplified vacuum component diagram"});
     await expect(diagram).toBeVisible();
     await expect(robot.locator("canvas")).toHaveCount(0);
+    if(name==="Conclusion"){
+     await expect(diagram.locator("svg")).toHaveAttribute("data-pose","assembled");
+     await expect(diagram.locator("[data-component]")).toHaveCount(8);
+    }
     sceneEvidence.robot="visible 2D component diagram";
    }
   }
@@ -276,6 +280,8 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
   }
   revealEvidence.push({slide:n,chapter:name,dimensions,navigation,screenshot,sceneEvidence});
   if(name==="Thank you"){
+   await expect(stage.getByLabel("Public project source")).toContainText("github.com/mohammadrezamie/cleanmind-ai-lab");
+   await expect(stage.getByLabel("Public project source")).toBeVisible();
    await expect(next).toBeDisabled();
    await page.keyboard.press("PageDown");
    await expect(slide).toHaveAttribute("data-slide-number",String(n));
@@ -291,7 +297,7 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
  expect(egress).toEqual([]);expect(errors).toEqual([]);
  expect(revealEvidence.map(record=>record.slide)).toEqual(Array.from({length:46},(_,i)=>i+1));
  expect(revealEvidence.filter(record=>record.screenshot!==null)).toHaveLength(captureAll?46:0);
- expect(revealEvidence.filter(record=>record.sceneEvidence.robot).map(record=>record.slide)).toEqual(captureAll?[1,3,4,5,6,11,12,13,14,15,16]:[]);
+ expect(revealEvidence.filter(record=>record.sceneEvidence.robot).map(record=>record.slide)).toEqual(captureAll?[1,3,4,5,6,11,12,13,14,15,16,40]:[]);
  expect(revealEvidence.filter(record=>record.sceneEvidence.industry).map(record=>record.slide)).toEqual(captureAll?[7,8,9,10]:[]);
  expect(revealEvidence.filter(record=>record.sceneEvidence.localRoom).map(record=>record.slide)).toEqual(captureAll?[17,18,23,24,25]:[]);
  await writeFile(info.outputPath("guided-reveal-evidence.json"),JSON.stringify({
