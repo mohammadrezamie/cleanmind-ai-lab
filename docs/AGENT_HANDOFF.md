@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Articulated pet locomotion candidate
+
+#184 bd26a81 passed all five categories, 180 Python +78 development +80 offline browser tests, 249 visual files; merged unchanged as d5db2e0. Replace the decorative cat's single-link swinging legs with four-beat distance-driven targets, fixed straight-segment support anchors and two-link geometric legs, plus connected three-segment tail. Route, authoritative geometry, Python and reduced-motion behavior preserved; in-place turns remain stylized. Add numeric invariants and actual paw/tail draw markers with world-coordinate parity. New head not yet executed or visually approved. Private narration excluded.
+
+
 ## Surface support and interior clearance candidate
 
 #181 exact head e32e56e passed all five workflows: 180 Python tests (one warning), 78 development and 78 offline browser tests, 249 visual files; merged as 12cc391 with identical tree. New batch corrects issue #128 source audit: shared support and surface bounds, dining clearance, depth-scaled lamp, cabinet face/handle envelope, worktop strip, basin soap, coffee-book and bed-throw contact. No Python geometry, controller, room scope or private presenter content change. Add numerical tests using both actual layouts and rendered primary mesh support evidence in the apartment. New head not executed; no pixel review, FPS or physical classroom approval claimed.
