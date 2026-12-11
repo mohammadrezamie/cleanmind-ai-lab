@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Final freeze qualification correction
+
+#191 0c2a226 passed all four non-browser workflows, 78/78 development and 96/97 offline browser tests. The sole failure was architecture memo equality treating an unrelated sofa resize as a floor change; compare the actual derived doorThresholds output instead of all static furniture. Retain the previous assertion and add actual new-layout tests for changed doorway geometry, static blocker, dynamic cart and independent sofa changes. Both new family-home tests, light rig, screen resizing and simulated WebGL loss passed. No feature expansion. Exact repaired head still requires qualification; the pinned 145accc practice fallback remains qualified.
+
+
 ## Deadline-bound classroom freeze candidate
 
 Owner deadline: rehearsal-ready by Saturday 2026-12-12 noon (Iran local time), online presentation Sunday 2026-12-13 08:00. Prioritize delivery and recovery, readability, exact scientific teaching, verified live demos, then household aesthetics. No new unrelated runtime features. #190 exact head 1f969f8 passed 183 Python, 78 development and 89 offline browser tests and all five categories, merged as b30e103. #186 exact head 2357b04 passed all five categories, 199 Python (one warning), 78 development and 92 offline browser tests, 254 visual files; merged as 145accc with identical tree. Pinned Windows practice artifact 16561785087, run 48855108832, expires 2026-12-25 19:11 UTC. Keep that qualified build as fallback. Consolidate only held household-life changes and #185's enhanced capture/readiness/resizing/context-loss tests, with refreshed practice link and current runbook. Do not mark the new head qualified until all exact-head checks pass; if a regression threatens rehearsal, use the already-qualified fallback, not an unverified build. No more feature expansion before the presentation. Presenter narration remains private, never in the repository. Owner's actual local playback, screen-share and timed rehearsal remain unverified.
