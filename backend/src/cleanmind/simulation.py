@@ -17,6 +17,7 @@ from cleanmind.battery import (
     CHARGE_TARGET,
     LOW_BATTERY,
     battery_decision,
+    charging_increment,
     energy_cost,
     estimate_return_energy,
 )
@@ -261,7 +262,7 @@ class SimulationEngine:
         self._elapsed_time_s += dt_s
         cleaning_tick = self._mission_phase in ("idle", "cleaning")
         if self._mission_phase == "charging":
-            increment = min(CHARGE_TARGET - self._battery_percent, CHARGE_RATE * dt_s)
+            increment = charging_increment(self._battery_percent, dt_s)
             self._battery_percent += increment
             self._charged_percent += increment
             if self._battery_percent >= CHARGE_TARGET - 1e-9:

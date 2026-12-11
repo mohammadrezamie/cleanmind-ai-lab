@@ -618,3 +618,9 @@ body:has(.guided-deck) {background:#070c16;}
 .guided-deck .battle-stage:not(.guided-battle-results) .battle-playback{margin-block:2px;line-height:1.25;}
 .guided-deck .battle-stage:not(.guided-battle-results) .battle-coverage{margin-block:6px;}
 .guided-deck .battle-sample-key{line-height:1.25;white-space:normal;}
+
+/* Keep the measured evidence and simulation boundaries legible on a 1024 px
+   letterboxed projection. The inspector keeps its denser original scale. */
+.guided-deck .localization-stage .lesson-result,
+.guided-deck .perception-readout :is(span,small),
+.guided-deck .guided-battle-results :is(.battle-protocol,.battle-cell-count) {font-size:25px;line-height:1.3;}

@@ -1,5 +1,10 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Surface support and interior clearance candidate
+
+#181 exact head e32e56e passed all five workflows: 180 Python tests (one warning), 78 development and 78 offline browser tests, 249 visual files; merged as 12cc391 with identical tree. New batch corrects issue #128 source audit: shared support and surface bounds, dining clearance, depth-scaled lamp, cabinet face/handle envelope, worktop strip, basin soap, coffee-book and bed-throw contact. No Python geometry, controller, room scope or private presenter content change. Add numerical tests using both actual layouts and rendered primary mesh support evidence in the apartment. New head not executed; no pixel review, FPS or physical classroom approval claimed.
+
+
 ## #181 paused inspection transport identity correction
 
 13ad022 passed all four non-browser categories, all 78 development browser tests, and 75/77 offline browser tests. The four previous failures are resolved; full-deck viewport rehearsals, matched views/fallback, benchmark recovery, live robot geometry and household tests passed. Two offline inspection tests failed when the required-clearance element disappeared after a successful index assertion. Source confirms API ordered_snapshot increments the sequence for every delivery, including paused WebSocket heartbeats at 0.1 s. Use a paused evidence key rather than sequence, with full actual decision and physical state, clear on actual change or running, and keep final lab remount isolation. Add deterministic evidence-key regression and wait for three real identical paused deliveries in both projector tests, compare rejection reason text and inspected panel fit. No new-head execution yet. Keep main unchanged; do not claim stable. The home prop geometry audit is recorded on issue #128, intentionally deferred until this gate passes.

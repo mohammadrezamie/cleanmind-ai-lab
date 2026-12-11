@@ -44,3 +44,7 @@
 .schematic-callout text,.schematic-caption{font-family:"Vazirmatn Variable",Tahoma,sans-serif}
 .schematic-callout text{font-size:27px;font-weight:700}
 .schematic-caption{font-size:23px;font-weight:560;fill:#c0d0e4}
+
+/* Part names and the two material paths are part of the equipment explanation. */
+.guided-deck .anatomy-focus-heading,
+.guided-deck .anatomy-path-legend {font-size:25px;line-height:1.3;}

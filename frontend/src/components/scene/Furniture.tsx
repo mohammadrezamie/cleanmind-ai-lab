@@ -6,6 +6,7 @@ import { RoundedBox } from "@react-three/drei";
 import { KitchenCounter } from "./KitchenCounter";
 import { isSanitaryFixture, SanitaryFixture } from "./SanitaryFixture";
 import type { SimulationSnapshot } from "../../types";
+import {supportHeight,diningLayout,cabinetFace,cabinetShell} from "./surfaceLayout";
 
 type Obstacle = SimulationSnapshot["world"]["obstacles"][number];
 
@@ -38,6 +39,8 @@ function FurnitureModel({obstacle:o,tvActive=false,tvTime=0}:{obstacle:Obstacle;
   const dining=o.id==="dining-table", tv=o.id==="tv-console";
   const pillows=o.id==="bed-main"?2:1;
   const program=televisionScene(tvTime);
+  const place=diningLayout(w,d);
+  const wardrobeShell=cabinetShell(d,cabinetFace.wardrobeInset),consoleShell=cabinetShell(d,cabinetFace.consoleInset);
   return <group position={[o.x+w/2,0,o.y+d/2]}>
     <mesh position={[0,.005,0]}><boxGeometry args={[w,.035,d]}/><meshBasicMaterial color={cart?"#e2a36a":"#607880"}/></mesh>
     {isSanitaryFixture(o.id)?<SanitaryFixture id={o.id} width={w} depth={d}/>:o.id.startsWith("bed-")?<group>
@@ -49,14 +52,14 @@ function FurnitureModel({obstacle:o,tvActive=false,tvTime=0}:{obstacle:Obstacle;
       <RoundedBox args={[w*.95,.035,d*.11]} radius={.012} smoothness={2} position={[0,.542,-d*.085]}><meshStandardMaterial color="#d4c6ad" roughness={.95}/></RoundedBox>
       {[-1,0,1].map(i=><mesh key={i} position={[w*.26*i,.53,d*.19]}><boxGeometry args={[.012,.006,d*.43]}/><meshStandardMaterial color="#f0e2c9" transparent opacity={.35}/></mesh>)}
     </group>:o.id==="kitchen-counter"?<KitchenCounter width={w} depth={d}/>:o.id.startsWith("wardrobe-")?<group>
-      <RoundedBox args={[w,1.4,d]} radius={.02} smoothness={3} position={[0,.71,0]} castShadow><meshStandardMaterial color="#9d8166" roughness={.78}/></RoundedBox>
-      {[-1,1].map(side=><group key={side} position={[side*w*.25,.71,-d*.492]}>
-        <mesh><boxGeometry args={[w*.47,1.30,.012]}/><meshStandardMaterial color="#b59a7d" roughness={.84}/></mesh>
-        <mesh position={[-side*w*.10,0,-.013]}><boxGeometry args={[.023,.20,.014]}/><meshStandardMaterial color="#d3c4a8" metalness={.5}/></mesh>
+      <RoundedBox args={[w,1.4,wardrobeShell.depth]} radius={.02} smoothness={3} position={[0,.71,wardrobeShell.center]} castShadow><meshStandardMaterial color="#9d8166" roughness={.78}/></RoundedBox>
+      {[-1,1].map(side=><group key={side} position={[side*w*.25,.71,-d/2+cabinetFace.wardrobeInset]}>
+        <mesh><boxGeometry args={[w*.47,1.30,cabinetFace.doorThickness]}/><meshStandardMaterial color="#b59a7d" roughness={.84}/></mesh>
+        <mesh position={[-side*w*.10,0,-cabinetFace.handleOffset]}><boxGeometry args={[.023,.20,cabinetFace.handleDepth]}/><meshStandardMaterial color="#d3c4a8" metalness={.5}/></mesh>
       </group>)}
     </group>:o.id.startsWith("wall-partition")?<mesh position={[0,.45,0]} castShadow receiveShadow><boxGeometry args={[w,.9,d]}/><meshStandardMaterial color="#c2b9a9" roughness={.96}/></mesh>:tv?<group>
-      <RoundedBox args={[w,.43,d]} radius={.025} smoothness={3} position={[0,.25,0]} castShadow receiveShadow><meshStandardMaterial color="#76533a" roughness={.63}/></RoundedBox>
-      {[-1,0,1].map(i=><mesh key={i} position={[i*w*.31,.26,-d*.505]}><boxGeometry args={[w*.29,.31,.012]}/><meshStandardMaterial color={i===0?"#3a302a":"#a27b50"}/></mesh>)}
+      <RoundedBox args={[w,.43,consoleShell.depth]} radius={.025} smoothness={3} position={[0,.25,consoleShell.center]} castShadow receiveShadow><meshStandardMaterial color="#76533a" roughness={.63}/></RoundedBox>
+      {[-1,0,1].map(i=><mesh key={i} position={[i*w*.31,.26,-d/2+cabinetFace.consoleInset]}><boxGeometry args={[w*.29,.31,cabinetFace.doorThickness]}/><meshStandardMaterial color={i===0?"#3a302a":"#a27b50"}/></mesh>)}
       <mesh position={[0,.49,0]}><boxGeometry args={[w*.28,.04,d*.62]}/><meshStandardMaterial color="#252a31" metalness={.45}/></mesh>
       <mesh position={[0,.87,0]} castShadow onAfterRender={renderer=>{renderer.domElement.dataset.homeTvRendered="true";}}><boxGeometry args={[w*.88,.72,.07]}/><meshStandardMaterial color="#20252f" roughness={.23} metalness={.35}/></mesh>
       <mesh position={[0,.87,-.039]} onAfterRender={r=>{r.domElement.dataset.homeTvState=tvActive?"ambient-on":"standby";}}><boxGeometry args={[w*.84,.66,.008]}/><meshStandardMaterial color={tvActive?"#627f93":"#34445a"} emissive={tvActive?"#426b83":"#000000"} emissiveIntensity={tvActive?program.brightness:0} roughness={.25} metalness={.2}/></mesh>
@@ -77,17 +80,17 @@ function FurnitureModel({obstacle:o,tvActive=false,tvTime=0}:{obstacle:Obstacle;
       {sofa&&[-1,1].map(side=><RoundedBox key={side} args={[w*.17,.25,d*.14]} radius={.04} smoothness={4} position={[side*w*.28,.50,-d*.06]} rotation={[-.18,0,side*.12]} castShadow><meshStandardMaterial color={side===1?"#ac775b":"#607b83"} roughness={.99}/></RoundedBox>)}
     </group>:table?<group>
       {[-1,1].flatMap(x=>[-1,1].map(z=><mesh key={x+":"+z} position={[x*w*.40,dining?.36:.26,z*d*.40]} castShadow><boxGeometry args={[w*.08,dining?.72:.52,d*.08]}/><meshStandardMaterial color="#384a4b" roughness={.7}/></mesh>))}
-      <RoundedBox args={[w,.075,d]} radius={.025} smoothness={3} position={[0,dining?.75:.54,0]} castShadow receiveShadow><meshStandardMaterial color="#9d754e" roughness={.77}/></RoundedBox>
-      {dining&&[-1,1].map(side=><group key={side} position={[side*w*.25,.80,0]}>
+      <RoundedBox args={[w,.075,d]} radius={.025} smoothness={3} position={[0,(dining?supportHeight.dining:supportHeight.coffee)-.0375,0]} castShadow receiveShadow><meshStandardMaterial color="#9d754e" roughness={.77}/></RoundedBox>
+      {dining&&[-1,1].map(side=><group key={side} position={[side*place.plateOffset,supportHeight.dining+.002,0]}>
         <mesh rotation={[-Math.PI/2,0,0]} onAfterRender={renderer=>{renderer.domElement.dataset.homeDiningSettingRendered="true";}}>
-          <circleGeometry args={[Math.min(w,d)*.15,24]}/><meshStandardMaterial color="#eee5d6" roughness={.56}/>
+          <circleGeometry args={[place.plateRadius,24]}/><meshStandardMaterial color="#eee5d6" roughness={.56}/>
         </mesh>
         <mesh position={[0,.004,0]} rotation={[-Math.PI/2,0,0]}>
           <ringGeometry args={[Math.min(w,d)*.105,Math.min(w,d)*.12,24]}/><meshStandardMaterial color="#648787" roughness={.62}/>
         </mesh>
-        <mesh position={[0,.052,d*.25]}><cylinderGeometry args={[Math.min(w,d)*.043,Math.min(w,d)*.035,.10,16]}/><meshStandardMaterial color="#7b9b9e" roughness={.43}/></mesh>
+        <mesh position={[0,.05,place.glassOffset]}><cylinderGeometry args={[place.glassRadius,Math.min(w,d)*.035,.10,16]}/><meshStandardMaterial color="#7b9b9e" roughness={.43}/></mesh>
       </group>)}
-      {o.id==="coffee-table"&&!tvActive&&<RoundedBox args={[w*.15,.022,d*.095]} radius={.009} smoothness={2} position={[w*.22,.59,d*.22]} onAfterRender={renderer=>{renderer.domElement.dataset.homeRemoteRendered="true";}}>
+      {o.id==="coffee-table"&&!tvActive&&<RoundedBox args={[w*.15,.022,d*.095]} radius={.009} smoothness={2} position={[w*.22,supportHeight.coffee+.011,d*.22]} onAfterRender={renderer=>{renderer.domElement.dataset.homeRemoteRendered="true";}}>
         <meshStandardMaterial color="#27313a" roughness={.65}/>
       </RoundedBox>}
     </group>:<group>

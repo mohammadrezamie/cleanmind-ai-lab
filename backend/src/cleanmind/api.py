@@ -13,7 +13,7 @@ from weakref import WeakKeyDictionary
 from fastapi import FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field, field_validator
 
-from cleanmind.battery import battery_decision
+from cleanmind import battery as battery_model
 from cleanmind.benchmark import run_benchmark
 from cleanmind.coverage import choose_coverage_target
 from cleanmind.dwa import dynamic_window
@@ -244,8 +244,8 @@ def algorithm_source(algorithm_id: str) -> dict[str, object]:
             "Supervises global waypoints using scan clearance and bounded DWA recovery.",
         ),
         "battery-mission": (
-            battery_decision, "backend/src/cleanmind/battery.py",
-            "Decides whether to clean, return to the known dock, or stop on low reserve.",
+            battery_model, "backend/src/cleanmind/battery.py",
+            "Shows consumption, return reserve, charging, and the decision to clean, return, or stop.",
         ),
         "dwa": (
             dynamic_window,
@@ -285,6 +285,8 @@ def algorithm_source(algorithm_id: str) -> dict[str, object]:
         raise HTTPException(status_code=404, detail="Algorithm source not found")
     method, path, explanation = entry
     source_lines, line_start = inspect.getsourcelines(method)
+    # inspect uses zero for a whole module; viewer line numbers are one-based.
+    line_start = max(1, line_start)
     return {
         "id": algorithm_id,
         "language": "python",
