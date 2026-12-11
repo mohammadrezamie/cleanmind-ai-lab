@@ -155,9 +155,7 @@ def test_battery_mission_api_validates_initial_energy() -> None:
     state = client.post(path, json={"command": "battery_mission"}).json()
     assert state["battery_mission"]["phase"] == "returning"
     assert state["robot"]["battery_percent"] == 19
-    assert client.get("/api/algorithms/battery-mission/source").json()["code"].startswith(
-        "def battery_decision"
-    )
+    assert "def battery_decision" in client.get("/api/algorithms/battery-mission/source").json()["code"]
     assert client.post("/api/sessions", json={"initial_battery_percent": 101}).status_code == 422
 
 
@@ -382,3 +380,15 @@ def test_battery_lesson_starts_inside_the_static_room_only() -> None:
         assert client.delete("/api/sessions/" + lesson["session_id"]).status_code == 204
     for incompatible in ({"room_layout": "apartment"}, {"moving_cart": True}):
         assert client.post("/api/sessions", json={**options, **incompatible}).status_code == 422
+
+
+def test_battery_source_returns_every_mathematical_model_with_exact_lines() -> None:
+    from pathlib import Path
+
+    result = client.get("/api/algorithms/battery-mission/source").json()
+    assert result["path"] == "backend/src/cleanmind/battery.py"
+    source = (Path(__file__).resolve().parents[2] / result["path"]).read_text(encoding="utf-8").splitlines()
+    assert result["code"].splitlines() == source[result["line_start"] - 1:result["line_end"]]
+    for anchor in ("def energy_cost(", "segments = steps + 1", "if battery > LOW_BATTERY:",
+                   "def charging_increment(", "return min(CHARGE_TARGET - battery, CHARGE_RATE * dt)"):
+        assert anchor in result["code"]

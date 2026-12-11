@@ -80,7 +80,10 @@ export const lessons: readonly Lesson[] = [
       { anchor: "if battery <= 0:", title: "Empty battery", detail: "با پایان انرژی، حرکت متوقف می‌شود." },
       { anchor: "if battery > LOW_BATTERY:", title: "Threshold", detail: "بالاتر از آستانه ۲۰ درصد، نظافت ادامه دارد." },
       { anchor: "if return_estimate is None:", title: "Known route", detail: "اگر مسیر امن شناخته‌شده‌ای تا ایستگاه وجود نداشته باشد، ربات متوقف می‌شود." },
-      { anchor: "if battery < return_estimate:", title: "Reserve", detail: "اگر انرژی باقی‌مانده از تخمین هزینه بازگشت کمتر باشد، بازگشت آغاز نمی‌شود." }
+      { anchor: "if battery < return_estimate:", title: "Reserve", detail: "اگر انرژی باقی‌مانده از تخمین هزینه بازگشت کمتر باشد، بازگشت آغاز نمی‌شود." },
+      { anchor: "return dt * (0.012", title: "Consumption", detail: "مصرف تجربی هر تیک از زمان و قدرمطلق سرعت‌های خطی و زاویه‌ای به دست می‌آید؛ واحد آن واحد درصد است." },
+      { anchor: "segments = steps + 1", title: "Return estimate", detail: "یک گام برای هم‌مرکز شدن اضافه می‌شود؛ زمان حرکت و چرخش و سپس حاشیه ثابت در تخمین ذخیره بازگشت لحاظ می‌شوند." },
+      { anchor: "return min(CHARGE_TARGET - battery", title: "Charge per tick", detail: "در هر تیک، فقط تا سقف ۸۰ درصد و با نرخ ۱۰ واحد درصد بر ثانیه به باتری اضافه می‌شود." }
     ]
   },
   {

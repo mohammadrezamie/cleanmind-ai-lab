@@ -75,3 +75,10 @@ def test_insufficient_return_reserve_never_starts_motion() -> None:
     after = engine.step(0.1)
     assert after["robot"]["pose"] == state["robot"]["pose"]
     assert not after["running"]
+
+
+@pytest.mark.parametrize(("battery", "dt", "expected"), [(20.0, 0.1, 1.0), (79.8, 0.1, 0.2), (80.0, 0.1, 0.0)])
+def test_charged_increment_matches_the_displayed_accelerated_model(battery, dt, expected) -> None:
+    from cleanmind.battery import charging_increment
+
+    assert charging_increment(battery, dt) == pytest.approx(expected)

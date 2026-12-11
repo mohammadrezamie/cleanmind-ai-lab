@@ -31,3 +31,20 @@
 .guided-deck .engineering-demo-toggle{font-size:22px}
 .engineering-demo-toggle[aria-pressed=true]{border-color:#80d6e5;background:#204555ed}
 .engineering-demo-toggle:focus-visible{outline:2px solid #80d6e5;outline-offset:3px}
+
+/* Only the guided anatomy fallback uses this projector-sized line drawing. */
+.classroom-anatomy-schematic{width:100%;height:100%;min-width:0;display:grid;place-items:center}
+.classroom-anatomy-schematic svg{display:block;width:100%;height:100%}
+.schematic-guide{stroke:#94abc95e;stroke-width:2;stroke-dasharray:6 9}
+.schematic-component{fill:#16263b;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.schematic-component[data-highlighted=true]{stroke-width:4}
+.schematic-component path{fill:none}
+.schematic-component path:first-child{fill:#16263b}
+.schematic-callout path{fill:none;stroke-width:2;opacity:.8}
+.schematic-callout text,.schematic-caption{font-family:"Vazirmatn Variable",Tahoma,sans-serif}
+.schematic-callout text{font-size:27px;font-weight:700}
+.schematic-caption{font-size:23px;font-weight:560;fill:#c0d0e4}
+
+/* Part names and the two material paths are part of the equipment explanation. */
+.guided-deck .anatomy-focus-heading,
+.guided-deck .anatomy-path-legend {font-size:25px;line-height:1.3;}
