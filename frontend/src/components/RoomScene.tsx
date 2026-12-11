@@ -123,7 +123,7 @@ function RoomContent({ snapshot, selectedBeam, robotView=false, fitView, ambient
       <directionalLight position={[4,9,5]} color="#fff1d9" intensity={2.0} castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={7} shadow-camera-bottom={-7} shadow-normalBias={.025}/>
       <directionalLight position={[-5,3,-4]} color="#a9c5ff" intensity={.65}/>
       </>}
-      {snapshot.room_layout&&snapshot.room_layout!=="baseline"?<><HomeArchitecture world={world}/>{<HomeRug apartment={snapshot.room_layout==="apartment"} iranianApartment={snapshot.room_layout==="iranian-apartment"}/>}</>:<>
+      {snapshot.room_layout&&snapshot.room_layout!=="baseline"?<><HomeArchitecture world={world}/><HomeRug apartment={snapshot.room_layout==="apartment"} iranianApartment={snapshot.room_layout==="iranian-apartment"}/></>:<>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[world.width_m / 2, -0.07, world.height_m / 2]} receiveShadow>
         <planeGeometry args={[world.width_m, world.height_m]} />
         <meshStandardMaterial color="#857b69" roughness={0.92} />

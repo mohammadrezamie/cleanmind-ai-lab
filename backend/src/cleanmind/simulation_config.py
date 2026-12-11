@@ -14,8 +14,8 @@ from cleanmind.scenarios import (
     baseline_sensor_config,
     baseline_start_pose,
     baseline_world,
-    iranian_home_world,
     iranian_apartment_world,
+    iranian_home_world,
 )
 from cleanmind.sensors import RangeSensorConfig
 

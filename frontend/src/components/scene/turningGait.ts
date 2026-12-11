@@ -13,7 +13,8 @@ export function turnFoot(turn:TurnProgress,side:number){
   const swing=progress>0&&progress<1&&side===(index%2===0?1:-1);
   const blend=u*u*(3-2*u);
   const planted=progress===0||progress===1?progress:swing?anchor(index-1)+(anchor(index+1)-anchor(index-1))*blend:anchor(index);
-  const yaw=angle*(planted-progress);
+  // Canonical neutral yaw for either signed turn direction (avoid -0).
+  const yaw=planted===progress?0:angle*(planted-progress);
   const lift=swing?.035*Math.sin(Math.PI*u)**2:0;
   const lateral=side*.096;
   const ankle:Point3=[lateral*Math.cos(yaw),g.ankleHeight+lift,-lateral*Math.sin(yaw)];
