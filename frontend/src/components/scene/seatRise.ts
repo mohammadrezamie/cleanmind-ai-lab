@@ -9,15 +9,15 @@ export function readerSeatRise(world:SimulationSnapshot["world"],time:number):Se
   const sofa=world.obstacles.find(o=>o.id==="living-sofa");
   if(!sofa)return null;
   const x=sofa.x+sofa.width*.75,seatZ=sofa.y+sofa.height*.72;
-  const forward=Math.max(.38,sofa.height*.28+.15);
+  const forward=Math.max(.38,sofa.height*.28+.28);
   const standingZ=seatZ+forward;
-  if(forward>.44||x-.30<0||x+.30>world.width_m||standingZ+.30>world.height_m)return null;
+  if(forward>.58||x-.30<0||x+.30>world.width_m||standingZ+.30>world.height_m)return null;
   const gap=(px:number,pz:number,o:typeof sofa)=>Math.hypot(Math.max(o.x-px,0,px-o.x-o.width),Math.max(o.y-pz,0,pz-o.y-o.height));
   if(world.obstacles.some(o=>gap(x,standingZ,o)<.27-1e-8))return null;
   if(Math.hypot(x-world.dock.x,standingZ-world.dock.y)<.60)return null;
   for(const side of [-1,1])if(world.obstacles.some(o=>gap(x+side*.096,standingZ+.045,o)<Math.hypot(.07,.10)-1e-8))return null;
   // Check the entire root path against everything except its supporting sofa.
-  for(let i=0;i<=20;i++)if(world.obstacles.some(o=>o.id!==sofa.id&&gap(x,seatZ+forward*i/20,o)<.27-1e-8))return null;
+  if(world.obstacles.some(o=>o.id!==sofa.id&&Math.hypot(Math.max(o.x-x,0,x-o.x-o.width),Math.max(o.y-standingZ,0,seatZ-o.y-o.height))<.27-1e-8))return null;
   const t=((time%16)+16)%16;
   const weight=t<10.5?0:t<12?smooth((t-10.5)/1.5):t<14?1:t<15.5?1-smooth((t-14)/1.5):0;
   const phase=t<10.5||t>=15.5?"seated":t<12?"rising":t<14?"standing":"sitting";
