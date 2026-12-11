@@ -326,7 +326,7 @@ export default function Presentation() {
       </div>
       <div className="reveal-visual">
         <span className="visual-index">CM / 01 <span>·</span> INTERACTIVE 3D</span>
-        <div className="robot-reveal" aria-label="Interactive three dimensional robot"><RobotReveal guided={guided} progress={progress} selected={current.id === "anatomy" ? activePart : null} /></div>
+        <div className="robot-reveal" aria-label="Interactive three dimensional robot"><RobotReveal guided={guided} classroomSchematic={guided&&current.id==="anatomy"} progress={progress} selected={current.id === "anatomy" ? activePart : null} /></div>
         <div className="reveal-controls">
           {chapter === 0 && <button className="deck-button" disabled={playing || reduced} onClick={() => setPlaying(true)}><RotateCcw size={16}/> Replay reveal</button>}
           <button className="deck-button" onClick={() => { setPlaying(false); setProgress(1); }}>Explode</button>

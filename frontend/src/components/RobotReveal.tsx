@@ -6,6 +6,7 @@ import { robotFinish as finish, robotSurface } from "./robotDesign";
 import { CleaningPath, CutawayLathe, DemoSpin, DriveDetails, DustSystem, EngineeringCallouts, focusLabels, IntakePlate, MainRoller } from "./RobotEngineering";
 import { ControllerDetails, ElectronicsHarness, Terminal, targetPosition } from "./RobotElectronics";
 import { BatteryPack } from "./RobotPowertrain";
+import { RobotClassroomSchematic } from "./RobotClassroomSchematic";
 import { RobotLidTrim, RobotLidar, WheelTread } from "./RobotExterior";
 
 export const parts = [
@@ -145,8 +146,9 @@ function Vacuum({ progress, selected, focus=null, demoPlaying=false, cutaway=fal
   );
 }
 
-function FlatFallback({ progress, focus, cutaway, onVisible }: RevealProps & {onVisible:()=>void}) {
+function FlatFallback({ progress, selected, focus, cutaway, classroomSchematic, onVisible }: RevealProps & {classroomSchematic?:boolean;onVisible:()=>void}) {
   useEffect(()=>{onVisible();},[onVisible]);
+  if(classroomSchematic&&!focus) return <RobotClassroomSchematic progress={progress} selected={selected} cutaway={!!cutaway}/>;
   return <div className="reveal-fallback" role="img" aria-label="Simplified vacuum component diagram">
     {cutaway?["پوسته برش‌خورده","برد کنترل و باتری","مخزن و مسیر مکش","چرخ‌ها و برس‌ها"].map(label=><div key={label} lang="fa" dir="rtl">{label}</div>):focus?focusLabels[focus].map((label,i)=><div key={label} lang="fa" dir="rtl">{i+1} · {label}</div>):parts.map((part, i) => <div key={part.id} style={{ borderColor: part.color, transform: "translateY(" + ((i - 2.5) * progress * 5) + "px)" }}>{part.name}</div>)}
     <small>2D fallback · WebGL unavailable</small>
@@ -202,7 +204,7 @@ function RevealLens({guided,progress,selected,focus,cutaway}:{guided?:boolean;pr
   return null;
 }
 
-export default function RobotReveal(props: RevealProps & { guided?: boolean }) {
+export default function RobotReveal(props: RevealProps & { guided?: boolean; classroomSchematic?: boolean }) {
   const [requested,setRequested]=useState<EngineeringFocus>(null);
   const [demoPlaying,setDemoPlaying]=useState(false);
   const [webglReady,setWebglReady]=useState(false);
