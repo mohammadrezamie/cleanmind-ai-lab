@@ -1,5 +1,9 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Owner release condition: individual quality above 90
+
+Follow [CLASSROOM_QUALITY_RELEASE_GATE.md](CLASSROOM_QUALITY_RELEASE_GATE.md) as the current acceptance rule. Every area must independently exceed 90 based on observed evidence, not estimates or an average; unassessed areas block publication. Once the full gate passes, publish a durable GitHub Release with exact qualified Windows package, checksum, provenance and release notes. Do not publish the private narration. The connector has no direct release action; verify an authorized release mechanism before publishing. Preserve the current qualified fallback, and do not interrupt #193 qualification.
+
 ## Held technical teaching and future visual balance (unqualified)
 
 The follow-up work branch is based on #193's narrative candidate. Keep the 46-reveal sequence, but bring a selected implementation relation or decision condition to each of the seven existing algorithm overview cards. These are abbreviated teaching cues, not full derivations; DWA argmax is over admissible commands and battery return additionally requires a known affordable route. Full math and actual Python remain available in study. Add conceptual visual cues to the three future pages and make the digital transformation service loop concrete (sensor/map data, plan, controlled execution, measured feedback). No claim that a learned model is executing, no new images or external assets. Extend the existing offline rehearsal with all seven relations, LTR/size/fit and visual cue/service-loop checks. This held branch must not trigger parallel qualification or replace the already qualified fallback; reconcile with #193 results before opening or updating a PR. No new-head execution or rendered review claimed.
