@@ -408,7 +408,7 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
  }
  console.log(JSON.stringify({size:page.viewportSize(),steps:seen.length,chapters:unique.size,arenaPass,battlePass,labPass,refs,readings,errors,egress},null,2));
  expect(seen).toHaveLength(54);expect(unique.size).toBe(18);
- expect(seen.at(-1)).toBe("Thank you");expect(arenaPass).toBe(4);expect(battlePass).toBe(3);expect(labPass).toBe(1);expect(refs).toBe(4);
+ expect(seen.slice(-7)).toEqual(["Conclusion","References","References","References","References","Final live simulation","Thank you"]);expect(arenaPass).toBe(4);expect(battlePass).toBe(3);expect(labPass).toBe(1);expect(refs).toBe(4);
  expect(sockets.length).toBeGreaterThan(0);
  expect(sockets.every(url=>new URL(url).host===new URL(local).host)).toBe(true);
  expect(egress).toEqual([]);expect(errors).toEqual([]);
