@@ -95,10 +95,23 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
    await expect(stage.getByLabel("Seven algorithm roles").locator("article")).toHaveCount(7);
    await expect(stage.locator(".algorithm-overview-note")).toContainText("هوش مصنوعی کلاسیک");
    await expect(stage.locator('[data-method="dwa"]')).toContainText("سرعت خطی و زاویه‌ای");
+   const equations=stage.getByLabel("Key algorithm relation");
+   await expect(equations).toHaveText(["L′ = clip(L + ΔL, −4, 4)","d_front < 0.72 m","U = R ∖ S","f(n) = g(n) + h(n)","u* = argmax J(u)","0 < B ≤ 20%, B ≥ E_return","No admissible u → (0, 0)"]);
+   for(const equation of await equations.all()){
+    await expect(equation).toBeVisible();
+    await expect(equation).toHaveCSS("direction","ltr");
+    const size=await equation.evaluate(el=>({px:parseFloat(getComputedStyle(el).fontSize)*el.closest(".guided-deck")!.getBoundingClientRect().width/1920,overflow:el.scrollWidth-el.clientWidth}));
+    expect(size.px).toBeGreaterThanOrEqual(12);
+    expect(size.overflow).toBeLessThanOrEqual(1);
+   }
   }
   if(name==="Future of embodied AI"){
    await expect(stage.getByLabel("AI future concept").locator(".future-node")).toHaveCount(3);
-   if(n===39)await expect(stage.locator(".future-lead")).toContainText("تحول دیجیتال");
+   await expect(stage.locator(".future-node-mark svg")).toHaveCount(3);
+   if(n===39){
+    await expect(stage.locator(".future-lead")).toContainText("تحول دیجیتال");
+    await expect(stage.getByLabel("Digital transformation service loop").locator("[data-service-stage]")).toHaveText(["داده نقشه و حسگر","برنامه نظافت","اجرای کنترل‌شده","گزارش عملکرد"]);
+   }else await expect(stage.getByLabel("Digital transformation service loop")).toHaveCount(0);
   }
   if(name==="Conclusion"){
    await expect(stage.getByLabel("Scientific findings").locator(".conclusion-finding")).toHaveCount(3);
