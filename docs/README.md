@@ -25,6 +25,8 @@ Choose a topic. The repository contains the complete technical implementation; t
 - [Technology policy](TECHNOLOGY_POLICY.md) and [development skills](AGENT_SKILLS.md)
 - [Interface design](PRESENTATION_EXPERIENCE.md) and [visual identity](VISUAL_IDENTITY.md)
 - [Live laboratory](FINAL_LIVE_SIMULATION.md)
+- [Connection and source recovery](PYTHON_SOURCE_RECOVERY.md), [reload checkpoint](COMPACT_RELOAD_RECOVERY.md), [render readiness](GUIDED_PYTHON_READINESS.md)
+- [Telemetry readability](CLASSROOM_TELEMETRY_READABILITY.md) and [chart accessibility](CLASSROOM_FORCED_COLORS_CHART.md)
 - [Verified development build](CLASSROOM_QUALIFICATION.md)
 - [Product quality and release criteria](CLASSROOM_QUALITY_RELEASE_GATE.md)
 - [Offline verification procedure](COMPACT_CLASSROOM_REHEARSAL.md)

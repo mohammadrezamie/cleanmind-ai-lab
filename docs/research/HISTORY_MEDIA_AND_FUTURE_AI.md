@@ -1,29 +1,6 @@
-# Expanded classroom scope: history, real media and future AI
+# Research: vacuum evolution, media and future AI
 
-Status: proposed revised curriculum responding to the owner's request on 2026-12-05; not implemented. Existing main storyboard has 14 core chapters, 28 planned minutes, four commercial examples and generic procedural 3D only. No commercial photographs or video are currently bundled. This proposal extends the roadmap in PR #31, issue #30; implementation must update storyboard, acceptance tests, package and documentation together.
-
-## Proposed 16 core chapters (30 planned minutes)
-
-| # | Chapter | Minutes | Presenter |
-|---|---|---:|---|
-| 1 | Opening and project purpose | 1 | 1 |
-| 2 | Historical evolution: prototype to home robot | 1 | 1 |
-| 3 | Modern commercial products and AI capabilities | 1 | 1 |
-| 4 | Robot anatomy and hardware | 2 | 1 |
-| 5 | Sensor perception and uncertainty | 2 | 1 |
-| 6 | Occupancy grid mapping | 3 | 2 |
-| 7 | Localization and SLAM | 1 | 2 |
-| 8 | Reactive navigation | 2 | 2 |
-| 9 | Coverage path planning | 2 | 2 |
-| 10 | A* global search | 3 | 2 |
-| 11 | Dynamic Window Approach | 3 | 3 |
-| 12 | Battery-aware mission planning | 2 | 3 |
-| 13 | Integrated autonomous mission | 2 | 3 |
-| 14 | Algorithm Battle and measured results | 2 | 3 |
-| 15 | Future of embodied AI and intelligent home robots | 2 | 3 |
-| 16 | Conclusion and questions | 1 | 3 |
-
-Total 30 minutes (7/11/12). Timings proposed, not rehearsed. Keep technical depth by using progressive steps and visual-first explanations; optional appendix for full sources and further detail. Existing 14 chapter identifiers/implementation remain unchanged until revised deck is tested. No extra projected navigation buttons, scrolling, or live cloud dependencies.
+Historical and commercial evidence, candidate licensed assets and research concepts. Candidate assets are not bundled media; conceptual future features are not implemented capabilities.
 
 ## Historical and commercial evidence
 
@@ -61,12 +38,4 @@ Proposed two-stage future chapter:
 
 ## Scientific and visual acceptance
 
-Every historical fact is dated/sourced; real media are labeled with correct model and date; conceptual render not presented as footage. All 16 proposed chapter steps pass fixed-canvas and content tests, meaningful motion/reduced-motion, readable attribution, offline media decode and source integrity. Preserve existing algorithms, mathematical depth, scenarios and real metrics. Rehearse 30-minute pacing, reduce repetition rather than add slides, and verify physical laptop/projector. Keep spoken script deferred until software completion and owner review.
-
-## Algorithm lesson scope
-
-The revised curriculum also follows [ALGORITHM_TEACHING_EXPANSION.md](../algorithms/ALGORITHM_TEACHING_EXPANSION.md): established methods deeply, alternatives in concise grouped cards/appendix, cleaning patterns and return/docking/charge details. Preserve 30-minute planned pacing and distinguish implemented from proposed concepts.
-
-## Latest owner clarification — lightweight expanded deck
-
-[MINIMAL_CINEMATIC_STORYBOARD.md](../MINIMAL_CINEMATIC_STORYBOARD.md) is the proposed replacement page-level blueprint: 42 focused core pages / 30 minutes plus optional Q&A/lab, split explanation, execution, code and measured comparisons. Preserve the verified 14-chapter runtime until incremental replacement passes. The 16-page proposal is superseded as a design target. Eight narrative sections and 7/11/12-minute planned speaker groups; no claim of implementation or rehearsed timing. Start with a shared-session A* concept/arena/code slice, then expand. Real robot behavior and evidence override decorative effects.
+Verify product identity, dates, source attribution and redistribution rights. Clearly distinguish illustrative models, commercial claims and implemented behavior; validate actual rendered content, offline operation and scientific accuracy. See [algorithm research](../algorithms/ALGORITHM_TEACHING_EXPANSION.md) and [scientific study guide](../SCIENTIFIC_STUDY_GUIDE.md).
