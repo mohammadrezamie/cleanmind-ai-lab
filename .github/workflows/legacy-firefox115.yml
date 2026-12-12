@@ -1,0 +1,60 @@
+name: Legacy Firefox 115 x86 browser qualification
+on:
+  push:
+    branches: [work/win7-x86-legacy]
+    paths: ['.github/workflows/legacy-firefox115.yml', 'packaging/legacy/firefox115_smoke.py']
+permissions:
+  contents: read
+jobs:
+  legacy-browser:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch and verify exact published legacy package
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory legacy-browser-input | Out-Null
+          gh release download v1.0.1-win7-x86-preview --repo $env:GITHUB_REPOSITORY --pattern '*.zip' --pattern '*.sha256' --dir legacy-browser-input
+          if ($LASTEXITCODE -ne 0) { throw "Release download failed" }
+          $zip = "legacy-browser-input/CleanMind-Windows7-x86-EXPERIMENTAL.zip"
+          $hash = (Get-Content legacy-browser-input/CleanMind-Windows7-x86-EXPERIMENTAL.sha256).Split(" ")[0]
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $hash) { throw "Published ZIP hash mismatch" }
+          Expand-Archive $zip -DestinationPath legacy-browser-input
+      - name: Obtain official ESR 115.0 x86 browser and matching driver
+        shell: pwsh
+        run: |
+          $base = "https://archive.mozilla.org/pub/firefox/releases/115.0esr"
+          $setup = "legacy-browser-input/firefox115.exe"
+          Invoke-WebRequest "$base/win32/en-US/Firefox%20Setup%20115.0esr.exe" -OutFile $setup
+          $sums = (Invoke-WebRequest "$base/SHA256SUMS").Content
+          $line = ($sums -split "`n" | Where-Object { $_ -match '^[a-fA-F0-9]{64}\s+win32/en-US/Firefox Setup 115\.0esr\.exe\s*$' } | Select-Object -First 1)
+          if (-not $line) { throw "Mozilla checksum entry missing" }
+          $expected = ($line -split '\s+')[0]
+          if ((Get-FileHash $setup -Algorithm SHA256).Hash -ne $expected) { throw "Firefox checksum mismatch" }
+          & 7z x $setup "-olegacy-browser-input/firefox" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "Firefox extraction failed" }
+          if (-not (Test-Path legacy-browser-input/firefox/core/firefox.exe)) { throw "Firefox executable missing" }
+          Invoke-WebRequest "https://github.com/mozilla/geckodriver/releases/download/v0.35.0/geckodriver-v0.35.0-win32.zip" -OutFile legacy-browser-input/gecko.zip
+          Expand-Archive legacy-browser-input/gecko.zip -DestinationPath legacy-browser-input/gecko
+          python -m pip install selenium==4.27.0
+          if ($LASTEXITCODE -ne 0) { throw "Selenium install failed" }
+      - name: Check all 54 presentation reveals in legacy browser
+        shell: pwsh
+        run: |
+          python packaging/legacy/firefox115_smoke.py legacy-browser-input/CleanMind legacy-browser-input/firefox/core/firefox.exe legacy-browser-input/gecko/geckodriver.exe legacy-browser-evidence
+          if ($LASTEXITCODE -ne 0) { throw "Legacy browser rehearsal failed" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Firefox115-x86-browser-evidence
+          path: legacy-browser-evidence
+          if-no-files-found: warn
+          retention-days: 14
