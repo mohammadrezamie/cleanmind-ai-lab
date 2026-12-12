@@ -86,6 +86,8 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
   if(name==="Real-world evolution"){
    const fact=stage.getByLabel("Documented product capability");
    await expect(fact.locator("p[lang=fa]")).toHaveCount(2);
+   await expect(stage.locator(".lesson-limit")).toContainText("نه آزمون مستقل");
+   await expect(stage.locator(".lesson-limit")).toContainText("مدل‌های یادگیری در موتور فعلی CleanMind اجرا نمی‌شوند");
    if(n===3){await expect(fact).toContainText("۲۰۰۱");await expect(fact).toContainText("۲۰۰۲");}
    if(n===7)await expect(fact).toContainText("NPU");
    if(n===8)await expect(fact).toContainText("لایه‌های شبکه عصبی");
@@ -96,7 +98,7 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
    await expect(stage.locator(".algorithm-overview-note")).toContainText("هوش مصنوعی کلاسیک");
    await expect(stage.locator('[data-method="dwa"]')).toContainText("سرعت خطی و زاویه‌ای");
    const equations=stage.getByLabel("Key algorithm relation");
-   await expect(equations).toHaveText(["L′ = clip(L + ΔL, −4, 4)","d_front < 0.72 m","U = R ∖ S","f(n) = g(n) + h(n)","u* = argmax J(u)","0 < B ≤ 20%, B ≥ E_return","No admissible u → (0, 0)"]);
+   await expect(equations).toHaveText(["L′ = clip(L + ΔL, −4, 4)","d_front < 0.72 m","U = R ∖ S","f(n) = g(n) + h(n)","u* = argmax J(u), u ∈ A","0 < B ≤ 20%, B ≥ E_return","No admissible u → (0, 0)"]);
    for(const equation of await equations.all()){
     await expect(equation).toBeVisible();
     await expect(equation).toHaveCSS("direction","ltr");

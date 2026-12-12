@@ -10,7 +10,10 @@ test("compact deck shows one algorithm overview and retains detailed study separ
   await overview.getByRole("button",{name:"Algorithm evolution",exact:true}).click();
   const slide=page.getByRole("main",{name:"Algorithm overview"});
   await expect(slide.getByLabel("Seven algorithm roles").locator("article")).toHaveCount(7);
-  await expect(slide.locator("[data-method=dwa]")).toContainText("سرعت و جهت");
+  await expect(slide.locator("[data-method=dwa]")).toContainText("سرعت خطی و زاویه‌ای");
+  await expect(slide.locator("[data-method=dwa]").getByLabel("Key algorithm relation")).toHaveText("u* = argmax J(u), u ∈ A");
+  await expect(slide.getByLabel("Key algorithm relation")).toHaveCount(7);
+  await expect(slide.locator("[data-method=battery]")).toContainText("مسیر معلوم");
   await expect(slide.locator("a[href]")).toHaveCount(0);
   await expect(page.getByLabel("Slide step")).toHaveText("1 / 1");
   await expect.poll(()=>slide.evaluate(el=>Math.max(el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth))).toBeLessThanOrEqual(1);

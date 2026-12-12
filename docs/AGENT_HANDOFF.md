@@ -1,5 +1,9 @@
 # CleanMind AI Lab — Current agent handoff
 
+## Consolidated narrative qualification repair
+
+#193 head e22918e passed four workflows and 76/78 development browser cases; commercial-learning and compact-algorithm-overview asserted outdated Persian copy. Restore explicit no-learned-model wording, keep manufacturer attribution and distinguish it from independent testing; update DWA regression to check linear/angular admissible commands and constrained argmax. Integrate the held teaching/future visual batch and owner above-90 release gate in one exact-head candidate. Keep every original fit, source link, navigation, real Python and offline check; no thresholds relaxed. Offline rehearsal was skipped by the earlier failure; the new head remains unqualified. The manual release runbook is preparatory only and publishes nothing. Preserve the d779880 fallback.
+
 ## Owner release condition: individual quality above 90
 
 Follow [CLASSROOM_QUALITY_RELEASE_GATE.md](CLASSROOM_QUALITY_RELEASE_GATE.md) as the current acceptance rule. Every area must independently exceed 90 based on observed evidence, not estimates or an average; unassessed areas block publication. Once the full gate passes, publish a durable GitHub Release with exact qualified Windows package, checksum, provenance and release notes. Do not publish the private narration. The connector has no direct release action; verify an authorized release mechanism before publishing. Preserve the current qualified fallback, and do not interrupt #193 qualification.

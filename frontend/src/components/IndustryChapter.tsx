@@ -34,6 +34,6 @@ export default function IndustryChapter({guidedStep}:{guidedStep?:number} = {}){
       </section>
       <section>{item.flow?<div className="industry-ai-flow" lang="fa" dir="rtl" aria-label="Conceptual learning technology pipeline">{item.flow.map((label,i)=><div className="industry-ai-step" key={label}><bdi dir="ltr">0{i+1}</bdi><strong><bdi>{label}</bdi></strong></div>)}<small>نمای مفهومی · نه معماری اختصاصی محصول</small></div>:<><div className="industry-model"><RobotReveal guided={guidedStep!==undefined} progress={0.75} selected={item.part}/></div><p className="lesson-detail" lang="fa" dir="rtl">مدل سه‌بعدی مفهومی؛ نه محصول واقعی.</p></>}</section>
     </div>
-    <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={"نمونه‌های مستند صنعتی، نه آزمون مستقل. CleanMind از هوش کلاسیک استفاده می‌کند."}/></p>
+    <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={"نمونه‌های صنعتی، نه آزمون مستقل؛ مدل‌های یادگیری در موتور فعلی CleanMind اجرا نمی‌شوند."}/></p>
   </main>;
 }

@@ -6,8 +6,8 @@ const methods=[
   {id:"react",name:"Reactive",fa:"حرکت واکنشی",detail:"فاصله کم → چرخش",rule:"d_front < 0.72 m"},
   {id:"cover",name:"Coverage",fa:"پوشش نظافت",detail:"انتخاب سلول آزادِ نظافت‌نشده",rule:"U = R ∖ S"},
   {id:"path",name:"A*",fa:"مسیریابی",detail:"هزینه مسیر + تخمین تا هدف",rule:"f(n) = g(n) + h(n)"},
-  {id:"dwa",name:"DWA",fa:"کنترل محلی",detail:"ارزیابی سرعت خطی و زاویه‌ای",rule:"u* = argmax J(u)"},
-  {id:"battery",name:"Battery Mission",fa:"مدیریت انرژی",detail:"ذخیره کافی؛ بازگشت در باتری کم",rule:"0 < B ≤ 20%, B ≥ E_return"},
+  {id:"dwa",name:"DWA",fa:"کنترل محلی",detail:"ارزیابی سرعت خطی و زاویه‌ای مجاز",rule:"u* = argmax J(u), u ∈ A"},
+  {id:"battery",name:"Battery Mission",fa:"مدیریت انرژی",detail:"مسیر معلوم و ذخیره کافی؛ بازگشت",rule:"0 < B ≤ 20%, B ≥ E_return"},
   {id:"mission",name:"Integrated Mission",fa:"مأموریت خودمختار",detail:"هماهنگی نقشه، مسیر و انرژی",rule:"No admissible u → (0, 0)"}
 ] as const;
 
@@ -31,6 +31,6 @@ export default function AlgorithmOverview(){
         <MethodDiagram id={method.id}/><div><h2>{method.fa}</h2><bdi className="algorithm-method-name" dir="ltr">{method.name}</bdi><p>{method.detail}</p><bdi dir="ltr" className="algorithm-rule" aria-label="Key algorithm relation">{method.rule}</bdi></div>
       </article>)}
     </div>
-    <p className="algorithm-overview-note">هوش مصنوعی کلاسیک: جست‌وجو، تخمین و کنترل · روابط منتخب همین مدل؛ نمودارها مفهومی‌اند</p>
+    <p className="algorithm-overview-note">هوش مصنوعی کلاسیک: جست‌وجو، تخمین و کنترل · روابط منتخب مدل؛ A مجموعه فرمان‌های مجاز است</p>
   </main>;
 }
