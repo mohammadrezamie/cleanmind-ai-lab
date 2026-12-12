@@ -108,7 +108,7 @@ const auditChapters=[
   ["Occupancy Grid Mapping",5],["Localization and SLAM",3],["Reactive Navigation",5],
   ["Coverage Path Planning",5],["A* Search",5],["Dynamic Window Approach",6],
   ["Battery-Aware Mission Planning",6],["Integrated Autonomous Mission",5],
-  ["Algorithm evolution",1],["Route planning tournament",4],["Algorithm Battle",3],["Future of embodied AI",3],["Conclusion",1],["Final live simulation",1],["References",4],["Thank you",1]
+  ["Algorithm evolution",1],["Route planning tournament",4],["Algorithm Battle",3],["Future of embodied AI",3],["Conclusion",1],["References",4],["Final live simulation",1],["Thank you",1]
 ] as const;
 for(const [name,count] of auditChapters){
   test("guided fit across all steps: "+name,async({page},testInfo)=>{
@@ -159,7 +159,8 @@ test("future chapter separates real products from conceptual AI and closes the c
   await expect(page.getByRole("heading",{name:"مسیر توسعه CleanMind",exact:true})).toBeVisible();
   await expect(page.locator(".future-limit")).toContainText("بدون مدل آموزش‌دیده، شبکه عصبی یا مدل زبانی");
   await expect(page.getByRole("heading",{name:"یادگیری ماشین",exact:true})).toBeVisible();
-  await expect(page.getByRole("heading",{name:"یادگیری عمیق",exact:true})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"یادگیری عمیق و VLM",exact:true})).toBeVisible();
+  await expect(page.getByText("شناخت مانع و نقشه معنایی؛ ترکیب تصویر و زبان",{exact:true})).toBeVisible();
   await expect(page.getByRole("heading",{name:"یادگیری تقویتی",exact:true})).toBeVisible();
   await fit(page);
   await page.screenshot({path:testInfo.outputPath("guided-future-architecture.png"),animations:"disabled"});
@@ -178,8 +179,6 @@ test("future chapter separates real products from conceptual AI and closes the c
   await fit(page);
   await page.screenshot({path:testInfo.outputPath("guided-conclusion-editorial.png"),animations:"disabled"});
   await next(page).click();
-  await expect(page.getByRole("main",{name:"Final live simulation"})).toBeVisible();
-  await next(page).click();
   await expect(page.getByRole("main",{name:"References"})).toBeVisible();
   for(let n=0;n<4;n++){
     await expect(page.getByLabel("Bibliography entries").locator("li")).toHaveCount(5);
@@ -190,13 +189,15 @@ test("future chapter separates real products from conceptual AI and closes the c
   }
   await expect(page.getByRole("main",{name:"References"})).toBeVisible();
   await next(page).click();
+  await expect(page.getByRole("main",{name:"Final live simulation"})).toBeVisible();
+  await next(page).click();
   await expect(page.getByRole("main",{name:"Thank you"})).toBeVisible();
   await expect(next(page)).toBeDisabled();
   await fit(page);
   await page.screenshot({path:testInfo.outputPath("guided-thank-you.png"),animations:"disabled"});
 });
 
-test("final simulation selects real controllers and leaves directly for references",async({page},testInfo)=>{
+test("final simulation selects real controllers and leaves directly for closing",async({page},testInfo)=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:1280,height:720});
   await page.goto("/?view=study");
@@ -228,7 +229,7 @@ test("final simulation selects real controllers and leaves directly for referenc
   await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
   await expect(lab.getByLabel("Live simulation tick")).toHaveText("0");
   await next(page).click();
-  await expect(page.getByRole("main",{name:"References"})).toBeVisible();
+  await expect(page.getByRole("main",{name:"Thank you"})).toBeVisible();
 });
 
 test("classroom identity retains readable contrast and semantic color separation",async({page},testInfo)=>{
@@ -279,7 +280,7 @@ test("Iranian living room renders actual Python furniture and a traversable carp
   await fit(page);
   await page.screenshot({path:testInfo.outputPath("guided-iranian-home.png"),animations:"disabled"});
   await next(page).click();
-  await expect(page.getByRole("main",{name:"References"})).toBeVisible();
+  await expect(page.getByRole("main",{name:"Thank you"})).toBeVisible();
 });
 
 test("route tournament replays actual Python expansions and handles blocked goal",async({page},testInfo)=>{
@@ -314,14 +315,20 @@ test("sensor atlas distinguishes commercial sensors, actual Python sensing and f
   await jump(page,/Sensor evolution/);
   const atlas=page.getByRole("main",{name:"Sensor evolution"});
   await expect(atlas.getByRole("heading",{name:"نسل‌های اولیه"})).toBeVisible();
+  await expect(atlas.locator(".sensor-evidence")).toContainText("[R7]");
+  await expect(atlas.getByRole("heading",{name:"Bumper",exact:true})).toBeVisible();
   await expect(atlas.getByLabel("Simulation boundary")).toContainText("پیاده‌سازی نشده‌اند");
   await next(page).click();
   await expect(atlas.getByRole("heading",{name:"LiDAR / range"})).toBeVisible();
+  await expect(atlas.getByRole("heading",{name:"RGB / depth / ToF"})).toBeVisible();
+  await expect(atlas.locator(".sensor-evidence")).toContainText("[R16]");
   await expect(atlas.getByLabel("Simulation boundary")).toContainText("فاصله‌سنج دوبعدی");
   await fit(page);
   await page.screenshot({path:testInfo.outputPath("guided-sensor-atlas.png"),animations:"disabled"});
   await next(page).click();
   await expect(atlas.getByRole("heading",{name:"Piezo dust"})).toBeVisible();
+  await expect(atlas.getByRole("heading",{name:"Floor / ultrasonic carpet"})).toBeVisible();
+  await expect(atlas.locator(".sensor-evidence")).toContainText("[R19]");
   await next(page).click();
   await expect(atlas.getByLabel("Simulation boundary")).toContainText("موتور فعلی اجرا نمی‌شود");
   await fit(page);

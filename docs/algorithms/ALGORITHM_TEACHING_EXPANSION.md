@@ -1,6 +1,6 @@
 # Expanded algorithm teaching and cleaning/docking research
 
-Owner instruction, 2026-12-05. Proposed scope, not implementation evidence. Keep the 16-chapter / 30-minute proposed presentation from ../research/HISTORY_MEDIA_AND_FUTURE_AI.md; add progressive steps or optional appendix cards rather than crowding the core. Priority is a coherent, deep set of real Python lessons plus a concise alternatives atlas. The selection reflects educational relevance and established robotics literature, not measured commercial market prevalence; proprietary robot implementations are generally undisclosed.
+Research and educational scope: the selection reflects established robotics literature, not measured commercial market prevalence. Proprietary robot implementations are generally undisclosed. For current executable methods, see the [source index](../../PYTHON_ALGORITHMS.md).
 
 ## Tier A: explain algorithm, source, mathematics and actual behavior
 
@@ -9,7 +9,7 @@ Owner instruction, 2026-12-05. Proposed scope, not implementation evidence. Keep
 | Range ray casting and seeded sensor noise | Real Python range-sensor source | Show ray geometry, hit/free/no-hit, noise vs true range and sensor limits |
 | Occupancy grid / log odds | Known-pose Python mapping | Reveal observed cells, update equation and actual source; verify constants and unknown state |
 | A* | Real grid search | Show priority queue, g/h/f, explored cells, actual route and no-path case |
-| Dijkstra | Proposed comparison; do not claim independent implementation yet | Add a tested zero-heuristic A* specialization or distinct Python reference; compare on equal graph and costs, record expanded nodes |
+| Dijkstra | Implemented matched zero-heuristic search comparison | Compare on equal graph and costs; record expanded nodes and no-path behavior |
 | Reactive navigation | Real baseline | Show actual range thresholds, speed/turn and limits; distinguish from pure random walk |
 | Systematic sweep / Boustrophedon-style | Real row-wise reachable known-space coverage, not full cellular decomposition | Show planned rows, swept footprint, residual cells and obstacle detours; explain difference from full BCD |
 | DWA | Real standalone controller and bounded recovery supervisor | Show feasible v/w pairs, sampled trajectories, stopping/clearance, objective and no-safe-action; static scan assumptions remain explicit |
@@ -34,7 +34,7 @@ Use 1–2 sentence Persian summaries, small meaningful comparison diagrams and d
 
 For named methods not backed by a source in this register, verify a primary paper or official documentation before publishing the card. Do not imply rare/common market share without evidence.
 
-## Cleaning, return and docking choreography
+## Cleaning, return and docking behavior
 
 1. Show difference between destination navigation and coverage: random/bounce, serpentine sweep, edge/spot as conceptual overlays, then actual coverage state. Use cleaned floor footprint, residual reachable area, repeated-pass ratio if measured; do not invent dirty-cell sensors or repeat metrics. Add controlled spot/edge/zone scenarios only if actual Python state and tests support them.
 2. Return is a decision, not a timer: compare remaining battery with threshold and route-energy estimate; show actual selected return path, unreachable dock and changed-route reserve checks. Exact thresholds and coefficients must come from Python source.
@@ -56,14 +56,6 @@ For named methods not backed by a source in this register, verify a primary pape
 - Nav2 docking architecture: https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/core_servers/configuring_docking_server/ and https://api.nav2.org/nav2-jazzy/html/md_nav2_docking_README.html
 - Preserve prior SLAM and product sources in ../research/PRODUCT_RESEARCH.md. Validate each algorithm against the project implementation before quoting equations, constants or capabilities.
 
-## Visual evidence baseline
+## Verification
 
-Verified artifact 15925731384, browser workflow 47502676183, exact PR #29 head 2b32e93f. Downloaded archive and inspected actual contact sheet from six selected images (opening, anatomy, A* math/source, inspection-mode live room, integrated mission source, benchmark results). Archive contains 27 PNG screenshots. Existing opening/anatomy model occupies too little visual space, comparison chart is small with low information hierarchy, and text can be difficult at projection size. IDE alignment and actual Python examples are visible. This is baseline evidence, not proof of motion quality or new scope. Preserve before/after comparison. No generated mockup as evidence. Next: implement scope, then verify every actual step, media playback, code and live state, and repackage.
-
-## Latest owner clarification — lightweight expanded deck
-
-[MINIMAL_CINEMATIC_STORYBOARD.md](../MINIMAL_CINEMATIC_STORYBOARD.md) is the proposed replacement page-level blueprint: 42 focused core pages / 30 minutes plus optional Q&A/lab, split explanation, execution, code and measured comparisons. Preserve the verified 14-chapter runtime until incremental replacement passes. The 16-page proposal is superseded as a design target. Eight narrative sections and 7/11/12-minute planned speaker groups; no claim of implementation or rehearsed timing. Start with a shared-session A* concept/arena/code slice, then expand. Real robot behavior and evidence override decorative effects.
-
-## Owner clarification — references and algorithm tournament
-
-See [ALGORITHM_TOURNAMENT_AND_REFERENCES.md](ALGORITHM_TOURNAMENT_AND_REFERENCES.md) for projected bibliography, historical/current/research classification, matched competition lanes, metrics, and implementation gates. Current candidate adds 18 core chapters with 30 planned minutes; existing two-controller benchmark remains, new competitions are proposed. References before closing; do not falsely classify classical algorithms as obsolete.
+Use exact source, unit tests and actual measured traces for implemented algorithms. See [comparison contract](ALGORITHM_TOURNAMENT_AND_REFERENCES.md) and [scientific study guide](../SCIENTIFIC_STUDY_GUIDE.md).

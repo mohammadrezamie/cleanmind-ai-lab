@@ -1,0 +1,32 @@
+.python-visual-state {
+  box-sizing: border-box;
+  min-block-size: 0;
+  block-size: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: start;
+  gap: 12px;
+  padding: clamp(12px, 2vw, 36px);
+  text-align: start;
+  background: var(--cm-inset, #101722);
+  color: #e8f0fa;
+  font-size: 20px;
+}
+.python-visual-state strong { font-size: 1.15em; }
+.python-visual-state p { margin: 0; color: #c3d5e9; }
+.python-visual-state [role="alert"] { color: #ffccc0; }
+.python-visual-state .deck-button { font-size: 1em; }
+.python-comparison-state {
+  block-size: clamp(155px, 26vh, 300px);
+  border: 1px solid #a8c9ff35;
+  border-radius: 12px;
+}
+.guided-deck .python-visual-state { font-size: 24px; }
+.guided-deck .python-comparison-state { block-size: 320px; }
+
+.python-render-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}

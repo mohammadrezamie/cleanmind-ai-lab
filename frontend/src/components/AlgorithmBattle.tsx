@@ -1,3 +1,4 @@
+import PythonVisualState from "./PythonVisualState";
 import PersianText from "./PersianText";
 import { useCallback, useEffect, useRef, useState } from "react";
 import RoomScene,{type ComparisonView} from "./RoomScene";
@@ -7,6 +8,7 @@ import {battleDifferences,coverageAxis,replaySamples,hasBenchmarkEvidence,type B
 const BENCHMARK_DEADLINE_MS=45_000;
 
 const names = ["Reactive baseline", "Integrated mission"] as const;
+const labelsFa=["واکنشی","یکپارچه"] as const;
 const colors = ["#e8b780", "#8dd9ca"] as const;
 
 function CoverageChart({ result, index }: { result: BenchmarkResult; index: number }) {
@@ -34,8 +36,8 @@ function CoverageChart({ result, index }: { result: BenchmarkResult; index: numb
 function RunPanel({ snapshot, index, resultsOnly = false, guidedReplay = false,view,samples,onFallback }: { snapshot: SimulationSnapshot; index: 0 | 1; resultsOnly?: boolean; guidedReplay?: boolean;view:ComparisonView;samples:[number,number][];onFallback:()=>void }) {
   const m = snapshot.metrics;
   return <section className="battle-run" aria-label={names[index]}>
-    <header><h2 style={{color:colors[index]}}>{names[index]}</h2><span>{snapshot.running ? "Active" : "Stopped"}</span></header>
-    {!resultsOnly && <div className="battle-scene"><RoomScene snapshot={snapshot} comparison={{view,color:colors[index],samples,onFallback}}/></div>}
+    <header><h2 style={{color:colors[index]}}>{names[index]}{resultsOnly&&<small className="battle-controller-fa" lang="fa" dir="rtl"> · {labelsFa[index]}</small>}</h2><span>{snapshot.running ? "Active" : "Stopped"}</span></header>
+    {!resultsOnly && <div className="battle-scene"><RoomScene snapshot={snapshot} comparison={{view,color:colors[index],samples,onFallback}} showFirstFrameStatus={guidedReplay}/></div>}
     <div className="battle-coverage"><span>Coverage <bdi className="battle-cell-count" aria-label="Measured cleaned cells" dir="ltr">{snapshot.coverage.cleaned_cell_count} / {snapshot.coverage.cleanable_cell_count}</bdi></span><strong>{m.coverage_percent.toFixed(2)}%</strong></div>
     <div className="battle-track"><i style={{width:m.coverage_percent+"%",background:colors[index]}}/></div>
     <dl className="battle-metrics">
@@ -52,7 +54,7 @@ function RunPanel({ snapshot, index, resultsOnly = false, guidedReplay = false,v
   </section>;
 }
 
-export default function AlgorithmBattle({guidedStep,reducedMotion=false}:{guidedStep?:number;reducedMotion?:boolean} = {}) {
+export default function AlgorithmBattle({guidedStep,reducedMotion=false,labMode=false}:{guidedStep?:number;reducedMotion?:boolean;labMode?:boolean} = {}) {
   const [duration, setDuration] = useState(20);
   const [moving, setMoving] = useState(false);
   const [battery, setBattery] = useState(100);
@@ -117,7 +119,7 @@ export default function AlgorithmBattle({guidedStep,reducedMotion=false}:{guided
   const frame = result?.frames[index];
   const differences=frame?battleDifferences(frame.snapshots):null;
   const stillFrame=!!result&&guidedStep===1&&reducedMotion&&!playing&&index===Math.floor((result.frames.length-1)/2);
-  return <main className={"deck-stage battle-stage"+(guidedStep===2?" guided-battle-results":"")} aria-label="Algorithm Battle">
+  return <main className={"deck-stage battle-stage"+(guidedStep===2?" guided-battle-results":"")+(labMode?" lab-comparison-stage":"")} aria-label="Algorithm Battle">
     <p className="deck-kicker">CONTROLLED EXPERIMENT / PYTHON</p>
     <h1 lang="en" dir="ltr">Algorithm <em>Battle.</em></h1>
     <p className="lesson-subtitle" lang="fa" dir="rtl"><PersianText text={"دو کنترلر، شرایط اولیه یکسان؛ مقایسه براساس داده واقعی."}/></p>
@@ -127,12 +129,12 @@ export default function AlgorithmBattle({guidedStep,reducedMotion=false}:{guided
       <label>Initial battery<select aria-label="Benchmark battery" disabled={busy} value={battery} onChange={e=>setBattery(Number(e.target.value))}><option value={100}>100%</option><option value={19}>19%</option></select></label>
       <button className="deck-primary" disabled={busy} onClick={()=>void run()}>{busy?"Running Python…":"Run comparison"}</button>
     </div>
-    <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"نتایج ابتدا با گام زمانی ۰٫۱ ثانیه در Python محاسبه و سپس با نمونه‌های یک‌ثانیه‌ای بازپخش می‌شوند. این بازپخش است، نه اجرای زنده هم‌زمان دو موتور.":stillFrame?"نمای ثابت از میانهٔ بازپخش داده‌های واقعی Python.":"بازپخش داده‌های واقعی Python با زمان مشترک."}/></p>
-    {busy && <p role="status">Computing measured trajectories in Python…</p>}
-    {error&&<div className="battle-recovery" lang="fa" dir="rtl"><p role="alert">{error==="timeout"?"مهلت دریافت نتیجه پایتون تمام شد.":error==="invalid"?"داده مقایسه با شرایط درخواست سازگار نیست.":"محاسبه پایتون در دسترس نیست."} هنوز نتیجه‌ای برای مقایسه نداریم.</p><button className="deck-primary" type="button" aria-label="Retry benchmark" onClick={()=>{if(lastOptions.current)void run(lastOptions.current);}}>محاسبه دوباره همین آزمایش</button></div>}
+    <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"نتایج ابتدا با گام زمانی ۰٫۱ ثانیه در Python محاسبه و سپس با نمونه‌های یک‌ثانیه‌ای بازپخش می‌شوند. این بازپخش است، نه اجرای زنده هم‌زمان دو موتور.":stillFrame?"نمای ثابت از میانهٔ بازپخش داده‌های واقعی Python.":"محاسبه با موتور Python؛ بازپخش نتیجه‌ها با ساعت مشترک."}/></p>
+    {guidedStep!==undefined&&!result&&!error?<PythonVisualState subject="آزمایش مقایسهٔ دو کنترلر" failed={false} comparison/>:busy&&<p role="status">Computing measured trajectories in Python…</p>}
+    {error&&<div className="battle-recovery" data-python-visual="failed" lang="fa" dir="rtl"><p role="alert">{error==="timeout"?"مهلت دریافت نتیجه پایتون تمام شد.":error==="invalid"?"داده مقایسه با شرایط درخواست سازگار نیست.":"محاسبه پایتون در دسترس نیست."} هنوز نتیجه‌ای برای مقایسه نداریم.</p><button className="deck-primary" type="button" aria-label="Retry benchmark" onClick={()=>{if(lastOptions.current)void run(lastOptions.current);}}>محاسبه دوباره همین آزمایش</button></div>}
     {result && frame && <>
       <p className="battle-protocol" aria-label="Benchmark protocol">Seed {result.seed} · {result.beam_count} beams · noise {result.noise_std_m} m · {result.scenario} · {result.initial_battery_percent}% initial · {result.duration_s} s budget</p>
-      <div className="battle-grid"><RunPanel snapshot={frame.snapshots[0]} index={0} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2} view={comparisonView} samples={replaySamples(result.frames,index,0)} onFallback={pairedFallback}/><RunPanel snapshot={frame.snapshots[1]} index={1} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2} view={comparisonView} samples={replaySamples(result.frames,index,1)} onFallback={pairedFallback}/></div>
+      <div className="battle-grid"><RunPanel snapshot={frame.snapshots[0]} index={0} resultsOnly={guidedStep===2} guidedReplay={labMode||guidedStep!==undefined&&guidedStep!==2} view={comparisonView} samples={replaySamples(result.frames,index,0)} onFallback={pairedFallback}/><RunPanel snapshot={frame.snapshots[1]} index={1} resultsOnly={guidedStep===2} guidedReplay={labMode||guidedStep!==undefined&&guidedStep!==2} view={comparisonView} samples={replaySamples(result.frames,index,1)} onFallback={pairedFallback}/></div>
       <div className="battle-playback">
         {guidedStep!==2&&<><span className="battle-sample-key" lang="fa" dir="rtl">○ موقعیت ثبت‌شده هر ثانیه{comparisonFallback&&<span aria-label="Matched fallback notice"> · نمای مشترک 2D (WebGL)</span>}</span><div className="battle-shared-views" role="group" aria-label="Matched comparison view">{(["orbit","top","plan"] as const).map(v=><button type="button" className="deck-button" key={v} aria-pressed={comparisonView===v} onClick={()=>selectComparisonView(v)}>{v==="orbit"?"3D":v==="top"?"Top":"2D"}</button>)}</div></>}
         <button className="deck-button" onClick={()=>{if(index===result.frames.length-1)setIndex(0);setPlaying(!playing);}}>{playing?"Pause replay":"Play replay"}</button>
@@ -141,11 +143,11 @@ export default function AlgorithmBattle({guidedStep,reducedMotion=false}:{guided
         <button className="deck-button" onClick={()=>{setPlaying(false);setIndex(result.frames.length-1);}}>Final results</button>
       </div>
       {(guidedStep===undefined||guidedStep===2) && <div className="battle-summary">
-        <div><h2>Coverage over time</h2><CoverageChart result={result} index={index}/></div>
+        <div><h2 lang="fa" dir="rtl">پوشش نظافت در طول زمان</h2><CoverageChart result={result} index={index}/></div>
         <div className="battle-difference-panel"><h2 lang="fa" dir="rtl">اختلاف عملکرد دو کنترلر</h2><div className="battle-coverage-difference"><span lang="fa">پوشش نظافت</span><strong className="battle-delta" aria-label="Coverage difference">{differences!.coverage.toFixed(2)} pp</strong></div><div className="battle-extra-differences" aria-label="Measured metric differences">
           <span>انرژی مصرفی <bdi dir="ltr" aria-label="Energy difference">{differences!.energy.toFixed(3)} pp</bdi></span>
           <span>مسافت <bdi dir="ltr" aria-label="Distance difference">{differences!.distance.toFixed(2)} m</bdi></span>
-        </div><p lang="fa" dir="rtl" className="lesson-detail"><PersianText text={"پوشش، انرژی و مسافت: یکپارچه منهای واکنشی؛ نه امتیاز کلی برتری."}/></p></div>
+        </div><p lang="fa" dir="rtl" className="lesson-detail"><PersianText text={"یکپارچه منهای واکنشی؛ pp واحد درصد است. هیچ‌کدام امتیاز کلی برتری نیستند."}/></p></div>
       </div>}
     </>}
     <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"این مقایسه محدود به یک اتاق و بودجه زمانی انتخاب‌شده است؛ وضعیت توقف حفظ می‌شود، مداخله محافظ شبیه‌ساز جداگانه ثبت می‌شود و حرکت مانع ممکن است به علت واکنش به هر ربات متفاوت شود. نتایج اثبات برتری عمومی نیستند.":"نتیجه محدود به همین اتاق و زمان آزمایش است؛ مداخله محافظ شبیه‌ساز معادل اجتناب مستقل نیست."}/></p>

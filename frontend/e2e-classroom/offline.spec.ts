@@ -109,7 +109,13 @@ test("detailed guided classroom advances real Python demonstrations without exte
   await expect.poll(()=>stage.evaluate(el=>Math.max(el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth))).toBeLessThanOrEqual(1);
   expect(await page.evaluate(()=>window.scrollY)).toBe(0);
   await page.getByRole("button",{name:"Open chapter overview"}).click();
-  await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name:/Final live simulation/}).click();
+  await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name:/References/}).click();
+  for(let i=0;i<4;i++){
+    await expect(page.getByRole("main",{name:"References"})).toBeVisible();
+    await expect(page.getByLabel("Bibliography entries").locator("li")).toHaveCount(5);
+    await next.click();
+  }
+  await expect(page.getByRole("main",{name:"Final live simulation"})).toBeVisible();
   const lab=page.getByRole("main",{name:"Final live simulation"});
   await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
   await lab.getByLabel("Live algorithm").selectOption("astar");
@@ -119,8 +125,6 @@ test("detailed guided classroom advances real Python demonstrations without exte
   await expect.poll(()=>stage.evaluate(el=>Math.max(el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth))).toBeLessThanOrEqual(1);
   await page.screenshot({path:testInfo.outputPath("guided-production-final-lab.png"),animations:"disabled"});
   await next.click();
-  await expect(page.getByRole("main",{name:"References"})).toBeVisible();
-  for(let i=0;i<4;i++)await next.click();
   await expect(page.getByRole("main",{name:"Thank you"})).toBeVisible();
   await expect(next).toBeDisabled();
   expect(external).toEqual([]);

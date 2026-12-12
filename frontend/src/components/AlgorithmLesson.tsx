@@ -67,16 +67,23 @@ export default function AlgorithmLesson({ lesson, guidedStep }: { lesson: Lesson
   // Source is optional teaching material, never a dependency of the live lesson.
   useEffect(()=>{
     let disposed=false;
+    const controller=new AbortController();
     setSource(null);setSourceFailed(false);
-    fetchAlgorithmSource(sourceId).then(code=>{
+    const deadline=window.setTimeout(()=>{
       if(disposed)return;
+      controller.abort();
+      setSourceFailed(true);
+    },8_000);
+    fetchAlgorithmSource(sourceId,controller.signal).then(code=>{
+      if(disposed||controller.signal.aborted)return;
       if(!code || code.id!==sourceId || typeof code.code!=="string" || !code.code.trim() ||
         typeof code.path!=="string" || !Number.isInteger(code.line_start) || code.line_start<1){
         setSourceFailed(true);return;
       }
       setSource(code);
-    }).catch(()=>{if(!disposed)setSourceFailed(true);});
-    return ()=>{disposed=true;};
+    }).catch(()=>{if(!disposed&&!controller.signal.aborted)setSourceFailed(true);})
+      .finally(()=>window.clearTimeout(deadline));
+    return ()=>{disposed=true;window.clearTimeout(deadline);controller.abort();};
   },[sourceId,sourceAttempt]);
   useEffect(() => {
     let disposed = false;
@@ -180,7 +187,7 @@ export default function AlgorithmLesson({ lesson, guidedStep }: { lesson: Lesson
       </section>
       <section className="lesson-world">
         {mappingSource ? (source&&<PythonEditor source={source} activeLine={mappingMatch} guided
-          label="Actual occupancy mapping source"/>) : tab === "source" || (guided && tab === "math") ? <PythonEditor source={source} activeLine={matched} guided={guided}/> : <div className="lesson-scene"><RoomScene snapshot={snapshot} telemetry="optional" fitOverview={guided&&lesson.id==="battery-mission"}/></div>}
+          label="Actual occupancy mapping source"/>) : tab === "source" || (guided && tab === "math") ? <PythonEditor source={source} activeLine={matched} guided={guided} sourceFailed={sourceFailed} onRetry={()=>setSourceAttempt(n=>n+1)}/> : <div className="lesson-scene"><RoomScene snapshot={snapshot} telemetry="optional" fitOverview={guided&&lesson.id==="battery-mission"}/></div>}
         <div className="lesson-toolbar">
           <button className="deck-primary" disabled={!connected || busy} onClick={() => void command(snapshot?.running ? "pause" : "start")}>{snapshot?.running ? "Pause" : "Run"}</button>
           <button className="deck-button" disabled={!connected || busy} onClick={() => void command("single_step")}>Step</button>

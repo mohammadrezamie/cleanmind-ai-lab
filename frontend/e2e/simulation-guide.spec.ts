@@ -19,6 +19,8 @@ test("simulation guide shows a real paused Python map and apartment before mappi
   await expect(slide.getByLabel("Paused Python demonstration")).toHaveAttribute("data-route","found");
   await expect(slide.getByRole("img",{name:"Actual inferred map"}).locator("rect")).toHaveCount(state.occupancy.columns*state.occupancy.rows);
   await expect(slide.getByLabel("Guide measured coverage")).toContainText(state.metrics.coverage_percent.toFixed(1)+"%");
+  await expect(slide.getByLabel("Coverage denominator")).toContainText(`${state.coverage.cleaned_cell_count} / ${state.coverage.cleanable_cell_count}`);
+  await expect(slide.getByLabel("Coverage denominator").locator("bdi")).toHaveCSS("direction","ltr");
   await expect(slide.locator("canvas")).toHaveAttribute("data-home-floor-rendered","true");
   await expect(slide.locator("canvas")).toHaveAttribute("data-live-vacuum-rendered","true");
   await expect(slide.locator("a[href]")).toHaveCount(0);

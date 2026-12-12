@@ -1,6 +1,9 @@
+import asyncio
+
+from fastapi import WebSocket
 from fastapi.testclient import TestClient
 
-from cleanmind.api import app
+from cleanmind.api import ACTIVE_STREAMS, app, session_stream
 
 client = TestClient(app)
 
@@ -70,6 +73,45 @@ def test_websocket_stream_reflects_python_engine_ticks() -> None:
         streamed = websocket.receive_json()
         assert streamed["tick"] == 1
         assert streamed["running"] is True
+
+
+def test_stream_disconnect_pauses_session_even_if_sends_continue_to_succeed() -> None:
+    session = client.post("/api/sessions", json={"seed": 13}).json()
+    path = "/api/sessions/" + session["session_id"]
+    assert client.post(path + "/commands", json={"command": "start"}).status_code == 200
+
+    async def reconnect() -> None:
+        frames: list[dict] = []
+
+        async def run_stream() -> None:
+            async def receive() -> dict:
+                if scope["connected"]:
+                    return {"type": "websocket.disconnect", "code": 1000}
+                scope["connected"] = True
+                return {"type": "websocket.connect"}
+
+            async def send(message: dict) -> None:
+                # Model adapters that do not fail an outbound send promptly.
+                frames.append(message)
+
+            scope = {"type": "websocket", "connected": False}
+            socket = WebSocket(scope, receive, send)
+            await asyncio.wait_for(session_stream(socket, session["session_id"]), 0.75)
+            assert session["session_id"] not in ACTIVE_STREAMS
+
+        await run_stream()
+        await run_stream()
+        assert [message["type"] for message in frames] == [
+            "websocket.accept", "websocket.send", "websocket.accept", "websocket.send"
+        ]
+
+    try:
+        asyncio.run(reconnect())
+        snapshot = client.get(path).json()
+        assert snapshot["tick"] == 1
+        assert snapshot["running"] is False
+    finally:
+        client.delete(path)
 
 
 def test_unknown_session_returns_not_found() -> None:

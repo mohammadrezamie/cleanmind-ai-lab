@@ -84,9 +84,11 @@ export default function RouteTournament({guidedStep,immersive=false,reducedMotio
     return ()=>{active=false;window.clearTimeout(timer);};
   },[playing,current,max,index]);
   const final=!!current&&index>=max;
+  const sameCost=!!current&&current.results[0].cost!==null&&current.results[0].cost===current.results[1].cost;
+  const fewer=!!current&&current.results[0].expanded_count<current.results[1].expanded_count;
   const stillFrame=guidedStep===1&&reducedMotion&&!playing&&index===Math.floor(max/2);
   return <main className="deck-stage route-stage" aria-label="Route planning tournament">
-    <div className="route-heading"><div><p className="deck-kicker">MATCHED SEARCH / PYTHON</p><h1 lang="fa">رقابت مسیریابی</h1><p>شبکه یکسان، موانع یکسان، دو روش جست‌وجو</p></div><div className="route-engine-actions">
+    <div className="route-heading"><div><p className="deck-kicker">MATCHED SEARCH / PYTHON</p><h1 lang="fa">رقابت مسیریابی</h1><p>محاسبه واقعی Python؛ شبکه و موانع یکسان، دو روش جست‌وجو</p></div><div className="route-engine-actions">
       <span ref={statusRef} tabIndex={recorded?-1:undefined}
         className={"route-engine"+(unavailable?" route-engine-unavailable":"")} role="status">
         {live?"PYTHON RESULTS READY":recorded?"نتیجهٔ ثبت‌شدهٔ پایتون · اجرای زنده نیست":unavailable?"نتایج پایتون در دسترس نیست":"COMPUTING…"}
@@ -102,7 +104,7 @@ export default function RouteTournament({guidedStep,immersive=false,reducedMotio
     </div>}
     {current&&<><div className="route-arenas">{current.results.map(result=><SearchGrid key={result.algorithm} data={current} result={result} index={index}/>)}</div>
     <div className="route-legend"><span>■ مانع</span><span>■ سلول بررسی‌شده</span><span>● شروع / مقصد</span><span>━ مسیر نهایی</span><bdi dir="ltr" aria-label="Shared expansion index">{index} / {max}</bdi></div>
-    <p className="route-result" aria-label="Comparison conclusion">{final?(current.results[0].cost===null&&current.results[1].cost===null?"هر دو روش نبود مسیر را تشخیص دادند.":`هزینه مسیر: ${current.results[0].cost??"—"} در برابر ${current.results[1].cost??"—"}؛ اختلاف تعداد بررسی گره‌ها: ${current.results[1].expanded_count-current.results[0].expanded_count}.`):stillFrame?"نمای ثابت از میانهٔ بازپخش واقعی پایتون.":"ترتیب واقعی بررسی گره‌ها در دو جست‌وجوی پایتون."}</p></>}
+    <p className="route-result" aria-label="Comparison conclusion">{final?(current.results[0].cost===null&&current.results[1].cost===null?"هر دو روش نبود مسیر را تشخیص دادند.":`هزینه مسیر: ${current.results[0].cost??"—"} در برابر ${current.results[1].cost??"—"}؛ اختلاف تعداد بررسی گره‌ها: ${current.results[1].expanded_count-current.results[0].expanded_count}.`):stillFrame?"نمای ثابت از میانهٔ بازپخش واقعی پایتون.":"ترتیب واقعی بررسی گره‌ها در دو جست‌وجوی پایتون."}{final&&sameCost&&fewer&&<span className="route-interpretation" aria-label="Measured search interpretation"> · هزینه برابر، A* گره‌های کمتری بررسی کرد.</span>}</p></>}
     <p className="route-limit">بازپخش ترتیب جست‌وجو، نه زمان اجرای پردازنده یا حرکت فیزیکی ربات. حرکت چهارجهته؛ سلول‌های مانع از پیش ممنوع‌اند.</p>
   </main>;
 }

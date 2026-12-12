@@ -1,3 +1,4 @@
+import PythonVisualState from "./PythonVisualState";
 import PersianText from "./PersianText";
 import { useEffect, useState } from "react";
 import RoomScene from "./RoomScene";
@@ -19,6 +20,7 @@ export default function PerceptionChapter({guidedStep}:{guidedStep?:number} = {}
   const [selected,setSelected]=useState(0);
   const [result,setResult]=useState<PerceptionResult|null>(null);
   const [error,setError]=useState("");
+  const [readingRequest,setReadingRequest]=useState(0);
   const [source,setSource]=useState<AlgorithmSource|null>(null);
   const [sourceStatus,setSourceStatus]=useState<"loading"|"ready"|"unavailable">("loading");
   const [sourceRequest,setSourceRequest]=useState(0);
@@ -43,7 +45,7 @@ export default function PerceptionChapter({guidedStep}:{guidedStep?:number} = {}
       if(!controller.signal.aborted)setResult(data);
     }).catch(reason=>{if(!controller.signal.aborted)setError(String(reason));});
     return ()=>controller.abort();
-  },[beams,noise,steps]);
+  },[beams,noise,steps,readingRequest]);
   useEffect(()=>{
     const controller=new AbortController();
     fetchAlgorithmSource("range-sensor",controller.signal).then(data=>{
@@ -59,6 +61,7 @@ export default function PerceptionChapter({guidedStep}:{guidedStep?:number} = {}
     if(sourceStatus!=="unavailable")return;
     setSourceStatus("loading");setSourceRequest(n=>n+1);
   }
+  const retryReading=()=>{setError("");setReadingRequest(n=>n+1);};
   const snapshot=result?.snapshot;
   const reading=snapshot?.sensors.range[selected];
   const sourceNote=sensorSteps[sourceStep];
@@ -76,7 +79,11 @@ export default function PerceptionChapter({guidedStep}:{guidedStep?:number} = {}
         {reading&&result?<div className="perception-readout" aria-label="Measured range reading">
           <strong>{reading.distance_m.toFixed(3)} m</strong><span>Beam {selected} · {(reading.angle_rad*180/Math.PI).toFixed(1)}° · hit: {String(reading.hit)} · valid: {String(reading.valid)}</span>
           <small>{result.beam_count} beams · σ = {result.noise_std_m.toFixed(2)} m · range ≤ {result.max_range_m} m · seed {result.seed}</small>
-        </div>:<p role="status">{error?"Unavailable":"Computing Python readings…"}</p>}
+        </div>:guidedStep===undefined?<p role="status">{error?"Unavailable":"Computing Python readings…"}</p>:
+          showCode&&<div lang="fa" dir="rtl">{error ? <>
+            <p role="alert">اندازه‌گیری سنسور در دسترس نیست.</p>
+            <button type="button" className="deck-button" onClick={retryReading}>تلاش دوبارهٔ اندازه‌گیری</button>
+          </> : <p role="status">در حال آماده‌سازی اندازه‌گیری در <bdi dir="ltr">Python</bdi>…</p>}</div>}
         <div className="math-formula" dir="ltr">αᵢ = 2πi/N{"\n"}dᵢ = clip(d_true + ε, 0, d_max){"\n"}ε ~ N(0, σ²)</div>
         <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"زاویه نسبی پرتو با شماره آن و تعداد پرتوها مشخص می‌شود. در مدل Python نویز Gaussian با Seed ثابت به فاصله اضافه و نتیجه به بازه سنسور محدود می‌شود. تغییر تنظیمات، آزمایش را از موقعیت اولیه تکرار می‌کند.":"زاویه از شماره پرتو به دست می‌آید؛ نویز Gaussian با Seed ثابت به فاصله افزوده می‌شود."}/></p>
         <button type="button" className="deck-button" onClick={toggleCode} aria-expanded={showCode}>{showCode?"Hide Python source":"Show Python source"}</button>
@@ -95,11 +102,13 @@ export default function PerceptionChapter({guidedStep}:{guidedStep?:number} = {}
               <p role="alert">کد سنسور در دسترس نیست. اندازه‌گیری فعلی هنوز نمایش داده می‌شود.</p>
               <button type="button" className="deck-button" onClick={retrySource}>دریافت دوبارهٔ کد Python</button>
             </>:<p role="status">در حال دریافت کد سنسور از برنامهٔ محلی…</p>}
-          </section>) : <div className="lesson-scene"><RoomScene snapshot={snapshot??null} selectedBeam={selected} telemetry="optional"/></div>}
+          </section>) : <div className="lesson-scene"><RoomScene snapshot={snapshot??null} selectedBeam={selected}
+          telemetry="optional" showFirstFrameStatus={guidedStep!==undefined} pendingVisual={guidedStep===undefined?undefined:
+            <PythonVisualState subject="اندازه‌گیری سنسور" failed={!!error} retry={retryReading}/>}/></div>}
         <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"نمای سه‌بعدی محیط واقعی شبیه‌ساز است؛ پرتو زرد، اندازه‌گیری انتخاب‌شده است. سایر پرتوها برای خوانایی نمونه‌برداری نمایشی شده‌اند.":showCode?(sourceStatus==="ready"?"سورس واقعی سنسور در Python.":"اندازه‌گیری و دریافت کد از هم جدا هستند."):"پرتو زرد: اندازه‌گیری انتخاب‌شده؛ سایر پرتوها به‌صورت نمونه نمایش داده می‌شوند."}/></p>
         <div className="lesson-toolbar"><button className="deck-button" disabled={!result||steps>=30} onClick={()=>setSteps(n=>n+1)}>Step</button><button className="deck-button" onClick={()=>{setSteps(0);setSelected(0);}}>Reset</button><span aria-label="Perception tick">Tick {snapshot?.tick??"—"}</span></div>
       </section>
     </div>
-    {error&&<p role="alert">{error}</p>}
+    {error&&guidedStep===undefined&&<p role="alert">{error}</p>}
   </main>;
 }

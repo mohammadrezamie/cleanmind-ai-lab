@@ -1,0 +1,32 @@
+import {expect, test} from "@playwright/test";
+
+test("final laboratory switches to the actual paired comparison and returns to a fresh live run",async({page})=>{
+  test.setTimeout(60_000);
+  await page.setViewportSize({width:1280,height:720});
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/");
+  await page.getByRole("button",{name:"Open chapter overview"}).click();
+  await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name:"Final live simulation",exact:true}).click();
+  const lab=page.getByRole("main",{name:"Final live simulation"});
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  const count=await page.getByLabel("Slide number").textContent();
+  const mode=page.getByRole("button",{name:"Switch laboratory mode"});
+  await mode.click();
+  const battle=page.getByRole("main",{name:"Algorithm Battle"});
+  await expect(battle.getByLabel("Benchmark duration")).toBeVisible();
+  await battle.getByLabel("Benchmark duration").selectOption("5");
+  const request=page.waitForResponse(r=>r.url().endsWith("/api/benchmark")&&r.request().method()==="POST"&&r.ok());
+  await battle.getByRole("button",{name:"Run comparison",exact:true}).click();
+  const data=await (await request).json();
+  await expect(battle.getByLabel("Benchmark protocol")).toContainText("5 s budget");
+  await expect(battle.getByLabel("Measured cleaned cells")).toHaveCount(2);
+  await expect(battle.getByText("Cart yields",{exact:true})).toHaveCount(0);
+  expect(data.frames.length).toBeGreaterThan(1);
+  await expect(page.getByLabel("Slide number")).toHaveText(count!);
+  await mode.click();
+  await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");
+  await expect(lab.getByLabel("Live simulation tick")).toHaveText("0");
+  await expect(page.getByLabel("Slide number")).toHaveText(count!);
+  await page.getByRole("button",{name:"بعدی",exact:true}).click();
+  await expect(page.getByRole("main",{name:"Thank you"})).toBeVisible();
+});

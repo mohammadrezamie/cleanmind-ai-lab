@@ -26,7 +26,7 @@ Next: validate visual clarity of each exploded layer, verify occlusion and assem
 
 ## Close-up subsystem inspection
 
-The prior anatomy head `3075cbf` passed the production frontend, Python, Windows launcher and the full 100-test browser gate (run 48300443071; 78 general and 22 classroom). Its portable package check was still queued at inspection. The previous visual-QA artifact is 16284906106; no screenshot pixels inspected in this session.
+The prior anatomy head `3075cbf` passed the production frontend, Python, Windows launcher and the full 100-test browser gate (run 48300443071; 78 general and 22 guided application). Its portable package check was still queued at inspection. The previous visual-QA artifact is 16284906106; no screenshot pixels inspected in this session.
 
 To reduce the visual ambiguity of the complete exploded stack, the dust-bin and drive teaching steps now offer an optional close-up toggle only when the stack is separated. It hides unrelated meshes, moves the camera to the selected subsystem and shows numbered markers with leader lines anchored to existing model coordinates. Persian labels identify the chamber, filter and blower, or main roller, drive wheel, caster and side brush. The schematic cleaning route is truncated to the visible subsystem, not drawn toward hidden parts. A second click restores the complete exploded assembly. Changing the selected part or reducing separation clears the close-up; manual orbit is supported. The fallback shows the corresponding simplified component labels. No new slide, live sensor or hardware simulation is introduced.
 
@@ -44,7 +44,7 @@ The offline XGA regression checks actual rotor-group angles and mesh positions, 
 
 ## Assembled casing cutaway and intake alignment
 
-The shell teaching step now offers a reversible assembled cutaway independent of the presenter's separation slider. It temporarily renders the existing parts at separation zero, retains a rear-left 90-degree section of both lathed casing meshes, outlines their radial cut edges, and hides the removed lid ornaments and LiDAR turret. The camera moves to an elevated view; orbit remains available. Closing the cutaway restores the previous separation, and changing the chapter step or slider clears the cutaway. The fallback explicitly displays the simplified component list. No new slide is introduced.
+The shell teaching step now offers a reversible assembled cutaway independent of the user's separation slider. It temporarily renders the existing parts at separation zero, retains a rear-left 90-degree section of both lathed casing meshes, outlines their radial cut edges, and hides the removed lid ornaments and LiDAR turret. The camera moves to an elevated view; orbit remains available. Closing the cutaway restores the previous separation, and changing the chapter step or slider clears the cutaway. The fallback explicitly displays the simplified component list. No new slide is introduced.
 
 An open-ended curved translucent intake surface replaces the former short outlet collar. The bin inlet and duct outlet are centered at the same local coordinates at separation zero: (-0.25, 0.0075, 0.57). They separate with their respective rigid assemblies when exploded. This is a conceptual geometric connection, not a validated duct, manufacturing tolerance, airflow simulation or fully interference-checked CAD assembly.
 

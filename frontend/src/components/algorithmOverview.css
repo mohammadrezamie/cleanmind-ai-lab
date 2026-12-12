@@ -16,3 +16,8 @@
 .guided-deck .algorithm-overview-item p{font-size:26px;}
 .guided-deck .algorithm-overview-note{font-size:22px;}
 @media(max-width:850px){.presentation-root:not(.guided-deck) .algorithm-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* Selected equations remain readable at XGA without shrinking the existing copy. */
+.algorithm-rule{display:block;color:var(--cm-accent);font:500 15px/1.5 var(--mono);margin-top:7px;overflow-wrap:anywhere;white-space:normal;}
+.guided-deck .algorithm-rule{font-size:23px;margin-top:8px;line-height:1.5;}
+.guided-deck .algorithm-mini-diagram{height:128px;}

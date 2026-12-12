@@ -16,7 +16,10 @@ test("commercial learning examples distinguish manufacturer claims from the actu
     await expect(slide.getByLabel("Documented product capability")).toContainText(p.label);
     await expect(slide.locator("a[href]")).toHaveCount(0);
     await expect(slide.getByLabel("Conceptual learning technology pipeline").locator(".industry-ai-step")).toHaveCount(3);
+    await expect(slide.locator(".lesson-limit")).toContainText("نه آزمون مستقل");
     await expect(slide.locator(".lesson-limit")).toContainText("مدل‌های یادگیری در موتور فعلی CleanMind اجرا نمی‌شوند");
+    await expect(slide.getByLabel("Documented product capability").locator("p[lang=fa]")).toHaveCount(2);
+    if(i===2)await expect(slide.getByLabel("Documented product capability")).toContainText("یادگیری آنلاین دستگاه اثبات نشده");
     await expect.poll(()=>slide.evaluate(el=>Math.max(el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth))).toBeLessThanOrEqual(1);
     await page.screenshot({path:testInfo.outputPath("guided-commercial-learning-"+i+".png"),animations:"disabled"});
     if(i<products.length-1)await next.click();

@@ -3,6 +3,7 @@ import {expect, test} from "@playwright/test";
 const frames = [
   { width: 1024, height: 768, webgl: false },
   { width: 1280, height: 720, webgl: true },
+  { width: 1280, height: 660, webgl: false },
 ] as const;
 
 for (const {width,height,webgl} of frames) {
@@ -46,6 +47,13 @@ for (const {width,height,webgl} of frames) {
     await expect(telemetry.getByLabel("Sensor console tick")).toHaveText(String(state.tick));
     await expect(telemetry.getByLabel("Sensor beam counts")).toHaveText("180 / 180");
     await expect(telemetry.getByLabel("Sensor configuration")).toContainText("Range 4.0 m");
+    const valid=(state.sensors.range as Array<{valid:boolean;hit:boolean;distance_m:number}>)
+      .filter(reading=>reading.valid&&Number.isFinite(reading.distance_m)&&reading.distance_m>=0);
+    const hits=valid.filter(reading=>reading.hit);
+    const displayRange=(values:typeof valid)=>values.length
+      ? Math.min(...values.map(reading=>reading.distance_m)).toFixed(2)+" m" : "—";
+    await expect(telemetry.getByLabel("Minimum measured range")).toHaveText(displayRange(valid));
+    await expect(telemetry.getByLabel("Nearest obstacle hit")).toHaveText(displayRange(hits));
     await expect(telemetry.locator("small")).toHaveAttribute("dir","rtl");
     await expect(telemetry).toHaveAttribute("dir","ltr");
 
@@ -54,22 +62,26 @@ for (const {width,height,webgl} of frames) {
       const outline=el.closest(".room-telemetry-dock")!.getBoundingClientRect();
       const room=el.closest(".room-surface")!.querySelector(".room-viewport")!.getBoundingClientRect();
       const scale=deck.getBoundingClientRect().width/deck.clientWidth;
-      const selectors=[".sensor-console-heading span",".sensor-console-legend span",".sensor-console-config",".sensor-console-motion span",".sensor-console-events","small"];
+      const selectors=[".sensor-console-heading strong",".sensor-console-heading span",".sensor-console-grid dt",".sensor-console-legend span",".sensor-console-config",".sensor-console-motion span",".sensor-console-events","small"];
       const secondary=Array.from(el.querySelectorAll(selectors.join(",")),node=>{
          const box=node.getBoundingClientRect();
          return {className:node.className||node.nodeName,px:parseFloat(getComputedStyle(node).fontSize)*scale,
           overflowX:node.scrollWidth-node.clientWidth, overflowY:node.scrollHeight-node.clientHeight,
           fits:box.top>=outline.top-1&&box.bottom<=outline.bottom+1&&box.left>=outline.left-1&&box.right<=outline.right+1};
       });
-      return { secondary, roomWidth:room.width, roomRight:room.right, dockLeft:outline.left };
+      const dock=el.getBoundingClientRect();
+      return { secondary, roomWidth:room.width, roomRight:room.right, dockLeft:outline.left,
+        panelTopSpace:dock.top-outline.top,panelBottomSpace:outline.bottom-dock.bottom };
     });
     console.log(JSON.stringify({width,height,webgl,...measured}));
     await page.screenshot({path:info.outputPath("secondary-telemetry.png"),animations:"disabled"});
+    expect(measured.panelTopSpace).toBeGreaterThanOrEqual(-1);
+    expect(measured.panelBottomSpace).toBeGreaterThanOrEqual(-1);
     expect(measured.roomWidth).toBeGreaterThanOrEqual(width*.36);
     expect(measured.roomRight).toBeLessThanOrEqual(measured.dockLeft+1);
     expect(measured.secondary.length).toBeGreaterThanOrEqual(10);
     for(const reading of measured.secondary){
-      expect(reading.px,reading.className).toBeGreaterThanOrEqual(9.5);
+      expect(reading.px,reading.className).toBeGreaterThanOrEqual(width<1100?11.5:height<700?12.9:14);
       expect(reading.overflowX,reading.className+" horizontal").toBeLessThanOrEqual(1);
       expect(reading.overflowY,reading.className+" vertical").toBeLessThanOrEqual(1);
       expect(reading.fits,reading.className).toBe(true);

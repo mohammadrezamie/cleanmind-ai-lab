@@ -204,6 +204,6 @@ Prefer one origin for frontend and API in the final packaged mode to avoid CORS 
 - **API tests:** schemas, commands, session lifecycle, WebSocket events.
 - **Frontend tests:** presentation navigation, controls, source highlighting, error states.
 - **End-to-end tests:** launch a scenario, observe Python-driven movement, change a condition, verify metrics/events, reset.
-- **Manual presentation rehearsal:** run the complete 25–30 minute flow on the target Windows laptop, offline.
+- **Offline device acceptance:** exercise the complete guide and laboratory on a target Windows device.
 
 No feature is complete merely because its UI renders.

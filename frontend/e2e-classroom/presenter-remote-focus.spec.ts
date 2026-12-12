@@ -47,7 +47,7 @@ test("presenter remote moves after an on-slide demonstration without stealing lo
   await lab.getByLabel("Step live run").focus();
   await expect(lab.getByLabel("Step live run")).toBeFocused();
   await page.keyboard.press("PageDown");
-  await expect(page.getByRole("main", { name: "References" })).toBeVisible({ timeout: 3500 });
+  await expect(page.getByRole("main", { name: "Thank you" })).toBeVisible({ timeout: 3500 });
   await page.keyboard.press("PageUp");
   await expect(lab).toBeVisible();
   await expect(lab.getByRole("status")).toHaveText("PYTHON CONNECTED");

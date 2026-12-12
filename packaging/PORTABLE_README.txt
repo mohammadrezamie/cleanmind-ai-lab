@@ -1,8 +1,8 @@
-CleanMind AI Lab - Windows x64 portable classroom
+CleanMind AI Lab - Windows x64 portable application
 ==================================================
 Extract the ENTIRE ZIP to a normal local folder.
 Open the inner CleanMind folder and double-click CleanMind.exe.
-Keep the console open while using the presentation. Your default browser
+Keep the console open while using the application. Your default browser
 opens the local URL printed by the launcher. Ctrl+C or close to stop.
 Port 8000 is preferred; if occupied a free local port is selected automatically.
 

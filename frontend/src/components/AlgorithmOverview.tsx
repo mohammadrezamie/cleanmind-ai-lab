@@ -2,13 +2,13 @@ import "./algorithmOverview.css";
 
 // Visual keys explain each method's role; they are not simulated results.
 const methods=[
-  {id:"sense",name:"Occupancy Grid",fa:"نقشه‌سازی",detail:"اسکن → نقشه احتمال"},
-  {id:"react",name:"Reactive",fa:"حرکت واکنشی",detail:"مانع نزدیک → چرخش"},
-  {id:"cover",name:"Coverage",fa:"پوشش نظافت",detail:"پیمایش رفت‌وبرگشتی"},
-  {id:"path",name:"A*",fa:"مسیریابی",detail:"انتخاب مسیر تا هدف"},
-  {id:"dwa",name:"DWA",fa:"کنترل محلی",detail:"سرعت و جهت قابل‌اجرا"},
-  {id:"battery",name:"Battery Mission",fa:"مدیریت انرژی",detail:"بازگشت، شارژ، ادامه"},
-  {id:"mission",name:"Integrated Mission",fa:"مأموریت خودمختار",detail:"ترکیب نقشه، حرکت و انرژی"}
+  {id:"sense",name:"Occupancy Grid",fa:"نقشه‌سازی",detail:"پرتو سنسور → احتمال اشغال",rule:"L′ = clip(L + ΔL, −4, 4)"},
+  {id:"react",name:"Reactive",fa:"حرکت واکنشی",detail:"فاصله کم → چرخش",rule:"d_front < 0.72 m"},
+  {id:"cover",name:"Coverage",fa:"پوشش نظافت",detail:"انتخاب سلول آزادِ نظافت‌نشده",rule:"U = R ∖ S"},
+  {id:"path",name:"A*",fa:"مسیریابی",detail:"هزینه مسیر + تخمین تا هدف",rule:"f(n) = g(n) + h(n)"},
+  {id:"dwa",name:"DWA",fa:"کنترل محلی",detail:"ارزیابی سرعت خطی و زاویه‌ای مجاز",rule:"u* = argmax J(u), u ∈ A"},
+  {id:"battery",name:"Battery Mission",fa:"مدیریت انرژی",detail:"مسیر معلوم و ذخیره کافی؛ بازگشت",rule:"0 < B ≤ 20%, B ≥ E_return"},
+  {id:"mission",name:"Integrated Mission",fa:"مأموریت خودمختار",detail:"هماهنگی نقشه، مسیر و انرژی",rule:"No admissible u → (0, 0)"}
 ] as const;
 
 function MethodDiagram({id}:{id:string}){
@@ -28,9 +28,9 @@ export default function AlgorithmOverview(){
     <h1>الگوریتم‌های ربات هوشمند</h1>
     <div className="algorithm-overview-grid" aria-label="Seven algorithm roles">
       {methods.map(method=><article key={method.id} className="algorithm-overview-item" data-method={method.id}>
-        <MethodDiagram id={method.id}/><div><h2>{method.fa}</h2><bdi className="algorithm-method-name" dir="ltr">{method.name}</bdi><p>{method.detail}</p></div>
+        <MethodDiagram id={method.id}/><div><h2>{method.fa}</h2><bdi className="algorithm-method-name" dir="ltr">{method.name}</bdi><p>{method.detail}</p><bdi dir="ltr" className="algorithm-rule" aria-label="Key algorithm relation">{method.rule}</bdi></div>
       </article>)}
     </div>
-    <p className="algorithm-overview-note">از ادراک تا تصمیم و حرکت · نمودارهای مفهومی</p>
+    <p className="algorithm-overview-note">هوش مصنوعی کلاسیک: جست‌وجو، تخمین و کنترل · روابط منتخب مدل؛ A مجموعه فرمان‌های مجاز است</p>
   </main>;
 }

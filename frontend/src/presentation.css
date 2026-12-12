@@ -169,6 +169,12 @@
 .battle-playback output { font:13px var(--mono); }
 .battle-summary { align-items:center; border-top:1px solid #ffffff20; padding-top:10px; }
 .battle-chart { width:100%; max-height:190px; }
+@media (forced-colors: active) {
+  /* SVG presentation attributes otherwise keep the dark-theme inks on a
+     light system canvas. Retain the dashed/solid and square/circle encodings. */
+  .battle-chart :is(text,[data-coverage-marker]) { fill: CanvasText; }
+  .battle-chart :is(line,polyline) { stroke: CanvasText; }
+}
 @media(max-width:850px) { .battle-grid,.battle-summary { grid-template-columns:1fr; } .battle-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 
 .industry-stage,.perception-stage,.localization-stage {padding:clamp(20px,3vw,48px) clamp(20px,4vw,64px)}
@@ -630,3 +636,13 @@ body:has(.guided-deck) {background:#070c16;}
 .closing-source bdi{font-family:var(--mono);font-size:clamp(14px,1.45vw,26px);color:var(--cm-accent);overflow-wrap:anywhere;}
 .guided-deck .closing-source{font-size:28px;}
 .guided-deck .closing-source bdi{font-size:25px;}
+
+/* Interactive laboratory comparison uses the existing paired experiment. */
+.guided-deck .deck-header-actions>.lab-mode-switch{display:inline-flex!important;white-space:nowrap;}
+.guided-deck .lab-comparison-stage .battle-settings{display:flex;flex-wrap:wrap;gap:12px;}
+.guided-deck .lab-comparison-stage .battle-playback :is(button,input){display:inline-flex;}
+.guided-deck .lab-comparison-stage .battle-shared-views{display:flex;}
+.guided-deck:not([data-simulation-focus="true"]) > .lab-comparison-stage:not(.guided-battle-results) .battle-scene{height:220px;}
+.guided-deck .lab-comparison-stage .battle-metrics{grid-template-columns:repeat(4,minmax(0,1fr));}
+.guided-deck .lab-comparison-stage{overflow-y:auto;}
+.guided-deck .lab-comparison-stage .battle-summary{padding-block:3px;}

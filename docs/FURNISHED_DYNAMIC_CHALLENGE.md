@@ -6,7 +6,7 @@ The existing conservative cart yield and robot collision guard remain distinct m
 
 Select either furnished moving environment in the final lab. Its live telemetry shows cart yields and robot guard events. The physical cart is displayed from the Python snapshot, including in the 2D plan. Decorative household animation is deliberately unavailable in these scenarios until a coherent physical/visual actor integration is implemented. Static furnished rooms retain the existing optional decorative mode.
 
-Regression additions cover full route samples, ray hit, fixed denominator, pause/reset, invalid blocked route, API scenario changes and real offline browser single-step measurements. No tests have yet run on the combined candidate; require exact-head qualification and rendered review before merge. Private presenter materials remain outside this public repository.
+Regression additions cover full route samples, ray hit, fixed denominator, pause/reset, invalid blocked route, API scenario changes and real offline browser single-step measurements. No tests have yet run on the combined candidate; require exact-head qualification and rendered review before merge.
 
 ## Sensor-driven bounded DWA recovery
 
