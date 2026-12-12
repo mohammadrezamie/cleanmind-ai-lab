@@ -1,0 +1,59 @@
+name: Clarify Windows 7 prerequisites in release notes
+on:
+  push:
+    branches: [work/v101-release-download-guide]
+    paths: ['.github/workflows/clarify-win7-prerequisites.yml']
+permissions:
+  contents: write
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify published assets and clarify prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          test "$GITHUB_REPOSITORY" = mohammadrezamie/cleanmind-ai-lab
+          for id in 479576223 479595563; do
+            gh api "repos/$GITHUB_REPOSITORY/releases/$id" > "$id.old.json"
+          done
+          python - <<'PY'
+          import json, pathlib
+          for rid, tag in [(479576223, "v1.0.1"), (479595563, "v1.0.1-win7-x86-preview")]:
+              r = json.loads(pathlib.Path(f"{rid}.old.json").read_text())
+              assert r["id"] == rid and r["tag_name"] == tag and not r["draft"]
+              body = r["body"]
+              if "KB2533623" not in body:
+                  heading = "## Windows 7 setup prerequisites"
+                  guide = (
+                      heading + "\n\n"
+                      "- Windows 7 Service Pack 1, with the loader API update KB2533623 (or superseding update) and "
+                      "[Universal CRT KB2999226 for x86](https://www.microsoft.com/en-us/download/details.aspx?id=49077) or newer. "
+                      "Use only official Microsoft updates, not replacement DLL downloads.\n"
+                      "- [Firefox 115 ESR](https://support.mozilla.org/en-US/kb/firefox-users-windows-7-8-and-81-moving-extended-support) "
+                      "is a suitable browser candidate for the unchanged Vite 7 frontend. Do not use Internet Explorer. "
+                      "Actual rendering on this legacy browser/OS combination remains unverified.\n"
+                      "- Extract the entire legacy ZIP and run `CleanMind.cmd`. No separate Python installation is needed. "
+                      "Keep the legacy system offline; unsupported software has security limitations.\n\n"
+                  )
+                  marker = "\n\n**Qualification:**" if rid == 479595563 else "\n\n**For the modern x86/x64 builds,"
+                  assert marker in body
+                  body = body.replace(marker, "\n\n" + guide + marker.lstrip("\n"), 1)
+              pathlib.Path(f"{rid}.patch.json").write_text(json.dumps({"body": body}))
+          PY
+          for id in 479576223 479595563; do
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$id" --input "$id.patch.json" > "$id.new.json"
+          done
+          python - <<'PY'
+          import json, pathlib
+          for rid in (479576223, 479595563):
+              old, new, patch = (json.loads(pathlib.Path(f"{rid}.{s}.json").read_text()) for s in ("old", "new", "patch"))
+              assert new["body"] == patch["body"] and "KB2533623" in new["body"]
+              assert all(old[k] == new[k] for k in ("tag_name", "target_commitish", "draft", "prerelease"))
+              assert [(a["id"],a["name"],a["size"]) for a in old["assets"]] == [(a["id"],a["name"],a["size"]) for a in new["assets"]]
+          print("Both download guides clarified; release binaries and tags unchanged.")
+          PY
