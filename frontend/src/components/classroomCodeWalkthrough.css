@@ -24,3 +24,8 @@
 .guided-deck .classroom-code-relation>span,.guided-deck .classroom-code-boundary{font-size:25px;}
 .guided-deck .classroom-code-source .python-editor .ide-scroll{height:380px;}
 @media(max-width:850px){.presentation-root:not(.guided-deck) .classroom-code-layout{grid-template-columns:1fr;}}
+
+/* Whole logical blocks, not one isolated line. Keep all selected code visible. */
+.classroom-code-source .python-editor .ide-scroll{height:auto;min-height:180px;max-height:490px;padding:12px 0;}
+.guided-deck .classroom-code-source .python-editor .ide-scroll{height:auto;min-height:220px;max-height:490px;}
+.classroom-code-source .python-editor .ide-line[data-highlight=true]{background:#193e43;border-left-color:#58f2c5;}

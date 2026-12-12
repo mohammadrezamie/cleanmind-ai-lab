@@ -5,7 +5,7 @@ import RobotReveal, { type PartId } from "./RobotReveal";
 import IndustryConceptVisual from "./IndustryConceptVisual";
 import { ScanLine, Cpu, Route, Camera, Network, Boxes, MonitorPlay, Trophy, ShieldCheck, Database, Sparkles, Hand } from "lucide-react";
 const learningVisuals=[[ScanLine,Cpu,Route],[Camera,Network,Boxes],[MonitorPlay,Trophy,ShieldCheck],[Database,Sparkles,Hand]] as const;
-const referenceIds=["R6 · R7","R8","R9 · R19","R10","R16","R17","R18","R14"] as const;
+const referenceIds=["R6 · R7","R8","R9","R10","R16","R17","R18","R14"] as const;
 
 const examples: {name:string; label:string; fact:string; connection:string; source:string; url:string; part:PartId|null; flow?:readonly string[]}[] = [
   {name:"iRobot Roomba",label:"2002 / Early domestic robot",fact:"پس از عرضه Trilobite در ۲۰۰۱، نسل نخست Roomba در ۲۰۰۲ نمونه‌ای شناخته‌شده از نظافت خودکار خانگی شد.",connection:"چالش آغازین: حرکت بدون نظارت مستقیم، برخورد کمتر و پوشش بیشتر کف.",source:"Smithsonian · National Museum of American History",url:"https://americanhistory.si.edu/collections/object/nmah_1448432",part:"drive"},

@@ -219,7 +219,7 @@ export default function FinalLiveLab(){
   const restart=()=>setReset(value=>value+1);
   const lesson=lessons.find(item=>item.id===selected)!;
   return <main className="deck-stage final-lab-stage" aria-label="Final live simulation">
-    <div className="final-lab-heading"><div><p className="deck-kicker">LIVE SIMULATION / PYTHON</p><h1 lang="fa">آزمایشگاه زنده جاروبرقی هوشمند</h1></div><div className="final-lab-selectors">
+    <div className="final-lab-heading"><div><p className="deck-kicker" aria-label="Live execution mode">LIVE PYTHON · تصمیم‌گیری در لحظه</p><h1 lang="fa">آزمایشگاه زنده جاروبرقی هوشمند</h1></div><div className="final-lab-selectors">
       <label>الگوریتم<select aria-label="Live algorithm" value={selected} onChange={event=>setSelected(event.target.value)}>{lessons.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
       <label>محیط<select aria-label="Live room" value={room} onChange={event=>setRoom(event.target.value as RoomChoice)}><option value="static">اتاق ثابت</option><option value="moving">مانع متحرک</option><option value="iranian-home">نشیمن ایرانی L‌شکل</option><option value="apartment">آپارتمان کامل</option><option value="iranian-moving">نشیمن ایرانی با مانع متحرک</option><option value="apartment-moving">آپارتمان با مانع متحرک</option><option value="iranian-apartment">خانه ایرانی کامل</option><option value="iranian-apartment-moving">خانه ایرانی کامل با مانع متحرک</option></select></label>
       <button className="deck-button" aria-label="Reset live experiment" onClick={restart}>بازنشانی</button>

@@ -8,24 +8,24 @@ const stages:Stage[]=[
     {name:"Bumper",location:"لبه جلو",signal:"تماس / ۰ یا ۱",use:"تغییر جهت پس از تماس",limit:"پیش از برخورد هشدار نمی‌دهد",point:[250,53],color:"#efbd7c"},
     {name:"Cliff / IR",location:"زیر بدنه",signal:"بازتاب نور مادون قرمز",use:"تشخیص لبه و جلوگیری از سقوط",limit:"بازتاب سطح بر اندازه‌گیری اثر دارد",point:[143,117],color:"#f87171"},
     {name:"Wall proximity",location:"کنار بدنه",signal:"نزدیکی به دیوار",use:"حفظ فاصله برای نظافت کناره",limit:"دید محدود",point:[385,177],color:"#a8c9ff"},
-  ],evidence:"نمونه تاریخی: Roomba 2002 — برخورد و تشخیص پرتگاه [R16]؛ نمونه حسگر دیوار S7 [R17].",scope:"نمونه‌های تاریخی و اصول عمومی؛ سنسور تماس و پرتگاه مستقل در CleanMind پیاده‌سازی نشده‌اند."},
+  ],evidence:"Roomba 2002: حسگر برخورد، دنبال‌کردن دیوار و پرتگاه [R7].",scope:"نمونه‌های تاریخی و اصول عمومی؛ سنسور تماس و پرتگاه مستقل در CleanMind پیاده‌سازی نشده‌اند."},
   {title:"ادراک و ناوبری امروز",era:"CURRENT / MAP & POSE",lead:"فاصله، تصویر و حرکت؛ ورودی‌های مکمل برای تخمین محیط.",sensors:[
     {name:"LiDAR / range",location:"بالای بدنه",signal:"فاصله (m)، زاویه (rad)",use:"نقشه اشغال و برنامه‌ریزی",limit:"مدل دوبعدی اجسام کوتاه را نمی‌بیند",point:[250,151],color:"#7dd3fc"},
-    {name:"RGB / depth",location:"جلو یا بالای بدنه",signal:"پیکسل / عمق (m)",use:"تشخیص اشیا و اجتناب",limit:"نور، انسداد و خطای تشخیص",point:[250,83],color:"#c4b5fd"},
-    {name:"Wheel encoder",location:"چرخ محرک",signal:"پالس / چرخش",use:"تخمین جابه‌جایی",limit:"لغزش چرخ خطای تجمعی ایجاد می‌کند",point:[130,226],color:"#efbd7c"},
+    {name:"RGB / depth / ToF",location:"جلو یا بالای بدنه",signal:"پیکسل، عمق یا فاصله (m)",use:"تشخیص اشیا و اجتناب",limit:"نور، انسداد و خطای تشخیص",point:[250,83],color:"#c4b5fd"},
+    {name:"Encoder / optical odometry",location:"چرخ محرک",signal:"پالس چرخ یا جابه‌جایی نوری",use:"تخمین جابه‌جایی",limit:"لغزش چرخ خطای تجمعی ایجاد می‌کند",point:[130,226],color:"#efbd7c"},
     {name:"IMU",location:"برد داخلی",signal:"شتاب (m/s²)، سرعت زاویه‌ای (rad/s)",use:"کمک به تخمین وضعیت",limit:"بایاس و رانش",point:[268,240],color:"#85e0b3"},
-  ],evidence:"S7 MaxV: LiDAR، نور ساختاریافته و RGB [R18]؛ اندازه‌گیری چرخ در S7 [R17]. IMU یک اصل عمومی رباتیک است [R20].",scope:"در CleanMind فقط فاصله‌سنج دوبعدی واقعی است؛ مکان ربات از شبیه‌ساز می‌آید، نه تخمین IMU یا SLAM."},
+  ],evidence:"S7 MaxV: LiDAR، نور ساختاریافته و RGB [R16]. انکودر و IMU اصول عمومی تخمین حرکت‌اند.",scope:"CleanMind فاصله‌سنج دوبعدی را در Python شبیه‌سازی می‌کند؛ موقعیت از شبیه‌ساز معلوم است، نه IMU یا SLAM."},
   {title:"ایمنی و کیفیت نظافت",era:"CURRENT / CLEAN & PROTECT",lead:"همه حسگرها برای مسیریابی نیستند.",sensors:[
     {name:"Piezo dust",location:"مسیر ورود گردوغبار",signal:"ضربه ذرات / سیگنال الکتریکی",use:"تنظیم مکش بر اساس آلودگی",limit:"کالیبراسیون و جنس ذرات",point:[250,322],color:"#efbd7c"},
-    {name:"Floor / carpet",location:"زیر بدنه",signal:"پاسخ سطح؛ بسته به فناوری",use:"انتخاب حالت نظافت",limit:"طبقه‌بندی نامطمئن سطوح",point:[175,285],color:"#c4b5fd"},
+    {name:"Floor / ultrasonic carpet",location:"زیر بدنه",signal:"بازتاب صوت یا پاسخ سطح",use:"انتخاب حالت نظافت",limit:"طبقه‌بندی نامطمئن سطوح",point:[175,285],color:"#c4b5fd"},
     {name:"Wheel drop / cliff",location:"چرخ و لبه زیرین",signal:"قطع تماس / بازتاب",use:"توقف ایمن",limit:"پوشش محدود حسگر",point:[368,226],color:"#f87171"},
-    {name:"Battery / dock",location:"برد تغذیه و محل اتصال",signal:"ولتاژ، جریان، وضعیت شارژ",use:"بازگشت و شارژ",limit:"تخمین شارژ وابسته به مدل باتری",point:[250,402],color:"#85e0b3"},
-  ],evidence:"Dyson 360 Vis Nav: تشخیص گردوغبار و مدیریت شارژ [R19]؛ حسگر افت چرخ و پرتگاه در S7 [R17].",scope:"انرژی و بازگشت در Python مدل شده‌اند؛ اندازه‌گیری فیزیکی باتری، گردوغبار، فرش و سقوط شبیه‌سازی نشده‌اند."},
+    {name:"Battery / dock / motor",location:"برد تغذیه و محل اتصال",signal:"ولتاژ، جریان، اتصال شارژ؛ پایش بار موتور",use:"بازگشت و شارژ",limit:"تخمین شارژ وابسته به مدل باتری",point:[250,402],color:"#85e0b3"},
+  ],evidence:"Dyson: حسگر گردوغبار [R9]؛ S7: تشخیص فراصوت فرش [R19]. سایر موارد بسته به مدل‌اند.",scope:"انرژی و بازگشت در Python مدل شده‌اند؛ اندازه‌گیری فیزیکی باتری، گردوغبار، فرش و سقوط شبیه‌سازی نشده‌اند."},
   {title:"مسیر پژوهش آینده",era:"RESEARCH / MULTIMODAL",lead:"ادراک معنایی و ترکیب داده‌ها؛ نه صرفاً افزودن حسگر.",sensors:[
-    {name:"RGB-D fusion",location:"سامانه ادراک",signal:"رنگ + عمق + هندسه",use:"تشخیص شیء و فاصله قابل اتکا",limit:"هم‌زمان‌سازی و کالیبراسیون",point:[250,83],color:"#c4b5fd"},
-    {name:"Event vision",location:"دوربین پیشنهادی",signal:"تغییر روشنایی / زمان",use:"ادراک حرکت با تأخیر کم",limit:"اطلاعات محدود در صحنه ساکن",point:[340,108],color:"#efbd7c"},
+    {name:"RGB-D / ToF fusion",location:"سامانه ادراک",signal:"رنگ + عمق + هندسه",use:"تشخیص شیء و فاصله قابل اتکا",limit:"هم‌زمان‌سازی و کالیبراسیون",point:[250,83],color:"#c4b5fd"},
+    {name:"Event vision / radar",location:"دوربین پیشنهادی",signal:"رخداد نوری یا بازتاب موج",use:"ادراک حرکت و موانع با داده مکمل",limit:"محدودیت داده، تفکیک و هزینه",point:[340,108],color:"#efbd7c"},
     {name:"Sensor fusion + AI",location:"پردازنده",signal:"داده‌های چندوجهی",use:"نقشه معنایی و تصمیم مقید",limit:"عدم قطعیت، توان و حریم خصوصی",point:[268,240],color:"#85e0b3"},
-  ],evidence:"مرور پژوهش حسگرها و ترکیب چندوجهی برای مدل‌های VLA [R20]؛ نه ادعای کاربرد تجاری در همه جاروبرقی‌ها.",scope:"این سه مسیر مفهومی‌اند. هیچ دوربین رویدادمحور یا مدل VLA در موتور فعلی اجرا نمی‌شود."},
+  ],evidence:"مرور پژوهش حسگرها و ترکیب چندوجهی برای مدل‌های VLA [R20]؛ نه ادعای کاربرد تجاری در همه جاروبرقی‌ها.",scope:"مسیرهای پیشنهادی پژوهشی؛ دوربین رویدادمحور، رادار و مدل VLA در موتور فعلی اجرا نمی‌شود."},
 ];
 function RobotDiagram({stage}:{stage:Stage}){
   return <svg className="sensor-diagram" viewBox="0 0 500 460" role="img" aria-label="Conceptual sensor locations on a generic robot">

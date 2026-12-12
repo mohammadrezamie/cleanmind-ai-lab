@@ -24,7 +24,10 @@ test("compact deck shows one algorithm overview and retains detailed study separ
    await next.click();
    const code=page.getByRole("main",{name:"Algorithm code walkthrough"});
    await expect(code).toHaveAttribute("data-code-step",String(i));
-   await expect(code.getByLabel("Actual classroom Python excerpt").locator("[data-highlight=true]")).toBeVisible();
+   const block=code.getByLabel("Actual classroom Python excerpt").locator("[data-highlight=true]");
+   await expect(block.first()).toBeVisible();
+   await expect(block.nth(1)).toBeVisible();
+   await expect(code.getByLabel("Selected source range")).toContainText("–");
    await expect(code.getByLabel("Code line explanation")).toBeVisible();
    await expect(code.locator("a[href]")).toHaveCount(0);
    await expect.poll(()=>code.evaluate(el=>Math.max(el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth))).toBeLessThanOrEqual(1);

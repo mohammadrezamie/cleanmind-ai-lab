@@ -27,6 +27,7 @@ import AlgorithmEvolutionChapter from "./components/AlgorithmEvolutionChapter";
 import ConclusionChapter from "./components/ConclusionChapter";
 import "./presentation.css";
 import "./components/guidedOpening.css";
+import "./components/classroomPalette.css";
 import GuidedAnatomyNarrative from "./components/GuidedAnatomyNarrative";
 
 const viewParams = new URLSearchParams(location.search);

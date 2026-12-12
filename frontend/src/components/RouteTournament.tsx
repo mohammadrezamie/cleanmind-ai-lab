@@ -88,7 +88,7 @@ export default function RouteTournament({guidedStep,immersive=false,reducedMotio
   const fewer=!!current&&current.results[0].expanded_count<current.results[1].expanded_count;
   const stillFrame=guidedStep===1&&reducedMotion&&!playing&&index===Math.floor(max/2);
   return <main className="deck-stage route-stage" aria-label="Route planning tournament">
-    <div className="route-heading"><div><p className="deck-kicker">MATCHED SEARCH / PYTHON</p><h1 lang="fa">رقابت مسیریابی</h1><p>شبکه یکسان، موانع یکسان، دو روش جست‌وجو</p></div><div className="route-engine-actions">
+    <div className="route-heading"><div><p className="deck-kicker">MATCHED SEARCH / PYTHON</p><h1 lang="fa">رقابت مسیریابی</h1><p>محاسبه واقعی Python؛ شبکه و موانع یکسان، دو روش جست‌وجو</p></div><div className="route-engine-actions">
       <span ref={statusRef} tabIndex={recorded?-1:undefined}
         className={"route-engine"+(unavailable?" route-engine-unavailable":"")} role="status">
         {live?"PYTHON RESULTS READY":recorded?"نتیجهٔ ثبت‌شدهٔ پایتون · اجرای زنده نیست":unavailable?"نتایج پایتون در دسترس نیست":"COMPUTING…"}

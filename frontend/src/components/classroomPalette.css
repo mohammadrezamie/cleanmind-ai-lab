@@ -1,0 +1,18 @@
+/* Chapter-specific visual identity: high-chroma accents on a restrained dark
+   canvas. Semantic map, route, risk and sensor colors are not overridden. */
+.presentation-root.guided-deck{--cm-bg:#101827;--cm-text:#f9fbff;--cm-text-soft:#e4edf7;--cm-muted:#c6d4e5;--cm-accent:#70e8ef;--cm-accent-strong:#40d9ed;--cm-accent-tint:#70e8ef20;--cm-on-accent:#102333;}
+.guided-deck > .deck-stage:is(.opening-stage,.agenda-stage){--cm-accent:#73eced;--cm-accent-strong:#38d9e8;background:radial-gradient(ellipse at 18% 28%,#153d62 0,transparent 58%),radial-gradient(ellipse at 91% 2%,#174b50 0,transparent 46%),#101827;}
+.guided-deck > .deck-stage.industry-stage{--cm-accent:#ffd18b;--cm-accent-strong:#ffad5c;--cm-accent-tint:#ffd18b19;background:radial-gradient(ellipse at 12% 13%,#4a2d37 0,transparent 52%),#101827;}
+.guided-deck > .deck-stage:is(.sensor-atlas-stage,.perception-stage,.simulation-guide-stage,.localization-stage){--cm-accent:#70e6f4;--cm-accent-strong:#49c9fa;background:radial-gradient(ellipse at 12% 24%,#153b59 0,transparent 56%),#101827;}
+.guided-deck > .deck-stage:is(.algorithm-overview-stage,.classroom-code-stage,.algorithm-lesson){--cm-accent:#76efc7;--cm-accent-strong:#39dbad;--cm-accent-tint:#76efc718;background:radial-gradient(ellipse at 8% 10%,#17473f 0,transparent 54%),#101827;}
+.guided-deck > .deck-stage:is(.route-stage,.battle-stage,.final-lab-stage){--cm-accent:#75dcff;--cm-accent-strong:#49c9fa;background:radial-gradient(ellipse at 9% 9%,#183653 0,transparent 52%),#101827;}
+.guided-deck > .deck-stage.future-stage{--cm-accent:#dfbaff;--cm-accent-strong:#c697ff;--cm-accent-tint:#dfbaff20;background:radial-gradient(ellipse at 17% 12%,#3b2b64 0,transparent 56%),radial-gradient(ellipse at 92% 90%,#19464c 0,transparent 45%),#101827;}
+.guided-deck > .deck-stage:is(.conclusion-stage,.closing-stage){--cm-accent:#82efc9;background:radial-gradient(ellipse at 17% 25%,#17483d 0,transparent 53%),radial-gradient(ellipse at 90% 90%,#26395c 0,transparent 42%),#101827;}
+.guided-deck .agenda-section:nth-child(1){border-block-start:3px solid #ffd18b;}
+.guided-deck .agenda-section:nth-child(2){border-block-start:3px solid #76efc7;}
+.guided-deck .agenda-section:nth-child(3){border-block-start:3px solid #dfbaff;}
+.guided-deck .future-node:nth-child(1){border-block-start:3px solid #70e8ef;}
+.guided-deck .future-node:nth-child(2){border-block-start:3px solid #dfbaff;}
+.guided-deck .future-node:nth-child(3){border-block-start:3px solid #ffd18b;}
+.guided-deck .industry-evidence-heading>bdi{color:#ffd18b;}
+/* No additional entrance animation or moving decoration. */

@@ -88,7 +88,7 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
    await expect(fact.locator("p[lang=fa]")).toHaveCount(2);
    await expect(stage.locator(".lesson-limit")).toContainText("نه آزمون مستقل");
    await expect(stage.locator(".lesson-limit")).toContainText("مدل‌های یادگیری در موتور فعلی CleanMind اجرا نمی‌شوند");
-   await expect(stage.getByLabel("Projected source references")).toHaveText(["R6 · R7","R8","R9 · R19","R10","R16","R17","R18","R14"][n-3]);
+   await expect(stage.getByLabel("Projected source references")).toHaveText(["R6 · R7","R8","R9","R10","R16","R17","R18","R14"][n-3]);
    if(n===3){await expect(fact).toContainText("۲۰۰۱");await expect(fact).toContainText("۲۰۰۲");}
    if(n<=6){
     const diagram=stage.getByRole("img",{name:"Conceptual industry technology"});
@@ -131,13 +131,24 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
    await expect(stage.getByLabel("Code teaching formula")).toHaveCSS("direction","ltr");
    const excerpt=stage.getByLabel("Actual classroom Python excerpt");
    await expect(excerpt).toBeVisible();
-   await expect(excerpt.locator("[data-highlight=true]")).toHaveCount(1);
    const highlighted=excerpt.locator("[data-highlight=true]");
-   const line=await highlighted.locator(".ide-line-number").textContent();
-   await expect(stage.getByLabel("Selected source line")).toHaveText("Ln "+line);
-   await expect(highlighted.locator(".ide-line-text")).toContainText(["self._odds[cell] = max(-4.0","self._odds[cell] = min(4.0","remaining = reachable - swept","new_cost = current_cost + step_cost","heapq.heappush(queue, (new_cost + heuristic(neighbour)","reserve = linear ** 2","if score is not None and score > best:","if battery < return_estimate:"][codeIndex-1]);
-   const codeSize=await highlighted.locator(".ide-line-text").evaluate(el=>parseFloat(getComputedStyle(el).fontSize)*el.closest(".guided-deck")!.getBoundingClientRect().width/1920);
-   expect(codeSize).toBeGreaterThanOrEqual(12);
+   const algorithm=await stage.getAttribute("data-algorithm");
+   const response=await page.request.get("/api/algorithms/"+algorithm+"/source");
+   expect(response.ok()).toBe(true);
+   const actual=await response.json() as {code:string;line_start:number;line_end:number};
+   const numbers=(await highlighted.locator(".ide-line-number").allTextContents()).map(Number);
+   expect(numbers.length).toBeGreaterThanOrEqual(2);
+   expect(numbers.length).toBeLessThanOrEqual(8);
+   expect(numbers).toEqual(Array.from({length:numbers.length},(_,i)=>numbers[0]+i));
+   await expect(stage.getByLabel("Selected source range")).toHaveText("Ln "+numbers[0]+"–"+numbers.at(-1));
+   const observed=await highlighted.locator(".ide-line-text").allTextContents();
+   const expected=actual.code.trimEnd().split("\n").slice(numbers[0]-actual.line_start,numbers.at(-1)!-actual.line_start+1).map(line=>line||" ");
+   expect(observed).toEqual(expected);
+   const anchor=["self._odds[cell] = max(-4.0","self._odds[cell] = min(4.0","remaining = reachable - swept","new_cost = current_cost + step_cost","heapq.heappush(queue, (new_cost + heuristic(neighbour)","reserve = linear ** 2","if score is not None and score > best:","if battery < return_estimate:"][codeIndex-1];
+   expect(observed.join("\n")).toContain(anchor);
+   const codeFit=await excerpt.evaluate(el=>({px:parseFloat(getComputedStyle(el.querySelector(".ide-line-text")!).fontSize)*el.closest(".guided-deck")!.getBoundingClientRect().width/1920,overflow:el.scrollHeight-el.clientHeight}));
+   expect(codeFit.px).toBeGreaterThanOrEqual(12);
+   expect(codeFit.overflow).toBeLessThanOrEqual(1);
   }
   if(name==="Future of embodied AI"){
    await expect(stage.getByLabel("AI future concept").locator(".future-node")).toHaveCount(3);
