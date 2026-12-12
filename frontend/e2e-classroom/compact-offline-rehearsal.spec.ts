@@ -74,6 +74,37 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
   await expect(page.locator(".guided-deck")).toHaveAttribute("data-reveal-parity",n%2===0?"even":"odd");
   const entranceName=await stage.evaluate(el=>getComputedStyle(el).animationName);
   expect(entranceName).toBe(motion==="reduce"?"none":n%2===0?"guided-reveal-appear":"guided-chapter-appear");
+  // Keep the educational narrative as well as the numerical/rendering gate.
+  if(name==="Opening"){
+   await expect(stage.locator(".deck-lead")).toContainText("نظافت را برنامه‌ریزی می‌کند");
+   await expect(stage.locator(".deck-lead")).toContainText("شبیه‌سازی و اندازه‌گیری");
+  }
+  if(name==="Presentation roadmap"){
+   await expect(stage.getByLabel("Presentation topics").locator("li")).toHaveCount(9);
+   await expect(stage.getByLabel("Presentation topics")).toContainText("تحول دیجیتال");
+  }
+  if(name==="Real-world evolution"){
+   const fact=stage.getByLabel("Documented product capability");
+   await expect(fact.locator("p[lang=fa]")).toHaveCount(2);
+   if(n===3){await expect(fact).toContainText("۲۰۰۱");await expect(fact).toContainText("۲۰۰۲");}
+   if(n===7)await expect(fact).toContainText("NPU");
+   if(n===8)await expect(fact).toContainText("لایه‌های شبکه عصبی");
+   if(n===9)await expect(fact).toContainText("یادگیری آنلاین دستگاه اثبات نشده");
+  }
+  if(name==="Algorithm overview"){
+   await expect(stage.getByLabel("Seven algorithm roles").locator("article")).toHaveCount(7);
+   await expect(stage.locator(".algorithm-overview-note")).toContainText("هوش مصنوعی کلاسیک");
+   await expect(stage.locator('[data-method="dwa"]')).toContainText("سرعت خطی و زاویه‌ای");
+  }
+  if(name==="Future of embodied AI"){
+   await expect(stage.getByLabel("AI future concept").locator(".future-node")).toHaveCount(3);
+   if(n===39)await expect(stage.locator(".future-lead")).toContainText("تحول دیجیتال");
+  }
+  if(name==="Conclusion"){
+   await expect(stage.getByLabel("Scientific findings").locator(".conclusion-finding")).toHaveCount(3);
+   await expect(stage.getByLabel("Scientific findings")).toContainText("موتور Python ما");
+   await expect(stage.getByLabel("Scientific limitations")).toBeVisible();
+  }
   if(name==="Mapping localization and SLAM"){
    const expected=n===26?{name:"Mapping",inputs:["x","z"],outputs:["m"],implemented:"true"}:n===27?{name:"Localization",inputs:["m","z","u"],outputs:["x"],implemented:"false"}:{name:"SLAM",inputs:["z","u"],outputs:["x","m"],implemented:"false"};
    const diagram=stage.getByRole("img",{name:"Conceptual estimation dependencies"});
@@ -179,6 +210,12 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
   if(name==="References"){
    refs++;
    await expect(stage.getByLabel("Bibliography entries").locator("li")).toHaveCount(5);
+   if(refs===4){
+    const bibliography=stage.getByLabel("Bibliography entries");
+    await expect(bibliography).toContainText("S7 MaxV");
+    await expect(bibliography).toContainText("deep neural network");
+    await expect(bibliography).toContainText("reinforcement-learning training");
+   }
    await expect(stage.getByLabel("Bibliography entries")).toHaveCSS("direction","ltr");
    if(refs===4)await page.screenshot({path:info.outputPath("guided-compact-reference-last.png"),animations:"disabled"});
   }

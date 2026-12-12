@@ -4,9 +4,9 @@ import { presentationCredits } from "../presentationCredits";
 import "./conclusionChapter.css";
 
 const findings = [
-  ["ادراک", "نقشه از داده سنسورها ساخته می‌شود؛ موقعیت ربات در مدل فعلی معلوم است."],
-  ["تصمیم", "مسیر، پوشش کف و مدیریت انرژی با الگوریتم‌های واقعی Python به هم متصل‌اند."],
-  ["ارزیابی", "معیار مقایسه، داده اندازه‌گیری‌شده است؛ نه پیچیدگی الگوریتم."],
+  ["ادراک", "نقشه احتمالی را از داده سنسورها با موقعیت معلوم می‌سازیم."],
+  ["پیاده‌سازی", "موتور Python ما مسیر، پوشش کف و مدیریت انرژی را به حرکت ربات تبدیل می‌کند."],
+  ["ارزیابی", "در شرایط یکسان، هزینه مسیر، پوشش و انرژی را مقایسه می‌کنیم؛ نه صرفاً پیچیدگی الگوریتم."],
 ] as const;
 
 export default function ConclusionChapter({onLab,guided=false}:{onLab:()=>void;guided?:boolean}) {
@@ -26,7 +26,7 @@ export default function ConclusionChapter({onLab,guided=false}:{onLab:()=>void;g
       </section>
       <section className="conclusion-visual" aria-label="Robot model and live simulation transition">
         <div className="industry-model"><RobotReveal guided={guided} classroomSchematic={guided} progress={0} selected={null}/></div>
-        <div className="conclusion-next" lang="fa" dir="rtl"><strong>گام بعد: آزمایش زنده</strong><span>مشاهده رفتار ربات در آپارتمان، سپس منابع</span></div>
+        <div className="conclusion-next" lang="fa" dir="rtl"><strong>گام بعد: آزمایش زنده</strong><span>از انتخاب الگوریتم تا مشاهده رفتار و داده واقعی، سپس منابع</span></div>
         <div className="conclusion-credits" lang="fa" dir="rtl">
           <strong>با سپاس از {presentationCredits.instructor}</strong>
           <p>{presentationCredits.presenters.join(" · ")}</p>

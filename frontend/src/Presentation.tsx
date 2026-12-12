@@ -310,7 +310,7 @@ export default function Presentation() {
         {guided && current.id==="opening" ? <h1 className="guided-opening-title" lang="fa" dir="rtl">هوش<br/><em>در حرکت.</em></h1> : guided && current.id==="anatomy" ? <h1 className="guided-anatomy-title" lang="fa" dir="rtl">کالبدشناسی<br/><em>ربات هوشمند</em></h1> : <h1 lang="en" dir="ltr">{chapter === 0 ? <>Intelligence<br/>in <em>motion.</em></> : <>Inside the<br/><em>machine.</em></>}</h1>}
         <p dir="rtl" lang="fa" className="deck-fa"><PersianText text={chapter === 0 ? "طراحی و شبیه‌سازی جاروبرقی هوشمند" : "از سنسورها تا تصمیم‌گیری و حرکت"}/></p>
         {chapter === 0 ? <>
-          <p className="deck-lead" lang="fa" dir="rtl">یک ربات، هزاران تصمیم؛ از دریافت اطلاعات سنسورها تا مسیریابی و نظافت خودکار با الگوریتم‌های واقعی <bdi lang="en" dir="ltr">Python</bdi>.</p>
+          <p className="deck-lead" lang="fa" dir="rtl">چگونه ربات به‌جای حرکت بی‌هدف، نظافت را برنامه‌ریزی می‌کند؟ این چرخه را با الگوریتم‌های واقعی <bdi lang="en" dir="ltr">Python</bdi> شبیه‌سازی و اندازه‌گیری می‌کنیم.</p>
           <div className="deck-credits" dir="rtl" lang="fa" aria-label="Presentation credits">
             <div><span>ارائه‌دهندگان</span><ul>{presentationCredits.presenters.map(name => <li key={name}>{name}</li>)}</ul></div>
             <div><span>استاد درس</span><strong>{presentationCredits.instructor}</strong><small>{presentationCredits.course}</small></div>
