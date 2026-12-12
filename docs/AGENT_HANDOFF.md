@@ -6,7 +6,7 @@ The current stable release is [v1.0.1](https://github.com/mohammadrezamie/cleanm
 
 ## Documentation maintenance
 
-PR #197 consolidates visitor-facing documentation, stable download routing and scientific scope. It changes Markdown only; application source, workflow definitions, tags and released assets are outside its scope. Graphify has no index for this repository at the time of this documentation review; exact GitHub source and release metadata were used instead.
+PR #197 consolidated visitor-facing documentation, stable download routing and scientific scope. The final public documentation pass adds a conceptual cover and a visualization derived from the recorded furnished-grid experiment. Application source, workflow definitions, tags and released assets remain unchanged. Active product development is paused. Graphify has no index for this repository at the time of this documentation review; exact GitHub source and release metadata were used instead.
 
 ## Remaining verification
 
