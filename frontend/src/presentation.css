@@ -169,6 +169,12 @@
 .battle-playback output { font:13px var(--mono); }
 .battle-summary { align-items:center; border-top:1px solid #ffffff20; padding-top:10px; }
 .battle-chart { width:100%; max-height:190px; }
+@media (forced-colors: active) {
+  /* SVG presentation attributes otherwise keep the dark-theme inks on a
+     light system canvas. Retain the dashed/solid and square/circle encodings. */
+  .battle-chart :is(text,[data-coverage-marker]) { fill: CanvasText; }
+  .battle-chart :is(line,polyline) { stroke: CanvasText; }
+}
 @media(max-width:850px) { .battle-grid,.battle-summary { grid-template-columns:1fr; } .battle-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 
 .industry-stage,.perception-stage,.localization-stage {padding:clamp(20px,3vw,48px) clamp(20px,4vw,64px)}
