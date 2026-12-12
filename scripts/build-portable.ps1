@@ -1,4 +1,4 @@
-# Build on Windows x64, with Python and Node available on the build machine.
+# Build on Windows with Python of the desired target architecture and Node available.
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 if (-not (Test-Path (Join-Path $root "frontend/package-lock.json") -PathType Leaf)) {
