@@ -7,6 +7,7 @@ import {battleDifferences,coverageAxis,replaySamples,hasBenchmarkEvidence,type B
 const BENCHMARK_DEADLINE_MS=45_000;
 
 const names = ["Reactive baseline", "Integrated mission"] as const;
+const labelsFa=["واکنشی","یکپارچه"] as const;
 const colors = ["#e8b780", "#8dd9ca"] as const;
 
 function CoverageChart({ result, index }: { result: BenchmarkResult; index: number }) {
@@ -34,7 +35,7 @@ function CoverageChart({ result, index }: { result: BenchmarkResult; index: numb
 function RunPanel({ snapshot, index, resultsOnly = false, guidedReplay = false,view,samples,onFallback }: { snapshot: SimulationSnapshot; index: 0 | 1; resultsOnly?: boolean; guidedReplay?: boolean;view:ComparisonView;samples:[number,number][];onFallback:()=>void }) {
   const m = snapshot.metrics;
   return <section className="battle-run" aria-label={names[index]}>
-    <header><h2 style={{color:colors[index]}}>{names[index]}</h2><span>{snapshot.running ? "Active" : "Stopped"}</span></header>
+    <header><h2 style={{color:colors[index]}}>{names[index]}{resultsOnly&&<small className="battle-controller-fa" lang="fa" dir="rtl"> · {labelsFa[index]}</small>}</h2><span>{snapshot.running ? "Active" : "Stopped"}</span></header>
     {!resultsOnly && <div className="battle-scene"><RoomScene snapshot={snapshot} comparison={{view,color:colors[index],samples,onFallback}}/></div>}
     <div className="battle-coverage"><span>Coverage <bdi className="battle-cell-count" aria-label="Measured cleaned cells" dir="ltr">{snapshot.coverage.cleaned_cell_count} / {snapshot.coverage.cleanable_cell_count}</bdi></span><strong>{m.coverage_percent.toFixed(2)}%</strong></div>
     <div className="battle-track"><i style={{width:m.coverage_percent+"%",background:colors[index]}}/></div>
@@ -141,11 +142,11 @@ export default function AlgorithmBattle({guidedStep,reducedMotion=false}:{guided
         <button className="deck-button" onClick={()=>{setPlaying(false);setIndex(result.frames.length-1);}}>Final results</button>
       </div>
       {(guidedStep===undefined||guidedStep===2) && <div className="battle-summary">
-        <div><h2>Coverage over time</h2><CoverageChart result={result} index={index}/></div>
+        <div><h2 lang="fa" dir="rtl">پوشش نظافت در طول زمان</h2><CoverageChart result={result} index={index}/></div>
         <div className="battle-difference-panel"><h2 lang="fa" dir="rtl">اختلاف عملکرد دو کنترلر</h2><div className="battle-coverage-difference"><span lang="fa">پوشش نظافت</span><strong className="battle-delta" aria-label="Coverage difference">{differences!.coverage.toFixed(2)} pp</strong></div><div className="battle-extra-differences" aria-label="Measured metric differences">
           <span>انرژی مصرفی <bdi dir="ltr" aria-label="Energy difference">{differences!.energy.toFixed(3)} pp</bdi></span>
           <span>مسافت <bdi dir="ltr" aria-label="Distance difference">{differences!.distance.toFixed(2)} m</bdi></span>
-        </div><p lang="fa" dir="rtl" className="lesson-detail"><PersianText text={"پوشش، انرژی و مسافت: یکپارچه منهای واکنشی؛ نه امتیاز کلی برتری."}/></p></div>
+        </div><p lang="fa" dir="rtl" className="lesson-detail"><PersianText text={"پوشش، انرژی و مسافت: یکپارچه منهای واکنشی؛ pp یعنی واحد درصد، نه درصد رشد."}/></p></div>
       </div>}
     </>}
     <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"این مقایسه محدود به یک اتاق و بودجه زمانی انتخاب‌شده است؛ وضعیت توقف حفظ می‌شود، مداخله محافظ شبیه‌ساز جداگانه ثبت می‌شود و حرکت مانع ممکن است به علت واکنش به هر ربات متفاوت شود. نتایج اثبات برتری عمومی نیستند.":"نتیجه محدود به همین اتاق و زمان آزمایش است؛ مداخله محافظ شبیه‌ساز معادل اجتناب مستقل نیست."}/></p>

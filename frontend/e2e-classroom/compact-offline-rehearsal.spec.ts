@@ -88,7 +88,17 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
    await expect(fact.locator("p[lang=fa]")).toHaveCount(2);
    await expect(stage.locator(".lesson-limit")).toContainText("نه آزمون مستقل");
    await expect(stage.locator(".lesson-limit")).toContainText("مدل‌های یادگیری در موتور فعلی CleanMind اجرا نمی‌شوند");
+   await expect(stage.getByLabel("Projected source references")).toHaveText(["R6 · R7","R8","R9 · R19","R10","R16","R17","R18","R14"][n-3]);
    if(n===3){await expect(fact).toContainText("۲۰۰۱");await expect(fact).toContainText("۲۰۰۲");}
+   if(n<=6){
+    const diagram=stage.getByRole("img",{name:"Conceptual industry technology"});
+    await expect(diagram).toBeVisible();
+    await expect(diagram).toHaveAttribute("data-concept",["history","range","vision","fusion"][n-3]);
+    await expect(diagram.locator("[data-diagram-feature]")).toHaveAttribute("data-diagram-feature",["timeline","range-map","vision-dust","sensor-fusion"][n-3]);
+    await expect(stage.getByLabel("Illustration explanation").locator(":scope > div")).toHaveCount(3);
+    await expect(stage.locator(".industry-concept figcaption")).toContainText("نه عکس");
+    await expect(stage.locator(".industry-model")).toHaveCount(0);
+   }else await expect(stage.locator(".industry-ai-step > svg")).toHaveCount(3);
    if(n===7)await expect(fact).toContainText("NPU");
    if(n===8)await expect(fact).toContainText("لایه‌های شبکه عصبی");
    if(n===9)await expect(fact).toContainText("یادگیری آنلاین دستگاه اثبات نشده");
@@ -140,11 +150,13 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
     await expect(stage.getByLabel("Route cost")).toHaveText(["24","24"]);
     await expect(stage.getByLabel("Expanded nodes")).toHaveText(["54","181"]);
     readings.routes={cost:[24,24],expanded:[54,181]};
+    await expect(stage.getByLabel("Measured search interpretation")).toContainText("هزینه برابر");
     await page.screenshot({path:info.outputPath("guided-compact-route-final.png"),animations:"disabled"});
    }
    if(arenaPass===4){
     await expect(stage.getByLabel("Expanded nodes")).toHaveText(["108","108"]);
     await expect(stage.getByLabel("Computed route")).toHaveCount(0);
+    await expect(stage.getByLabel("Measured search interpretation")).toHaveCount(0);
    }
   }
   if(name==="Algorithm Battle"){
@@ -238,22 +250,27 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
   // Verify content readiness before recording fit and the frame. The old
   // counter-only capture could show an empty stage while Python or WebGL loaded.
   const sceneEvidence:Record<string,string|number>={};
-  const industryModel=name==="Real-world evolution"&&n<=6;
-  if(captureAll&&name==="Real-world evolution"&&!industryModel){
+  const industryConcept=name==="Real-world evolution"&&n<=6;
+  if(captureAll&&industryConcept){
+   const concept=stage.getByRole("img",{name:"Conceptual industry technology"});
+   await expect(concept).toBeVisible();
+   sceneEvidence.industryConcept=await concept.getAttribute("data-concept")??"";
+  }
+  if(captureAll&&name==="Real-world evolution"&&!industryConcept){
    const pipeline=stage.getByLabel("Conceptual learning technology pipeline");
    await expect(pipeline).toBeVisible();
    await expect(pipeline.locator(".industry-ai-step")).toHaveCount(3);
    await expect(stage.locator(".industry-model")).toHaveCount(0);
    sceneEvidence.industry="three-stage conceptual learning diagram";
   }
-  if(captureAll&&(industryModel||name==="Opening"||name==="Robot anatomy"||name==="Conclusion")){
-   const robot=stage.locator(industryModel||name==="Conclusion"?".industry-model":".robot-reveal");
+  if(captureAll&&(name==="Opening"||name==="Robot anatomy"||name==="Conclusion")){
+   const robot=stage.locator(name==="Conclusion"?".industry-model":".robot-reveal");
    await expect(robot).toBeVisible();
    if(webgl){
     const drawn=robot.locator("canvas[data-robot-anatomy-camera]");
     await expect(drawn).toBeVisible();
     const activePart=name==="Robot anatomy"?await stage.locator(".anatomy-sequence [aria-current=step]").getAttribute("data-part"):null;
-    await expect(drawn).toHaveAttribute("data-robot-anatomy-view",(activePart==="drive"||(industryModel&&n===3))?"underside":"overview");
+    await expect(drawn).toHaveAttribute("data-robot-anatomy-view",activePart==="drive"?"underside":"overview");
     sceneEvidence.robot="rendered WebGL camera";
    }else{
     const diagram=robot.getByRole("img",{name:"Simplified vacuum component diagram"});
@@ -362,7 +379,8 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
  expect(egress).toEqual([]);expect(errors).toEqual([]);
  expect(revealEvidence.map(record=>record.slide)).toEqual(Array.from({length:46},(_,i)=>i+1));
  expect(revealEvidence.filter(record=>record.screenshot!==null)).toHaveLength(captureAll?46:0);
- expect(revealEvidence.filter(record=>record.sceneEvidence.robot).map(record=>record.slide)).toEqual(captureAll?[1,3,4,5,6,11,12,13,14,15,16,40]:[]);
+ expect(revealEvidence.filter(record=>record.sceneEvidence.robot).map(record=>record.slide)).toEqual(captureAll?[1,11,12,13,14,15,16,40]:[]);
+ expect(revealEvidence.filter(record=>record.sceneEvidence.industryConcept).map(record=>record.slide)).toEqual(captureAll?[3,4,5,6]:[]);
  expect(revealEvidence.filter(record=>record.sceneEvidence.industry).map(record=>record.slide)).toEqual(captureAll?[7,8,9,10]:[]);
  expect(revealEvidence.filter(record=>record.sceneEvidence.localRoom).map(record=>record.slide)).toEqual(captureAll?[17,18,23,24,25]:[]);
  await writeFile(info.outputPath("guided-reveal-evidence.json"),JSON.stringify({

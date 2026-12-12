@@ -9,8 +9,8 @@ const keys=[
   ["dock","شارژر","نقطه بازگشت","#8dd9ca"],
   ["obstacle","موانع","دیوار و وسایل خانه","#819697"],
   ["ray","پرتو سنسور","فاصله اندازه‌گیری‌شده","#38bdf8"],
-  ["route","مسیر برنامه‌ریزی‌شده","نه مسیر طی‌شده","#fff4b0"],
-  ["clean","سطح نظافت‌شده","از حرکت واقعی ربات","#39c6aa"]
+  ["route","مسیر برنامه‌ریزی‌شده","هدف حرکت؛ نه مسیر طی‌شده","#fff4b0"],
+  ["clean","سطح نظافت‌شده","ردپای واقعی شبیه‌سازی","#39c6aa"]
 ] as const;
 
 export default function SimulationGuide(){
@@ -40,7 +40,7 @@ export default function SimulationGuide(){
       <section className="simulation-guide-legend" aria-label="Simulation legend">
         {keys.map(([id,title,meaning,color])=><div key={id} className="simulation-guide-key" data-key={id}><i style={{background:color}}/><div><strong>{title}</strong><span>{meaning}</span></div></div>)}
         <div className="simulation-guide-controls"><strong>کنترل دوربین</strong><span>کشیدن موس: چرخش · اسکرول: زوم</span></div>
-        <div className="simulation-guide-controls"><strong>نقشه و معیارها</strong><span>نقشه استنباطی · پوشش، باتری، مسافت</span></div>
+        <div className="simulation-guide-controls"><strong>نقشه و معیارها</strong><span>پوشش = نسبت سلول‌های تمیز به قابل‌نظافت</span></div>
       </section>
       <section className="simulation-guide-visual" aria-label="Paused Python demonstration" data-tick={snapshot?.tick} data-route={snapshot?.navigation.status}>
         <div className="simulation-guide-room"><RoomScene snapshot={snapshot} telemetry="optional" fitOverview/></div>
@@ -52,6 +52,7 @@ export default function SimulationGuide(){
             <strong>نقشه استنباط‌شده</strong>
             <span>سبز: آزاد · نارنجی: مانع · خاکستری: ناشناخته</span>
             <p aria-label="Guide measured coverage"><bdi>{snapshot?snapshot.metrics.coverage_percent.toFixed(1)+"%":"—"}</bdi> پوشش فعلی</p>
+            <small aria-label="Coverage denominator">{snapshot? <bdi dir="ltr">{snapshot.coverage.cleaned_cell_count} / {snapshot.coverage.cleanable_cell_count}</bdi>:"—"} سلول</small>
             <small>{snapshot?.navigation.status==="found"?"مسیر برنامه‌ریزی‌شده؛ ربات هنوز حرکت نکرده است.":"نمونه ثابت؛ مسیر ممکن است در دسترس نباشد."}</small>
           </div>
         </div>
