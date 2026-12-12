@@ -1,0 +1,58 @@
+name: Clarify v1.0.1 download links
+on:
+  push:
+    branches: [work/v101-release-download-guide]
+    paths: ['.github/workflows/clarify-v101-downloads.yml']
+permissions:
+  contents: write
+jobs:
+  release-notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Prepend download guide without changing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/releases/479576223"
+          gh api "$endpoint" > "$RUNNER_TEMP/release.json"
+          python - <<'PY'
+          import json, os, pathlib
+          tmp = pathlib.Path(os.environ["RUNNER_TEMP"])
+          release = json.loads((tmp / "release.json").read_text())
+          assert release["tag_name"] == "v1.0.1" and not release["draft"] and not release["prerelease"]
+          assets = {x["name"]: x for x in release["assets"]}
+          x86 = assets["CleanMind-Windows-x86.zip"]
+          x64 = assets["CleanMind-Windows-x64.zip"]
+          assert x86["size"] == 14454989 and x64["size"] == 16670191
+          guide = (
+              "## Download for Windows\n\n"
+              "| Your operating system | Download the application |\n"
+              "| --- | --- |\n"
+              f"| **Windows 32-bit (x86)** | **[Download 32-bit ZIP]({x86['browser_download_url']})** |\n"
+              f"| **Windows 64-bit (x64)** | **[Download 64-bit ZIP]({x64['browser_download_url']})** |\n\n"
+              "**Download only one ZIP**, extract the entire archive, and run `CleanMind.exe`. "
+              "Keep the `_internal` folder next to the executable. No installation of Python or Node.js is required.\n\n"
+              "The SHA-256 files are for optional integrity verification; BUILD-PROVENANCE JSON files are technical build records. "
+              "The automatically generated Source code archives are for developers, not for launching the application.\n\n"
+              "---\n\n"
+          )
+          body = release["body"] or ""
+          if not body.startswith("## Download for Windows\n"):
+              body = guide + body
+          (tmp / "notes-patch.json").write_text(json.dumps({"body": body}))
+          PY
+          gh api --method PATCH "$endpoint" --input "$RUNNER_TEMP/notes-patch.json" > "$RUNNER_TEMP/updated.json"
+          python - <<'PY'
+          import json, os, pathlib
+          tmp = pathlib.Path(os.environ["RUNNER_TEMP"])
+          old = json.loads((tmp / "release.json").read_text())
+          new = json.loads((tmp / "updated.json").read_text())
+          patch = json.loads((tmp / "notes-patch.json").read_text())
+          assert new["body"] == patch["body"]
+          assert [(a["id"], a["name"], a["size"]) for a in new["assets"]] == [(a["id"], a["name"], a["size"]) for a in old["assets"]]
+          assert new["tag_name"] == old["tag_name"] and new["target_commitish"] == old["target_commitish"]
+          print("Verified: download guide updated; release assets and tag unchanged.")
+          PY
