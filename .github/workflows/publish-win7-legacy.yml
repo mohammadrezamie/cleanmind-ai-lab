@@ -1,0 +1,83 @@
+name: Publish experimental Windows 7 x86 compatibility package
+on:
+  push:
+    branches: [work/win7-x86-legacy]
+    paths: ['.github/workflows/publish-win7-legacy.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: v1.0.1-win7-x86-preview
+      QUALIFIED_SHA: fc8a4cc1f16a00a3383f11ff03c534c26c305e89
+      SOURCE_SHA: 221859819761087cb6fc69818a6e9ba47ede4065
+      RUN_ID: '48992586997'
+      ARTIFACT_ID: '16624451040'
+      ARTIFACT_SHA: ef03a54e5596179923ebcbcfe141cfa53bf21ec805fcb9689941d1eec8be11af
+    steps:
+      - name: Verify build and publish separate prerelease
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          repo="$GITHUB_REPOSITORY"
+          test "$repo" = mohammadrezamie/cleanmind-ai-lab
+          gh api "repos/$repo/actions/runs/$RUN_ID" > run.json
+          gh api "repos/$repo/actions/artifacts/$ARTIFACT_ID" > artifact.json
+          jq -e --arg sha "$QUALIFIED_SHA" '.head_sha == $sha and .status == "completed" and .conclusion == "success" and .head_branch == "work/win7-x86-legacy"' run.json
+          jq -e --arg sha "$QUALIFIED_SHA" --arg digest "sha256:$ARTIFACT_SHA" --argjson run "$RUN_ID" '.name == "CleanMind-Windows7-x86-EXPERIMENTAL" and .expired == false and .digest == $digest and .workflow_run.id == $run and .workflow_run.head_sha == $sha' artifact.json
+          gh api "repos/$repo/actions/artifacts/$ARTIFACT_ID/zip" > artifact.zip
+          echo "$ARTIFACT_SHA  artifact.zip" | sha256sum -c -
+          mkdir assets
+          python - <<'PY'
+          import hashlib, json, os, pathlib, zipfile
+          base = pathlib.Path("assets")
+          name = "CleanMind-Windows7-x86-EXPERIMENTAL"
+          with zipfile.ZipFile("artifact.zip") as outer:
+              assert set(outer.namelist()) == {name+".zip", name+".sha256"}
+              assert outer.testzip() is None
+              outer.extractall(base)
+          payload = base / (name+".zip")
+          expected, filename = (base / (name+".sha256")).read_text().split()
+          assert filename == payload.name
+          assert hashlib.sha256(payload.read_bytes()).hexdigest() == expected
+          with zipfile.ZipFile(payload) as z:
+              assert z.testzip() is None
+              record = json.loads(z.read("CleanMind/LEGACY-PROVENANCE.json"))
+              assert record["sourceCommit"] == os.environ["SOURCE_SHA"]
+              assert len(record["presentationFiles"]) == 16 and len(record["sourceFiles"]) == 21
+              for prefix, field in [("presentation/", "presentationFiles"), ("backend/src/", "sourceFiles")]:
+                  for path, digest in record[field].items():
+                      assert hashlib.sha256(z.read("CleanMind/"+prefix+path)).hexdigest() == digest
+              assert "CleanMind/CleanMind.cmd" in z.namelist()
+              assert "CleanMind/runtime/python38.dll" in z.namelist()
+          print("Verified original presentation, source manifest and exact tested ZIP.")
+          PY
+          if gh release view "$TAG" --repo "$repo" >/dev/null 2>&1; then
+            echo "Refusing to overwrite an existing prerelease."
+            exit 1
+          fi
+          cat > notes.md <<'EOF'
+          ## Download for Windows 7 (32-bit) — experimental
+
+          **[Download Windows 7 x86 ZIP](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/download/v1.0.1-win7-x86-preview/CleanMind-Windows7-x86-EXPERIMENTAL.zip)**
+
+          Extract the entire ZIP and run `CleanMind.cmd`. Keep all folders together. Requires Windows 7 SP1, the Microsoft Universal CRT update KB2999226, and a compatible browser. Legacy browsers and graphics drivers may not render the presentation correctly.
+
+          The original v1.0.1 presentation files and Python algorithm sources are byte-identical. The private CPython 3.8.10 x86 runtime and scoped compatibility loader are separate; the modern stable release is unchanged.
+
+          **Qualification:** hosted Windows Server 2022 startup, x86 PE inspection, archive/source hashes, HTTP, WebSocket, both room layouts and route comparison passed. Actual Windows 7 SP1 x86 startup and old-browser visual rendering have not been independently tested. This is a prerelease, not a certified Windows 7 build. Python 3.8 and Windows 7 are unsupported legacy software; keep the application local/offline. Executables may be unsigned.
+
+          [Build and test evidence](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions/runs/48992586997) · [Stable Windows packages](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/tag/v1.0.1)
+          EOF
+          gh release create "$TAG" assets/* --repo "$repo" --target "$QUALIFIED_SHA" --title "CleanMind v1.0.1 — Windows 7 x86 Preview" --notes-file notes.md --prerelease --latest=false
+          gh api "repos/$repo/releases/tags/$TAG" > published.json
+          jq -e --arg tag "$TAG" '.tag_name == $tag and .draft == false and .prerelease == true and ([.assets[].name]|sort) == ["CleanMind-Windows7-x86-EXPERIMENTAL.sha256","CleanMind-Windows7-x86-EXPERIMENTAL.zip"]' published.json
+          mkdir published
+          gh release download "$TAG" --repo "$repo" --dir published
+          for file in assets/*; do cmp "$file" "published/$(basename "$file")"; done
+          echo "Published exact tested experimental ZIP; modern stable release unchanged."
