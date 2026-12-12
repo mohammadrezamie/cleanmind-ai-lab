@@ -20,6 +20,7 @@ test("final laboratory switches to the actual paired comparison and returns to a
   const data=await (await request).json();
   await expect(battle.getByLabel("Benchmark protocol")).toContainText("5 s budget");
   await expect(battle.getByLabel("Measured cleaned cells")).toHaveCount(2);
+  await expect(battle.getByText("Cart yields",{exact:true})).toHaveCount(0);
   expect(data.frames.length).toBeGreaterThan(1);
   await expect(page.getByLabel("Slide number")).toHaveText(count!);
   await mode.click();
