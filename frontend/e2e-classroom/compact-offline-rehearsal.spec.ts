@@ -14,7 +14,7 @@ for (const {width, height, webgl, motion} of sizes) {
 test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fallback"}, ${motion})`,async({page,baseURL},info)=>{
  // Record every reveal at the two classroom reference resolutions, within the same rehearsal.
  const captureAll=(width===1024&&height===768)||(width===1280&&height===720);
- test.setTimeout(captureAll?240000:120000);
+ test.setTimeout(captureAll?270000:150000);
  const revealEvidence: Array<{slide:number;screenshot:string|null;sceneEvidence:Record<string,string|number>;[key:string]:unknown}>=[];
  const local=new URL(baseURL!).origin;
  const egress:string[]=[], errors:string[]=[], seen:string[]=[], readings:Record<string,unknown>={};
@@ -67,7 +67,7 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
   expect(Math.max(...entrance!.map(sample=>sample.overlap))).toBeLessThanOrEqual(1);
  }
  const unique=new Set<string>();
- for(let n=1;n<=46;n++){
+ for(let n=1;n<=54;n++){
   await expect(slide).toHaveAttribute("data-slide-number",String(n));
   const name=await stage.getAttribute("aria-label")||"";
   seen.push(name);unique.add(name);
@@ -124,10 +124,25 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
     expect(size.overflow).toBeLessThanOrEqual(1);
    }
   }
+  if(name==="Algorithm code walkthrough"){
+   const codeIndex=n-29;
+   await expect(stage).toHaveAttribute("data-code-step",String(codeIndex));
+   await expect(stage.getByLabel("Code walkthrough progress")).toHaveText(codeIndex+" / 8");
+   await expect(stage.getByLabel("Code teaching formula")).toHaveCSS("direction","ltr");
+   const excerpt=stage.getByLabel("Actual classroom Python excerpt");
+   await expect(excerpt).toBeVisible();
+   await expect(excerpt.locator("[data-highlight=true]")).toHaveCount(1);
+   const highlighted=excerpt.locator("[data-highlight=true]");
+   const line=await highlighted.locator(".ide-line-number").textContent();
+   await expect(stage.getByLabel("Selected source line")).toHaveText("Ln "+line);
+   await expect(highlighted.locator(".ide-line-text")).toContainText(["self._odds[cell] = max(-4.0","self._odds[cell] = min(4.0","remaining = reachable - swept","new_cost = current_cost + step_cost","heapq.heappush(queue, (new_cost + heuristic(neighbour)","reserve = linear ** 2","if score is not None and score > best:","if battery < return_estimate:"][codeIndex-1]);
+   const codeSize=await highlighted.locator(".ide-line-text").evaluate(el=>parseFloat(getComputedStyle(el).fontSize)*el.closest(".guided-deck")!.getBoundingClientRect().width/1920);
+   expect(codeSize).toBeGreaterThanOrEqual(12);
+  }
   if(name==="Future of embodied AI"){
    await expect(stage.getByLabel("AI future concept").locator(".future-node")).toHaveCount(3);
    await expect(stage.locator(".future-node-mark svg")).toHaveCount(3);
-   if(n===39){
+   if(n===47){
     await expect(stage.locator(".future-lead")).toContainText("تحول دیجیتال");
     await expect(stage.getByLabel("Digital transformation service loop").locator("[data-service-stage]")).toHaveText(["داده نقشه و حسگر","برنامه نظافت","اجرای کنترل‌شده","گزارش عملکرد"]);
    }else await expect(stage.getByLabel("Digital transformation service loop")).toHaveCount(0);
@@ -351,7 +366,7 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
   }catch(e){await page.screenshot({path:info.outputPath("guided-compact-overflow-"+n+".png"),animations:"disabled"});throw new Error(JSON.stringify({n,name,dimensions}),{cause:e});}
   // Check real navigation affordances, physical RTL placement and the visible page index.
   if(n===1)await expect(previous).toBeDisabled();else await expect(previous).toBeEnabled();
-  if(n===46)await expect(next).toBeDisabled();else await expect(next).toBeEnabled();
+  if(n===54)await expect(next).toBeDisabled();else await expect(next).toBeEnabled();
   const navigation=await page.locator(".deck-footer").evaluate(footer=>{
    const buttons=footer.querySelectorAll<HTMLButtonElement>(":scope > button");
    const first=buttons[0].getBoundingClientRect();
@@ -360,7 +375,7 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
    return {previousX:first.x,nextX:last.x,visibleNumber:number.textContent??""};
   });
   expect(navigation.previousX).toBeGreaterThan(navigation.nextX);
-  expect(navigation.visibleNumber).toBe("اسلاید "+n.toLocaleString("fa-IR",{useGrouping:false})+" از "+(46).toLocaleString("fa-IR",{useGrouping:false}));
+  expect(navigation.visibleNumber).toBe("اسلاید "+n.toLocaleString("fa-IR",{useGrouping:false})+" از "+(54).toLocaleString("fa-IR",{useGrouping:false}));
   let screenshot:string|null=null;
   if(captureAll){
    // In the selected scenes, frame markers above establish observed content.
@@ -381,14 +396,14 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
   await page.keyboard.press("PageDown");
  }
  console.log(JSON.stringify({size:page.viewportSize(),steps:seen.length,chapters:unique.size,arenaPass,battlePass,labPass,refs,readings,errors,egress},null,2));
- expect(seen).toHaveLength(46);expect(unique.size).toBe(17);
+ expect(seen).toHaveLength(54);expect(unique.size).toBe(18);
  expect(seen.at(-1)).toBe("Thank you");expect(arenaPass).toBe(4);expect(battlePass).toBe(3);expect(labPass).toBe(1);expect(refs).toBe(4);
  expect(sockets.length).toBeGreaterThan(0);
  expect(sockets.every(url=>new URL(url).host===new URL(local).host)).toBe(true);
  expect(egress).toEqual([]);expect(errors).toEqual([]);
- expect(revealEvidence.map(record=>record.slide)).toEqual(Array.from({length:46},(_,i)=>i+1));
- expect(revealEvidence.filter(record=>record.screenshot!==null)).toHaveLength(captureAll?46:0);
- expect(revealEvidence.filter(record=>record.sceneEvidence.robot).map(record=>record.slide)).toEqual(captureAll?[1,11,12,13,14,15,16,40]:[]);
+ expect(revealEvidence.map(record=>record.slide)).toEqual(Array.from({length:54},(_,i)=>i+1));
+ expect(revealEvidence.filter(record=>record.screenshot!==null)).toHaveLength(captureAll?54:0);
+ expect(revealEvidence.filter(record=>record.sceneEvidence.robot).map(record=>record.slide)).toEqual(captureAll?[1,11,12,13,14,15,16,48]:[]);
  expect(revealEvidence.filter(record=>record.sceneEvidence.industryConcept).map(record=>record.slide)).toEqual(captureAll?[3,4,5,6]:[]);
  expect(revealEvidence.filter(record=>record.sceneEvidence.industry).map(record=>record.slide)).toEqual(captureAll?[7,8,9,10]:[]);
  expect(revealEvidence.filter(record=>record.sceneEvidence.localRoom).map(record=>record.slide)).toEqual(captureAll?[17,18,23,24,25]:[]);
