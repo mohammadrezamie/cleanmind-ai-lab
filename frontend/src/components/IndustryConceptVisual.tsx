@@ -14,9 +14,9 @@ function Bot({x,y}:{x:number;y:number}){
 }
 export default function IndustryConceptVisual({index}:{index:number}){
  const item=concepts[index];
- return <figure className="industry-concept" aria-label="Industry teaching illustration">
+ return <figure className="industry-concept" aria-label="Industry teaching illustration" lang="fa" dir="rtl">
   <h2>{item.title}</h2>
-  <svg role="img" aria-label="Conceptual industry technology" data-concept={item.id} viewBox="0 0 640 290" dir="ltr">
+  <svg role="img" aria-label="Conceptual industry technology" data-concept={item.id} viewBox="0 0 640 290" style={{direction:"ltr"}}>
    <rect x="1" y="1" width="638" height="288" rx="16" fill="#101d2e" stroke="#34506a"/>
    {index===0?<g data-diagram-feature="timeline">
     <path d="M100 178 H540" stroke={c.muted} strokeWidth="3" strokeDasharray="7 7"/>

@@ -95,7 +95,14 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
     await expect(diagram).toBeVisible();
     await expect(diagram).toHaveAttribute("data-concept",["history","range","vision","fusion"][n-3]);
     await expect(diagram.locator("[data-diagram-feature]")).toHaveAttribute("data-diagram-feature",["timeline","range-map","vision-dust","sensor-fusion"][n-3]);
-    await expect(stage.getByLabel("Illustration explanation").locator(":scope > div")).toHaveCount(3);
+    const notes=stage.getByLabel("Illustration explanation").locator(":scope > div");
+    await expect(notes).toHaveCount(3);
+    for(const note of await notes.all()){
+     await expect(note).toBeVisible();
+     const bounds=await note.evaluate(el=>({px:parseFloat(getComputedStyle(el.querySelector("span")!).fontSize)*el.closest(".guided-deck")!.getBoundingClientRect().width/1920,overflow:el.scrollWidth-el.clientWidth}));
+     expect(bounds.px).toBeGreaterThanOrEqual(12);
+     expect(bounds.overflow).toBeLessThanOrEqual(1);
+    }
     await expect(stage.locator(".industry-concept figcaption")).toContainText("نه عکس");
     await expect(stage.locator(".industry-model")).toHaveCount(0);
    }else await expect(stage.locator(".industry-ai-step > svg")).toHaveCount(3);
@@ -167,6 +174,8 @@ test(`compact offline rehearsal: ${width}×${height} (${webgl ? "WebGL" : "2D fa
     expect(coverage).toEqual(["4.96%", "5.05%"]);
     readings.battle=coverage;
     await expect(stage.getByLabel("Coverage difference")).toHaveText("0.09 pp");
+    await expect(stage.locator(".battle-controller-fa")).toHaveText([" · واکنشی"," · یکپارچه"].map(x=>x.trim()));
+    await expect(stage.locator(".battle-difference-panel")).toContainText("واحد درصد");
     const plot=stage.getByRole("img",{name:"Measured coverage over comparison time"});
     await expect(plot.locator("polyline")).toHaveCount(2);
     expect(benchmarkResponses).toHaveLength(1);

@@ -204,6 +204,9 @@ test("industry, perception and localization chapters distinguish evidence from c
   await page.getByRole("button",{name:"Dyson 360 Vis Nav",exact:true}).click();
   await expect(page.getByLabel("Documented product capability")).toContainText("SLAM");
   await expect(page.getByRole("link",{name:/Dyson · official/})).toHaveAttribute("href",/dyson\.com/);
+  await expect(page.getByLabel("Projected source references")).toHaveText("R9 · R19");
+  await expect(page.locator(".industry-model")).toBeVisible();
+  await expect(page.getByRole("img",{name:"Conceptual industry technology"})).toHaveCount(0);
   const response=page.waitForResponse(r=>r.url().endsWith("/api/perception")&&r.ok());
   await nav.getByRole("button",{name:"Perception",exact:true}).click();
   const measured=await (await response).json();

@@ -146,7 +146,7 @@ export default function AlgorithmBattle({guidedStep,reducedMotion=false}:{guided
         <div className="battle-difference-panel"><h2 lang="fa" dir="rtl">اختلاف عملکرد دو کنترلر</h2><div className="battle-coverage-difference"><span lang="fa">پوشش نظافت</span><strong className="battle-delta" aria-label="Coverage difference">{differences!.coverage.toFixed(2)} pp</strong></div><div className="battle-extra-differences" aria-label="Measured metric differences">
           <span>انرژی مصرفی <bdi dir="ltr" aria-label="Energy difference">{differences!.energy.toFixed(3)} pp</bdi></span>
           <span>مسافت <bdi dir="ltr" aria-label="Distance difference">{differences!.distance.toFixed(2)} m</bdi></span>
-        </div><p lang="fa" dir="rtl" className="lesson-detail"><PersianText text={"پوشش، انرژی و مسافت: یکپارچه منهای واکنشی؛ pp یعنی واحد درصد، نه درصد رشد."}/></p></div>
+        </div><p lang="fa" dir="rtl" className="lesson-detail"><PersianText text={"یکپارچه منهای واکنشی؛ pp واحد درصد است. هیچ‌کدام امتیاز کلی برتری نیستند."}/></p></div>
       </div>}
     </>}
     <p className="lesson-limit" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"این مقایسه محدود به یک اتاق و بودجه زمانی انتخاب‌شده است؛ وضعیت توقف حفظ می‌شود، مداخله محافظ شبیه‌ساز جداگانه ثبت می‌شود و حرکت مانع ممکن است به علت واکنش به هر ربات متفاوت شود. نتایج اثبات برتری عمومی نیستند.":"نتیجه محدود به همین اتاق و زمان آزمایش است؛ مداخله محافظ شبیه‌ساز معادل اجتناب مستقل نیست."}/></p>

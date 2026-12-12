@@ -52,7 +52,7 @@ export default function SimulationGuide(){
             <strong>نقشه استنباط‌شده</strong>
             <span>سبز: آزاد · نارنجی: مانع · خاکستری: ناشناخته</span>
             <p aria-label="Guide measured coverage"><bdi>{snapshot?snapshot.metrics.coverage_percent.toFixed(1)+"%":"—"}</bdi> پوشش فعلی</p>
-            <small aria-label="Coverage denominator">{snapshot? <bdi dir="ltr">{snapshot.coverage.cleaned_cell_count} / {snapshot.coverage.cleanable_cell_count}</bdi>:"—"} سلول</small>
+            <small aria-label="Coverage denominator"><bdi dir="ltr">{snapshot?`${snapshot.coverage.cleaned_cell_count} / ${snapshot.coverage.cleanable_cell_count}`:"—"}</bdi> سلول</small>
             <small>{snapshot?.navigation.status==="found"?"مسیر برنامه‌ریزی‌شده؛ ربات هنوز حرکت نکرده است.":"نمونه ثابت؛ مسیر ممکن است در دسترس نباشد."}</small>
           </div>
         </div>
