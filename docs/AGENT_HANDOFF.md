@@ -1,9 +1,13 @@
-# Current technical handoff
+# Technical handoff
 
-The last automatically qualified main baseline is `d779880cc82f96d1aea81e0886299c8f20e9bc14` (#192), with all five exact-main workflows successful. [Verification and package evidence](CLASSROOM_QUALIFICATION.md) identifies the unsigned development build and limitations.
+## Published baseline
 
-The integrated teaching and delivery candidate #193 at `6da70c11e1cd4e8b63e6bee4911ab2bb19ca7437` adds eight selected real-source code blocks and expands the guided sequence to 54 reveals. All five workflows subsequently passed on that exact head. This evidence does not qualify subsequent changes. Check the current PR head and exact workflow state before integrating any follow-up.
+The current stable release is [v1.0.1](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/tag/v1.0.1), built from exact source `221859819761087cb6fc69818a6e9ba47ede4065` (PR #195). Its six exact-main automated workflows passed; the release contains separate x64 and x86 portable ZIPs, SHA-256 checksums and provenance. The v1.0.0 fallback and experimental Windows 7 x86 preview remain available. No physical Windows 7 acceptance is established.
 
-The documentation and navigation registry describe the product and its implemented scientific scope. The consolidated candidate also reconciles #177, #178, #179, #182, #183 and #194 while preserving current room geometry, paired comparisons, source blocks, and scientific limitations. It requires fresh exact-head checks. Original implementation evidence is preserved in Git history; no branch history is rewritten.
+## Documentation maintenance
 
-Next: qualify the consolidated #193 head, verify the newly generated artifacts, retire superseded review paths only after successful integration, and require human device/motion/readability acceptance before publishing stable. See [quality gate](CLASSROOM_QUALITY_RELEASE_GATE.md) and [release procedure](CLASSROOM_RELEASE_RUNBOOK.md).
+PR #197 consolidates visitor-facing documentation, stable download routing and scientific scope. It changes Markdown only; application source, workflow definitions, tags and released assets are outside its scope. Graphify has no index for this repository at the time of this documentation review; exact GitHub source and release metadata were used instead.
+
+## Remaining verification
+
+Retain the scientific limitations in the [specification](PROJECT_SPEC.md). Track physical-device compatibility, rendering and dynamic obstacles in the [roadmap](ROADMAP.md). Historical build evidence is retained in [development verification](CLASSROOM_QUALIFICATION.md); use the release page for the published baseline rather than expiring artifacts. Any future executable release requires the [release gate](CLASSROOM_QUALITY_RELEASE_GATE.md).

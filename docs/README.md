@@ -1,35 +1,30 @@
 # Documentation
 
-Choose a topic. The repository contains the complete technical implementation; the documentation explains what it does and how to reproduce it.
+CleanMind AI Lab is an executable robotics simulation and educational laboratory. Use this index to find the scientific methods, source code and reproducibility information.
 
-## Start here
+## Using the application
 
-- [Project specification](PROJECT_SPEC.md) — scope and boundaries
-- [Architecture](ARCHITECTURE.md) — Python, API and frontend
-- [Scientific study guide](SCIENTIFIC_STUDY_GUIDE.md) — equations, actual source and experiments
-- [Python algorithm source index](../PYTHON_ALGORITHMS.md)
+- [Stable downloads and quick start](../README.md#download-and-run)
+- [Project specification](PROJECT_SPEC.md) — objectives and scope
 - [Interactive guide](FINAL_PRESENTATION_STRUCTURE.md) — application views and navigation
+- [Windows compatibility](WINDOWS_ARCHITECTURE_COMPATIBILITY.md) and [portable diagnostics](PORTABLE_LAUNCH_RELIABILITY.md)
 
-## Algorithms and environments
+## Scientific and technical reference
 
+- [Scientific study guide](SCIENTIFIC_STUDY_GUIDE.md) — equations, implementation and experiments
+- [Complete Python algorithm source index](../PYTHON_ALGORITHMS.md)
 - [Algorithm catalogue](ALGORITHMS.md) and [technical algorithm notes](algorithms/)
-- [Robot design](ROBOT_INDUSTRIAL_DESIGN.md)
-- [Complete Iranian-inspired apartment](IRANIAN_APARTMENT.md)
-- [Household animation](LIVING_HOME_AMBIENT.md) and [simulation notes](simulation/)
-- [Research and commercial sources](research/)
+- [Architecture](ARCHITECTURE.md) — simulation engine, local API and visualization
+- [Robot design](ROBOT_INDUSTRIAL_DESIGN.md), [apartment environment](IRANIAN_APARTMENT.md), [simulation notes](simulation/) and [household animation](LIVING_HOME_AMBIENT.md)
+- [Research and commercial references](research/)
 
-## Development and verification
+## Reproducibility and maintenance
 
-- [Development status](ROADMAP.md)
-- [Current technical handoff](AGENT_HANDOFF.md)
-- [Technology policy](TECHNOLOGY_POLICY.md) and [development skills](AGENT_SKILLS.md)
-- [Interface design](PRESENTATION_EXPERIENCE.md) and [visual identity](VISUAL_IDENTITY.md)
-- [Live laboratory](FINAL_LIVE_SIMULATION.md)
-- [Connection and source recovery](PYTHON_SOURCE_RECOVERY.md), [reload checkpoint](COMPACT_RELOAD_RECOVERY.md), [render readiness](GUIDED_PYTHON_READINESS.md)
-- [Telemetry readability](CLASSROOM_TELEMETRY_READABILITY.md) and [chart accessibility](CLASSROOM_FORCED_COLORS_CHART.md)
-- [Verified development build](CLASSROOM_QUALIFICATION.md)
-- [Product quality and release criteria](CLASSROOM_QUALITY_RELEASE_GATE.md)
-- [Offline verification procedure](COMPACT_CLASSROOM_REHEARSAL.md)
-- [Release procedure](CLASSROOM_RELEASE_RUNBOOK.md) and [portable diagnostics](PORTABLE_LAUNCH_RELIABILITY.md)
+- [Stable v1.0.1 release evidence](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/tag/v1.0.1)
+- [Exact released source](https://github.com/mohammadrezamie/cleanmind-ai-lab/tree/221859819761087cb6fc69818a6e9ba47ede4065)
+- [Python tests](../backend/tests/) and [automated workflows](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions)
+- [Development status](ROADMAP.md), [technical handoff](AGENT_HANDOFF.md), [technology policy](TECHNOLOGY_POLICY.md) and [development skills](AGENT_SKILLS.md)
+- [Interface design](PRESENTATION_EXPERIENCE.md), [visual identity](VISUAL_IDENTITY.md), [live laboratory](FINAL_LIVE_SIMULATION.md)
+- [Quality criteria](CLASSROOM_QUALITY_RELEASE_GATE.md), [release procedure](CLASSROOM_RELEASE_RUNBOOK.md) and [historical development verification](CLASSROOM_QUALIFICATION.md)
 
-Older engineering notes are implementation context; exact Git revisions and workflow records establish verification. 
+Historical engineering notes and workflow artifacts are retained for traceability. The public release page is the canonical source for distributed packages and their verification.
