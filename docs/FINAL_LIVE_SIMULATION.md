@@ -1,6 +1,6 @@
 # Live simulation
 
-The instructor-approved project topic is design and simulation of a smart vacuum cleaner. Keep the existing research and teaching scope; the software itself must demonstrate that project, not merely explain algorithms. Owner clarified that the final interactive laboratory is part of the normal presentation immediately before the bibliography. Order: future, conclusion, final live simulation, references (three grouped reveals), end. Optional extended lab remains separately accessible. The technical presenter operates the final lab; this is a brief return to the technical presenter after the future/conclusion segment. Preserve 30-minute proposed total and 6/18/6 role budgets; timings are not measured.
+The instructor-approved project topic is design and simulation of a smart vacuum cleaner. Keep the existing research and teaching scope; the software itself must demonstrate that project, not merely explain algorithms. Owner clarified that the final interactive laboratory is part of the normal presentation immediately after the bibliography. Order: future, conclusion, final live simulation, references (three grouped reveals), end. Optional extended lab remains separately accessible. The technical presenter operates the final lab; this is a brief return to the technical presenter after the future/conclusion segment. Preserve 30-minute proposed total and 6/18/6 role budgets; timings are not measured.
 
 The first candidate implements a focused fixed-canvas lab using actual Python sessions and RoomScene, with seven currently implemented lesson choices (reactive, known-pose mapping, systematic coverage, A*, DWA, battery mission and integrated mission), static/moving-cart scenario, start/pause, one step and reset. Selection/reset creates a fresh session with fixed seed 7 and scenario-appropriate battery; no simulated decision logic in TypeScript. Metrics and algorithm state derive from snapshots; map view for mapping shows inferred cells. Leave the slide by Next to references; close stream and request pause when leaving. Existing extended lab stays available in overview. Selection is manual intentionally only here.
 
@@ -8,7 +8,7 @@ Do not claim real-time joint SLAM, MCL, or proprietary vacuum controller. The Di
 
 ## Owner review follow-up
 
-The owner particularly approved the selectable final lab and requested further visual improvements, adjustable simulation playback speed and a nearby fullscreen/clear exit control. See [interface design](PRESENTATION_EXPERIENCE.md). The final lab remains before references, followed by a dedicated thank-you page. All speed changes must preserve real Python fixed-step physics and metrics.
+The owner particularly approved the selectable final lab and requested further visual improvements, adjustable simulation playback speed and a nearby fullscreen/clear exit control. See [interface design](PRESENTATION_EXPERIENCE.md). The final lab remains after references, followed by a dedicated thank-you page. All speed changes must preserve real Python fixed-step physics and metrics.
 
 ## Recovery when speed confirmation is delayed
 

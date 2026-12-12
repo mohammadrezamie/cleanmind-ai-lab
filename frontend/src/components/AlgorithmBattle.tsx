@@ -53,7 +53,7 @@ function RunPanel({ snapshot, index, resultsOnly = false, guidedReplay = false,v
   </section>;
 }
 
-export default function AlgorithmBattle({guidedStep,reducedMotion=false}:{guidedStep?:number;reducedMotion?:boolean} = {}) {
+export default function AlgorithmBattle({guidedStep,reducedMotion=false,labMode=false}:{guidedStep?:number;reducedMotion?:boolean;labMode?:boolean} = {}) {
   const [duration, setDuration] = useState(20);
   const [moving, setMoving] = useState(false);
   const [battery, setBattery] = useState(100);
@@ -118,7 +118,7 @@ export default function AlgorithmBattle({guidedStep,reducedMotion=false}:{guided
   const frame = result?.frames[index];
   const differences=frame?battleDifferences(frame.snapshots):null;
   const stillFrame=!!result&&guidedStep===1&&reducedMotion&&!playing&&index===Math.floor((result.frames.length-1)/2);
-  return <main className={"deck-stage battle-stage"+(guidedStep===2?" guided-battle-results":"")} aria-label="Algorithm Battle">
+  return <main className={"deck-stage battle-stage"+(guidedStep===2?" guided-battle-results":"")+(labMode?" lab-comparison-stage":"")} aria-label="Algorithm Battle">
     <p className="deck-kicker">CONTROLLED EXPERIMENT / PYTHON</p>
     <h1 lang="en" dir="ltr">Algorithm <em>Battle.</em></h1>
     <p className="lesson-subtitle" lang="fa" dir="rtl"><PersianText text={"دو کنترلر، شرایط اولیه یکسان؛ مقایسه براساس داده واقعی."}/></p>
@@ -133,7 +133,7 @@ export default function AlgorithmBattle({guidedStep,reducedMotion=false}:{guided
     {error&&<div className="battle-recovery" lang="fa" dir="rtl"><p role="alert">{error==="timeout"?"مهلت دریافت نتیجه پایتون تمام شد.":error==="invalid"?"داده مقایسه با شرایط درخواست سازگار نیست.":"محاسبه پایتون در دسترس نیست."} هنوز نتیجه‌ای برای مقایسه نداریم.</p><button className="deck-primary" type="button" aria-label="Retry benchmark" onClick={()=>{if(lastOptions.current)void run(lastOptions.current);}}>محاسبه دوباره همین آزمایش</button></div>}
     {result && frame && <>
       <p className="battle-protocol" aria-label="Benchmark protocol">Seed {result.seed} · {result.beam_count} beams · noise {result.noise_std_m} m · {result.scenario} · {result.initial_battery_percent}% initial · {result.duration_s} s budget</p>
-      <div className="battle-grid"><RunPanel snapshot={frame.snapshots[0]} index={0} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2} view={comparisonView} samples={replaySamples(result.frames,index,0)} onFallback={pairedFallback}/><RunPanel snapshot={frame.snapshots[1]} index={1} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2} view={comparisonView} samples={replaySamples(result.frames,index,1)} onFallback={pairedFallback}/></div>
+      <div className="battle-grid"><RunPanel snapshot={frame.snapshots[0]} index={0} resultsOnly={guidedStep===2} guidedReplay={labMode||guidedStep!==undefined&&guidedStep!==2} view={comparisonView} samples={replaySamples(result.frames,index,0)} onFallback={pairedFallback}/><RunPanel snapshot={frame.snapshots[1]} index={1} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2} view={comparisonView} samples={replaySamples(result.frames,index,1)} onFallback={pairedFallback}/></div>
       <div className="battle-playback">
         {guidedStep!==2&&<><span className="battle-sample-key" lang="fa" dir="rtl">○ موقعیت ثبت‌شده هر ثانیه{comparisonFallback&&<span aria-label="Matched fallback notice"> · نمای مشترک 2D (WebGL)</span>}</span><div className="battle-shared-views" role="group" aria-label="Matched comparison view">{(["orbit","top","plan"] as const).map(v=><button type="button" className="deck-button" key={v} aria-pressed={comparisonView===v} onClick={()=>selectComparisonView(v)}>{v==="orbit"?"3D":v==="top"?"Top":"2D"}</button>)}</div></>}
         <button className="deck-button" onClick={()=>{if(index===result.frames.length-1)setIndex(0);setPlaying(!playing);}}>{playing?"Pause replay":"Play replay"}</button>

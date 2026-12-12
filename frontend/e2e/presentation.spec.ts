@@ -256,7 +256,7 @@ test("canonical storyboard, overview and conclusion separate optional appendix",
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.goto("/?view=inspect");
   const nav=page.getByRole("navigation",{name:"Presentation chapters"});
-  const names=["Opening","Presentation roadmap","Real-world evolution","Robot anatomy","Perception","Sensor evolution","Occupancy Grid Mapping","Localization and SLAM","Reactive Navigation","Coverage Path Planning","A* Search","Dynamic Window Approach","Battery-Aware Mission Planning","Integrated Autonomous Mission","Algorithm evolution","Route planning tournament","Algorithm Battle","Future of embodied AI","Conclusion","Final live simulation","References","Thank you","Intelligence loop","Live laboratory"];
+  const names=["Opening","Presentation roadmap","Real-world evolution","Robot anatomy","Perception","Sensor evolution","Occupancy Grid Mapping","Localization and SLAM","Reactive Navigation","Coverage Path Planning","A* Search","Dynamic Window Approach","Battery-Aware Mission Planning","Integrated Autonomous Mission","Algorithm evolution","Route planning tournament","Algorithm Battle","Future of embodied AI","Conclusion","References","Final live simulation","Thank you","Intelligence loop","Live laboratory"];
   await expect(nav.getByRole("button")).toHaveCount(names.length);
   for (let i=0;i<names.length;i++) await expect(nav.getByRole("button").nth(i)).toHaveAttribute("aria-label",names[i]);
   await page.getByRole("button",{name:"Open chapter overview"}).click();
@@ -269,8 +269,10 @@ test("canonical storyboard, overview and conclusion separate optional appendix",
   await expect(page.getByRole("heading",{name:/فراتر از حرکت/})).toBeVisible();
   await page.getByRole("button",{name:"ورود به شبیه‌سازی نهایی"}).click();
   await expect(page.getByRole("main",{name:"Final live simulation"})).toBeVisible();
-  await page.getByRole("button",{name:"بعدی",exact:true}).click();
+  await page.getByRole("button",{name:"قبلی",exact:true}).click();
   await expect(page.getByRole("main",{name:"References"})).toBeVisible();
+  await page.getByRole("button",{name:"بعدی",exact:true}).click();
+  await expect(page.getByRole("main",{name:"Final live simulation"})).toBeVisible();
   await page.getByRole("button",{name:"بعدی",exact:true}).click();
   await expect(page.getByRole("main",{name:"Thank you"})).toBeVisible();
   await expect(page.getByRole("button",{name:"بعدی",exact:true})).toBeDisabled();
