@@ -39,6 +39,10 @@ jobs:
         run: |
           python -m pip install --no-deps --no-compile --only-binary=:all: --platform win32 --implementation cp --python-version 3.8.10 --abi cp38 --target legacy-dist/CleanMind/runtime/site-packages -r packaging/legacy/requirements-win7.txt
           if ($LASTEXITCODE -ne 0) { throw "Legacy dependency installation failed" }
+          # pip generates unused console entry-point launchers for the build host.
+          # The application starts via the embedded x86 interpreter, never these scripts.
+          $scripts = "legacy-dist/CleanMind/runtime/site-packages/bin"
+          if (Test-Path $scripts) { Remove-Item -Recurse -Force $scripts }
           python -m pip install websockets==13.1 pefile==2024.8.26
           if ($LASTEXITCODE -ne 0) { throw "Build test dependency installation failed" }
       - name: Verify native x86 binaries and reject known Windows 10-only imports
