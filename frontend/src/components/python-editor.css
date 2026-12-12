@@ -29,3 +29,9 @@
 .python-editor .ide-line {flex-direction:row;justify-content:flex-start;}
 .python-editor .ide-line-number {direction:ltr;text-align:right;order:0;}
 .python-editor .ide-line-text {order:1;flex:0 1 auto;}
+
+
+/* Keep the keyboard ring inside the clipped editor shell. */
+.python-editor .ide-scroll:focus-visible {outline:2px solid #f4d18c;outline-offset:-3px}
+.python-editor .ide-recovery {direction:rtl;text-align:right;font-family:inherit}
+.python-editor .ide-recovery p {margin-block:0 .6rem}
