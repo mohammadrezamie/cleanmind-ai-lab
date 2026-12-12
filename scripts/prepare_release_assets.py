@@ -33,18 +33,22 @@ def validate_archive(z):
     require(z.testzip() is None, "Archive CRC mismatch")
 
 
-def prepare(archive, expected_outer, commit, tree, output):
+def prepare(archive, expected_outer, commit, tree, output, architecture="x64"):
+    require(architecture in ("x86", "x64"), "Unsupported architecture")
+    zip_name = f"CleanMind-Windows-{architecture}.zip"
+    checksum_name = f"CleanMind-Windows-{architecture}.sha256"
+    machine, magic, directory_offset = (0x14c, 0x10b, 96) if architecture == "x86" else (0x8664, 0x20b, 112)
     require(re.fullmatch(r"[0-9a-f]{64}", expected_outer), "Expected outer SHA-256 must be lowercase hex")
     require(re.fullmatch(r"[0-9a-f]{40}", commit) and re.fullmatch(r"[0-9a-f]{40}", tree), "Expected commit/tree must be full lowercase SHAs")
     outer = Path(archive).read_bytes()
     require(sha(outer) == expected_outer, "Outer artifact SHA-256 mismatch")
     with zipfile.ZipFile(io.BytesIO(outer)) as z:
         validate_archive(z)
-        require(set(z.namelist()) == {ZIP_NAME, CHECKSUM_NAME}, "Unexpected outer archive contents")
-        portable = z.read(ZIP_NAME)
-        checksum = z.read(CHECKSUM_NAME).decode("ascii").split()
+        require(set(z.namelist()) == {zip_name, checksum_name}, "Unexpected outer archive contents")
+        portable = z.read(zip_name)
+        checksum = z.read(checksum_name).decode("ascii").split()
     digest = sha(portable)
-    require(checksum == [digest, ZIP_NAME], "Inner portable checksum mismatch")
+    require(checksum == [digest, zip_name], "Inner portable checksum mismatch")
     with zipfile.ZipFile(io.BytesIO(portable)) as z:
         validate_archive(z)
         require(all(name.startswith("CleanMind/") for name in z.namelist()), "Unexpected package root")
@@ -58,14 +62,14 @@ def prepare(archive, expected_outer, commit, tree, output):
         exe = z.read("CleanMind/CleanMind.exe")
         offset = struct.unpack_from("<I", exe, 0x3c)[0]
         require(exe[:2] == b"MZ" and exe[offset:offset+4] == b"PE\0\0", "Invalid executable header")
-        require(struct.unpack_from("<H", exe, offset + 4)[0] == 0x8664, "Not an AMD64 executable")
-        require(struct.unpack_from("<H", exe, offset + 24)[0] == 0x20b, "Not a PE32+ executable")
-        certificate = struct.unpack_from("<II", exe, offset + 24 + 112 + 4 * 8)
+        require(struct.unpack_from("<H", exe, offset + 4)[0] == machine, f"Wrong executable machine for {architecture}")
+        require(struct.unpack_from("<H", exe, offset + 24)[0] == magic, f"Wrong executable optional header for {architecture}")
+        certificate = struct.unpack_from("<II", exe, offset + 24 + directory_offset + 4 * 8)
         unsigned = certificate == (0, 0)
         require("CleanMind/DIAGNOSE.cmd" in z.namelist() and "CleanMind/START HERE.txt" in z.namelist(), "Recovery files missing")
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    assets = {ZIP_NAME: portable, CHECKSUM_NAME: f"{digest}  {ZIP_NAME}\n".encode("ascii"), PROVENANCE_NAME: provenance}
+    assets = {zip_name: portable, checksum_name: f"{digest}  {zip_name}\n".encode("ascii"), PROVENANCE_NAME: provenance}
     require(not any((output / name).exists() for name in assets), "Refusing to overwrite existing release assets")
     for name, data in assets.items():
         (output / name).write_bytes(data)
@@ -79,8 +83,9 @@ def main():
     parser.add_argument("--commit", required=True)
     parser.add_argument("--tree", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--architecture", choices=("x86", "x64"), default="x64")
     args = parser.parse_args()
-    print(json.dumps(prepare(args.archive, args.outer_sha256, args.commit, args.tree, args.output), indent=2))
+    print(json.dumps(prepare(args.archive, args.outer_sha256, args.commit, args.tree, args.output, args.architecture), indent=2))
 
 
 if __name__ == "__main__":

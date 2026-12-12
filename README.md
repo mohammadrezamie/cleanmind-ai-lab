@@ -19,7 +19,7 @@ CleanMind makes robotic intelligence observable: a real Python engine perceives 
 
 ## Run CleanMind
 
-**Windows x64:** Check [GitHub Releases](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases) for a published build. Extract the complete portable ZIP, retain the `_internal` folder next to `CleanMind.exe`, and launch the executable. Verify the SHA-256 using the accompanying checksum. The current qualified development preview and its limitations are documented in [verification](docs/CLASSROOM_QUALIFICATION.md); development artifacts require GitHub sign-in and expire. No stable package is claimed until it is published.
+**Windows x64:** The v1.0.0 portable release is available. Check [GitHub Releases](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases) for a published build. Extract the complete portable ZIP, retain the `_internal` folder next to `CleanMind.exe`, and launch the executable. Verify the SHA-256 using the accompanying checksum. The current qualified development preview and its limitations are documented in [verification](docs/CLASSROOM_QUALIFICATION.md); development artifacts require GitHub sign-in and expire. Windows x86 (32-bit) support is under separate build verification. Do not run the x64 executable on 32-bit Windows. A supported modern browser and sufficient memory are required for 3D; use the 2D view if WebGL is unavailable. Older Windows versions are not certified.
 
 **From source:** Clone or [download the repository](https://github.com/mohammadrezamie/cleanmind-ai-lab/archive/refs/heads/main.zip). On Windows, run from the project root:
 

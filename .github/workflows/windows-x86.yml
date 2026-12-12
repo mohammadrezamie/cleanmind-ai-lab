@@ -1,0 +1,67 @@
+name: Windows x86 Portable Package
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/windows-x86.yml"
+      - "scripts/prepare_release_assets.py"
+      - "scripts/build-portable.ps1"
+      - "backend/**"
+      - "frontend/**"
+      - "packaging/**"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/windows-x86.yml"
+      - "scripts/prepare_release_assets.py"
+      - "scripts/build-portable.ps1"
+      - "backend/**"
+      - "frontend/**"
+      - "packaging/**"
+
+permissions:
+  contents: read
+
+jobs:
+  portable-x86:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          architecture: x86
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.12"
+          architecture: x64
+      - name: Require 32-bit Python
+        run: python -c "import struct; assert struct.calcsize('P') == 4"
+      - name: Build native 32-bit bundle
+        shell: pwsh
+        env:
+          PIP_ONLY_BINARY: ":all:"
+        run: .\scripts\build-portable.ps1
+      - name: Check executable and bundled native libraries
+        run: python packaging/verify_windows_machine.py portable-dist/CleanMind x86
+      - name: Archive package
+        shell: pwsh
+        run: Compress-Archive -Path portable-dist/CleanMind -DestinationPath CleanMind-Windows-x86.zip
+      - name: Test relocated x86 executable, real API and WebSocket
+        run: python packaging/smoke_portable.py CleanMind-Windows-x86.zip
+      - name: Verify missing asset diagnostics
+        run: python packaging/smoke_damaged_portable.py CleanMind-Windows-x86.zip
+      - name: Hash verified ZIP
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash CleanMind-Windows-x86.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  CleanMind-Windows-x86.zip" | Set-Content -Encoding ascii CleanMind-Windows-x86.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CleanMind-Windows-x86
+          path: |
+            CleanMind-Windows-x86.zip
+            CleanMind-Windows-x86.sha256
+          retention-days: 14
