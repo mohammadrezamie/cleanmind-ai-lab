@@ -19,7 +19,15 @@ CleanMind makes robotic intelligence observable: a real Python engine perceives 
 
 ## Run CleanMind
 
-**Windows x64:** The v1.0.0 portable release is available. Check [GitHub Releases](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases) for a published build. Extract the complete portable ZIP, retain the `_internal` folder next to `CleanMind.exe`, and launch the executable. Verify the SHA-256 using the accompanying checksum. The current qualified development preview and its limitations are documented in [verification](docs/CLASSROOM_QUALIFICATION.md); development artifacts require GitHub sign-in and expire. Windows x86 (32-bit) support is under separate build verification. Do not run the x64 executable on 32-bit Windows. A supported modern browser and sufficient memory are required for 3D; use the 2D view if WebGL is unavailable. Older Windows versions are not certified.
+[**Latest stable Windows release**](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/latest)
+
+| Windows system | What to download |
+| --- | --- |
+| Modern 64-bit Windows | [Portable x64 ZIP](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/latest/download/CleanMind-Windows-x64.zip) |
+| Modern 32-bit Windows | [Portable x86 ZIP](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/latest/download/CleanMind-Windows-x86.zip). This is not a Windows 7 build. |
+| Windows 7 SP1 (32-bit) | [Separate experimental preview](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/tag/v1.0.1-win7-x86-preview). Read its prerequisites first; startup and browser rendering on actual Windows 7 are unverified. |
+
+For a stable download, compare the ZIP's SHA-256 with the matching checksum on the release page, extract the complete ZIP, and open `CleanMind.exe`. Keep `_internal` beside the executable. No Python or Node installation is needed for either stable ZIP. Use a supported modern browser and switch to the 2D view if WebGL is unavailable. See [Windows compatibility](docs/WINDOWS_ARCHITECTURE_COMPATIBILITY.md) for what was tested.
 
 **From source:** Clone or [download the repository](https://github.com/mohammadrezamie/cleanmind-ai-lab/archive/refs/heads/main.zip). On Windows, run from the project root:
 
