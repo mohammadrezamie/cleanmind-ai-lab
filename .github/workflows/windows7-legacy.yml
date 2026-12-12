@@ -1,0 +1,76 @@
+name: Experimental Windows 7 x86 package
+on:
+  push:
+    branches: [work/win7-x86-legacy]
+    paths: ['packaging/legacy/**', '.github/workflows/windows7-legacy.yml']
+permissions:
+  contents: read
+jobs:
+  legacy:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Confirm frozen application sources
+        shell: pwsh
+        run: |
+          git diff --exit-code 221859819761087cb6fc69818a6e9ba47ede4065 HEAD -- backend frontend packaging/portable_entry.py
+          if ($LASTEXITCODE -ne 0) { throw "Application sources were modified." }
+      - name: Download exact release and official CPython 3.8 x86
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory legacy-input | Out-Null
+          gh release download v1.0.1 --repo $env:GITHUB_REPOSITORY --pattern 'CleanMind-Windows-x86.zip' --pattern 'CleanMind-Windows-x86.sha256' --dir legacy-input
+          if ($LASTEXITCODE -ne 0) { throw "Release download failed" }
+          Invoke-WebRequest 'https://www.python.org/ftp/python/3.8.10/python-3.8.10-embed-win32.zip' -OutFile legacy-input/python-3.8.10-embed-win32.zip
+          python packaging/legacy/assemble.py
+          if ($LASTEXITCODE -ne 0) { throw "Legacy assembly failed" }
+      - name: Install pinned x86 Python 3.8 wheels into private runtime
+        shell: pwsh
+        run: |
+          python -m pip install --no-deps --no-compile --only-binary=:all: --platform win32 --implementation cp --python-version 3.8.10 --abi cp38 --target legacy-dist/CleanMind/runtime/site-packages -r packaging/legacy/requirements-win7.txt
+          if ($LASTEXITCODE -ne 0) { throw "Legacy dependency installation failed" }
+          python -m pip install websockets==13.1 pefile==2024.8.26
+          if ($LASTEXITCODE -ne 0) { throw "Build test dependency installation failed" }
+      - name: Verify native x86 binaries and reject known Windows 10-only imports
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          import pefile
+          root = Path("legacy-dist/CleanMind/runtime")
+          files = [p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in {".exe", ".dll", ".pyd"}]
+          assert files and (root / "python38.dll").is_file()
+          for p in files:
+              pe = pefile.PE(str(p))
+              assert pe.FILE_HEADER.Machine == 0x14c, p
+              for lib in getattr(pe, "DIRECTORY_ENTRY_IMPORT", []):
+                  for imp in lib.imports:
+                      assert imp.name != b"ProcessPrng", (str(p), lib.dll, imp.name)
+          print("Checked x86 PE machine and ProcessPrng imports:", len(files))
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw "PE audit failed" }
+          & legacy-dist/CleanMind/runtime/python.exe -c "import sys,struct,fastapi,pydantic,uvicorn,websockets; assert sys.version_info[:3]==(3,8,10) and struct.calcsize('P')==4; print(sys.version)"
+          if ($LASTEXITCODE -ne 0) { throw "Private runtime import failed" }
+      - name: Archive and compare actual relocated legacy server to official release
+        shell: pwsh
+        run: |
+          python -c "import shutil; shutil.make_archive('CleanMind-Windows7-x86-EXPERIMENTAL','zip','legacy-dist','CleanMind')"
+          if ($LASTEXITCODE -ne 0) { throw "Archive failed" }
+          python packaging/legacy/smoke.py CleanMind-Windows7-x86-EXPERIMENTAL.zip
+          if ($LASTEXITCODE -ne 0) { throw "Legacy smoke test failed" }
+          $hash = (Get-FileHash CleanMind-Windows7-x86-EXPERIMENTAL.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  CleanMind-Windows7-x86-EXPERIMENTAL.zip" | Set-Content -Encoding ascii CleanMind-Windows7-x86-EXPERIMENTAL.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CleanMind-Windows7-x86-EXPERIMENTAL
+          path: |
+            CleanMind-Windows7-x86-EXPERIMENTAL.zip
+            CleanMind-Windows7-x86-EXPERIMENTAL.sha256
+          retention-days: 14
