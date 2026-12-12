@@ -1,0 +1,52 @@
+name: Link Windows 7 preview from stable download guide
+on:
+  push:
+    branches: [work/v101-release-download-guide]
+    paths: ['.github/workflows/link-win7-preview.yml']
+permissions:
+  contents: write
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Update download guide only
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          repo="$GITHUB_REPOSITORY"
+          test "$repo" = mohammadrezamie/cleanmind-ai-lab
+          gh api "repos/$repo/releases/tags/v1.0.1" > stable.json
+          gh api "repos/$repo/releases/tags/v1.0.1-win7-x86-preview" > legacy.json
+          python - <<'PY'
+          import json, pathlib
+          stable = json.loads(pathlib.Path("stable.json").read_text())
+          legacy = json.loads(pathlib.Path("legacy.json").read_text())
+          assert stable["id"] == 479576223 and not stable["draft"] and not stable["prerelease"]
+          assert legacy["prerelease"] and not legacy["draft"]
+          asset = next(a for a in legacy["assets"] if a["name"] == "CleanMind-Windows7-x86-EXPERIMENTAL.zip")
+          assert asset["size"] == 12283558
+          body = stable["body"]
+          anchor = "| **Windows 64-bit (x64)** |"
+          lines = body.splitlines(keepends=True)
+          indexes = [i for i, line in enumerate(lines) if line.startswith(anchor)]
+          assert len(indexes) == 1
+          if "Windows 7 SP1 (32-bit)" not in body:
+              lines.insert(indexes[0]+1, f"| **Windows 7 SP1 (32-bit)** | **[Download experimental Legacy ZIP]({asset['browser_download_url']})** |\n")
+              body = "".join(lines)
+              body = body.replace("**Download only one ZIP**,", "**Windows 7 Legacy:** extract the ZIP and run `CleanMind.cmd` (not `CleanMind.exe`). Requires SP1, KB2999226 and a compatible browser; actual Windows 7 startup and rendering remain unverified. [Legacy release details](" + legacy["html_url"] + ").\n\n**For the modern x86/x64 builds, download only one ZIP**,", 1)
+          pathlib.Path("patch.json").write_text(json.dumps({"body": body}))
+          PY
+          gh api --method PATCH "repos/$repo/releases/479576223" --input patch.json > updated.json
+          python - <<'PY'
+          import json, pathlib
+          read = lambda n: json.loads(pathlib.Path(n).read_text())
+          old, new = read("stable.json"), read("updated.json")
+          assert new["body"] == read("patch.json")["body"]
+          assert new["tag_name"] == old["tag_name"] and new["target_commitish"] == old["target_commitish"]
+          assert [(a["id"], a["name"], a["size"]) for a in old["assets"]] == [(a["id"], a["name"], a["size"]) for a in new["assets"]]
+          print("Verified download guide update; stable binaries unchanged.")
+          PY
