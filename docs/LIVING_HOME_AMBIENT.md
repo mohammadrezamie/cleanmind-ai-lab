@@ -6,7 +6,7 @@ Seat anchors derive from actual named furniture footprints and modeled seat heig
 
 Regression: toggle remains opt-in, no command on toggle, three actual rendered residents and pet, paused position stable, deliberate Python single steps change pet position, sampled actual obstacle clearance, matching 2D plan, no external traffic or page errors. Screenshot review, TypeScript build and browser CI are pending; no local execution or physical acceptance claimed. Keep the existing five-workflow-qualified baseline and #149 final readability qualification independent.
 
-Owner quality target: each visible and educational area must aim above 98/100, assessed using actual evidence rather than arbitrary numerical claims. Quality gates cover slide content and readability, animation transitions and motion, living-home plausibility, performance, scientific correctness and presenter rehearsal.
+The product quality gate requires evidence for readability, animation and motion, household plausibility, performance, scientific accuracy and target-device operation.
 
 
 ## Kitchen activity follow-up
@@ -50,7 +50,7 @@ The new interaction layer uses a shared deterministic 16-second schedule and geo
 
 The expanded offline regression checks actual face, remote, screen, utensil and six hand draw markers, 1,288 arm-pose samples across activities plus out-of-reach cases, independent link-length/target checks, existing 402 leg samples and actual neutral sole heights. The live itinerary test retains actual Python 2x playback and hallway/living capture, adds television program transition and exact rendered sole heights at pause, and retains 2D parity. A second real browser case exercises Iranian-home page turning and the reduced-motion static pose while a real Python step still advances. All previous geometric route, cat, pause and offline assertions are retained. The renderer markers are evidence of submitted geometry, not photorealism or verified contact. Arm and leg IK are decorative geometric poses, not physical dynamics, foot locking, autonomous household AI, full-body/inter-actor clearance or cooking physics. The schedule still uses actual simulation time; reduced motion uses static time zero.
 
-One consolidated candidate is assembled using the non-triggering work branch and a single PR. No new batch CI or local execution occurred during individual edits. Require full exact-head build, Python, browser/offline, launcher and portable verification, actual pixel and moving-image review, and physical rehearsal. No attained 99 quality score or Stable release claimed.
+One consolidated candidate is assembled using the non-triggering work branch and a single PR. No new batch CI or local execution occurred during individual edits. Require full exact-head build, Python, browser/offline, launcher and portable verification, actual pixel and moving-image review, and physical-device verification. No stable release is claimed.
 
 
 ## Cinematic atmosphere batch

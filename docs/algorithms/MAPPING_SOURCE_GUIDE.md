@@ -1,7 +1,7 @@
 # Inspect the live mapping lesson's Python source
 
 The first two guided mapping views keep the existing map and simulation.
-Presenters can optionally open the mapping code explanation from either view.
+Users can optionally open the mapping code explanation from either view.
 It adds no slide or required reveal. Returning to the map preserves the
 active session and its measured state; the code view sends no simulation
 commands.

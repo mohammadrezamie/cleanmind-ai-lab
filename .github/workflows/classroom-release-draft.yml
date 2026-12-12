@@ -1,4 +1,4 @@
-name: Prepare classroom release draft
+name: Prepare product release draft
 
 on:
   workflow_dispatch:

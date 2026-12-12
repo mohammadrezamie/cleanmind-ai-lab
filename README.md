@@ -66,6 +66,6 @@ Explore the [algorithm catalogue](docs/ALGORITHMS.md), [Python tests](backend/te
 
 ## Credits and license
 
-Developed by a three-member student team for the Artificial Intelligence and Digital Transformation course. The application includes the original Persian project credits and bibliography.
+CleanMind AI Lab includes original project contributor credits and scientific references in the application.
 
 [MIT license](LICENSE). Third-party notices and licenses are retained in the repository and distributed package.

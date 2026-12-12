@@ -1,4 +1,4 @@
-# Layout-aware classroom navigation goal
+# Layout-aware guided application navigation goal
 
 The integrated main screenshot artifact 15970403902 (main 120dc8e) showed an invalid endpoint in apartment A-star because the final lab reused the same fixed grid target for every room. The candidate introduces an explicit navigate_auto command used only by the final lab A-star demo. It selects a non-start cell in the four-connected component of the robot's inferred, inflated safe map, minimizing Manhattan distance to the prior illustrative (10, 5) target, with graph-distance and coordinate tie-breaks. The existing Python A-star performs the actual plan. The chosen goal is visible; manual navigate commands retain their existing strict endpoint validation. No ground-truth geometry or frontend planner is used.
 

@@ -1,6 +1,6 @@
 # Product quality and GitHub release gate
 
-Owner decision, 2026-12-12: the immediate target is **above 90/100 in every individual quality area**, not an average and not an unsupported score. Publish the completed presentation as a GitHub Release only after the gate below. This supersedes the earlier immediate 98-point target; it does not relax scientific honesty, offline operation, or regression checks.
+The release quality target is **above 90/100 in every individual quality area**, not an average and not an unsupported score. Publish the completed product as a GitHub Release only after the gate below. Scientific accuracy, offline operation and regression checks remain mandatory.
 
 ## Evidence-based assessment
 
@@ -16,17 +16,17 @@ For each area below, independently assess accuracy, completeness, clarity, consi
 | Robot and home visual fidelity | Verify anatomy, furniture, room plan, useful camera framing, visual consistency and credible visual representation; review actual WebGL and fallback, not just CSS or test counts. |
 | Motion and household life | Watch continuous normal-speed playback, robot, residents and pet across representative activity cycles; inspect supports, transitions, penetrations, camera movement, reduced motion and responsive controls. Static screenshots alone cannot qualify this area. |
 | Real simulation and measurements | Exact Python tests, real sensor/code/telemetry, fair route and coverage comparisons, failure/return/recovery scenarios, meaningful bounded demo, no fake autonomy or safety claim. |
-| Delivery and classroom operation | Exact candidate passes all applicable CI; verified Windows archive and native launch, target-machine offline cold start, screen-sharing rehearsal, recovery/fallback, reference/closing navigation and no secret or private presenter script. |
+| Delivery and offline operation | Exact candidate passes all applicable CI; verified Windows archive and native launch, target-machine offline cold start, shared-display verification, recovery/fallback, reference/closing navigation and no secrets or non-product materials. |
 
 For a release decision record each area's five criterion values, supporting evidence and independent total, or mark unassessed. Do not silently downgrade an area or remove a requirement to make the gate pass. A documented limitation of the educational model is not a defect if the lesson and scope are accurate; missing evidence of a required feature is not acceptance.
 
 ## Blocking conditions
 
-Any incorrect scientific claim, broken essential demo, clipped/unreadable content, falsely presented commercial or learned-model behavior, lost data/session, missing provenance, unlicensed media, unresolved regression, missing physical rehearsal, or unassessed required area blocks release irrespective of a numeric score. Keep the existing qualified main package available until a replacement is qualified. Consolidate changes before one applicable exact-head gate; do not run competing heavyweight qualification jobs.
+Any incorrect scientific claim, broken essential demo, clipped/unreadable content, falsely presented commercial or learned-model behavior, lost data/session, missing provenance, unlicensed media, unresolved regression, missing physical-device verification, or unassessed required area blocks release irrespective of a numeric score. Keep the existing qualified main package available until a replacement is qualified. Consolidate changes before one applicable exact-head gate; do not run competing heavyweight qualification jobs.
 
 ## GitHub Release delivery
 
-After the quality gate is satisfied, use the exact qualified merged commit, confirm the repository's existing tags/releases and select a nonconflicting version consistent with the project's versioning. Publish a GitHub Release with durable downloadable Windows x64 portable ZIP, matching SHA-256 checksum, build provenance, and concise English release notes (features, limitations, unsigned status if applicable, offline launch and recovery instructions, source revision). Provide the exact source archive link; preserve existing qualified fallbacks. Verify asset contents, tag target and public download links after publishing. Do not substitute an expiring Actions artifact for a Release asset. Keep private event materials outside public release assets and documentation.
+After the quality gate is satisfied, use the exact qualified merged commit, confirm the repository's existing tags/releases and select a nonconflicting version consistent with the project's versioning. Publish a GitHub Release with durable downloadable Windows x64 portable ZIP, matching SHA-256 checksum, build provenance, and concise English release notes (features, limitations, unsigned status if applicable, offline launch and recovery instructions, source revision). Provide the exact source archive link; preserve existing qualified fallbacks. Verify asset contents, tag target and public download links after publishing. Do not substitute an expiring Actions artifact for a Release asset. Keep public release assets and documentation product-focused.
 
 Current connector exposes source/PR/workflow-artifact operations but no release creation or asset-upload action. Before publication, use an authorized release mechanism (GitHub's release UI or an explicitly reviewed workflow with minimum contents-write permission and an exact qualified commit guard); do not claim a release exists until verified. No release is authorized on an unqualified candidate merely because the owner requested eventual delivery.
 

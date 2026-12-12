@@ -22,4 +22,4 @@ The current robot does not implement independent localization/SLAM, learned neur
 
 ## Acceptance
 
-Use [product quality and release criteria](CLASSROOM_QUALITY_RELEASE_GATE.md), real Python tests, real rendered evidence, exact package provenance, offline operation and owner acceptance. A passing build alone is insufficient to label a release stable. Private scheduling and spoken narration are outside project scope.
+Use [product quality and release criteria](CLASSROOM_QUALITY_RELEASE_GATE.md), real Python tests, real rendered evidence, exact package provenance, offline operation and owner acceptance. A passing build alone is insufficient to label a release stable.

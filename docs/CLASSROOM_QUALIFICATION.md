@@ -1,6 +1,6 @@
-# Classroom qualification — #192
+# Development build qualification — #192
 
-This record identifies an automatically qualified, unsigned Windows rehearsal build, not a Stable release. No classroom performance or subjective quality score is asserted.
+This record identifies an automatically qualified, unsigned Windows development build, not a Stable release. No target-device performance or subjective quality score is asserted.
 
 ## Exact identity and downloads
 
@@ -44,6 +44,6 @@ Evidence: [browser workflow](https://github.com/mohammadrezamie/cleanmind-ai-lab
 | History and future | Some sparse slides in static review | Improve informational hierarchy in a separate qualified visual candidate if needed |
 | Telemetry and references | No fit failure, but dense labels may be small on a receiver | Readability check on a second device |
 | Household | Geometry and procedural animation regressions passed; static frames reviewed | Continuous human/pet motion and collision plausibility review; no claim of physical dynamics |
-| Delivery | Unsigned package, automated native checks passed | Target-laptop cold launch, local fallback, actual screen sharing and elapsed-time check |
+| Delivery | Unsigned package, automated native checks passed | Target-laptop cold launch, local fallback, actual screen sharing |
 
-Keep the known-good package available. Do not equate any test count with a 98/100 visual score. No unrelated runtime changes during classroom freeze; technical rehearsal details are in [COMPACT_CLASSROOM_REHEARSAL.md](COMPACT_CLASSROOM_REHEARSAL.md).
+Keep the known-good package available. Do not equate any test count with a 98/100 visual score. Avoid unrelated changes during release qualification; offline verification details are in [COMPACT_CLASSROOM_REHEARSAL.md](COMPACT_CLASSROOM_REHEARSAL.md).

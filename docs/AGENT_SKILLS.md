@@ -26,7 +26,7 @@ Five new guides synthesize applicable principles from the inspected design, imme
 - cleanmind-presentation-design: story, art direction, progressive disclosure and projector layout.
 - cleanmind-bilingual-type: script-aware local fonts, technical English and Persian readability.
 - cleanmind-immersive-3d: lighting/materials, picking, animation, GPU fallback, actual Python telemetry.
-- cleanmind-quality-gate: algorithm validation, end-to-end testing, accessibility, offline rehearsal, dependency review and handoff.
+- cleanmind-quality-gate: algorithm validation, end-to-end testing, accessibility, offline verification, dependency review and handoff.
 - cleanmind-scientific-content: primary-source research, code-linked explanations and honest comparisons.
 
 These original CleanMind guides fall under the repository license.

@@ -32,4 +32,4 @@ Choose a topic. The repository contains the complete technical implementation; t
 - [Offline verification procedure](COMPACT_CLASSROOM_REHEARSAL.md)
 - [Release procedure](CLASSROOM_RELEASE_RUNBOOK.md) and [portable diagnostics](PORTABLE_LAUNCH_RELIABILITY.md)
 
-Older engineering notes are implementation context; exact Git revisions and workflow records establish verification. No private narration or event planning is part of the project documentation.
+Older engineering notes are implementation context; exact Git revisions and workflow records establish verification. 

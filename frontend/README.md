@@ -10,7 +10,7 @@ From the repository root, run:
 .\scripts\start-dev.ps1
 ~~~
 
-On the first launch, the script creates the Python environment and installs dependencies. That setup step requires internet access. Once dependencies are installed, the presentation itself runs locally and does not call a cloud AI service.
+On the first launch, the script creates the Python environment and installs dependencies. That setup step requires internet access. Once dependencies are installed, the application runs locally and does not call a cloud AI service.
 
 The launcher opens:
 - Presentation: http://127.0.0.1:5173
@@ -38,7 +38,7 @@ npm ci
 npm run dev
 ~~~
 
-Use the committed `package-lock.json` for fresh development, classroom preparation, CI, and portable packaging. If you change dependencies intentionally, review `package.json` and the lockfile together, then verify a clean `npm ci`. The lockfile fixes the npm dependency graph; Python dependencies and byte-for-byte Windows package reproducibility are separate. See the [npm clean install reference](https://docs.npmjs.com/cli/v11/commands/npm-ci/).
+Use the committed `package-lock.json` for fresh development, CI, and portable packaging. If you change dependencies intentionally, review `package.json` and the lockfile together, then verify a clean `npm ci`. The lockfile fixes the npm dependency graph; Python dependencies and byte-for-byte Windows package reproducibility are separate. See the [npm clean install reference](https://docs.npmjs.com/cli/v11/commands/npm-ci/).
 
 Open http://127.0.0.1:5173.
 
