@@ -38,7 +38,7 @@ def start(command, path, port, log):
     env = dict(os.environ)
     env.pop("PYTHONHOME", None)
     env.pop("PYTHONPATH", None)
-    env["PATH"] = str(Path(env["SystemRoot"]) / "System32")
+    env["PATH"] = str(Path(os.environ["SystemRoot"]) / "System32")
     args = command + ["--no-browser", "--port", str(port), "--log-file", str(log)]
     proc = subprocess.Popen(args, cwd=path, env=env)
     try:
