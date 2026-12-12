@@ -1,3 +1,4 @@
+import PythonVisualState from "./PythonVisualState";
 import PersianText from "./PersianText";
 import { useCallback, useEffect, useRef, useState } from "react";
 import RoomScene,{type ComparisonView} from "./RoomScene";
@@ -36,7 +37,7 @@ function RunPanel({ snapshot, index, resultsOnly = false, guidedReplay = false,v
   const m = snapshot.metrics;
   return <section className="battle-run" aria-label={names[index]}>
     <header><h2 style={{color:colors[index]}}>{names[index]}{resultsOnly&&<small className="battle-controller-fa" lang="fa" dir="rtl"> · {labelsFa[index]}</small>}</h2><span>{snapshot.running ? "Active" : "Stopped"}</span></header>
-    {!resultsOnly && <div className="battle-scene"><RoomScene snapshot={snapshot} comparison={{view,color:colors[index],samples,onFallback}}/></div>}
+    {!resultsOnly && <div className="battle-scene"><RoomScene snapshot={snapshot} comparison={{view,color:colors[index],samples,onFallback}} showFirstFrameStatus={guidedReplay}/></div>}
     <div className="battle-coverage"><span>Coverage <bdi className="battle-cell-count" aria-label="Measured cleaned cells" dir="ltr">{snapshot.coverage.cleaned_cell_count} / {snapshot.coverage.cleanable_cell_count}</bdi></span><strong>{m.coverage_percent.toFixed(2)}%</strong></div>
     <div className="battle-track"><i style={{width:m.coverage_percent+"%",background:colors[index]}}/></div>
     <dl className="battle-metrics">
@@ -129,8 +130,8 @@ export default function AlgorithmBattle({guidedStep,reducedMotion=false}:{guided
       <button className="deck-primary" disabled={busy} onClick={()=>void run()}>{busy?"Running Python…":"Run comparison"}</button>
     </div>
     <p className="lesson-detail" lang="fa" dir="rtl"><PersianText text={guidedStep===undefined?"نتایج ابتدا با گام زمانی ۰٫۱ ثانیه در Python محاسبه و سپس با نمونه‌های یک‌ثانیه‌ای بازپخش می‌شوند. این بازپخش است، نه اجرای زنده هم‌زمان دو موتور.":stillFrame?"نمای ثابت از میانهٔ بازپخش داده‌های واقعی Python.":"محاسبه با موتور Python؛ بازپخش نتیجه‌ها با ساعت مشترک."}/></p>
-    {busy && <p role="status">Computing measured trajectories in Python…</p>}
-    {error&&<div className="battle-recovery" lang="fa" dir="rtl"><p role="alert">{error==="timeout"?"مهلت دریافت نتیجه پایتون تمام شد.":error==="invalid"?"داده مقایسه با شرایط درخواست سازگار نیست.":"محاسبه پایتون در دسترس نیست."} هنوز نتیجه‌ای برای مقایسه نداریم.</p><button className="deck-primary" type="button" aria-label="Retry benchmark" onClick={()=>{if(lastOptions.current)void run(lastOptions.current);}}>محاسبه دوباره همین آزمایش</button></div>}
+    {guidedStep!==undefined&&!result&&!error?<PythonVisualState subject="آزمایش مقایسهٔ دو کنترلر" failed={false} comparison/>:busy&&<p role="status">Computing measured trajectories in Python…</p>}
+    {error&&<div className="battle-recovery" data-python-visual="failed" lang="fa" dir="rtl"><p role="alert">{error==="timeout"?"مهلت دریافت نتیجه پایتون تمام شد.":error==="invalid"?"داده مقایسه با شرایط درخواست سازگار نیست.":"محاسبه پایتون در دسترس نیست."} هنوز نتیجه‌ای برای مقایسه نداریم.</p><button className="deck-primary" type="button" aria-label="Retry benchmark" onClick={()=>{if(lastOptions.current)void run(lastOptions.current);}}>محاسبه دوباره همین آزمایش</button></div>}
     {result && frame && <>
       <p className="battle-protocol" aria-label="Benchmark protocol">Seed {result.seed} · {result.beam_count} beams · noise {result.noise_std_m} m · {result.scenario} · {result.initial_battery_percent}% initial · {result.duration_s} s budget</p>
       <div className="battle-grid"><RunPanel snapshot={frame.snapshots[0]} index={0} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2} view={comparisonView} samples={replaySamples(result.frames,index,0)} onFallback={pairedFallback}/><RunPanel snapshot={frame.snapshots[1]} index={1} resultsOnly={guidedStep===2} guidedReplay={guidedStep!==undefined&&guidedStep!==2} view={comparisonView} samples={replaySamples(result.frames,index,1)} onFallback={pairedFallback}/></div>
