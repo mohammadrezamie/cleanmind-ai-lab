@@ -1,22 +1,22 @@
-# Development status and roadmap
+# Project status and future research
 
-## Implemented foundation
+The stable release is [v1.0.1](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/tag/v1.0.1). The v1 software and published packages are retained as delivered. Active feature development is paused; the open issues document optional follow-up and unverified compatibility.
+
+## Implemented scope
 
 - Local Python simulation and FastAPI, seeded sensing and fixed-step motion.
 - Known-pose occupancy mapping, A*/Dijkstra, reachable-space coverage, reactive control, DWA and battery-aware mission.
 - Interactive guide, mathematical explanations, actual Python source, matched search and controller comparisons, furnished rooms and full laboratory.
-- Portable Windows build, local diagnostics, automated Python/frontend/browser and Windows checks.
+- Portable Windows x64/x86 packages and automated Python, frontend, browser and Windows checks.
 
-These are capabilities, not a claim that every scenario succeeds. Refer to [scientific limitations](PROJECT_SPEC.md) and [verified build evidence](CLASSROOM_QUALIFICATION.md).
+See the [scientific limitations](PROJECT_SPEC.md) and [published release evidence](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/tag/v1.0.1).
 
-## Remaining work
+## Deferred follow-up
 
 | Area | Tracking |
 | --- | --- |
-| Integrated release acceptance and verified delivery | [#30](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/30) |
-| Autonomy limits and dynamic-obstacle qualification | [#4](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/4) |
-| Repository organization | [#55](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/55) |
-| Living-home enhancements and physical obstacle distinctions | [#128](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/128) |
-| Actual rendered readability, motion and offline device verification | [#146](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/146) |
+| Scientific validation and autonomy extensions | [#4](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/4) |
+| Target-device and visualization validation | [#146](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/146) |
+| Experimental Windows 7 x86 compatibility | [#196](https://github.com/mohammadrezamie/cleanmind-ai-lab/issues/196) |
 
-Do not treat conceptual localization, SLAM, learned models or procedural actors as implemented physical intelligence. Prioritize reliability, correctness and quality before expanding scope. Follow the [release gate](CLASSROOM_QUALITY_RELEASE_GATE.md).
+Initial delivery and repository organization are complete (#30, #55); household visualization follow-up was consolidated into #146 (#128). No physical-device acceptance or universal compatibility is implied. Any future release requires the [release gate](CLASSROOM_QUALITY_RELEASE_GATE.md).

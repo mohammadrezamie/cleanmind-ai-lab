@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/cleanmind-overview.svg" alt="CleanMind AI Lab — conceptual autonomous vacuum and mapping illustration" width="100%">
+</p>
+
 # CleanMind AI Lab
 
 **Autonomous robotic vacuum simulation · Interactive 3D laboratory · Classical AI in Python**
@@ -35,6 +39,12 @@ No separate Python or Node.js installation is required for the portable applicat
 | Scientific analysis | Real Python source, formulas, measured comparisons and research references |
 
 Explore the [algorithm catalogue](docs/ALGORITHMS.md) and [scientific study guide](docs/SCIENTIFIC_STUDY_GUIDE.md) for the underlying mathematics and experiment design.
+
+## A closer look: matched route planning
+
+![Recorded A* and Dijkstra route comparison on the same furnished grid](docs/images/route-comparison.svg)
+
+*Visualized from the project's [recorded Python experiment](frontend/src/routeComparisonRecording.json) (furnished scenario; source revision `cb52cb2`). Both methods find a path costing 24 grid cells; A* expands 54 nodes and Dijkstra expands 181. This is one controlled scenario, not a general speed guarantee. See the [planning implementation](backend/src/cleanmind/planning.py). The cover image is a conceptual illustration, not an application screenshot.*
 
 ## Architecture
 
