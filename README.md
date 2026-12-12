@@ -1,79 +1,81 @@
 # CleanMind AI Lab
 
-**An interactive 3D laboratory for autonomous robotic vacuum cleaners.**
+**Autonomous robotic vacuum simulation · Interactive 3D laboratory · Classical AI in Python**
 
-CleanMind makes robotic intelligence observable: a real Python engine perceives a simulated home, builds an occupancy map, plans cleaning and navigation, reacts to obstacles and manages energy. Explore the algorithms through interactive experiments, measured comparisons, mathematical explanations and the exact implementation.
+CleanMind AI Lab is an open-source educational robotics project for exploring how an autonomous vacuum cleaner perceives its environment, maps space, plans routes, cleans reachable areas and manages its energy. The application combines an executable Python robotics engine with an interactive Persian-language 3D laboratory, mathematical explanations and reproducible experiments.
 
-[Python source](PYTHON_ALGORITHMS.md) · [Scientific guide](docs/SCIENTIFIC_STUDY_GUIDE.md) · [Architecture](docs/ARCHITECTURE.md) · [Downloads and releases](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases)
+[**Download v1.0.1**](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/tag/v1.0.1) · [Explore the Python algorithms](PYTHON_ALGORITHMS.md) · [Scientific guide](docs/SCIENTIFIC_STUDY_GUIDE.md) · [Documentation](docs/README.md)
 
-## Features
+## Download and run
 
-| Capability | What you can explore |
+The stable release is **v1.0.1**. Choose the package that matches your Windows operating system.
+
+| Platform | Download |
 | --- | --- |
-| Perception and mapping | Range beams, seeded noise, known-pose probabilistic occupancy |
-| Global search | A* and Dijkstra on identical grids, search traces and route costs |
-| Cleaning and local control | Systematic coverage, reactive navigation and DWA |
+| Windows 64-bit (x64) | [**Download ZIP**](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/download/v1.0.1/CleanMind-Windows-x64.zip) |
+| Windows 32-bit (x86) | [**Download ZIP**](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/download/v1.0.1/CleanMind-Windows-x86.zip) |
+
+1. Download one ZIP and extract the entire archive.
+2. Open `CleanMind.exe`. Keep the `_internal` folder next to the executable.
+3. Explore the interactive guide or open the laboratory.
+
+No separate Python or Node.js installation is required for the portable application. It runs locally without a hosted AI API or internet access. A modern browser is required; a 2D fallback is available if WebGL is unavailable. The executable may be unsigned; verify the matching SHA-256 checksum on the [release page](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/tag/v1.0.1).
+
+**Legacy Windows:** Windows 7 SP1 (32-bit) has a [separate experimental preview](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/tag/v1.0.1-win7-x86-preview), with different prerequisites and launcher. Actual Windows 7 startup and rendering remain unverified. See [Windows compatibility](docs/WINDOWS_ARCHITECTURE_COMPATIBILITY.md).
+
+## What the laboratory demonstrates
+
+| Area | Implemented methods and experiments |
+| --- | --- |
+| Perception and mapping | Range sensing, seeded noise, known-pose probabilistic occupancy grids |
+| Global route planning | A* and Dijkstra on identical grids, explored nodes and route costs |
+| Coverage and local control | Systematic cleaning, reactive navigation and Dynamic Window Approach (DWA) |
 | Energy-aware autonomy | Return reserve, docking, simulated charging and resumed cleaning |
-| Interactive 3D | Furnished apartments, virtual viewpoint, robot cutaway, sensor console, pause/step/reset and 2D fallback |
-| Scientific exploration | Actual Python source, formulas, reproducible measurements and research references |
+| Interactive visualization | Furnished apartments, virtual robot viewpoint, cutaway, sensor console, pause/step/reset and 2D fallback |
+| Scientific analysis | Real Python source, formulas, measured comparisons and research references |
 
-## Run CleanMind
+Explore the [algorithm catalogue](docs/ALGORITHMS.md) and [scientific study guide](docs/SCIENTIFIC_STUDY_GUIDE.md) for the underlying mathematics and experiment design.
 
-[**Latest stable Windows release**](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/latest)
+## Architecture
 
-| Windows system | What to download |
+```mermaid
+flowchart LR
+    A["Python robotics engine"] --> B["FastAPI / WebSocket"]
+    B --> C["React / Three.js laboratory"]
+    C -->|Experiment commands| B
+    B -->|Validated commands| A
+```
+
+Python owns robot decisions, simulation state and measured results. The browser renders snapshots and sends commands; it does not duplicate autonomy. Seeded scenarios and fixed-step simulation allow controlled, repeatable comparisons.
+
+| Component | Purpose |
 | --- | --- |
-| Modern 64-bit Windows | [Portable x64 ZIP](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/latest/download/CleanMind-Windows-x64.zip) |
-| Modern 32-bit Windows | [Portable x86 ZIP](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/latest/download/CleanMind-Windows-x86.zip). This is not a Windows 7 build. |
-| Windows 7 SP1 (32-bit) | [Separate experimental preview](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/tag/v1.0.1-win7-x86-preview). Read its prerequisites first; startup and browser rendering on actual Windows 7 are unverified. |
+| [backend/](backend/) | Python robotics engine, simulation, API and tests |
+| [frontend/](frontend/) | React, TypeScript, 3D scenes and browser tests |
+| [docs/](docs/README.md) | Scientific and technical documentation |
+| [packaging/](packaging/) | Portable Windows distribution and diagnostics |
+| [scripts/](scripts/) | Development and build utilities |
 
-For a stable download, compare the ZIP's SHA-256 with the matching checksum on the release page, extract the complete ZIP, and open `CleanMind.exe`. Keep `_internal` beside the executable. No Python or Node installation is needed for either stable ZIP. Use a supported modern browser and switch to the 2D view if WebGL is unavailable. See [Windows compatibility](docs/WINDOWS_ARCHITECTURE_COMPATIBILITY.md) for what was tested.
+## Study or build from source
 
-**From source:** Clone or [download the repository](https://github.com/mohammadrezamie/cleanmind-ai-lab/archive/refs/heads/main.zip). On Windows, run from the project root:
+The [complete Python source index](PYTHON_ALGORITHMS.md) links each algorithm to its implementation and tests. It also explains how to execute experiments without the graphical interface.
+
+For the full application, clone the repository. On Windows, run from the project root:
 
 ```powershell
 .\scripts\start-dev.ps1
 ```
 
-The first setup requires internet for dependencies (Python 3.11+ and Node.js). For manual setup, see [backend](backend/README.md) and [frontend](frontend/README.md). After setup, the simulation operates locally without a hosted AI API or external runtime resources. See [portable launch and diagnostics](packaging/PORTABLE_README.txt).
+Initial dependency setup requires Python 3.11+, Node.js and access to packages. See the [backend](backend/README.md) and [frontend](frontend/README.md) instructions for manual setup. The simulator runs locally after setup.
 
-## Explore the application
+## Verification and scientific scope
 
-| View | Purpose |
-| --- | --- |
-| Default | Persian-first interactive educational guide |
-| `/?view=study` | Expanded algorithm and mathematical lessons |
-| `/?view=inspect` | Detailed source and experiment inspection |
-| `/?view=lab` | Interactive laboratory with selectable Python experiments |
+The published v1.0.1 packages were qualified by six automated workflows, including Python, frontend, browser and hosted Windows checks. The x86 package was executed on hosted x64 Windows through WOW64; physical 32-bit systems and older devices were not independently certified. See the [release evidence](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/tag/v1.0.1) and [exact released source](https://github.com/mohammadrezamie/cleanmind-ai-lab/tree/221859819761087cb6fc69818a6e9ba47ede4065).
 
-## How it works
+CleanMind implements classical AI, not trained neural networks. Mapping uses known simulator pose rather than independent SLAM. Battery and docking are simplified simulations, not physical measurements. Procedural human and pet animations are visual; the Python engine models the actual navigation obstacles, including the optional moving cart. The virtual viewpoint is not an RGB input to the controller. No guaranteed collision avoidance or complete exploration is claimed.
 
-```mermaid
-flowchart LR
-    A[Python robotics engine] --> B[FastAPI HTTP / WebSocket]
-    B --> C[React and Three.js visualization]
-    C -->|Experiment commands| B
-    B -->|Validated commands| A
-```
+## Project and license
 
-| Directory | Contents |
-| --- | --- |
-| [backend/](backend/) | Python algorithms, world model, API and unit tests |
-| [frontend/](frontend/) | React, TypeScript, 3D scenes and browser tests |
-| [docs/](docs/README.md) | Scientific, architectural and technical documentation |
-| [packaging/](packaging/) | Windows portable packaging and diagnostics |
-| [scripts/](scripts/) | Development and build utilities |
+Developed as an academic robotics project for the Artificial Intelligence and Digital Transformation course. The application contains the original project team and instructor credits. Scientific references are available in the [research documentation](docs/research/).
 
-Python owns the robot's decisions and measured results. The browser renders snapshots and sends commands; it does not duplicate autonomy.
-
-## Scientific scope and limits
-
-CleanMind implements classical AI, not a trained neural network. Mapping uses known simulator pose; independent localization and SLAM are explained as concepts. The energy model and docking are simplified simulations, not physical hardware tests. Procedural human and pet animation is decorative; Python models the actual navigation obstacles, including the optional moving cart. The virtual viewpoint is not an RGB input to the controller. No guaranteed physical collision avoidance or complete exploration is claimed.
-
-Explore the [algorithm catalogue](docs/ALGORITHMS.md), [Python tests](backend/tests/) and [verification workflows](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions). Compare methods with identical initial conditions and use actual measured results.
-
-## Credits and license
-
-CleanMind AI Lab includes original project contributor credits and scientific references in the application.
-
-[MIT license](LICENSE). Third-party notices and licenses are retained in the repository and distributed package.
+Released under the [MIT license](LICENSE). Third-party licenses and notices are retained in the source and distributed package.
