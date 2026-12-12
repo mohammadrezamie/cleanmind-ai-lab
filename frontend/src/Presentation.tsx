@@ -1,6 +1,6 @@
 import PersianText from "./components/PersianText";
 import { SimulationFocusContext } from "./components/SimulationFocusContext";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Maximize, RotateCcw, Box, FlaskConical } from "lucide-react";
 import App from "./App";
 import RobotReveal, { parts, type PartId } from "./components/RobotReveal";
@@ -16,6 +16,7 @@ import SensorAtlas from "./components/SensorAtlas";
 import LocalizationChapter from "./components/LocalizationChapter";
 import { lessons } from "./algorithmChapters";
 import { storyboard } from "./storyboard";
+import { reloadRevealToken, rememberRevealToken } from "./compactRevealCheckpoint";
 import AlgorithmOverview from "./components/AlgorithmOverview";
 import ClassroomCodeWalkthrough, {classroomCodeStepCount} from "./components/ClassroomCodeWalkthrough";
 import SimulationGuide from "./components/SimulationGuide";
@@ -61,7 +62,10 @@ function readCompactReturn(token: string | null) {
   const step = Number(match[2]);
   return chapter >= 0 && step < stepsFor(chapter) ? {chapter, step} : null;
 }
-const compactReturn = compact ? readCompactReturn(viewParams.get("resume")) : null;
+const compactDeckKey = compact ? chapters.slice(0,coreCount).map((item,i)=>`${item.id}:${stepsFor(i)}`).join("|") : "";
+const compactReturn = compact ? readCompactReturn(
+  viewParams.has("resume") ? viewParams.get("resume") : reloadRevealToken(compactDeckKey)
+) : null;
 
 // A single visible page index; internal chapter/reveal keys are implementation details.
 const coreSlideStarts = chapters.slice(0,coreCount).map((_,i)=>1+chapters.slice(0,i).reduce((sum,__,j)=>sum+stepsFor(j),0));
@@ -110,6 +114,11 @@ export default function Presentation() {
   const currentSlide = inspection ? chapter+1 : (coreSlideStarts[chapter]??0)+step;
   const visibleSlideCount = inspection ? coreCount : coreSlideCount;
   const stepCount = guided ? stepsFor(chapter) : 1;
+  useLayoutEffect(()=>{
+    if(!compact||chapter>=coreCount||step<0||step>=stepsFor(chapter))return;
+    // Checkpoint committed reveal coordinates, never Python IDs, data or modes.
+    rememberRevealToken(compactDeckKey,`${chapters[chapter].id}.${step}`);
+  },[chapter,step]);
   useEffect(() => {
     if (!compact || !viewParams.has("resume")) return;
     const url = new URL(location.href);
