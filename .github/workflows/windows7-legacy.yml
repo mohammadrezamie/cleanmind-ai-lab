@@ -11,6 +11,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -19,7 +22,7 @@ jobs:
         shell: pwsh
         run: |
           git diff --exit-code 221859819761087cb6fc69818a6e9ba47ede4065 HEAD -- backend frontend packaging/portable_entry.py
-          if ($LASTEXITCODE -ne 0) { throw "Application sources were modified." }
+          if ($LASTEXITCODE -ne 0) { throw "Frozen source comparison failed; inspect git output." }
       - name: Download exact release and official CPython 3.8 x86
         shell: pwsh
         env:
