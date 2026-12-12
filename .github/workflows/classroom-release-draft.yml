@@ -97,7 +97,7 @@ jobs:
           {
             printf '# CleanMind AI Lab %s\n\n' "$VERSION"
             printf 'Exact source: `%s`. [Source](https://github.com/%s/tree/%s).\n\n' "$QUALIFIED_SHA" "$REPO" "$QUALIFIED_SHA"
-            printf 'Persian interactive classroom presentation, Python robotics simulation, algorithm and sensor teaching, measured comparisons and live laboratory.\n\n'
+            printf 'Interactive 3D educational guide, Python robotics simulation, algorithm and sensor experiments, measured comparisons and live laboratory.\n\n'
             printf 'Extract the complete Windows x64 ZIP, keep _internal beside CleanMind.exe, and launch the executable. Use DIAGNOSE.cmd if startup fails. Works locally without a hosted AI API.\n\n'
             printf 'Educational model: known-pose occupancy mapping, not independently implemented SLAM; classical AI, not a trained network. The comparison replay uses measured Python output.\n\n'
             if [[ "$(jq -r .unsigned "$RUNNER_TEMP/preflight.json")" == true ]]; then

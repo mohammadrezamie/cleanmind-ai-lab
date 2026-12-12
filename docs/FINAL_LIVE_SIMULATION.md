@@ -1,4 +1,4 @@
-# Final live simulation — owner-approved classroom requirement
+# Live simulation
 
 The instructor-approved project topic is design and simulation of a smart vacuum cleaner. Keep the existing research and teaching scope; the software itself must demonstrate that project, not merely explain algorithms. Owner clarified that the final interactive laboratory is part of the normal presentation immediately before the bibliography. Order: future, conclusion, final live simulation, references (three grouped reveals), end. Optional extended lab remains separately accessible. The technical presenter operates the final lab; this is a brief return to the technical presenter after the future/conclusion segment. Preserve 30-minute proposed total and 6/18/6 role budgets; timings are not measured.
 
@@ -8,7 +8,7 @@ Do not claim real-time joint SLAM, MCL, or proprietary vacuum controller. The Di
 
 ## Owner review follow-up
 
-The owner particularly approved the selectable final lab and requested further visual improvements, adjustable simulation playback speed and a nearby fullscreen/clear exit control. See [OWNER_CLASSROOM_REVIEW_2026-12-06.md](OWNER_CLASSROOM_REVIEW_2026-12-06.md). The final lab remains before references, followed by a dedicated thank-you page. All speed changes must preserve real Python fixed-step physics and metrics.
+The owner particularly approved the selectable final lab and requested further visual improvements, adjustable simulation playback speed and a nearby fullscreen/clear exit control. See [interface design](PRESENTATION_EXPERIENCE.md). The final lab remains before references, followed by a dedicated thank-you page. All speed changes must preserve real Python fixed-step physics and metrics.
 
 ## Recovery when speed confirmation is delayed
 

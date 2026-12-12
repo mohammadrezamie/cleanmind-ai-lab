@@ -1,4 +1,4 @@
-# Technology policy — owner clarification
+# Technology policy
 
 Only actual robot algorithms and intelligence, navigation, perception/decision logic and motion controller are required to use Python. The rest of the project is technology-neutral. Existing code, open-source libraries, professionally authored robot and furniture meshes, architectural tools, PBR assets, animation, renderers, UI and desktop shells are allowed when they improve the result.
 

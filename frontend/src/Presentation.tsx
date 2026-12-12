@@ -34,12 +34,12 @@ const viewParams = new URLSearchParams(location.search);
 const viewMode = viewParams.get("view");
 const compact = viewMode !== "inspect" && viewMode !== "study" && viewMode !== "lab";
 const optionalLessons = new Set(["baseline-reactive-avoidance","systematic-coverage","astar","dwa","battery-mission","integrated-mission"]);
-const simulationGuide = {id:"simulation-guide",name:"Simulation guide",minutes:0,speaker:1} as const;
+const simulationGuide = {id:"simulation-guide",name:"Simulation guide",core:true} as const;
 type ClassroomChapter = (typeof storyboard)[number] | typeof simulationGuide;
 const chapters: readonly ClassroomChapter[] = compact
   ? storyboard.filter(c=>!optionalLessons.has(c.id)).flatMap<ClassroomChapter>(c=>c.id==="sensor-atlas"?[c,simulationGuide]:[c])
   : storyboard;
-const coreCount = chapters.filter(c=>c.speaker!==null).length;
+const coreCount = chapters.filter(c=>c.core).length;
 const total = chapters.length;
 function stepsFor(index: number) {
   const id = chapters[index].id;

@@ -26,12 +26,13 @@ export default function ClassroomCodeWalkthrough({index}:{index:number}){
  useEffect(()=>{
   const controller=new AbortController();
   setSource(null);setFailed(false);
+  const deadline=window.setTimeout(()=>{controller.abort();setFailed(true);},8_000);
   fetchAlgorithmSource(entry.id,controller.signal).then(result=>{
    if(controller.signal.aborted)return;
    if(result.id!==entry.id||result.language!=="python"||typeof result.code!=="string"||!result.code.trim()||typeof result.path!=="string"||!Number.isInteger(result.line_start)||result.line_start<1)throw Error("Invalid source");
    setSource(result);
-  }).catch(()=>{if(!controller.signal.aborted)setFailed(true);});
-  return()=>controller.abort();
+  }).catch(()=>{if(!controller.signal.aborted)setFailed(true);}).finally(()=>window.clearTimeout(deadline));
+  return()=>{window.clearTimeout(deadline);controller.abort();};
  },[entry.id,attempt]);
  const current=source?.id===entry.id?source:null;
  const lines=current?.code.trimEnd().split("\n")??[];
