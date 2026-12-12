@@ -28,9 +28,10 @@ function highlightLines(code: string): Segment[][] {
   return lines;
 }
 
-export default function PythonEditor({source, activeLine = -1, label = "Actual Python source", compact = false, guided = false}: {
+export default function PythonEditor({source, activeLine = -1, activeRange, label = "Actual Python source", compact = false, guided = false}: {
   source: AlgorithmSource | null;
   activeLine?: number;
+  activeRange?: readonly [number,number];
   label?: string;
   compact?: boolean;
   guided?: boolean;
@@ -42,11 +43,13 @@ export default function PythonEditor({source, activeLine = -1, label = "Actual P
   const [copyState, setCopyState] = useState<"idle"|"copied"|"failed">("idle");
   const box = useRef<HTMLDivElement>(null);
   const filename = source?.path.split("/").pop() ?? "source.py";
+  const firstActive=activeRange?.[0]??activeLine;
+  const lastActive=activeRange?.[1]??activeLine;
   useEffect(() => {
     const pane = box.current;
     const selected = pane?.querySelector<HTMLElement>("[data-highlight=true]");
-    if (pane && selected) pane.scrollTop = Math.max(0, selected.offsetTop - pane.clientHeight / 3);
-  }, [activeLine, code, size, wrap]);
+    if (pane && selected) pane.scrollTop = firstActive===0?0:Math.max(0, selected.offsetTop - pane.clientHeight / 3);
+  }, [firstActive, lastActive, code, size, wrap]);
   useEffect(() => { setCopyState("idle"); }, [code]);
   async function copy() {
     try {
@@ -68,14 +71,14 @@ export default function PythonEditor({source, activeLine = -1, label = "Actual P
     </header>
     <div className="ide-breadcrumb" title={source?.path}>{source?.path ?? "Waiting for Python source…"}</div>
     <div className={"lesson-code code-window ide-scroll"+(wrap||guided?" ide-wrap":"")} ref={box} dir="ltr" aria-label={label} tabIndex={guided?-1:0} style={{fontSize:size}}>
-      {source ? lines.map((segments,i)=><div className="ide-line" dir="ltr" key={i} data-highlight={i===activeLine}>
+      {source ? lines.map((segments,i)=><div className="ide-line" dir="ltr" key={i} data-highlight={firstActive>=0&&i>=firstActive&&i<=lastActive}>
         <span className="ide-line-number" aria-hidden="true">{source.line_start+i}</span>
         <code className="ide-line-text" dir="ltr">{segments.length?segments.map((segment,j)=><span key={j} className={"syntax-"+segment.kind}>{segment.text}</span>):" "}</code>
       </div>) : <p className="ide-empty">Source unavailable or loading.</p>}
     </div>
     <footer className="ide-status">
       <span>Actual Python source</span>
-      <span>{source?"Ln "+(activeLine>=0?source.line_start+activeLine:source.line_start)+" · "+source.line_start+"–"+source.line_end:"—"}</span>
+      <span>{source?"Ln "+(firstActive>=0?source.line_start+firstActive:source.line_start)+(activeRange?"–"+(source.line_start+lastActive):"")+" · "+source.line_start+"–"+source.line_end:"—"}</span>
       <span role="status">{copyState==="copied"?"Copied":copyState==="failed"?"Copy unavailable; select text":"UTF-8"}</span>
     </footer>
   </section>;

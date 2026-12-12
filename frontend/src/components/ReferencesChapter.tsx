@@ -11,7 +11,7 @@ const groups = [
   ]},
   { title:"تاریخچه و محصولات واقعی", subtitle:"آرشیو تاریخی و منابع رسمی سازندگان", entries:[
     ["R6","Electrolux Group","Design timeline","https://www.electroluxgroup.com/en/design-timeline-12568/"],
-    ["R7","iRobot","Company history","https://about.irobot.com/history"],
+    ["R7","iRobot (2002)","Roomba launch: bumper, wall and cliff sensing","https://media.irobot.com/2002-09-18-iRobot-Introduces-Roomba-Intelligent-FloorVac-The-First-Automatic-Floor-Cleaner-In-The-U-S"],
     ["R8","Roborock","Q5 Pro: PreciSense LiDAR","https://global.roborock.com/pages/roborock-q5-pro"],
     ["R9","Dyson","360 Vis Nav technology introduction","https://www.dyson.com/discover/innovation/new-machines/dyson-launches-most-powerful-robot-vacuum"],
     ["R10","ECOVACS","DEEBOT X2 OMNI technology","https://www.ecovacs.com/us/campaign/deebot-x2"],
@@ -23,11 +23,11 @@ const groups = [
     ["R14","Roborock","Saros Z70","https://global.roborock.com/pages/roborock-saros-z70"],
     ["R15","Google DeepMind","Gemini Robotics: Vision-language-action and embodied reasoning","https://deepmind.google/models/gemini-robotics/"],
   ]},
-  { title:"حسگرها و ادراک ربات", subtitle:"شواهد تاریخی، فناوری تجاری و مسیر پژوهش", entries:[
-    ["R16","iRobot (2002)","Roomba Intelligent FloorVac introduction","https://media.irobot.com/2002-09-18-iRobot-Introduces-Roomba-Intelligent-FloorVac-The-First-Automatic-Floor-Cleaner-In-The-U-S"],
-    ["R17","Roborock (2021)","How Does a Robot Vacuum Work?","https://newsroom.roborock.com/gl/news/how-does-a-robot-vacuum-work"],
-    ["R18","Roborock (2022)","Understanding How Robot Vacuums Navigate","https://newsroom.roborock.com/us/news/understanding-how-robot-vacuums-navigate-and-how-it-significantly-impacts-your-cleaning-experience-"],
-    ["R19","Dyson","360 Vis Nav: vision and piezo dust sensing","https://www.dyson.com/vacuum-cleaners/robot/360-vis-nav"],
+  { title:"حسگرها و یادگیری", subtitle:"فناوری تجاری و مسیر پژوهش", entries:[
+    ["R16","Roborock","S7 MaxV: ReactiveAI 2.0","https://global.roborock.com/pages/roborock-s7-maxv"],
+    ["R17","Samsung","Bespoke AI launch: deep neural network recognition","https://news.samsung.com/global/samsung-introduces-latest-home-appliance-lineup-featuring-enhanced-connectivity-and-ai-capabilities-at-the-welcome-to-bespoke-ai-global-launch-event"],
+    ["R18","Dreame","Aqua10 Ultra Roller: reinforcement-learning training","https://global.dreametech.com/products/aqua10-ultra-roller-complete"],
+    ["R19","Roborock Support","S7 series: ultrasonic carpet recognition","https://support.roborock.com/hc/en-us/articles/900005476166-Can-robot-cleaner-stop-mopping-the-carpet-automatically"],
     ["R20","Byoung Chul Ko (2026)","Sensing the Action: Rethinking Sensor Modalities and Multi-Modal Fusion in Vision–Language–Action Models for Robotic Manipulation","https://doi.org/10.3390/s26113541"],
   ]},
 ] as const;

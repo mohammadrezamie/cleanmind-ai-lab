@@ -1,0 +1,9 @@
+/* Visual teaching cues are conceptual, never measured inference results. */
+.future-teaching-flow .future-node-mark{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--cm-accent);}
+.future-teaching-flow .future-node-mark bdi{font:600 52px var(--mono);}
+.future-teaching-flow .future-node-mark svg{width:64px;height:64px;flex-shrink:0;color:var(--cm-accent);}
+.future-service-loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+.future-service-loop span{border:1px solid #a8c9ff30;border-radius:10px;padding:12px;text-align:center;font-size:19px;color:var(--cm-text);line-height:1.5;}
+.guided-deck .future-service-loop span{font-size:25px;}
+.guided-deck .future-teaching-flow .future-node-mark svg{width:80px;height:80px;}
+@media(max-width:850px){.presentation-root:not(.guided-deck) .future-service-loop{grid-template-columns:repeat(2,minmax(0,1fr));}}
