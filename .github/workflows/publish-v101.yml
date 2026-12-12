@@ -1,0 +1,129 @@
+name: Publish verified v1.0.1
+
+on:
+  workflow_run:
+    workflows: [Python Simulation Tests, Frontend Build, Browser End-to-End, Windows Launcher Smoke Test, Windows Portable Package, Windows x86 Portable Package]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cleanmind-v101-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      VERSION: v1.0.1
+    steps:
+      - name: Require authorized merged revision and all six exact-main checks
+        id: gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "ready=false" >> "$GITHUB_OUTPUT"
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)" != "$SHA" ]]; then
+            echo "Obsolete revision; not publishing."; exit 0
+          fi
+          gh api "repos/$REPO/pulls/195" > "$RUNNER_TEMP/authorized-pr.json"
+          if ! jq -e --arg sha "$SHA" --arg repo "$REPO" '.merged == true and .merge_commit_sha == $sha and .base.ref == "main" and .head.repo.full_name == $repo and .head.ref == "work/windows-x86-compatibility"' "$RUNNER_TEMP/authorized-pr.json" >/dev/null; then
+            echo "Not the approved v1 integration PR; not publishing."; exit 0
+          fi
+          gh api --paginate "repos/$REPO/releases?per_page=100" --jq '.[].tag_name' > "$RUNNER_TEMP/release-tags"
+          if grep -Fxq "$VERSION" "$RUNNER_TEMP/release-tags"; then
+            echo "Version already has a release or draft; refusing to overwrite."; exit 0
+          fi
+          : > "$RUNNER_TEMP/qualified-runs"
+          for workflow in python-tests.yml frontend-build.yml e2e.yml windows-launcher.yml windows-portable.yml windows-x86.yml; do
+            gh api "repos/$REPO/actions/workflows/$workflow/runs?head_sha=$SHA&event=push&branch=main&per_page=100" > "$RUNNER_TEMP/workflow.json"
+            if ! run_id="$(jq -er --arg sha "$SHA" '.workflow_runs | map(select(.head_sha == $sha and .head_branch == "main" and .event == "push")) | first | select(.status == "completed" and .conclusion == "success") | .id' "$RUNNER_TEMP/workflow.json")"; then
+              echo "$workflow has not passed on this revision; not publishing."; exit 0
+            fi
+            printf '%s %s\n' "$workflow" "$run_id" >> "$RUNNER_TEMP/qualified-runs"
+            if [[ "$workflow" == windows-portable.yml ]]; then
+              echo "PORTABLE_X64_RUN=$run_id" >> "$GITHUB_ENV"
+            fi
+            if [[ "$workflow" == windows-x86.yml ]]; then
+              echo "PORTABLE_X86_RUN=$run_id" >> "$GITHUB_ENV"
+            fi
+          done
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.ready == 'true'
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - name: Verify the exact portable build and provenance
+        if: steps.gate.outputs.ready == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test -z "$(git ls-remote --tags origin "refs/tags/$VERSION")"
+          mkdir -p "$RUNNER_TEMP/release-assets"
+          for arch in x64 x86; do
+            if [[ "$arch" == x64 ]]; then run="$PORTABLE_X64_RUN"; else run="$PORTABLE_X86_RUN"; fi
+            gh api "repos/$REPO/actions/runs/$run/artifacts" > "$RUNNER_TEMP/artifacts-$arch.json"
+            jq -e --arg n "CleanMind-Windows-$arch" '[.artifacts[] | select(.name == $n and .expired == false)] | length == 1' "$RUNNER_TEMP/artifacts-$arch.json" >/dev/null
+            id="$(jq -er --arg n "CleanMind-Windows-$arch" '.artifacts[] | select(.name == $n and .expired == false) | .id' "$RUNNER_TEMP/artifacts-$arch.json")"
+            digest="$(jq -er --arg n "CleanMind-Windows-$arch" '.artifacts[] | select(.name == $n and .expired == false) | .digest | select(startswith("sha256:")) | ltrimstr("sha256:")' "$RUNNER_TEMP/artifacts-$arch.json")"
+            gh api "repos/$REPO/actions/artifacts/$id/zip" > "$RUNNER_TEMP/portable-$arch.zip"
+            python scripts/prepare_release_assets.py "$RUNNER_TEMP/portable-$arch.zip" --architecture "$arch" --outer-sha256 "$digest" --commit "$SHA" --tree "$(git rev-parse HEAD^{tree})" --output "$RUNNER_TEMP/prepared-$arch" > "$RUNNER_TEMP/preflight-$arch.json"
+            cat "$RUNNER_TEMP/preflight-$arch.json"
+            mv "$RUNNER_TEMP/prepared-$arch/CleanMind-Windows-$arch.zip" "$RUNNER_TEMP/release-assets/"
+            mv "$RUNNER_TEMP/prepared-$arch/CleanMind-Windows-$arch.sha256" "$RUNNER_TEMP/release-assets/"
+            mv "$RUNNER_TEMP/prepared-$arch/BUILD-PROVENANCE.json" "$RUNNER_TEMP/release-assets/BUILD-PROVENANCE-$arch.json"
+          done
+      - name: Create and verify draft assets before publishing
+        if: steps.gate.outputs.ready == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)" = "$SHA"
+          notes="$RUNNER_TEMP/release-notes.md"
+          {
+            printf '# CleanMind AI Lab %s\n\n' "$VERSION"
+            printf 'Compatibility update: native Windows x86 and x64 portable packages. The interactive guide, algorithms, simulation and presentation content are unchanged from v1.0.0.\n\n'
+            printf 'Choose Windows x86 for a 32-bit operating system or x64 for a 64-bit operating system. Extract the complete ZIP; keep _internal beside CleanMind.exe. Launch CleanMind.exe; use DIAGNOSE.cmd for startup troubleshooting. The packaged application works locally without a hosted AI API.\n\n'
+            printf 'Validation: all six exact-main automated workflows passed, including hosted Windows execution and offline browser checks. The x86 executable and native libraries were verified as 32-bit and executed through WOW64 on a hosted 64-bit Windows runner; physical 32-bit Windows, obsolete OS/browser versions and hardware-specific compatibility were not independently tested. A supported modern browser and sufficient memory are required; 2D is available if WebGL fails. Archive checksums and source provenance were independently verified by the release pipeline. Physical end-user hardware, receiving-display readability and subjective continuous-motion quality have not been independently accepted. No claim of universal compatibility or a numerical visual-quality score is made.\n\n'
+            printf 'Model limitations: known-pose occupancy mapping, not independently implemented SLAM; classical AI, not trained neural policies; simulated battery and docking rather than physical measurements.\n\n'
+            if [[ "$(jq -r .unsigned "$RUNNER_TEMP/preflight-x64.json")" == true || "$(jq -r .unsigned "$RUNNER_TEMP/preflight-x86.json")" == true ]]; then
+              printf 'One or both executables are unsigned. Verify the SHA-256 before use.\n\n'
+            fi
+            printf 'Exact source: `%s`. [Source](https://github.com/%s/tree/%s).\n\n' "$SHA" "$REPO" "$SHA"
+            printf 'Qualification runs:\n'
+            while read -r name id; do printf -- '- [%s](https://github.com/%s/actions/runs/%s)\n' "$name" "$REPO" "$id"; done < "$RUNNER_TEMP/qualified-runs"
+          } > "$notes"
+          gh release create "$VERSION" "$RUNNER_TEMP/release-assets/"* --repo "$REPO" --draft --target "$SHA" --title "CleanMind AI Lab $VERSION" --notes-file "$notes"
+          gh release view "$VERSION" --repo "$REPO" --json isDraft,tagName,targetCommitish,assets > "$RUNNER_TEMP/draft.json"
+          jq -e --arg v "$VERSION" --arg s "$SHA" '.isDraft and .tagName == $v and .targetCommitish == $s and ([.assets[].name] | sort) == ["BUILD-PROVENANCE-x64.json","BUILD-PROVENANCE-x86.json","CleanMind-Windows-x64.sha256","CleanMind-Windows-x64.zip","CleanMind-Windows-x86.sha256","CleanMind-Windows-x86.zip"]' "$RUNNER_TEMP/draft.json" >/dev/null
+          gh release download "$VERSION" --repo "$REPO" --dir "$RUNNER_TEMP/verify-draft"
+          for name in CleanMind-Windows-x64.zip CleanMind-Windows-x64.sha256 CleanMind-Windows-x86.zip CleanMind-Windows-x86.sha256 BUILD-PROVENANCE-x64.json BUILD-PROVENANCE-x86.json; do
+            cmp "$RUNNER_TEMP/release-assets/$name" "$RUNNER_TEMP/verify-draft/$name"
+          done
+          test "$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)" = "$SHA"
+          gh release edit "$VERSION" --repo "$REPO" --draft=false --prerelease=false --latest
+          gh release view "$VERSION" --repo "$REPO" --json isDraft,isPrerelease,tagName,targetCommitish,assets,url > "$RUNNER_TEMP/public.json"
+          jq -e --arg v "$VERSION" '.isDraft == false and .isPrerelease == false and .tagName == $v and (.assets | length) == 6' "$RUNNER_TEMP/public.json" >/dev/null
+          git ls-remote --tags origin "refs/tags/$VERSION" "refs/tags/$VERSION^{}" > "$RUNNER_TEMP/tag-ref"
+          resolved="$(awk '/\^\{\}$/ {print $1; found=1} END {if(!found) exit 1}' "$RUNNER_TEMP/tag-ref" || true)"
+          if [[ -z "$resolved" ]]; then resolved="$(awk 'NR==1 {print $1}' "$RUNNER_TEMP/tag-ref")"; fi
+          test "$resolved" = "$SHA"
+          gh release download "$VERSION" --repo "$REPO" --dir "$RUNNER_TEMP/verify-public"
+          for name in CleanMind-Windows-x64.zip CleanMind-Windows-x64.sha256 CleanMind-Windows-x86.zip CleanMind-Windows-x86.sha256 BUILD-PROVENANCE-x64.json BUILD-PROVENANCE-x86.json; do
+            cmp "$RUNNER_TEMP/release-assets/$name" "$RUNNER_TEMP/verify-public/$name"
+          done
+          jq -r .url "$RUNNER_TEMP/public.json"
