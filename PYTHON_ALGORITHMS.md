@@ -82,7 +82,7 @@ The initial dependency installation requires access to the packages (or a prepar
 - Charging, docking, sensors and movement are simulated; no physical hardware or universal cleaning guarantee is claimed.
 - Start with the [algorithm teaching contract](docs/ALGORITHMS.md), [architecture](docs/ARCHITECTURE.md) and [documentation index](docs/README.md) for assumptions, limitations and research references.
 
-The default branch is the public source baseline; active pull requests may contain newer unmerged development changes. An open-source code repository is not a declaration of stable classroom release. To reproduce a particular version, use its commit SHA.
+The published stable baseline is [v1.0.1](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/tag/v1.0.1). For version-specific reproduction use its [exact source revision](https://github.com/mohammadrezamie/cleanmind-ai-lab/tree/221859819761087cb6fc69818a6e9ba47ede4065). See the [experiment guide](docs/EXPERIMENTS.md) for all three matched route scenarios.
 
 ## License
 
