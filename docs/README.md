@@ -11,6 +11,7 @@ CleanMind AI Lab is an executable robotics simulation and educational laboratory
 
 ## Scientific and technical reference
 
+- [Reproducible experiments](EXPERIMENTS.md) — matched inputs, recorded results and execution commands
 - [Scientific study guide](SCIENTIFIC_STUDY_GUIDE.md) — equations, implementation and experiments
 - [Complete Python algorithm source index](../PYTHON_ALGORITHMS.md)
 - [Algorithm catalogue](ALGORITHMS.md) and [technical algorithm notes](algorithms/)
@@ -24,6 +25,7 @@ CleanMind AI Lab is an executable robotics simulation and educational laboratory
 - [Exact released source](https://github.com/mohammadrezamie/cleanmind-ai-lab/tree/221859819761087cb6fc69818a6e9ba47ede4065)
 - [Python tests](../backend/tests/) and [automated workflows](https://github.com/mohammadrezamie/cleanmind-ai-lab/actions)
 - [Development status](ROADMAP.md), [technical handoff](AGENT_HANDOFF.md), [technology policy](TECHNOLOGY_POLICY.md) and [development skills](AGENT_SKILLS.md)
+- [Documentation image provenance](images/README.md)
 - [Interface design](PRESENTATION_EXPERIENCE.md), [visual identity](VISUAL_IDENTITY.md), [live laboratory](FINAL_LIVE_SIMULATION.md)
 - [Quality criteria](CLASSROOM_QUALITY_RELEASE_GATE.md), [release procedure](CLASSROOM_RELEASE_RUNBOOK.md) and [historical development verification](CLASSROOM_QUALIFICATION.md)
 

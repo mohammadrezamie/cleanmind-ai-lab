@@ -10,6 +10,23 @@ CleanMind AI Lab is an open-source educational robotics project for exploring ho
 
 [**Download v1.0.1**](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/tag/v1.0.1) · [Explore the Python algorithms](PYTHON_ALGORITHMS.md) · [Scientific guide](docs/SCIENTIFIC_STUDY_GUIDE.md) · [Documentation](docs/README.md)
 
+## Inside the laboratory
+
+<table>
+<tr>
+<td width="42%"><img src="docs/images/apartment-preview.webp" alt="Cropped screenshot of the rendered furnished apartment in CleanMind AI Lab" width="360"></td>
+<td valign="top">
+
+**From perception to autonomous motion**
+
+Explore a furnished apartment, inspect simulated LiDAR readings and inferred maps, compare path-planning methods, and observe a battery-aware cleaning mission. The interactive guide connects mathematical models to the actual Python source.
+
+<sub>Application capture from a qualified development build; cropped and resized for documentation. See [image provenance](docs/images/README.md).</sub>
+
+</td>
+</tr>
+</table>
+
 ## Download and run
 
 The stable release is **v1.0.1**. Choose the package that matches your Windows operating system.
@@ -45,6 +62,18 @@ Explore the [algorithm catalogue](docs/ALGORITHMS.md) and [scientific study guid
 ![Recorded A* and Dijkstra route comparison on the same furnished grid](docs/images/route-comparison.svg)
 
 *Visualized from the project's [recorded Python experiment](frontend/src/routeComparisonRecording.json) (furnished scenario; source revision `cb52cb2`). Both methods find a path costing 24 grid cells; A* expands 54 nodes and Dijkstra expands 181. This is one controlled scenario, not a general speed guarantee. See the [planning implementation](backend/src/cleanmind/planning.py). The cover image is a conceptual illustration, not an application screenshot.*
+
+### Recorded results across three matched environments
+
+| Grid scenario | A* expanded nodes | Dijkstra expanded nodes | Route cost (both) |
+| --- | ---: | ---: | ---: |
+| Furnished | 54 | 181 | 24 |
+| Open | 153 | 228 | 24 |
+| Blocked | 108 | 108 | No path |
+
+The experiments share a 20 × 12 grid, endpoints, cardinal moves, edge costs and tie-breaking rules. A* uses Manhattan distance; Dijkstra sets the heuristic to zero. The measured quantity is search effort, not wall-clock runtime. The blocked case demonstrates correct failure reporting rather than an invented route.
+
+[**Reproduce the experiments**](docs/EXPERIMENTS.md) · [Recorded JSON](frontend/src/routeComparisonRecording.json) · [Python implementation](backend/src/cleanmind/route_benchmark.py)
 
 ## Architecture
 
@@ -86,6 +115,6 @@ CleanMind implements classical AI, not trained neural networks. Mapping uses kno
 
 ## Project and license
 
-Developed as an academic robotics project for the Artificial Intelligence and Digital Transformation course. The application contains the original project team and instructor credits. Scientific references are available in the [research documentation](docs/research/).
+Developed as an academic robotics project for the Artificial Intelligence and Digital Transformation course. The original project team and instructor credits are preserved in the [application's canonical credit record](frontend/src/presentationCredits.ts). For academic reuse, cite the project name, the [v1.0.1 release](https://github.com/mohammadrezamie/cleanmind-ai-lab/releases/tag/v1.0.1) and the exact source revision. Scientific references are available in the [research documentation](docs/research/).
 
 Released under the [MIT license](LICENSE). Third-party licenses and notices are retained in the source and distributed package.
