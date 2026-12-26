@@ -118,7 +118,7 @@ for(const [name,count] of auditChapters){
     await page.goto("/?view=study");
     if(name!=="Opening"){
       await page.getByRole("button",{name:"Open chapter overview"}).click();
-      await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name:new RegExp(name.replace("*","\\*"))}).click();
+      await page.getByRole("dialog",{name:"Chapter overview"}).getByRole("button",{name,exact:true}).click();
     }
     const stage=page.locator(".guided-deck > .deck-stage");
     if(await stage.locator(".lesson-engine").count())await expect(stage.locator(".lesson-engine")).toHaveText("PYTHON CONNECTED");
