@@ -2,6 +2,8 @@
 
 Work only in this repository. Read [README](README.md), [documentation index](docs/README.md), [project specification](docs/PROJECT_SPEC.md), [architecture](docs/ARCHITECTURE.md), [algorithm catalogue](docs/ALGORITHMS.md), [technical handoff](docs/AGENT_HANDOFF.md) and [quality gate](docs/CLASSROOM_QUALITY_RELEASE_GATE.md).
 
+Active development is paused; the [technical handoff](docs/AGENT_HANDOFF.md) records the current boundary. Repository maintenance does not authorize application development or publication. See [contribution guidance](CONTRIBUTING.md) and [security reporting](SECURITY.md).
+
 ## Technical boundaries
 
 - All robot intelligence, control and measured experiment outputs are Python-owned. TypeScript handles rendering, UI and transport; never fabricate telemetry or duplicate autonomy.
